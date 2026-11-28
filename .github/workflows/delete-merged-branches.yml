@@ -1,0 +1,118 @@
+name: Delete merged branches
+
+# After a pull request from a branch of this repository is merged, delete that branch.
+# Run it by hand (Actions > Delete merged branches > Run workflow) to clean up the branches of pull requests merged
+# earlier; leave "dry run" ticked to only list them. A branch is deleted only if a merged pull request came from it,
+# it has nothing that is not merged, and no open pull request uses it. Restore a deleted branch with the
+# "Restore branch" button on its pull request page.
+# The same file is in folio-pro-ui, folio-portfolio-api and folio-market-feed-svc; keep them alike.
+
+on:
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only list the branches that would be deleted
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: delete-merged-branches
+  cancel-in-progress: false
+
+jobs:
+  delete-merged-branch:
+    name: Delete the merged branch
+    # Branches of forks belong to someone else and cannot be deleted from here.
+    if: >-
+      github.event_name == 'pull_request' && github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$BRANCH" = "$DEFAULT_BRANCH" ]; then
+            echo "Not deleting the default branch $BRANCH."
+            exit 0
+          fi
+          # Deleting a branch closes the open pull requests that use it, so keep it while any do.
+          in_use=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
+            --jq "[.[] | select(.base.ref == \"$BRANCH\" or (.head.ref == \"$BRANCH\" and .head.repo.full_name == \"$GITHUB_REPOSITORY\"))] | length")
+          if [ "$in_use" != 0 ]; then
+            echo "Keeping $BRANCH: $in_use open pull request(s) use it."
+            exit 0
+          fi
+          if out=$(gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" 2>&1); then
+            echo "Deleted branch $BRANCH."
+          elif printf '%s' "$out" | grep -q 'Reference does not exist'; then
+            echo "Branch $BRANCH was already deleted."
+          else
+            echo "::error::Could not delete branch $BRANCH: $out"
+            exit 1
+          fi
+
+  clean-up:
+    name: Delete branches of earlier merged pull requests
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Find and delete merged branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          work="$RUNNER_TEMP/branches"
+          mkdir -p "$work"
+          # Head branch and head commit of every merged pull request that came from this repository.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=closed&per_page=100" \
+            --jq ".[] | select(.merged_at != null and .head.repo.full_name == \"$GITHUB_REPOSITORY\") | [.head.ref, .head.sha] | @tsv" \
+            > "$work/merged.tsv"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
+            --jq '.[] | .base.ref, .head.ref' | sort -u > "$work/open.txt"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/branches?per_page=100" \
+            --jq '.[] | [.name, .commit.sha, (.protected | tostring)] | @tsv' > "$work/branches.tsv"
+
+          deleted=0
+          while IFS="$(printf '\t')" read -r name sha protected; do
+            if [ "$name" = "$DEFAULT_BRANCH" ] || [ "$protected" = true ]; then
+              continue
+            fi
+            if ! cut -f1 "$work/merged.tsv" | grep -qxF -- "$name"; then
+              continue  # never the head of a merged pull request: not ours to delete
+            fi
+            if grep -qxF -- "$name" "$work/open.txt"; then
+              echo "Keeping $name: an open pull request uses it."
+              continue
+            fi
+            if grep -qxF -- "$(printf '%s\t%s' "$name" "$sha")" "$work/merged.tsv"; then
+              reason="unchanged since its pull request was merged"
+            elif [ "$(gh api "repos/$GITHUB_REPOSITORY/compare/${DEFAULT_BRANCH}...${sha}" --jq '.files | length' </dev/null)" = 0 ]; then
+              reason="no changes that are not in $DEFAULT_BRANCH"
+            else
+              echo "Keeping $name: it has commits after its pull request was merged."
+              continue
+            fi
+            if [ "$DRY_RUN" = true ]; then
+              echo "Would delete $name ($reason)."
+            else
+              gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$name" >/dev/null </dev/null
+              echo "Deleted $name ($reason)."
+            fi
+            deleted=$((deleted + 1))
+          done < "$work/branches.tsv"
+
+          if [ "$DRY_RUN" = true ]; then
+            echo "Dry run: $deleted branch(es) would be deleted. Run again with dry run unticked to delete them."
+          else
+            echo "$deleted branch(es) deleted."
+          fi
