@@ -82,9 +82,10 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 - Postman: `postman/stock-news-scheduler.postman_collection.json` with `{{url}}` and the local
   environment; requests can have real side effects (digests, provider calls).
 - `.github/workflows/ci-cd.yml` tests, packages and builds a Docker image on every push and pull request,
-  publishes it to GHCR from `main`, and deploys only when the repository variable `KUBE_DEPLOY_ENABLED` is
-  `true` (secrets `KUBE_CONFIG`, `APP_SECRETS_YAML`). `../folio-portfolio-api` has the same workflow; keep them
-  alike. `k8s/` and `scripts/deploy-local-k8s.sh` are an optional single-replica Docker Desktop
+  publishes it to GHCR from `main`, and deploys to Docker Desktop Kubernetes through the self-hosted Mac runner
+  (label `folio-dev`) when the repository variable `KUBE_DEPLOY_ENABLED` is `true`; optional secret
+  `APP_SECRETS_YAML`. `../folio-portfolio-api` and `../folio-pro-ui` have the same workflow; keep them alike. The
+  deploy job must never run for pull requests (public repository). `k8s/` and `scripts/deploy-local-k8s.sh` are an optional single-replica Docker Desktop
   workflow (scheduling is instance-local). The `Dockerfile` is multi-stage and builds the jar itself.
 - `../folio-pro-ui` runs this service with the UI and folio-portfolio-api: its `compose.yaml` includes this
   `compose.yaml` (service name `news-scheduler`) and its `scripts/deploy-local-k8s.sh` calls this repository's
