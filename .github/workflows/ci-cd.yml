@@ -2,9 +2,10 @@ name: Java CI, Docker Build, and Kubernetes Deploy
 
 # Every push and pull request: compile, run the tests and build the Docker image.
 # Pushes to main and manual runs: also publish the image to GHCR (<commit sha> and latest).
-# Deploy to a Kubernetes cluster only when the repository variable KUBE_DEPLOY_ENABLED is "true" and the
-# KUBE_CONFIG and APP_SECRETS_YAML secrets are set. GitHub-hosted runners cannot reach Docker Desktop on a Mac;
-# deploy locally with scripts/deploy-local-k8s.sh (or ../folio-pro-ui/scripts/folio-pro.sh) instead.
+# Pushes to main and manual runs on main: also deploy to the dev environment, Docker Desktop Kubernetes
+# (namespace dev) on the developer Mac, through a self-hosted runner there with the label folio-dev. The job
+# runs only when the repository variable KUBE_DEPLOY_ENABLED is "true". Setup: folio-pro-ui README, section
+# "Deploy from GitHub to Docker Desktop (dev)". Local deploys (scripts/deploy-local-k8s.sh) work as before.
 
 on:
   push:
@@ -107,48 +108,81 @@ jobs:
             ${{ steps.image.outputs.name }}:latest
 
   deploy:
-    name: Deploy to Kubernetes
-    runs-on: ubuntu-latest
+    name: Deploy to dev (Docker Desktop Kubernetes)
+    # The self-hosted runner on the developer Mac. GitHub-hosted runners cannot reach Docker Desktop.
+    runs-on: [self-hosted, macOS, folio-dev]
     needs: publish
-    # Off unless Settings > Secrets and variables > Actions > Variables has KUBE_DEPLOY_ENABLED = true.
-    if: vars.KUBE_DEPLOY_ENABLED == 'true' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
-    environment: production
+    # Off unless Settings > Secrets and variables > Actions > Variables has KUBE_DEPLOY_ENABLED = true, so main
+    # keeps passing while no runner is installed. Never runs for pull requests.
+    if: >-
+      vars.KUBE_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    environment: dev
+    concurrency:
+      group: deploy-dev-${{ github.repository }}
+      cancel-in-progress: false
+    env:
+      KUBE_CONTEXT: docker-desktop
+      KUBE_NAMESPACE: dev
+      IMAGE_NAME: folio-market-feed-svc
     steps:
-      - name: Check deployment secrets
-        env:
-          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
-          APP_SECRETS_YAML: ${{ secrets.APP_SECRETS_YAML }}
+      - name: Add Docker Desktop tools to PATH
         run: |
-          missing=""
-          test -n "$KUBE_CONFIG" || missing="$missing KUBE_CONFIG"
-          test -n "$APP_SECRETS_YAML" || missing="$missing APP_SECRETS_YAML"
-          if [ -n "$missing" ]; then
-            echo "::error::KUBE_DEPLOY_ENABLED is true but these secrets are not set:$missing"
+          for dir in /opt/homebrew/bin /usr/local/bin "$HOME/.docker/bin" /Applications/Docker.app/Contents/Resources/bin; do
+            if [ -d "$dir" ]; then echo "$dir" >> "$GITHUB_PATH"; fi
+          done
+
+      - name: Check Docker Desktop and Kubernetes
+        run: |
+          if ! docker info >/dev/null 2>&1; then
+            echo "::error::Docker Desktop is not running on the runner Mac. Start it and re-run this job."
+            exit 1
+          fi
+          if ! kubectl --context "$KUBE_CONTEXT" get nodes >/dev/null 2>&1; then
+            echo "::error::Kubernetes context $KUBE_CONTEXT is not reachable. Enable Kubernetes in Docker Desktop (Settings > Kubernetes)."
             exit 1
           fi
 
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Configure kubectl
-        uses: azure/k8s-set-context@v5
-        with:
-          method: kubeconfig
-          kubeconfig: ${{ secrets.KUBE_CONFIG }}
+      # Docker Desktop Kubernetes runs images from the Mac's own Docker engine, so build here: native
+      # architecture, no registry login, and the same commit and Dockerfile as the GHCR image.
+      - name: Build image
+        run: docker build --tag "${IMAGE_NAME}:${GITHUB_SHA}" .
 
-      - name: Create application secret
+      - name: Update application secret
         env:
           APP_SECRETS_YAML: ${{ secrets.APP_SECRETS_YAML }}
         run: |
-          kubectl create namespace dev --dry-run=client -o yaml | kubectl apply -f -
-          printf '%s' "$APP_SECRETS_YAML" > "$RUNNER_TEMP/application-secrets.yml"
-          kubectl create secret generic news-scheduler-secrets \
-            --namespace dev \
-            --from-file=application-secrets.yml="$RUNNER_TEMP/application-secrets.yml" \
-            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl --context "$KUBE_CONTEXT" apply -f k8s/00-namespace.yaml
+          if [ -n "$APP_SECRETS_YAML" ]; then
+            printf '%s' "$APP_SECRETS_YAML" > "$RUNNER_TEMP/application-secrets.yml"
+            kubectl --context "$KUBE_CONTEXT" create secret generic news-scheduler-secrets \
+              --namespace "$KUBE_NAMESPACE" \
+              --from-file=application-secrets.yml="$RUNNER_TEMP/application-secrets.yml" \
+              --dry-run=client -o yaml | kubectl --context "$KUBE_CONTEXT" apply -f -
+            rm -f "$RUNNER_TEMP/application-secrets.yml"
+          elif kubectl --context "$KUBE_CONTEXT" get secret --namespace "$KUBE_NAMESPACE" news-scheduler-secrets >/dev/null 2>&1; then
+            echo "Secret news-scheduler-secrets already exists (created by scripts/deploy-local-k8s.sh); keeping it."
+          else
+            echo "::error::Kubernetes Secret news-scheduler-secrets is missing. Deploy once locally (scripts/deploy-local-k8s.sh) or set the APP_SECRETS_YAML repository secret."
+            exit 1
+          fi
 
       - name: Apply Kubernetes manifests
         run: |
-          kubectl apply -f k8s/service.yaml -f k8s/ingress.yaml
-          sed "s|folio-market-feed-svc:REPLACE_WITH_LOCAL_TAG|${{ env.REGISTRY }}/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]'):${{ github.sha }}|" k8s/deployment.yaml | kubectl apply -f -
-          kubectl rollout status --namespace dev deployment/folio-market-feed-svc --timeout=180s
+          kubectl --context "$KUBE_CONTEXT" apply -f k8s/service.yaml -f k8s/ingress.yaml
+          sed "s|${IMAGE_NAME}:REPLACE_WITH_LOCAL_TAG|${IMAGE_NAME}:${GITHUB_SHA}|" k8s/deployment.yaml \
+            | kubectl --context "$KUBE_CONTEXT" apply -f -
+          kubectl --context "$KUBE_CONTEXT" rollout status --namespace "$KUBE_NAMESPACE" \
+            deployment/folio-market-feed-svc --timeout=300s
+
+      # Keep the Mac's disk in check: drop images from earlier deploys (an image still in use is kept).
+      - name: Remove older deploy images
+        if: success()
+        run: |
+          old_tags="$(docker images "$IMAGE_NAME" --format '{{.Tag}}' | grep -E '^[0-9a-f]{40}$' | grep -vx "$GITHUB_SHA" || true)"
+          for tag in $old_tags; do
+            docker rmi "${IMAGE_NAME}:${tag}" >/dev/null 2>&1 || true
+          done

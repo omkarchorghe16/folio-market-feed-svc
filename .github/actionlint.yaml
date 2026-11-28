@@ -1,0 +1,4 @@
+# Labels of the self-hosted runner on the developer Mac (deploy job in workflows/ci-cd.yml).
+self-hosted-runner:
+  labels:
+    - folio-dev
