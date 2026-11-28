@@ -292,6 +292,11 @@ folio-pro-ui README, section "Deploy from GitHub to Docker Desktop (dev)".
 
 Keep the deployment at one replica because each instance runs the scheduled digest job.
 
+**Merged branches are deleted automatically.** `.github/workflows/delete-merged-branches.yml` deletes a pull request's
+branch when the pull request is merged (not for forks, and not while another open pull request uses the branch). To
+clean up branches merged earlier, run **Actions → Delete merged branches → Run workflow**: with *dry run* ticked it only
+lists them. A deleted branch can be restored with **Restore branch** on its pull request page.
+
 ### Deploy to Docker Desktop Kubernetes
 
 The `k8s/` manifests target the **Docker Desktop Kubernetes cluster on this Mac** and keep PostgreSQL
