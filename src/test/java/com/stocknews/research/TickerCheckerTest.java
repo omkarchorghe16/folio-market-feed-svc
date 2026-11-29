@@ -61,10 +61,13 @@ class TickerCheckerTest {
         when(nseSymbolService.search(null, null, null)).thenReturn(List.of(
                 new NseSymbol("TCS", "Tata Consultancy Services Limited", NseSymbolType.EQUITY, "EQ", "x")));
 
-        List<TickerCheck> checks = tickerChecker.checkTickers(SectorMarket.INDIA,
-                companies("[{\"name\":\"TCS\",\"symbol\":\"TCS.NS\"}]"));
+        List<TickerCheck> checks = tickerChecker.checkTickers(SectorMarket.INDIA, companies("""
+                [{"name":"TCS","symbol":"TCS.NS"},{"name":"TCS","symbol":"TCS:NSE"},
+                 {"name":"TCS","symbol":"NSE:TCS"},{"name":"TCS","symbol":"TCS (NSE)"}]
+                """));
 
-        assertEquals(TickerCheck.Status.MATCH, checks.get(0).status());
+        assertEquals(4, checks.size());
+        assertTrue(checks.stream().allMatch(check -> check.status() == TickerCheck.Status.MATCH));
     }
 
     @Test

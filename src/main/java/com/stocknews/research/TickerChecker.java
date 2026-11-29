@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -30,6 +31,10 @@ import java.util.stream.Stream;
 public class TickerChecker {
     /** What a model writes when it has no ticker. */
     private static final Set<String> NO_TICKER = Set.of("", "-", "N/A", "NA", "NONE", "PRIVATE", "UNLISTED");
+
+    /** An exchange written before or after a ticker: NSE:TCS, TCS:NSE or TCS (NSE). */
+    private static final Pattern EXCHANGE_MARK = Pattern.compile(
+            "^(NSE|BSE|NASDAQ|NYSE):\\s*|\\s*(:(NSE|BSE|NASDAQ|NYSE)|\\((NSE|BSE|NASDAQ|NYSE)\\))$");
 
     private final NasdaqSymbolService nasdaqSymbolService;
     private final NseSymbolService nseSymbolService;
@@ -83,7 +88,7 @@ public class TickerChecker {
 
     /** Without an exchange prefix or suffix, written as the list writes it. */
     private static String toListSymbol(SectorMarket market, String written) {
-        String symbol = written.trim().toUpperCase(Locale.ROOT).replaceFirst("^(NSE|BSE|NASDAQ|NYSE):\\s*", "");
+        String symbol = EXCHANGE_MARK.matcher(written.trim().toUpperCase(Locale.ROOT)).replaceAll("");
         return market == SectorMarket.INDIA
                 ? symbol.replaceFirst("\\.(NS|BO)$", "")
                 : symbol.replace('-', '.').replace('/', '.');
