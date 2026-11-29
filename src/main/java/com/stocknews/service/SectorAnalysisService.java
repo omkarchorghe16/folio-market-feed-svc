@@ -30,6 +30,7 @@ import com.stocknews.research.AnalysisTarget;
 import com.stocknews.research.ResearchStore;
 import com.stocknews.research.ResearchTaskRunner;
 import com.stocknews.research.SectorAnalysisParser;
+import com.stocknews.research.TickerChecker;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -71,6 +72,7 @@ public class SectorAnalysisService {
     private final ObjectMapper objectMapper;
     private final Clock clock;
     private final List<SectorAnalysisClient> clients;
+    private final TickerChecker tickerChecker;
     private final Set<JobKey> pending = ConcurrentHashMap.newKeySet();
     private final Map<JobKey, String> failures = new ConcurrentHashMap<>();
     private final Map<AiProvider, Instant> pausedUntil = new ConcurrentHashMap<>();
@@ -79,15 +81,15 @@ public class SectorAnalysisService {
     public SectorAnalysisService(ResearchStore researchStore, ResearchTaskRunner researchTaskRunner,
             SectorAnalysisPromptFactory sectorAnalysisPromptFactory, SectorAnalysisParser sectorAnalysisParser,
             AiApiCallRepository aiApiCallRepository, ResearchProperties researchProperties, ObjectMapper objectMapper,
-            List<SectorAnalysisClient> clients) {
+            List<SectorAnalysisClient> clients, TickerChecker tickerChecker) {
         this(researchStore, researchTaskRunner, sectorAnalysisPromptFactory, sectorAnalysisParser,
-                aiApiCallRepository, researchProperties, objectMapper, clients, Clock.systemUTC());
+                aiApiCallRepository, researchProperties, objectMapper, clients, tickerChecker, Clock.systemUTC());
     }
 
     SectorAnalysisService(ResearchStore researchStore, ResearchTaskRunner researchTaskRunner,
             SectorAnalysisPromptFactory sectorAnalysisPromptFactory, SectorAnalysisParser sectorAnalysisParser,
             AiApiCallRepository aiApiCallRepository, ResearchProperties researchProperties, ObjectMapper objectMapper,
-            List<SectorAnalysisClient> clients, Clock clock) {
+            List<SectorAnalysisClient> clients, TickerChecker tickerChecker, Clock clock) {
         this.researchStore = researchStore;
         this.researchTaskRunner = researchTaskRunner;
         this.sectorAnalysisPromptFactory = sectorAnalysisPromptFactory;
@@ -97,6 +99,7 @@ public class SectorAnalysisService {
         this.objectMapper = objectMapper;
         this.clock = clock;
         this.clients = List.copyOf(clients);
+        this.tickerChecker = tickerChecker;
     }
 
     public SectorAnalysesResponse getAnalyses(Integer sectorId, SectorMarket market) {
@@ -263,7 +266,7 @@ public class SectorAnalysisService {
     private boolean hasSavedExtraSections(JobKey job) {
         return researchStore.findSavedAnalyses(job.target()).stream()
                 .filter(analysis -> analysis.getProvider() == job.provider())
-                .map(this::toAnalysis)
+                .map(this::readAnalysis)
                 .flatMap(Optional::stream)
                 .anyMatch(analysis -> analysis.content().competition() != null
                         || analysis.content().outlook() != null);
@@ -350,8 +353,10 @@ public class SectorAnalysisService {
                 .toList();
         List<Analysis> analyses = researchStore.findSavedAnalyses(target).stream()
                 .sorted((first, second) -> first.getProvider().compareTo(second.getProvider()))
-                .map(this::toAnalysis)
+                .map(this::readAnalysis)
                 .flatMap(Optional::stream)
+                .map(analysis -> new Analysis(analysis.provider(), analysis.model(), analysis.generatedAt(),
+                        analysis.content(), tickerChecker.checkTickers(target.market(), analysis.content())))
                 .toList();
         List<Failure> failed = Arrays.stream(AiProvider.values())
                 .flatMap(provider -> Optional.ofNullable(failures.get(new JobKey(target, provider)))
@@ -366,11 +371,11 @@ public class SectorAnalysisService {
                 subject.industryName(), subject.description(), target.market(), analyses, running, failed, providers);
     }
 
-    /** Empty for a saved row that can no longer be read, so it can be fetched again. */
-    private Optional<Analysis> toAnalysis(SavedAnalysis analysis) {
+    /** Without ticker checks. Empty for a saved row that can no longer be read, so it can be fetched again. */
+    private Optional<Analysis> readAnalysis(SavedAnalysis analysis) {
         try {
             return Optional.of(new Analysis(analysis.getProvider(), analysis.getModel(), analysis.getGeneratedAt(),
-                    sectorAnalysisParser.parse(analysis.getContent())));
+                    sectorAnalysisParser.parse(analysis.getContent()), List.of()));
         } catch (AiProviderException exception) {
             log.warn("Unreadable saved sector analysis: provider={} analysisId={}", analysis.getProvider(),
                     analysis.getId());

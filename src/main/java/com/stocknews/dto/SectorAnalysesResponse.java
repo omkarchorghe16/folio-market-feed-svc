@@ -16,7 +16,8 @@ import java.util.List;
 public record SectorAnalysesResponse(Integer sectorId, String sectorName, Integer industryId, String industryName,
         String description, SectorMarket market, List<Analysis> analyses, List<AiProvider> pending, List<Failure> failures, List<ProviderStatus> providers) {
 
-    public record Analysis(AiProvider provider, String model, Instant generatedAt, SectorAnalysisContent content) {
+    public record Analysis(AiProvider provider, String model, Instant generatedAt, SectorAnalysisContent content,
+            List<TickerCheck> tickerChecks) {
     }
 
     public record Failure(AiProvider provider, String message) {

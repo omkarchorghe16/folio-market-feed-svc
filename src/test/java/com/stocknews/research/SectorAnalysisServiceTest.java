@@ -140,6 +140,7 @@ class SectorAnalysisServiceTest {
                 researchSectorService.listSectors(SectorMarket.US).stream()
                         .filter(sector -> sector.id().equals(sectorId)).findFirst().orElseThrow()
                         .lastGeneratedAt().truncatedTo(ChronoUnit.MILLIS));
+        assertTrue(saved.analyses().get(0).tickerChecks().isEmpty());
         assertTrue(indiaSectorAnalysisRepository.findBySectorId(sectorId).isEmpty());
     }
 

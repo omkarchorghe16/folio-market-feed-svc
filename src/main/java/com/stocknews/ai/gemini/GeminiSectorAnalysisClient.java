@@ -23,8 +23,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Gemini generateContent with JSON output. When the model is busy, failing or too slow, the fallback model is asked
- * once; a rate limit or any other refusal is not retried. The key goes in a header, never in the URL.
+ * Gemini generateContent with JSON output. When the model is busy, failing, too slow or at its rate limit (each model
+ * has its own free quota), the fallback model is asked once; other refusals are not retried. A rate limit of the
+ * fallback model is reported, so that Gemini is paused. The key goes in a header, never in the URL.
  */
 @Component
 @Slf4j
@@ -33,7 +34,7 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
 
     private final RestClient restClient;
     private final GeminiProperties geminiProperties;
-    private volatile Instant modelBusyUntil = Instant.MIN;
+    private volatile Instant modelUnavailableUntil = Instant.MIN;
 
     public GeminiSectorAnalysisClient(@Qualifier("aiRestClient") RestClient restClient,
             GeminiProperties geminiProperties) {
@@ -77,17 +78,19 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
         if (fallbackModel == null || fallbackModel.isBlank() || fallbackModel.equals(model)) {
             return fetchAnalysisFrom(model, prompt);
         }
-        // An analysis takes several requests; a busy model is not waited for again in each.
-        if (Instant.now().isBefore(modelBusyUntil)) {
+        // An analysis takes several requests; an unavailable model is not asked again in each.
+        if (Instant.now().isBefore(modelUnavailableUntil)) {
             return fetchAnalysisFrom(fallbackModel, prompt);
         }
         try {
             return fetchAnalysisFrom(model, prompt);
         } catch (AiProviderException exception) {
-            if (!exception.isTemporary()) {
+            if (!exception.isTemporary() && !exception.isRateLimited()) {
                 throw exception;
             }
-            modelBusyUntil = Instant.now().plus(Duration.ofMinutes(geminiProperties.getBusyMinutes()));
+            Duration wait = exception.getRetryAfter()
+                    .orElse(Duration.ofMinutes(geminiProperties.getBusyMinutes()));
+            modelUnavailableUntil = Instant.now().plus(wait);
             log.warn("Trying the Gemini fallback model: model={} fallbackModel={} reason={}", model, fallbackModel,
                     exception.getMessage());
             return fetchAnalysisFrom(fallbackModel, prompt);

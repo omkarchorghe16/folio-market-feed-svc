@@ -113,13 +113,36 @@ class SectorAnalysisClientTest {
     }
 
     @Test
-    void geminiDoesNotTryAnotherModelAfterARateLimit() {
+    void geminiAsksTheFallbackModelAfterARateLimitAndKeepsAskingIt() {
+        String answer =
+                "{\"candidates\":[{\"finishReason\":\"STOP\",\"content\":{\"parts\":[{\"text\":\"{}\"}]}}]}";
         server.expect(requestTo(GEMINI_URL)).andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+        server.expect(requestTo(GEMINI_FALLBACK_URL)).andRespond(withSuccess(answer, MediaType.APPLICATION_JSON));
+        server.expect(requestTo(GEMINI_FALLBACK_URL)).andRespond(withSuccess(answer, MediaType.APPLICATION_JSON));
+
+        assertEquals("gemini-3.5-flash-lite", geminiClient.fetchAnalysis(prompt).model());
+        geminiClient.fetchAnalysis(prompt);
+
+        server.verify();
+    }
+
+    @Test
+    void geminiReportsARateLimitWhenTheFallbackModelHasOneToo() {
+        server.expect(requestTo(GEMINI_URL)).andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+        server.expect(requestTo(GEMINI_FALLBACK_URL)).andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
 
         AiProviderException exception =
                 assertThrows(AiProviderException.class, () -> geminiClient.fetchAnalysis(prompt));
 
         assertTrue(exception.isRateLimited());
+        server.verify();
+    }
+
+    @Test
+    void geminiDoesNotTryAnotherModelAfterARefusedKey() {
+        server.expect(requestTo(GEMINI_URL)).andRespond(withStatus(HttpStatus.FORBIDDEN));
+
+        assertThrows(AiProviderException.class, () -> geminiClient.fetchAnalysis(prompt));
         server.verify();
     }
 
