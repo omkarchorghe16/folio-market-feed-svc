@@ -4,7 +4,7 @@ Spring Boot (Java 21, Maven) service on port **8082**. It fetches market data an
 providers (Finnhub, FMP, Yahoo, Alpha Vantage for US; Tapetide and Upstox for India), stores it in the
 shared `folio_pro` PostgreSQL database, and sends scheduled news digests (Slack, Telegram, WhatsApp).
 The Folio Pro Angular app (`../folio-pro-ui`) calls its `/api/market/*`, `/api/us/*`, `/api/fmp/*`,
-`/api/india/*`, `/api/digest/*`, `/api/sectors` and `/api/stocks` endpoints; `../folio-portfolio-api` (port 8081) owns the watchlist tables.
+`/api/india/*`, `/api/digest/*`, `/api/sectors`, `/api/stocks` and `/api/research` endpoints; `../folio-portfolio-api` (port 8081) owns the watchlist tables.
 
 ## Rules
 

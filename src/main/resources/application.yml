@@ -68,6 +68,35 @@ upstox:
   fundamentals-refresh-minutes: ${UPSTOX_FUNDAMENTALS_REFRESH_MINUTES:1440}
   fundamentals-pause-minutes: ${UPSTOX_FUNDAMENTALS_PAUSE_MINUTES:60}
 
+gemini:
+  # AI sector analyses (free tier). Key from https://aistudio.google.com/apikey
+  # Keep the key in application-secrets.yml or set GEMINI_API_KEY in the environment.
+  base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
+  api-key: ${GEMINI_API_KEY:}
+  model: ${GEMINI_MODEL:gemini-3.8-flash}
+  # Includes thinking tokens.
+  max-output-tokens: ${GEMINI_MAX_OUTPUT_TOKENS:16384}
+
+groq:
+  # Second AI provider (free plan). Key from https://console.groq.com/keys
+  # Keep the key in application-secrets.yml or set GROQ_API_KEY in the environment.
+  base-url: ${GROQ_BASE_URL:https://api.groq.com/openai/v1}
+  api-key: ${GROQ_API_KEY:}
+  # Must support strict structured output.
+  model: ${GROQ_MODEL:openai/gpt-oss-120b}
+  # The free plan allows 8,000 tokens a minute, prompt included.
+  max-completion-tokens: ${GROQ_MAX_COMPLETION_TOKENS:6000}
+  reasoning-effort: ${GROQ_REASONING_EFFORT:low}
+
+research:
+  # Calls to one AI provider in any 24 hours, counted from table ai_api_calls.
+  daily-call-limit: ${RESEARCH_DAILY_CALL_LIMIT:50}
+  # A saved analysis younger than this cannot be fetched again.
+  cooldown-seconds: ${RESEARCH_COOLDOWN_SECONDS:60}
+  # Pause after a provider's rate limit answer without a Retry-After header.
+  pause-minutes: ${RESEARCH_PAUSE_MINUTES:5}
+  timeout-seconds: ${RESEARCH_TIMEOUT_SECONDS:120}
+
 nse:
   # Free, official NSE symbol lists (no API key). Downloaded weekly to storage-directory as CSV files
   # and read by GET /api/india/nse/symbols. NSE blocks requests without a browser-like User-Agent.

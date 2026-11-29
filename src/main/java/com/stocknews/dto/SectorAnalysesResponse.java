@@ -1,0 +1,27 @@
+package com.stocknews.dto;
+
+import com.stocknews.model.AiProvider;
+import com.stocknews.model.SectorMarket;
+
+import java.time.Instant;
+import java.util.List;
+
+/**
+ * Everything saved about one sector and what is happening now.
+ *
+ * @param pending  providers writing an analysis now; ask again until empty
+ * @param failures why the latest request to a provider gave nothing; any saved analysis is unchanged
+ */
+public record SectorAnalysesResponse(Integer sectorId, String sectorName, String description, SectorMarket market,
+        List<Analysis> analyses, List<AiProvider> pending, List<Failure> failures, List<ProviderStatus> providers) {
+
+    public record Analysis(AiProvider provider, String model, Instant generatedAt, SectorAnalysisContent content) {
+    }
+
+    public record Failure(AiProvider provider, String message) {
+    }
+
+    /** configured is false without an API key. */
+    public record ProviderStatus(AiProvider provider, boolean configured) {
+    }
+}

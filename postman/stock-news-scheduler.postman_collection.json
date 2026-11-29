@@ -1061,8 +1061,16 @@
           "name": "Combined US Market Data",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"symbols\": [\"AAPL\", \"TSM\"], \"details\": false}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"symbols\": [\"AAPL\", \"TSM\"], \"details\": false}"
+            },
             "url": "{{url}}/api/market/us",
             "description": "Saved data merged from all providers, with source and time per value. Stale symbols are refreshed in the background and listed in 'refreshing'."
           },
@@ -1072,8 +1080,16 @@
           "name": "Combined India Market Data",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\"symbols\": [\"RELIANCE\", \"M&M\"], \"details\": false}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"symbols\": [\"RELIANCE\", \"M&M\"], \"details\": false}"
+            },
             "url": "{{url}}/api/market/india",
             "description": "Saved Upstox and Tapetide data merged per symbol. Stale symbols are refreshed in the background and listed in 'refreshing'."
           },
@@ -1488,6 +1504,118 @@
             "url": "{{url}}/actuator/prometheus"
           },
           "response": []
+        }
+      ]
+    },
+    {
+      "name": "Sector Research",
+      "item": [
+        {
+          "name": "List Research Sectors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/research/sectors?market=US",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "research",
+                "sectors"
+              ],
+              "query": [
+                {
+                  "key": "market",
+                  "value": "US"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add Research Sector",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/research/sectors",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "research",
+                "sectors"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"market\": \"US\",\n  \"name\": \"Space Mining\",\n  \"description\": \"Resources mined off Earth\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Sector Analyses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/research/sectors/1/analyses?market=US",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "research",
+                "sectors",
+                "1",
+                "analyses"
+              ],
+              "query": [
+                {
+                  "key": "market",
+                  "value": "US"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Request Sector Analysis (uses AI quota)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/research/sectors/1/analyses?market=US&provider=AUTO",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "research",
+                "sectors",
+                "1",
+                "analyses"
+              ],
+              "query": [
+                {
+                  "key": "market",
+                  "value": "US"
+                },
+                {
+                  "key": "provider",
+                  "value": "AUTO"
+                }
+              ]
+            }
+          }
         }
       ]
     }

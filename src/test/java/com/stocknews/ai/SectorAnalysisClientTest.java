@@ -1,0 +1,124 @@
+package com.stocknews.ai;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.stocknews.ai.gemini.GeminiSectorAnalysisClient;
+import com.stocknews.ai.groq.GroqSectorAnalysisClient;
+import com.stocknews.config.GeminiProperties;
+import com.stocknews.config.GroqProperties;
+import com.stocknews.model.SectorMarket;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.RestClient;
+
+import java.time.Duration;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+
+class SectorAnalysisClientTest {
+    private static final String GEMINI_URL =
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
+    private static final String GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+
+    private final SectorAnalysisPrompt prompt = new SectorAnalysisPromptFactory(new ObjectMapper())
+            .createPrompt(SectorMarket.INDIA, "Banking", "Lenders");
+
+    private MockRestServiceServer server;
+    private GeminiSectorAnalysisClient geminiClient;
+    private GroqSectorAnalysisClient groqClient;
+
+    @BeforeEach
+    void setUp() {
+        RestClient.Builder builder = RestClient.builder();
+        server = MockRestServiceServer.bindTo(builder).build();
+        RestClient restClient = builder.build();
+        GeminiProperties geminiProperties = new GeminiProperties();
+        geminiProperties.setApiKey("gemini-test-key");
+        GroqProperties groqProperties = new GroqProperties();
+        groqProperties.setApiKey("groq-test-key");
+        geminiClient = new GeminiSectorAnalysisClient(restClient, geminiProperties);
+        groqClient = new GroqSectorAnalysisClient(restClient, groqProperties);
+    }
+
+    @Test
+    void promptNamesTheMarketAndItsCurrency() {
+        assertTrue(prompt.request().contains("India"));
+        assertTrue(prompt.request().contains("Sector: Banking"));
+        assertTrue(prompt.request().contains("rupees"));
+    }
+
+    @Test
+    void geminiSendsTheKeyInAHeaderAndLeavesOutThoughts() {
+        server.expect(requestTo(GEMINI_URL))
+                .andExpect(header("x-goog-api-key", "gemini-test-key"))
+                .andExpect(jsonPath("$.generationConfig.responseMimeType").value("application/json"))
+                .andExpect(jsonPath("$.generationConfig.responseJsonSchema.type").value("object"))
+                .andRespond(withSuccess("""
+                        {"candidates":[{"finishReason":"STOP","content":{"parts":[
+                          {"text":"thinking","thought":true},{"text":"{\\"summary\\":\\"ok\\"}"}]}}],
+                         "usageMetadata":{"totalTokenCount":10}}
+                        """, MediaType.APPLICATION_JSON));
+
+        assertEquals("{\"summary\":\"ok\"}", geminiClient.fetchAnalysis(prompt));
+    }
+
+    @Test
+    void geminiRejectsACutOffAnswer() {
+        server.expect(requestTo(GEMINI_URL)).andRespond(withSuccess(
+                "{\"candidates\":[{\"finishReason\":\"MAX_TOKENS\",\"content\":{\"parts\":[{\"text\":\"{\"}]}}]}",
+                MediaType.APPLICATION_JSON));
+
+        assertThrows(AiProviderException.class, () -> geminiClient.fetchAnalysis(prompt));
+    }
+
+    @Test
+    void groqAsksForStrictStructuredOutput() {
+        server.expect(requestTo(GROQ_URL))
+                .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer groq-test-key"))
+                .andExpect(jsonPath("$.response_format.json_schema.strict").value(true))
+                .andExpect(jsonPath("$.max_completion_tokens").value(6000))
+                .andRespond(withSuccess(
+                        "{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"content\":\"{}\"}}]}",
+                        MediaType.APPLICATION_JSON));
+
+        assertEquals("{}", groqClient.fetchAnalysis(prompt));
+    }
+
+    @Test
+    void rateLimitKeepsTheRequestedWait() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.RETRY_AFTER, "42");
+        server.expect(requestTo(GROQ_URL))
+                .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS).headers(headers));
+
+        AiProviderException exception =
+                assertThrows(AiProviderException.class, () -> groqClient.fetchAnalysis(prompt));
+
+        assertTrue(exception.isRateLimited());
+        assertEquals(Optional.of(Duration.ofSeconds(42)), exception.getRetryAfter());
+    }
+
+    @Test
+    void failureMessageHoldsNothingFromTheResponse() {
+        server.expect(requestTo(GEMINI_URL))
+                .andRespond(withStatus(HttpStatus.FORBIDDEN).body("secret detail"));
+
+        AiProviderException exception =
+                assertThrows(AiProviderException.class, () -> geminiClient.fetchAnalysis(prompt));
+
+        assertFalse(exception.getMessage().contains("secret detail"));
+        assertTrue(exception.getMessage().contains("API key"));
+    }
+}

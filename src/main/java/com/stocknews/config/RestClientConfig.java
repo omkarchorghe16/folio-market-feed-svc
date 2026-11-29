@@ -25,6 +25,8 @@ public class RestClientConfig {
 
     private final NasdaqProperties nasdaqProperties;
 
+    private final ResearchProperties researchProperties;
+
     @Bean
     @Primary
     public RestClient restClient() {
@@ -47,6 +49,12 @@ public class RestClientConfig {
     @Bean
     public RestClient nasdaqRestClient() {
         return withTimeout(nasdaqProperties.getTimeoutSeconds());
+    }
+
+    /** Gemini and Groq take far longer to write an analysis than other APIs take to answer. */
+    @Bean
+    public RestClient aiRestClient() {
+        return withTimeout(researchProperties.getTimeoutSeconds());
     }
 
     private static RestClient withTimeout(int timeoutSeconds) {

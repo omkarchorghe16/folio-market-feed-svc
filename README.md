@@ -15,11 +15,41 @@ A complete Java Spring Boot application that fetches daily stock market news for
 - **India Stocks**: Tapetide (NSE/BSE fundamentals, profiles, financials, shareholding, forecasts, history) and Upstox (live quotes, candles) under `/api/india/*`, cached in PostgreSQL to save provider quota
 - **Browser access (CORS)**: `/api/**` accepts calls from the Folio Pro Angular app (`http://localhost:4200` by default)
 - **Sector and Stock Management**: CRUD endpoints for sectors and sector-associated stock tickers, including bulk stock creation
+- **Sector Research**: US and India sector lists with AI-written analyses (Gemini or Groq, free tiers) under `/api/research/sectors`
 - **API Documentation**: Interactive Swagger UI and generated OpenAPI specification
 - **Database**: PostgreSQL for application data; H2 is used only by tests
 - **Local Development**: Docker Compose starts the Spring Boot service with local PostgreSQL
 - **Development Standards**: Repository-specific Copilot instructions and reusable backend skills for architecture, REST APIs, JPA, provider integrations, scheduling/notifications, and testing
 - **Configurable Everything**: @ConfigurationProperties binds all settings from environment variables
+
+## Sector research
+
+Used by the Folio Pro **Sectors** page. US and India are separate: their own sector lists and saved analyses.
+
+| Method | Path | Does |
+|---|---|---|
+| GET | `/api/research/sectors?market=US\|INDIA` | Sectors A to Z, with the providers that have a saved analysis |
+| POST | `/api/research/sectors` | Add a missing sector: `{"market":"US","name":"…","description":"…"}`. 201; 409 if the name exists. No update or delete |
+| GET | `/api/research/sectors/{id}/analyses?market=` | Saved analyses, running requests and failures. Never calls AI |
+| POST | `/api/research/sectors/{id}/analyses?market=&provider=AUTO\|GEMINI\|GROQ` | 202; writes in the background. `AUTO` tries Gemini, then Groq |
+
+**Keys.** Add them to `application-secrets.yml` (`gemini.api-key`, `groq.api-key`) or set `GEMINI_API_KEY` and
+`GROQ_API_KEY` in `.env`, then restart. Free keys: [Google AI Studio](https://aistudio.google.com/apikey) and
+[Groq console](https://console.groq.com/keys). Without a key that provider is reported as not configured.
+
+**What is saved.** One analysis per sector and provider, as checked JSON (text plus the data behind the charts and
+diagrams); a new one replaces it, and a failed request keeps it. Tables: `us_research_sectors`,
+`india_research_sectors`, `us_sector_analyses`, `india_sector_analyses`, `ai_api_calls`. The starter lists in
+`src/main/resources/research/` are added at startup when missing. They are unrelated to the `sectors` table.
+
+**Accuracy.** The free tiers used here have no live web search, so figures come from the model's training data and can be
+outdated or wrong. Free-tier Gemini requests may be used by Google to improve its products; only sector names and
+descriptions are sent.
+
+**Limits.** 50 calls per provider in 24 hours (`research.daily-call-limit`), 60 seconds between fetches of the same
+analysis, one request at a time, and a pause after a provider's rate limit. Models are `GEMINI_MODEL`
+(`gemini-3.8-flash`) and `GROQ_MODEL` (`openai/gpt-oss-120b`, 8,000 tokens a minute on the free plan). Running and
+failed requests are kept in memory, so a restart forgets them.
 
 ## Tech Stack
 
@@ -66,6 +96,7 @@ com/stocknews/
 │   ├── NasdaqSymbolController.java  # /api/us/nasdaq/* (US stock + ETF ticker search)
 │   ├── NseSymbolController.java     # /api/india/nse/* (stock + ETF ticker search)
 │   ├── SectorController.java
+│   ├── ResearchSectorController.java / SectorAnalysisController.java # /api/research/sectors
 │   ├── StockController.java
 │   ├── StockSymbolController.java
 │   ├── TapetideStockController.java # /api/india/tapetide/* (fundamentals)
@@ -78,6 +109,8 @@ com/stocknews/
 │   └── upstox/                      # Upstox market-data client + service
 ├── us/
 │   └── nasdaq/                      # Nasdaq Trader symbol-directory client, parser + search service
+├── ai/                              # Gemini and Groq sector-analysis clients and the shared prompt
+├── research/                        # Sector research storage, starter lists, answer checks, background runner
 ├── dto/                            # Validated requests and API response records
 ├── model/                          # JPA entities and provider-specific records
 ├── repository/                     # Spring Data repositories (PostgreSQL)
@@ -161,7 +194,7 @@ Both applications keep their tables together in the `public` schema:
 | Tables | Owner application | Managed by |
 | --- | --- | --- |
 | `portfolios`, `holdings`, `watchlists_*`, `watchlist_items_*`, `user_preferences`, `flyway_schema_history` | folio-portfolio-api | Flyway migrations (`ddl-auto: validate`) |
-| `sectors`, `stocks`, `sent_articles`, `fmp_*`, `finnhub_*`, `yahoo_*`, `alpha_vantage_*` | this service | Hibernate `ddl-auto: update` |
+| `sectors`, `stocks`, `sent_articles`, `*_research_sectors`, `*_sector_analyses`, `ai_api_calls`, `fmp_*`, `finnhub_*`, `yahoo_*`, `alpha_vantage_*` | this service | Hibernate `ddl-auto: update` |
 
 Because the schema is shared:
 

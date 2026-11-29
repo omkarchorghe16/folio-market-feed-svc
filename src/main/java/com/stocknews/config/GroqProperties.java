@@ -1,0 +1,19 @@
+package com.stocknews.config;
+
+import lombok.Data;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
+
+/** Groq API (free plan). Create a key at https://console.groq.com/keys. */
+@Component
+@ConfigurationProperties(prefix = "groq")
+@Data
+public class GroqProperties {
+    private String baseUrl = "https://api.groq.com/openai/v1";
+    private String apiKey;
+    /** Must support strict structured output. */
+    private String model = "openai/gpt-oss-120b";
+    /** The free plan allows 8,000 tokens a minute, prompt included. */
+    private int maxCompletionTokens = 6_000;
+    private String reasoningEffort = "low";
+}

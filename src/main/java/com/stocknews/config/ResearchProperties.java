@@ -1,0 +1,20 @@
+package com.stocknews.config;
+
+import lombok.Data;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
+
+/** Limits on AI sector analyses. The app has no login, so these protect the providers' free quotas. */
+@Component
+@ConfigurationProperties(prefix = "research")
+@Data
+public class ResearchProperties {
+    /** Calls to one provider in any 24 hours. */
+    private int dailyCallLimit = 50;
+    /** A saved analysis younger than this cannot be fetched again. */
+    private int cooldownSeconds = 60;
+    /** Pause after a provider's rate limit answer that names no waiting time. */
+    private int pauseMinutes = 5;
+    /** Writing an analysis takes much longer than other API calls. */
+    private int timeoutSeconds = 120;
+}

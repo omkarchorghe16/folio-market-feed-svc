@@ -45,6 +45,11 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   first, then the oldest rows) and the rest are returned from their saved rows (an empty list when none is
   saved). An FMP `429` stops FMP calls for an hour. `us/finnhub/FinnhubMarketDataService` is the Angular app's first
   source of US prices and ratios (FMP: company details); it serializes calls and pauses after a rate limit. A failed refresh keeps the saved row.
+- Sector research (`/api/research/sectors`, packages `ai` and `research`): US and India have separate tables, one saved
+  analysis per sector and provider. Providers return JSON for `research/sector-analysis-schema.json` (never HTML);
+  `SectorAnalysisParser` checks it. A new field needs the schema, `SectorAnalysisContent`, the parser, the prompt's size
+  limits and the Angular models. Keep answers within Groq's free 8,000 tokens a minute. Calls run one at a time, are
+  counted in `ai_api_calls` and pause after a 429. These tables are unrelated to `sectors`/`stocks`.
 - Bulk stock-symbol ingestion (`POST /api/stock-symbols`, needs `sectorId` and non-empty `tickers`)
   delegates to `StockService.createBulk`: symbols are normalized, existing tickers in the same
   sector are skipped, and new records are returned.
@@ -123,5 +128,5 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 
 - [ ] `mvn test` passes; no live provider or notification calls in tests.
 - [ ] If an endpoint used by the Angular app (`/api/market/*`, `/api/fmp/*`, `/api/india/*`, `/api/us/*`, `/api/digest/*`,
-      `/api/sectors`, `/api/stocks`) changed,
+      `/api/sectors`, `/api/stocks`, `/api/research/*`) changed,
       `../folio-pro-ui/src/app/core/services/` is checked and updated.
