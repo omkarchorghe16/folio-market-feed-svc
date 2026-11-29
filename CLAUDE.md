@@ -1,10 +1,10 @@
 # folio-market-feed-svc — guide for Claude Code
 
 Spring Boot (Java 21, Maven) service on port **8082**. It fetches market data and news from external
-providers (FMP, Finnhub, Yahoo, Alpha Vantage for US; Tapetide and Upstox for India), stores it in the
+providers (Finnhub, FMP, Yahoo, Alpha Vantage for US; Tapetide and Upstox for India), stores it in the
 shared `folio_pro` PostgreSQL database, and sends scheduled news digests (Slack, Telegram, WhatsApp).
-The Folio Pro Angular app (`../folio-pro-ui`) calls its `/api/fmp/*` and
-`/api/india/*` endpoints; `../folio-portfolio-api` (port 8081) owns the watchlist tables.
+The Folio Pro Angular app (`../folio-pro-ui`) calls its `/api/us/*`, `/api/fmp/*`,
+`/api/india/*`, `/api/digest/*`, `/api/sectors` and `/api/stocks` endpoints; `../folio-portfolio-api` (port 8081) owns the watchlist tables.
 
 ## Rules
 
@@ -40,6 +40,10 @@ docker compose up --build -d  # app container only; uses the host PostgreSQL via
 
 ## Things to know
 
+- Dev environment: a push to `main` deploys to Docker Desktop Kubernetes (`dev`). Logs:
+  http://localhost:3000/d/folio-logs; start everything from `../folio-pro-ui` (its README has the command table).
+- Provider order: US prices and ratios from Finnhub, company details from FMP; India from Tapetide with Upstox as the
+  fallback. A provider that reports a limit is paused; do not add retries around that.
 - Secrets come from environment variables, the git-ignored `application-secrets.yml`, or the
   git-ignored `.env` (copy `.env.example`). Never commit real values or log them.
 - Hibernate `ddl-auto: update` manages this service's tables. Table names must not collide with the

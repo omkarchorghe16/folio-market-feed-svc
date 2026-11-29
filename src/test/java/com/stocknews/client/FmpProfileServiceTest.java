@@ -76,6 +76,36 @@ class FmpProfileServiceTest {
     }
 
     @Test
+    void asksNoRatiosForAnEtf() {
+        FmpStockProfile fetched = profile("VOO", null);
+        fetched.setEtf(true);
+        when(profileRepository.findAllBySymbolIn(List.of("VOO"))).thenReturn(List.of());
+        when(apiCallRepository.countByCalledAtAfter(any())).thenReturn(0L);
+        when(client.fetchProfile("VOO")).thenReturn(fetched);
+        when(profileRepository.saveAndFlush(fetched)).thenReturn(fetched);
+
+        service.getProfiles(List.of("VOO"));
+
+        verify(client, never()).applyTtmRatios(any());
+        verify(apiCallRepository, times(1)).saveAndFlush(any(FmpApiCall.class));
+    }
+
+    @Test
+    void keepsSavedRatiosWhenARefreshReturnsNone() {
+        FmpStockProfile saved = profile("ADM", NOW.minusDays(30));
+        saved.setPeRatio(new java.math.BigDecimal("12.5"));
+        FmpStockProfile fetched = profile("ADM", null);
+        when(profileRepository.findAllBySymbolIn(List.of("ADM"))).thenReturn(List.of(saved));
+        when(apiCallRepository.countByCalledAtAfter(any())).thenReturn(0L);
+        when(client.fetchProfile("ADM")).thenReturn(fetched);
+        when(profileRepository.saveAndFlush(fetched)).thenReturn(fetched);
+
+        service.getProfiles(List.of("ADM"));
+
+        assertEquals(new java.math.BigDecimal("12.5"), fetched.getPeRatio());
+    }
+
+    @Test
     void servesProfileUpdatedTodayFromDatabaseWithoutCallingFmp() {
         FmpStockProfile saved = profile("AAPL", NOW.toLocalDate().atStartOfDay().plusMinutes(1));
         when(profileRepository.findAllBySymbolIn(List.of("AAPL"))).thenReturn(List.of(saved));

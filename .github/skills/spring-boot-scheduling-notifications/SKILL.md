@@ -36,6 +36,8 @@ delivery-channel behavior.
   scheduler instances unless scheduled digest execution is coordinated across instances.
 - Never log complete message bodies, raw provider responses, webhook URLs, bot tokens, or auth
   headers. Log operation and safe counts/status instead.
+- `logging/LoggingAspect` gives each scheduled or startup run a `job-…` ID on its log lines and logs failures; do not
+  add entry or exit logs to jobs.
 - Preserve the scheduler's resilience boundary and make failures visible through established
   logging/monitoring rather than silently treating them as successful delivery.
 

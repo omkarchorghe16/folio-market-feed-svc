@@ -11,8 +11,8 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 
 - Base package `com.stocknews`: `controller`, `service`, `dto`, `model` (entities), `repository`,
   `config` (`AppProperties`, provider `*Properties`, `RestClientConfig`, `WebConfig`), `client` and
-  provider packages (`alphavantage`, `india/tapetide`, `india/upstox`, `india/nse`, `us/nasdaq`),
-  `scheduler`, `digest`, `notification`, `exception/GlobalExceptionHandler` (ProblemDetail errors).
+  provider packages (`alphavantage`, `india/tapetide`, `india/upstox`, `india/nse`, `us/nasdaq`, `us/finnhub`),
+  `scheduler`, `digest`, `notification`, `logging`, `exception/GlobalExceptionHandler` (ProblemDetail errors).
 - Match `StockController` / `StockService` for CRUD and `FmpProfileClient` / `FmpProfileService`
   for a provider. Controller tests: `src/test/java/com/stocknews/controller/*ControllerTest`.
 - Lombok is used: `@RequiredArgsConstructor` and `@Slf4j` where nearby code uses them.
@@ -35,6 +35,8 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   of `../folio-portfolio-api` (`portfolios`, `holdings`, `watchlists_*`, `watchlist_items_*`,
   `user_preferences`), keep table names unique, and never suggest `flyway clean` on this database.
 - H2 for tests via `src/test/resources/application.yml`.
+- ETFs and funds get no `ratios-ttm` call, and a refresh without ratios keeps the saved P/E and EPS (the free plan
+  gives ratios for some symbols only).
 - FMP profiles are upserted by unique symbol, keeping `id` and `created_date`; `updated_date` changes
   on each refresh. GET and POST `/api/fmp/profiles` serve rows younger than
   `fmp.profile-refresh-days` (21; days in `fmp.profile-refresh-time-zone`) from PostgreSQL and fetch other symbols from FMP one at a time,
@@ -55,9 +57,11 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   from `RestClientConfig`. Durable daily quotas are counted from persisted calls.
 - Tapetide: `TapetideClient` pauses all calls for `tapetide.pause-minutes` (or a 429's Retry-After) after a
   quota/plan-expired tool error, a 429 or rejected credentials, and throws `TapetidePausedException`
-  without a network call meanwhile. `TapetideStockService` then serves saved rows and logs the skip at DEBUG;
+  without a network call meanwhile (`tapetide.plan-pause-minutes`, 24 h, when the plan itself has ended). `TapetideStockService` then serves saved rows and logs the skip at DEBUG;
   `GET /api/india/tapetide/status` reports the pause. The pause is in memory, so a restart ends it.
   The Angular India page uses `GET /api/india/upstox/quotes` as its price fallback.
+- Every provider with a quota stops calling after its limit error and serves saved rows. Keep fetches serialized so
+  concurrent requests cannot continue after the first limit answer, and cover that in a test.
 - NSE symbol lists (`india/nse`): keyless CSV downloads through `nseRestClient`
   (`nse.timeout-seconds`, browser-like `User-Agent`). `NseSymbolService` validates both files with
   `NseSymbolCsvParser` before atomically replacing the copies in `nse.storage-directory`; search
@@ -69,6 +73,8 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 - Symbol files are on local disk, not in PostgreSQL, and re-downloaded at startup when missing. In
   containers they live in `/app/data`: the `market-feed-data` Compose volume and an `emptyDir` in
   `k8s/deployment.yaml`.
+- `k8s/deployment.yaml` uses the `Recreate` strategy (one scheduler, free database connections first), at most 5
+  database connections, and no SQL or Spring web debug logging.
 - Scheduling and notifications: see the project skill `spring-boot-scheduling-notifications`.
 
 ## Logging

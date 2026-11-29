@@ -35,7 +35,7 @@ import java.util.Objects;
 @Service
 @Slf4j
 public class FmpProfileService {
-    /** Each fetched symbol costs two FMP calls: profile + ratios-ttm (P/E, EPS). */
+    /** A fetched company costs two FMP calls, profile + ratios-ttm (P/E, EPS); quota is planned with two. */
     static final int CALLS_PER_SYMBOL = 2;
     /** No FMP call is made for this long after FMP itself answers with a rate limit. */
     static final Duration RATE_LIMIT_PAUSE = Duration.ofHours(1);
@@ -171,8 +171,20 @@ public class FmpProfileService {
     private FmpStockProfile fetchAndUpsert(String symbol, FmpStockProfile stored) {
         recordApiCall();
         FmpStockProfile fetched = fmpProfileClient.fetchProfile(symbol);
-        recordApiCall();
-        fmpProfileClient.applyTtmRatios(fetched);
+        // FMP has no company ratios for funds, so that call would only use up quota.
+        if (!Boolean.TRUE.equals(fetched.getEtf()) && !Boolean.TRUE.equals(fetched.getFund())) {
+            recordApiCall();
+            fmpProfileClient.applyTtmRatios(fetched);
+        }
+        if (stored != null) {
+            // The free plan gives ratios for some symbols only; a refresh without them keeps the saved values.
+            if (fetched.getPeRatio() == null) {
+                fetched.setPeRatio(stored.getPeRatio());
+            }
+            if (fetched.getEps() == null) {
+                fetched.setEps(stored.getEps());
+            }
+        }
 
         LocalDateTime now = LocalDateTime.now(clock);
         if (stored != null) {

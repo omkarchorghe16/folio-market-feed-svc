@@ -526,6 +526,10 @@ the rest. A symbol whose refresh fails also keeps its saved row. Symbols with no
 be fetched are left out, so the response can be an empty list. When FMP itself answers with a rate limit, no further
 FMP call is made for an hour.
 
+Each company costs two FMP calls (profile and `ratios-ttm`); ETFs and funds cost one. FMP's free plan returns ratios
+for a limited list of symbols, so P/E and EPS are often empty; a refresh without them keeps the saved values, and the
+Folio Pro app takes P/E from Finnhub.
+
 **Finnhub first.** `GET /api/us/finnhub/market-data/{symbol}?details=true` returns a price (and, with `details`,
 company name, industry, market cap, P/E, EPS, beta and 52-week range), saved to `finnhub_market_data`. Prices are
 reused for 15 minutes, details for a day. Calls are one a second; after a rate limit none is made for a minute.

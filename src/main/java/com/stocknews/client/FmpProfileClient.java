@@ -86,6 +86,9 @@ public class FmpProfileClient {
             JsonNode item = ratios.get(0);
             profile.setPeRatio(decimal(item, "priceToEarningsRatioTTM"));
             profile.setEps(decimal(item, "netIncomePerShareTTM"));
+        } catch (RestClientResponseException exception) {
+            log.warn("FMP TTM ratios refused for {} with HTTP status {} (the free plan covers some symbols only)",
+                    symbol, exception.getStatusCode().value());
         } catch (Exception exception) {
             log.warn("FMP TTM ratios request failed for {}; P/E and EPS left empty:\n{}",
                     symbol, ExceptionLog.stackTrace(exception));
