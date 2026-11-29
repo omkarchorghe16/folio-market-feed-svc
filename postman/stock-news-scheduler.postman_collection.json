@@ -1069,6 +1069,17 @@
           "response": []
         },
         {
+          "name": "Combined India Market Data",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"symbols\": [\"RELIANCE\", \"M&M\"], \"details\": false}" },
+            "url": "{{url}}/api/market/india",
+            "description": "Saved Upstox and Tapetide data merged per symbol. Stale symbols are refreshed in the background and listed in 'refreshing'."
+          },
+          "response": []
+        },
+        {
           "name": "Finnhub - US Market Data",
           "request": {
             "method": "GET",

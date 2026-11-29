@@ -82,6 +82,8 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 - `us/market`: `UsMarketDataService` answers from saved rows and never waits for a provider;
   `UsMarketRefreshService` refreshes stale symbols on one background thread; `UsMarketDataMerger` is the only place
   that chooses between providers. Change a merge rule there, with its test, not in the Angular app.
+- `india/market` is the same for NSE (`IndiaMarketDataMerger`, `TapetideProfileReader`). Both refresh services use
+  `market/BackgroundRefresher`; add a kind of work as a lane there.
 
 ## Logging
 

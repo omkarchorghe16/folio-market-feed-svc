@@ -6,6 +6,7 @@ import com.stocknews.model.FinnhubMarketData;
 import com.stocknews.model.FmpStockProfile;
 import com.stocknews.repository.FinnhubMarketDataRepository;
 import com.stocknews.repository.FmpStockProfileRepository;
+import com.stocknews.service.FmpProfileService;
 import com.stocknews.service.StockSymbolNormalizer;
 import com.stocknews.us.finnhub.FinnhubMarketDataService;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +32,7 @@ public class UsMarketDataService {
     private final FinnhubMarketDataService finnhubService;
     private final UsMarketRefreshService refreshService;
     private final UsMarketDataMerger merger;
+    private final FmpProfileService fmpProfileService;
 
     public UsMarketResponse getMarketData(List<String> requestedSymbols, boolean details) {
         // NSE and BSE tickers are not US symbols; FMP would reject the whole batch for one of them.
@@ -64,8 +66,9 @@ public class UsMarketDataService {
         List<String> staleRatios = details ? symbols.stream()
                 .filter(symbol -> finnhubService.needsDetails(finnhub.get(symbol)))
                 .toList() : List.of();
-        // FmpProfileService decides whether a saved profile is old enough to fetch again.
-        List<String> staleProfiles = details ? symbols : List.of();
+        List<String> staleProfiles = details ? symbols.stream()
+                .filter(symbol -> fmpProfileService.needsFetch(fmp.get(symbol)))
+                .toList() : List.of();
         refreshService.request(stalePrices, staleRatios, staleProfiles);
     }
 }

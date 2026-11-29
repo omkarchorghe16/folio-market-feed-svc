@@ -534,11 +534,20 @@ Folio Pro app takes P/E from Finnhub.
 from PostgreSQL with one merged row per symbol; each value carries its `source` and `asOf`:
 `{"rows": [{"symbol": "AAPL", "price": {"value": 358.54, "source": "Finnhub", "asOf": "2026-11-29T07:00:00Z"}}],
 "refreshing": ["AAPL"]}`. Stale prices (15 minutes) are refreshed in the background, one call at a time, and with
-`details` also ratios (a day) and FMP profiles; `refreshing` lists what is still running, so ask again shortly.
+`details` also ratios (a day) and FMP profiles; `refreshing` lists what is still running, so ask again shortly. The symbols asked for last are refreshed first
+(prices, then profiles, then ratios). `company` holds the other saved FMP profile facts.
 A symbol is not retried for 15 minutes. The merge rules are in `us/market/UsMarketDataMerger`: price and change from
 the more recently saved provider (Finnhub when equal); P/E, EPS, beta and 52-week range from Finnhub (FMP for the
 first three when missing); market cap and company texts from FMP (Finnhub when missing); volume, sector and
 description from FMP.
+
+**Combined India market data.** `POST /api/market/india` with `{"symbols": ["RELIANCE", "M&M"], "details": false}`
+works the same way with Upstox and Tapetide. Quotes older than 50 seconds are refreshed (up to 500 symbols in one
+Upstox call), and with `details` Tapetide profiles older than a day and, for those, Upstox ratios. `company` holds the
+other Tapetide figures (growth, analysts, pros and cons), in rupees. The merge rules are in
+`india/market/IndiaMarketDataMerger`: price and the day's values from the newer of the Upstox quote and the Tapetide
+price; P/E, P/B, ROE, ROA and ROCE from Upstox when saved after the Tapetide profile (either fills the other's gaps);
+name, industry and description from Tapetide, else Upstox; everything else from Tapetide.
 
 **Finnhub first.** `GET /api/us/finnhub/market-data/{symbol}?details=true` returns a price (and, with `details`,
 company name, industry, market cap, P/E, EPS, beta and 52-week range), saved to `finnhub_market_data`. Prices are

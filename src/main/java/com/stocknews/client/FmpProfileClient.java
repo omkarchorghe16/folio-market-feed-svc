@@ -123,7 +123,7 @@ public class FmpProfileClient {
             profile.setChange(decimal(item, "change"));
             profile.setChangePercentage(decimal(item, "changePercentage"));
             profile.setVolume(longValue(item, "volume"));
-            profile.setAverageVolume(longValue(item, "volAvg"));
+            profile.setAverageVolume(longValue(item, item.has("averageVolume") ? "averageVolume" : "volAvg"));
             profile.setCeo(text(item, "ceo"));
             profile.setSector(text(item, "sector"));
             profile.setCountry(text(item, "country"));

@@ -1,11 +1,16 @@
 package com.stocknews.us.market;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stocknews.config.FmpProperties;
 import com.stocknews.dto.MarketValue;
+import com.stocknews.dto.UsCompanyProfile;
 import com.stocknews.dto.UsMarketRow;
 import com.stocknews.model.FinnhubMarketData;
 import com.stocknews.model.FmpStockProfile;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -20,16 +25,18 @@ import java.util.function.Function;
  * <li>Price, change and previous close: the more recently saved of Finnhub and FMP; Finnhub when equal.</li>
  * <li>Open, day high and low: Finnhub only. Volume, sector, description, country, ETF flag: FMP only.</li>
  * <li>P/E, EPS, beta: Finnhub, else FMP. 52-week range: Finnhub only.</li>
- * <li>Market cap and company texts: FMP, else Finnhub.</li>
+ * <li>Market cap and company texts: FMP, else Finnhub. Other company facts: FMP only.</li>
  * </ul>
  */
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class UsMarketDataMerger {
     static final String FINNHUB = "Finnhub";
     static final String FMP = "FMP";
 
     private final FmpProperties fmpProperties;
+    private final ObjectMapper objectMapper;
 
     /** Either row may be null, but not both. */
     public UsMarketRow merge(String symbol, FinnhubMarketData finnhub, FmpStockProfile fmp) {
@@ -76,7 +83,53 @@ public class UsMarketDataMerger {
                         ratios.value(FinnhubMarketData::getWebsite)))
                 .description(profile.value(FmpStockProfile::getDescription))
                 .etf(profile.value(FmpStockProfile::getEtf))
+                .company(profile.value(row -> company(row, profile.asOf)))
                 .build();
+    }
+
+    private UsCompanyProfile company(FmpStockProfile profile, Instant updatedAt) {
+        JsonNode raw = rawPayload(profile);
+        return UsCompanyProfile.builder()
+                .profileId(profile.getId())
+                .currency(profile.getCurrency())
+                .exchangeShortName(profile.getExchangeShortName())
+                .exchangeFullName(raw.path("exchangeFullName").asText(null))
+                .cik(profile.getCik())
+                .isin(profile.getIsin())
+                .cusip(profile.getCusip())
+                .ceo(profile.getCeo())
+                .ipoDate(profile.getIpoDate())
+                .fullTimeEmployees(profile.getFullTimeEmployees())
+                .phone(profile.getPhone())
+                .address(profile.getAddress())
+                .city(profile.getCity())
+                .state(profile.getState())
+                .zip(profile.getZip())
+                .image(raw.path("image").asText(null))
+                .priceRange(profile.getPriceRange())
+                .lastDividend(profile.getLastDividend())
+                // Rows saved by earlier versions have the average volume only in the payload.
+                .averageVolume(profile.getAverageVolume() != null ? profile.getAverageVolume()
+                        : raw.hasNonNull("averageVolume") ? raw.path("averageVolume").asLong() : null)
+                .activelyTrading(profile.getActivelyTrading())
+                .fund(profile.getFund())
+                .adr(profile.getAdr())
+                .delisted(profile.getDelisted())
+                .updatedAt(updatedAt)
+                .build();
+    }
+
+    /** FMP's saved response, or an empty node when there is none or it cannot be read. */
+    private JsonNode rawPayload(FmpStockProfile profile) {
+        if (profile.getRawPayload() == null) {
+            return objectMapper.createObjectNode();
+        }
+        try {
+            return objectMapper.readTree(profile.getRawPayload());
+        } catch (JsonProcessingException exception) {
+            log.warn("Saved FMP payload for {} is not readable", profile.getSymbol());
+            return objectMapper.createObjectNode();
+        }
     }
 
     private static <T> MarketValue<T> first(MarketValue<T> preferred, MarketValue<T> fallback) {

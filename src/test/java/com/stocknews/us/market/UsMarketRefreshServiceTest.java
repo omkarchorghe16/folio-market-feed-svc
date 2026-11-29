@@ -45,7 +45,7 @@ class UsMarketRefreshServiceTest {
     }
 
     @Test
-    void refreshesPricesBeforeRatiosAndProfiles() {
+    void refreshesPricesThenProfilesThenRatios() {
         service.request(List.of("AAPL", "MSFT"), List.of("AAPL"), List.of("AAPL"));
         assertEquals(List.of("AAPL", "MSFT"), service.pending(List.of("AAPL", "MSFT", "TSLA")));
 
@@ -54,9 +54,22 @@ class UsMarketRefreshServiceTest {
         InOrder order = inOrder(finnhub, fmp);
         order.verify(finnhub).getMarketData("AAPL", false);
         order.verify(finnhub).getMarketData("MSFT", false);
-        order.verify(finnhub).getMarketData("AAPL", true);
         order.verify(fmp).getProfiles(List.of("AAPL"));
+        order.verify(finnhub).getMarketData("AAPL", true);
         assertEquals(List.of(), service.pending(List.of("AAPL", "MSFT")));
+    }
+
+    @Test
+    void refreshesTheLatestRequestFirst() {
+        service.request(List.of("AAPL", "MSFT"), List.of(), List.of());
+        service.request(List.of("TSLA", "MSFT"), List.of(), List.of());
+
+        runWorker();
+
+        InOrder order = inOrder(finnhub);
+        order.verify(finnhub).getMarketData("TSLA", false);
+        order.verify(finnhub).getMarketData("MSFT", false);
+        order.verify(finnhub).getMarketData("AAPL", false);
     }
 
     @Test

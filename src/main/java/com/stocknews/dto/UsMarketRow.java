@@ -31,6 +31,7 @@ public record UsMarketRow(
         MarketValue<String> country,
         MarketValue<String> website,
         MarketValue<String> description,
-        MarketValue<Boolean> etf
+        MarketValue<Boolean> etf,
+        MarketValue<UsCompanyProfile> company
 ) {
 }

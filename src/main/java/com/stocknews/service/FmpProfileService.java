@@ -146,6 +146,11 @@ public class FmpProfileService {
         return symbolsToFetch.stream().sorted(oldestFirst).toList();
     }
 
+    /** Whether a saved profile (or null) is old enough that {@link #getProfiles} would ask FMP for it. */
+    public boolean needsFetch(FmpStockProfile saved) {
+        return !isFresh(saved, LocalDate.now(clock));
+    }
+
     private boolean isFresh(FmpStockProfile profile, LocalDate today) {
         int refreshDays = Math.max(fmpProperties.getProfileRefreshDays(), 1);
         return profile != null && profile.getUpdatedDate() != null

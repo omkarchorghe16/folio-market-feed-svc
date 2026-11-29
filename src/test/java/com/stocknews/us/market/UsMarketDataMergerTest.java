@@ -1,5 +1,6 @@
 package com.stocknews.us.market;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stocknews.config.FmpProperties;
 import com.stocknews.dto.UsMarketRow;
 import com.stocknews.model.FinnhubMarketData;
@@ -15,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class UsMarketDataMergerTest {
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 11, 29, 12, 0);
 
-    private final UsMarketDataMerger merger = new UsMarketDataMerger(new FmpProperties());
+    private final UsMarketDataMerger merger = new UsMarketDataMerger(new FmpProperties(), new ObjectMapper());
 
     @Test
     void takesPriceAndRatiosFromFinnhubAndCompanyDetailsFromFmp() {
@@ -44,6 +45,20 @@ class UsMarketDataMergerTest {
         assertEquals("FMP", onlyFmp.price().source());
         assertEquals("Finnhub", onlyFinnhub.marketCap().source());
         assertNull(onlyFinnhub.sector());
+    }
+
+    @Test
+    void returnsTheOtherCompanyFactsIncludingThoseOnlyInTheSavedPayload() {
+        FmpStockProfile saved = fmp("300", NOW);
+        saved.setCeo("Example Person");
+        saved.setRawPayload("{\"averageVolume\":45000000,\"image\":\"https://example.test/logo.png\"}");
+
+        UsMarketRow row = merger.merge("AAPL", null, saved);
+
+        assertEquals("Example Person", row.company().value().ceo());
+        assertEquals(45_000_000L, row.company().value().averageVolume());
+        assertEquals("https://example.test/logo.png", row.company().value().image());
+        assertEquals("FMP", row.company().source());
     }
 
     private static FinnhubMarketData finnhub(String price, LocalDateTime saved) {
