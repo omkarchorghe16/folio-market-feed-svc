@@ -30,7 +30,7 @@ class SectorAnalysisPromptFactoryTest {
     @Test
     void putsTheShippedPromptAfterTheRules() {
         SectorAnalysisPrompt prompt = factoryFor(new ResearchProperties().getPromptLocation())
-                .createPrompt(SectorMarket.US, "Banking", null);
+                .createPrompt(SectorMarket.US, "Banking", null, SectorAnalysisPart.CORE);
 
         assertTrue(prompt.instructions().startsWith("You are an equity research analyst."));
         assertFalse(prompt.instructions().contains("{{"));
@@ -43,12 +43,12 @@ class SectorAnalysisPromptFactoryTest {
                 "Study {{sector}} in {{country}}, in {{currency}}. {{unknown}} costs $5 \\ share.");
         SectorAnalysisPromptFactory factory = factoryFor(file.toUri().toString());
 
-        String first = factory.createPrompt(SectorMarket.INDIA, "A $1 {{country}}", null).instructions();
+        String first = factory.createPrompt(SectorMarket.INDIA, "A $1 {{country}}", null, SectorAnalysisPart.CORE).instructions();
         assertTrue(first.endsWith("Study A $1 {{country}} in India, in Indian rupees (crore). "
                 + "{{unknown}} costs $5 \\ share."));
 
         Files.writeString(file, "Second version");
-        assertTrue(factory.createPrompt(SectorMarket.US, "Banking", null).instructions()
+        assertTrue(factory.createPrompt(SectorMarket.US, "Banking", null, SectorAnalysisPart.CORE).instructions()
                 .endsWith("Second version"));
     }
 
@@ -57,7 +57,7 @@ class SectorAnalysisPromptFactoryTest {
         Path file = Files.writeString(directory.resolve("prompt.txt"), "[SECTOR] in [COUNTRY/REGION], [OTHER]");
 
         String ownerPrompt = factoryFor(file.toUri().toString())
-                .createPrompt(SectorMarket.INDIA, "Banking", null).ownerPrompt();
+                .createPrompt(SectorMarket.INDIA, "Banking", null, SectorAnalysisPart.OUTLOOK).ownerPrompt();
 
         assertEquals("Banking in India, [OTHER]", ownerPrompt);
     }

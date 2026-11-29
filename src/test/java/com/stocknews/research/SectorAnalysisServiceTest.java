@@ -3,10 +3,12 @@ package com.stocknews.research;
 import com.stocknews.ai.AiProviderException;
 import com.stocknews.ai.SectorAnalysisAnswer;
 import com.stocknews.ai.SectorAnalysisClient;
+import com.stocknews.ai.SectorAnalysisPart;
 import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.dto.AiProviderChoice;
 import com.stocknews.dto.ResearchSectorRequest;
 import com.stocknews.dto.SectorAnalysesResponse;
+import com.stocknews.dto.SectorAnalysisContent;
 import com.stocknews.exception.DuplicateResourceException;
 import com.stocknews.exception.ResearchRejectedException;
 import com.stocknews.model.AiProvider;
@@ -73,8 +75,19 @@ class SectorAnalysisServiceTest {
     private static void answer(SectorAnalysisClient client, AiProvider provider, String summary) {
         when(client.provider()).thenReturn(provider);
         when(client.isConfigured()).thenReturn(true);
+        when(client.parts()).thenReturn(List.of(SectorAnalysisPart.CORE));
         when(client.fetchAnalysis(any(SectorAnalysisPrompt.class)))
                 .thenReturn(new SectorAnalysisAnswer("test-model", "{\"summary\":\"" + summary + "\"}"));
+    }
+
+    /** Gemini writes all three parts, answering them in order. */
+    private void answerParts(String summary, String competition, String outlook) {
+        answer(geminiClient, AiProvider.GEMINI, summary);
+        when(geminiClient.parts()).thenReturn(List.of(SectorAnalysisPart.values()));
+        when(geminiClient.fetchAnalysis(any(SectorAnalysisPrompt.class))).thenReturn(
+                new SectorAnalysisAnswer("test-model", "{\"summary\":\"" + summary + "\"}"),
+                new SectorAnalysisAnswer("test-model", competition),
+                new SectorAnalysisAnswer("test-model", outlook));
     }
 
     private void runTasks() {
@@ -154,6 +167,52 @@ class SectorAnalysisServiceTest {
         assertEquals(List.of("Second", "Groq view"),
                 saved.analyses().stream().map(analysis -> analysis.content().summary()).toList());
         assertEquals(AiProvider.GEMINI, saved.failures().get(0).provider());
+    }
+
+    @Test
+    void savesAllPartsAsOneAnalysis() {
+        answerParts("Whole", "{\"fiveForces\":[{\"force\":\"RIVALRY\",\"rating\":\"HIGH\"}]}",
+                "{\"riskMap\":[{\"risk\":\"Rates\",\"level\":\"LOW\"}]}");
+
+        request(AiProviderChoice.GEMINI);
+        runTasks();
+
+        SectorAnalysisContent content = read().analyses().get(0).content();
+        assertEquals("RIVALRY", content.competition().fiveForces().get(0).force());
+        assertEquals("Rates", content.outlook().riskMap().get(0).risk());
+        assertEquals(3, aiApiCallRepository.count());
+    }
+
+    @Test
+    void savesWhatWasWrittenWhenNothingBetterIsSaved() {
+        answerParts("Partial", "broken", "{\"riskMap\":[{\"risk\":\"Rates\",\"level\":\"LOW\"}]}");
+        answer(groqClient, AiProvider.GROQ, "unused");
+
+        request(AiProviderChoice.AUTO);
+        runTasks();
+
+        SectorAnalysesResponse saved = read();
+        assertEquals(null, saved.analyses().get(0).content().competition());
+        assertTrue(saved.failures().get(0).message().startsWith("Saved without some sections"));
+        assertTrue(saved.pending().isEmpty());
+        verify(groqClient, never()).fetchAnalysis(any());
+    }
+
+    @Test
+    void keepsACompleteAnalysisWhenALaterOneHasGaps() {
+        String competition = "{\"fiveForces\":[{\"force\":\"RIVALRY\",\"rating\":\"HIGH\"}]}";
+        String outlook = "{\"riskMap\":[{\"risk\":\"Rates\",\"level\":\"LOW\"}]}";
+        answerParts("Complete", competition, outlook);
+        request(AiProviderChoice.GEMINI);
+        runTasks();
+        answerParts("Newer", "broken", outlook);
+
+        request(AiProviderChoice.GEMINI);
+        runTasks();
+
+        SectorAnalysesResponse saved = read();
+        assertEquals("Complete", saved.analyses().get(0).content().summary());
+        assertTrue(saved.failures().get(0).message().endsWith("The saved analysis is unchanged"));
     }
 
     @Test

@@ -42,6 +42,14 @@ diagrams); a new one replaces it, and a failed request keeps it. Tables: `us_res
 `india_research_sectors`, `us_sector_analyses`, `india_sector_analyses`, `ai_api_calls`. The starter lists in
 `src/main/resources/research/` are added at startup when missing. They are unrelated to the `sectors` table.
 
+**Sections.** Groq writes the core sections. Gemini makes three requests per analysis: core, competition (global
+landscape, Five Forces, competitors, typical profitability, costs) and outlook (life cycle, demand, regulation,
+opportunities, risk map, cycle position, verdict). Without the core nothing is saved. If an extra request fails, a saved
+analysis with extra sections is kept; otherwise the rest is saved and the gap reported. After a busy or slow answer,
+Gemini asks the fallback model directly for `GEMINI_BUSY_MINUTES` (5). Groq asks once more, after
+`GROQ_RETRY_DELAY_SECONDS` (60), when its answer does not fit the format (`json_validate_failed`). ETF and fund
+holdings, returns and valuations are not asked for, as they need real data.
+
 **Prompt.** Edit `src/main/resources/research/sector-analysis-prompt.txt`; one file serves both markets. It can use
 `{{sector}}`, `{{description}}`, `{{country}}`, `{{currency}}` and `{{date}}` (also `[SECTOR]`, `[COUNTRY/REGION]` and
 `[today's date]`). It is added after fixed rules in `SectorAnalysisPromptFactory` (JSON only, section sizes, no advice,
@@ -58,9 +66,9 @@ descriptions are sent.
 
 **Gemini fallback.** When `gemini-3.6-flash` is busy, fails with a server error or takes too long,
 `GEMINI_FALLBACK_MODEL` (`gemini-3.5-flash-lite`) is asked once; the saved analysis names the model that wrote it. A
-rate limit is not retried. Both attempts count as one request in the daily limit.
+rate limit is not retried. A fallback attempt or the Groq retry is not counted separately in the daily limit.
 
-**Limits.** 50 calls per provider in 24 hours (`research.daily-call-limit`), 60 seconds between fetches of the same
+**Limits.** 50 requests per provider in 24 hours (a Gemini analysis uses 3) (`research.daily-call-limit`), 60 seconds between fetches of the same
 analysis, one request at a time, and a pause after a provider's rate limit. Models are `GEMINI_MODEL`
 (`gemini-3.6-flash`) and `GROQ_MODEL` (`openai/gpt-oss-120b`, 8,000 tokens a minute on the free plan). Running and
 failed requests are kept in memory, so a restart forgets them.

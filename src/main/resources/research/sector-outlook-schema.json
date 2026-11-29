@@ -1,0 +1,242 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "lifeCycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "type": "string",
+          "enum": [
+            "EMERGING",
+            "GROWING",
+            "MATURE",
+            "DECLINING"
+          ]
+        },
+        "nature": {
+          "type": "string",
+          "enum": [
+            "CYCLICAL",
+            "SECULAR",
+            "DEFENSIVE"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "stage",
+        "nature",
+        "reason"
+      ]
+    },
+    "demandDrivers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "driver": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "TAILWIND",
+              "HEADWIND"
+            ]
+          },
+          "impact": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "driver",
+          "direction",
+          "impact",
+          "detail"
+        ]
+      }
+    },
+    "regulation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "effect": {
+            "type": "string",
+            "enum": [
+              "TAILWIND",
+              "HEADWIND",
+              "MIXED"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic",
+          "effect",
+          "detail"
+        ]
+      }
+    },
+    "regulators": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "opportunities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "bucket": {
+            "type": "string",
+            "enum": [
+              "EARNING_NOW",
+              "IN_DEVELOPMENT",
+              "SPECULATIVE"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "bucket",
+          "detail"
+        ]
+      }
+    },
+    "riskMap": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "risk": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "risk",
+          "level",
+          "detail"
+        ]
+      }
+    },
+    "cyclePosition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "type": "string",
+          "enum": [
+            "EARLY",
+            "MID",
+            "LATE",
+            "UNCLEAR"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "position",
+        "reason"
+      ]
+    },
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "attractiveness": {
+          "type": "string",
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ]
+        },
+        "competitiveIntensity": {
+          "type": "string",
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ]
+        },
+        "longTermOpportunity": {
+          "type": "string",
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ]
+        },
+        "biggestDriver": {
+          "type": "string"
+        },
+        "biggestRisk": {
+          "type": "string"
+        },
+        "reasoning": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "attractiveness",
+        "competitiveIntensity",
+        "longTermOpportunity",
+        "biggestDriver",
+        "biggestRisk",
+        "reasoning"
+      ]
+    }
+  },
+  "required": [
+    "lifeCycle",
+    "demandDrivers",
+    "regulation",
+    "regulators",
+    "opportunities",
+    "riskMap",
+    "cyclePosition",
+    "verdict"
+  ]
+}

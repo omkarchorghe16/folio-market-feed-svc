@@ -1,0 +1,224 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "countries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "country": {
+            "type": "string"
+          },
+          "sharePercent": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "strengths": {
+            "type": "string"
+          },
+          "companies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tradePosition": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "country",
+          "sharePercent",
+          "strengths",
+          "companies",
+          "tradePosition"
+        ]
+      }
+    },
+    "resourceControl": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "resource": {
+            "type": "string"
+          },
+          "controlledBy": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "resource",
+          "controlledBy",
+          "note"
+        ]
+      }
+    },
+    "globalComparison": {
+      "type": "string"
+    },
+    "concentration": {
+      "type": "string"
+    },
+    "fiveForces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "force": {
+            "type": "string",
+            "enum": [
+              "ENTRY_BARRIERS",
+              "SUPPLIER_POWER",
+              "BUYER_POWER",
+              "SUBSTITUTES",
+              "RIVALRY"
+            ]
+          },
+          "rating": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "force",
+          "rating",
+          "reason"
+        ]
+      }
+    },
+    "competitors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string",
+            "enum": [
+              "LEADER",
+              "CHALLENGER",
+              "NICHE",
+              "EMERGING"
+            ]
+          },
+          "marketSharePercent": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "businessModel": {
+            "type": "string"
+          },
+          "advantage": {
+            "type": "string"
+          },
+          "positive": {
+            "type": "string"
+          },
+          "negative": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "symbol",
+          "position",
+          "marketSharePercent",
+          "businessModel",
+          "advantage",
+          "positive",
+          "negative"
+        ]
+      }
+    },
+    "profitability": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "typicalRange": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "typicalRange",
+          "note"
+        ]
+      }
+    },
+    "costStructure": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "sharePercent": {
+            "type": "number"
+          },
+          "volatility": {
+            "type": "string",
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ]
+          }
+        },
+        "required": [
+          "item",
+          "sharePercent",
+          "volatility"
+        ]
+      }
+    },
+    "pricingPower": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "countries",
+    "resourceControl",
+    "globalComparison",
+    "concentration",
+    "fiveForces",
+    "competitors",
+    "profitability",
+    "costStructure",
+    "pricingPower"
+  ]
+}

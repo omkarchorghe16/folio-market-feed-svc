@@ -16,6 +16,10 @@ public class GroqProperties {
     /** The free plan allows 8,000 tokens a minute, prompt included. */
     private int maxCompletionTokens = 6_000;
     private String reasoningEffort = "low";
+    /** Kept low: answers are factual and must follow the schema. */
+    private double temperature = 0.2;
     /** A longer prompt file would exceed the free tokens a minute, so Groq then gets the fixed rules only. */
     private int maxPromptCharacters = 2_500;
+    /** Wait before the one retry of an answer that did not fit the schema. */
+    private int retryDelaySeconds = 60;
 }

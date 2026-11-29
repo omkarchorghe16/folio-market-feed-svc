@@ -4,6 +4,7 @@ import com.stocknews.ai.AiHttpErrors;
 import com.stocknews.ai.AiProviderException;
 import com.stocknews.ai.SectorAnalysisAnswer;
 import com.stocknews.ai.SectorAnalysisClient;
+import com.stocknews.ai.SectorAnalysisPart;
 import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.config.GeminiProperties;
 import com.stocknews.model.AiProvider;
@@ -16,6 +17,8 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -30,6 +33,7 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
 
     private final RestClient restClient;
     private final GeminiProperties geminiProperties;
+    private volatile Instant modelBusyUntil = Instant.MIN;
 
     public GeminiSectorAnalysisClient(@Qualifier("aiRestClient") RestClient restClient,
             GeminiProperties geminiProperties) {
@@ -62,16 +66,28 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
     }
 
     @Override
+    public List<SectorAnalysisPart> parts() {
+        return List.of(SectorAnalysisPart.values());
+    }
+
+    @Override
     public SectorAnalysisAnswer fetchAnalysis(SectorAnalysisPrompt prompt) {
         String model = geminiProperties.getModel();
+        String fallbackModel = geminiProperties.getFallbackModel();
+        if (fallbackModel == null || fallbackModel.isBlank() || fallbackModel.equals(model)) {
+            return fetchAnalysisFrom(model, prompt);
+        }
+        // An analysis takes several requests; a busy model is not waited for again in each.
+        if (Instant.now().isBefore(modelBusyUntil)) {
+            return fetchAnalysisFrom(fallbackModel, prompt);
+        }
         try {
             return fetchAnalysisFrom(model, prompt);
         } catch (AiProviderException exception) {
-            String fallbackModel = geminiProperties.getFallbackModel();
-            if (!exception.isTemporary() || fallbackModel == null || fallbackModel.isBlank()
-                    || fallbackModel.equals(model)) {
+            if (!exception.isTemporary()) {
                 throw exception;
             }
+            modelBusyUntil = Instant.now().plus(Duration.ofMinutes(geminiProperties.getBusyMinutes()));
             log.warn("Trying the Gemini fallback model: model={} fallbackModel={} reason={}", model, fallbackModel,
                     exception.getMessage());
             return fetchAnalysisFrom(fallbackModel, prompt);

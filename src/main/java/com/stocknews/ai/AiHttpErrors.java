@@ -13,6 +13,8 @@ public final class AiHttpErrors {
     /** Letters and underscores only, so no other response content can reach a message or log. */
     private static final Pattern ERROR_CODE = Pattern.compile("\"(?:code|status)\"\\s*:\\s*\"([A-Za-z_]{1,60})\"");
 
+    private static final String INVALID_ANSWER_CODE = "json_validate_failed";
+
     private AiHttpErrors() {
     }
 
@@ -39,14 +41,18 @@ public final class AiHttpErrors {
             return AiProviderException.unavailable(
                     providerName + " request failed (HTTP " + status + ")", exception);
         }
-        return new AiProviderException(providerName + " request failed (HTTP " + status
-                + readErrorCode(response.getResponseBodyAsString()) + ")", exception);
+        String errorCode = readErrorCode(response.getResponseBodyAsString());
+        String message = providerName + " request failed (HTTP " + status
+                + (errorCode.isEmpty() ? "" : ", " + errorCode) + ")";
+        return INVALID_ANSWER_CODE.equals(errorCode)
+                ? AiProviderException.invalidAnswer(message, exception)
+                : new AiProviderException(message, exception);
     }
 
     /** The provider's short error code, such as json_validate_failed, to tell failures apart; else empty. */
     private static String readErrorCode(String body) {
         Matcher matcher = ERROR_CODE.matcher(body);
-        return matcher.find() ? ", " + matcher.group(1) : "";
+        return matcher.find() ? matcher.group(1) : "";
     }
 
     /** Null without a whole number of seconds in Retry-After. */

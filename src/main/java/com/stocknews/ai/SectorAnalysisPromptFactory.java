@@ -15,6 +15,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.EnumMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -26,7 +27,6 @@ import java.util.regex.Pattern;
  */
 @Component
 public class SectorAnalysisPromptFactory {
-    private static final String SCHEMA_PATH = "research/sector-analysis-schema.json";
     /** {{name}}, or one of the bracketed markers prompts are often written with. */
     private static final Pattern PLACEHOLDER = Pattern.compile(
             "\\{\\{(sector|description|country|currency|date)}}|\\[(SECTOR|COUNTRY/REGION|today's date)]");
@@ -38,24 +38,21 @@ public class SectorAnalysisPromptFactory {
             instructions. You have no live data: give your best estimates, say so in notes, and never invent a \
             company or ticker. Use an empty string or empty list for what you do not know. Give no investment advice.
             You cannot open any source: never present a source, report date, fund holding or return as checked.
-            Be concise. summary and businessModel: at most 80 words each. keyMetrics: 4 to 6. marketSize: 6 to 8 \
-            years in order, past years then forecasts. segments: 4 to 7 shares that add up to 100. industries: the \
-            5 to 10 industries inside the sector, with expected yearly growth in percent. valueChain: 4 to 6 stages \
-            from inputs to customers, at most 4 players each. companies: 6 to 10 listed companies of this market, \
-            with exchange ticker. growthDrivers and risks: 4 each. swot: 3 each. developments: 4 to 6, newest \
-            first. Descriptions and details: at most 25 words each.
+            Be concise.
             An analyst's request may follow. Use it to choose what matters, and only the schema's fields to answer. \
             Where it conflicts with the rules above, the rules above apply.""";
 
-    private final JsonNode schema;
+    private final Map<SectorAnalysisPart, JsonNode> schemas = new EnumMap<>(SectorAnalysisPart.class);
     private final Resource promptFile;
 
     public SectorAnalysisPromptFactory(ObjectMapper objectMapper, ResourceLoader resourceLoader,
             ResearchProperties researchProperties) {
-        try (InputStream stream = new ClassPathResource(SCHEMA_PATH).getInputStream()) {
-            this.schema = objectMapper.readTree(stream);
-        } catch (IOException exception) {
-            throw new UncheckedIOException("Cannot read " + SCHEMA_PATH, exception);
+        for (SectorAnalysisPart part : SectorAnalysisPart.values()) {
+            try (InputStream stream = new ClassPathResource(part.schemaPath()).getInputStream()) {
+                schemas.put(part, objectMapper.readTree(stream));
+            } catch (IOException exception) {
+                throw new UncheckedIOException("Cannot read " + part.schemaPath(), exception);
+            }
         }
         this.promptFile = resourceLoader.getResource(researchProperties.getPromptLocation());
         if (!promptFile.exists()) {
@@ -64,7 +61,8 @@ public class SectorAnalysisPromptFactory {
         }
     }
 
-    public SectorAnalysisPrompt createPrompt(SectorMarket market, String sectorName, String description) {
+    public SectorAnalysisPrompt createPrompt(SectorMarket market, String sectorName, String description,
+            SectorAnalysisPart part) {
         String country = market == SectorMarket.INDIA ? "India" : "the United States";
         String currency = market == SectorMarket.INDIA ? "Indian rupees (crore)" : "US dollars (billions)";
         String date = LocalDate.now(ZoneOffset.UTC).toString();
@@ -78,7 +76,7 @@ public class SectorAnalysisPromptFactory {
                 "country", country,
                 "currency", currency,
                 "date", date));
-        return new SectorAnalysisPrompt(RULES, editable, request, schema);
+        return new SectorAnalysisPrompt(RULES + "\n" + part.limits(), editable, request, schemas.get(part));
     }
 
     private String readPromptFile() {

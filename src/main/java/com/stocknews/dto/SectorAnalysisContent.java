@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * A sector analysis as saved and returned: text plus the data the app draws as tiles, charts and diagrams. Lists are
- * never null. All figures are AI estimates.
+ * never null; competition and outlook are null when the provider did not write them. All figures are AI estimates.
  */
 public record SectorAnalysisContent(
         String summary,
@@ -18,7 +18,14 @@ public record SectorAnalysisContent(
         List<Point> growthDrivers,
         List<Point> risks,
         Swot swot,
-        List<Development> developments) {
+        List<Development> developments,
+        SectorCompetition competition,
+        SectorOutlook outlook) {
+
+    public SectorAnalysisContent withExtraSections(SectorCompetition newCompetition, SectorOutlook newOutlook) {
+        return new SectorAnalysisContent(summary, businessModel, keyMetrics, marketSize, segments, industries,
+                valueChain, companies, growthDrivers, risks, swot, developments, newCompetition, newOutlook);
+    }
 
     public record KeyMetric(String label, String value, String note) {
     }

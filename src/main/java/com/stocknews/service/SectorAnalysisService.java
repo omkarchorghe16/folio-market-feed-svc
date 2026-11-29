@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stocknews.ai.AiProviderException;
 import com.stocknews.ai.SectorAnalysisAnswer;
 import com.stocknews.ai.SectorAnalysisClient;
-import com.stocknews.ai.SectorAnalysisPrompt;
+import com.stocknews.ai.SectorAnalysisPart;
 import com.stocknews.ai.SectorAnalysisPromptFactory;
 import com.stocknews.config.ResearchProperties;
 import com.stocknews.dto.AiProviderChoice;
@@ -14,6 +14,8 @@ import com.stocknews.dto.SectorAnalysesResponse.Analysis;
 import com.stocknews.dto.SectorAnalysesResponse.Failure;
 import com.stocknews.dto.SectorAnalysesResponse.ProviderStatus;
 import com.stocknews.dto.SectorAnalysisContent;
+import com.stocknews.dto.SectorCompetition;
+import com.stocknews.dto.SectorOutlook;
 import com.stocknews.exception.ResearchRejectedException;
 import com.stocknews.exception.ResourceNotFoundException;
 import com.stocknews.model.AiApiCall;
@@ -35,6 +37,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -50,6 +53,10 @@ import java.util.concurrent.ConcurrentHashMap;
 public class SectorAnalysisService {
 
     private record JobKey(SectorMarket market, Integer sectorId, AiProvider provider) {
+    }
+
+    /** What an analysis is about, copied so the background work needs no entity. */
+    private record SectorSubject(SectorMarket market, Integer sectorId, String name, String description) {
     }
 
     private final ResearchStore researchStore;
@@ -129,61 +136,123 @@ public class SectorAnalysisService {
         choice.providers().forEach(provider -> failures.remove(new JobKey(market, sectorId, provider)));
         JobKey first = new JobKey(market, sectorId, candidates.get(0));
         pending.add(first);
-        SectorAnalysisPrompt prompt = sectorAnalysisPromptFactory.createPrompt(market, sector.getName(),
-                sector.getDescription());
         // Read before starting, so the answer shows the request as running.
         SectorAnalysesResponse response = toResponse(sector, market);
-        researchTaskRunner.run(() -> writeAnalysis(market, sectorId, candidates, prompt));
+        SectorSubject subject = new SectorSubject(market, sectorId, sector.getName(), sector.getDescription());
+        researchTaskRunner.run(() -> writeAnalysis(subject, candidates));
         return response;
     }
 
     // ---- Background work ----
 
     /** Tries the providers in order until one gives an analysis. */
-    private void writeAnalysis(SectorMarket market, Integer sectorId, List<AiProvider> candidates,
-            SectorAnalysisPrompt prompt) {
+    private void writeAnalysis(SectorSubject subject, List<AiProvider> candidates) {
         for (int index = 0; index < candidates.size(); index++) {
-            JobKey job = new JobKey(market, sectorId, candidates.get(index));
+            JobKey job = new JobKey(subject.market(), subject.sectorId(), candidates.get(index));
             pending.add(job);
+            boolean isSaved = false;
             try {
                 // A limit may have started while the request was waiting its turn.
                 Optional<String> limit = findLimit(job);
                 if (limit.isPresent()) {
-                    failures.put(job, limit.get());
+                    fail(job, limit.get());
                     continue;
                 }
-                callProvider(job, prompt);
+                callProvider(job, subject);
+                isSaved = true;
                 return;
             } catch (AiProviderException exception) {
                 if (exception.isRateLimited()) {
                     pause(job.provider(), exception);
                 }
-                failures.put(job, exception.getMessage());
+                fail(job, exception.getMessage());
                 log.warn("Sector analysis failed: provider={} market={} sectorId={} reason={}", job.provider(),
-                        market, sectorId, exception.getMessage());
+                        job.market(), job.sectorId(), exception.getMessage());
             } catch (RuntimeException exception) {
-                failures.put(job, "The analysis could not be saved");
+                fail(job, "The analysis could not be saved");
                 log.error("Sector analysis failed: provider={} market={} sectorId={} exceptionType={}",
-                        job.provider(), market, sectorId, exception.getClass().getSimpleName());
+                        job.provider(), job.market(), job.sectorId(), exception.getClass().getSimpleName());
             } finally {
                 // The next provider is marked first, so a reader never sees a gap between the two.
-                if (index + 1 < candidates.size() && failures.containsKey(job)) {
-                    pending.add(new JobKey(market, sectorId, candidates.get(index + 1)));
+                if (!isSaved && index + 1 < candidates.size()) {
+                    pending.add(new JobKey(job.market(), job.sectorId(), candidates.get(index + 1)));
                 }
                 pending.remove(job);
             }
         }
     }
 
-    private void callProvider(JobKey job, SectorAnalysisPrompt prompt) {
+    /**
+     * Asks for each part of the provider and saves them as one analysis. Without the core part nothing is saved.
+     * When an extra part is missing, a saved analysis that has extra sections is kept; otherwise what was written
+     * is saved and the gap reported.
+     */
+    private void callProvider(JobKey job, SectorSubject subject) {
         SectorAnalysisClient client = findClient(job.provider()).orElseThrow();
-        aiApiCallRepository.save(new AiApiCall(job.provider(), clock.instant()));
-        SectorAnalysisAnswer answer = client.fetchAnalysis(prompt);
-        SectorAnalysisContent content = sectorAnalysisParser.parse(answer.json());
-        researchStore.saveAnalysis(job.market(), job.sectorId(), job.provider(), answer.model(), toJson(content),
-                clock.instant());
-        log.info("Saved sector analysis: provider={} model={} market={} sectorId={}", job.provider(), answer.model(),
-                job.market(), job.sectorId());
+        Set<String> models = new LinkedHashSet<>();
+        SectorAnalysisContent content = null;
+        SectorCompetition competition = null;
+        SectorOutlook outlook = null;
+        String gap = null;
+        for (SectorAnalysisPart part : client.parts()) {
+            try {
+                if (part != SectorAnalysisPart.CORE) {
+                    Optional<String> limit = findQuotaLimit(job.provider());
+                    if (limit.isPresent()) {
+                        gap = limit.get();
+                        break;
+                    }
+                }
+                aiApiCallRepository.save(new AiApiCall(job.provider(), clock.instant()));
+                SectorAnalysisAnswer answer = client.fetchAnalysis(sectorAnalysisPromptFactory.createPrompt(
+                        subject.market(), subject.name(), subject.description(), part));
+                switch (part) {
+                    case CORE -> content = sectorAnalysisParser.parse(answer.json());
+                    case COMPETITION -> competition = sectorAnalysisParser.parseCompetition(answer.json());
+                    case OUTLOOK -> outlook = sectorAnalysisParser.parseOutlook(answer.json());
+                }
+                models.add(answer.model());
+            } catch (AiProviderException exception) {
+                if (part == SectorAnalysisPart.CORE) {
+                    throw exception;
+                }
+                gap = exception.getMessage();
+                log.warn("Sector analysis part failed: provider={} part={} sectorId={} reason={}", job.provider(),
+                        part, job.sectorId(), gap);
+                if (exception.isRateLimited()) {
+                    pause(job.provider(), exception);
+                    break;
+                }
+            }
+        }
+        if (content == null) {
+            throw new AiProviderException(nameOf(job.provider()) + " returned no analysis");
+        }
+        if (gap != null && hasSavedExtraSections(job)) {
+            throw new AiProviderException("Some sections could not be written: " + gap);
+        }
+        researchStore.saveAnalysis(job.market(), job.sectorId(), job.provider(), String.join(", ", models),
+                toJson(content.withExtraSections(competition, outlook)), clock.instant());
+        if (gap != null) {
+            failures.put(job, "Saved without some sections: " + gap);
+        }
+        log.info("Saved sector analysis: provider={} models={} market={} sectorId={} complete={}", job.provider(),
+                models, job.market(), job.sectorId(), gap == null);
+    }
+
+    private boolean hasSavedExtraSections(JobKey job) {
+        return researchStore.findAnalyses(job.market(), job.sectorId()).stream()
+                .filter(analysis -> analysis.getProvider() == job.provider())
+                .map(this::toAnalysis)
+                .flatMap(Optional::stream)
+                .anyMatch(analysis -> analysis.content().competition() != null
+                        || analysis.content().outlook() != null);
+    }
+
+    private void fail(JobKey job, String reason) {
+        boolean hasSaved = researchStore.findAnalyses(job.market(), job.sectorId()).stream()
+                .anyMatch(analysis -> analysis.getProvider() == job.provider());
+        failures.put(job, hasSaved ? reason + ". The saved analysis is unchanged" : reason);
     }
 
     private void pause(AiProvider provider, AiProviderException exception) {
@@ -197,23 +266,32 @@ public class SectorAnalysisService {
 
     /** Why the provider must not be called for this sector now; empty when it may. */
     private Optional<String> findLimit(JobKey job) {
+        Optional<String> quotaLimit = findQuotaLimit(job.provider());
+        if (quotaLimit.isPresent()) {
+            return quotaLimit;
+        }
         Instant now = clock.instant();
-        Instant pauseEnd = pausedUntil.get(job.provider());
-        if (pauseEnd != null && pauseEnd.isAfter(now)) {
-            return Optional.of(nameOf(job.provider()) + " reached its free limit; try again in "
-                    + describe(Duration.between(now, pauseEnd)));
-        }
-        long calls = aiApiCallRepository.countByProviderAndCalledAtAfter(job.provider(), now.minus(Duration.ofDays(1)));
-        if (calls >= researchProperties.getDailyCallLimit()) {
-            return Optional.of(nameOf(job.provider()) + " reached this app's limit of "
-                    + researchProperties.getDailyCallLimit() + " requests in 24 hours");
-        }
         Instant cooldownStart = now.minusSeconds(researchProperties.getCooldownSeconds());
         boolean justFetched = researchStore.findAnalyses(job.market(), job.sectorId()).stream()
                 .anyMatch(analysis -> analysis.getProvider() == job.provider()
                         && analysis.getGeneratedAt().isAfter(cooldownStart));
         return justFetched
                 ? Optional.of(nameOf(job.provider()) + " analysis was just fetched; wait a moment")
+                : Optional.empty();
+    }
+
+    /** A pause or the daily limit, which apply to every sector. */
+    private Optional<String> findQuotaLimit(AiProvider provider) {
+        Instant now = clock.instant();
+        Instant pauseEnd = pausedUntil.get(provider);
+        if (pauseEnd != null && pauseEnd.isAfter(now)) {
+            return Optional.of(nameOf(provider) + " reached its free limit; try again in "
+                    + describe(Duration.between(now, pauseEnd)));
+        }
+        long calls = aiApiCallRepository.countByProviderAndCalledAtAfter(provider, now.minus(Duration.ofDays(1)));
+        return calls >= researchProperties.getDailyCallLimit()
+                ? Optional.of(nameOf(provider) + " reached this app's limit of "
+                        + researchProperties.getDailyCallLimit() + " requests in 24 hours")
                 : Optional.empty();
     }
 

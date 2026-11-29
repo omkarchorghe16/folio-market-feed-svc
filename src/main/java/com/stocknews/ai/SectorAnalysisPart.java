@@ -1,0 +1,43 @@
+package com.stocknews.ai;
+
+/**
+ * One request's share of an analysis, with its answer's schema and size limits. CORE is required; the others are
+ * extra sections that only a provider with enough free quota writes.
+ */
+public enum SectorAnalysisPart {
+    CORE("research/sector-analysis-schema.json", """
+            summary and businessModel: at most 80 words each. keyMetrics: 4 to 6. marketSize: 6 to 8 years in order, \
+            past years then forecasts. segments: 4 to 7 shares that add up to 100. industries: the 5 to 10 \
+            industries inside the sector, with expected yearly growth in percent. valueChain: 4 to 6 stages from \
+            inputs to customers, at most 4 players each. companies: 6 to 10 listed companies of this market, with \
+            exchange ticker. growthDrivers and risks: 4 each. swot: 3 each. developments: 4 to 6, newest first. \
+            Descriptions and details: at most 25 words each."""),
+    COMPETITION("research/sector-competition-schema.json", """
+            This answer covers the global landscape, competition and profitability only. countries: 5 to 8 leading \
+            countries with their share of the world sector in percent, at most 4 companies each. resourceControl: 3 \
+            to 6 key materials or technologies. fiveForces: each of the five once. competitors: 5 to 8 listed \
+            companies of this market. profitability: 5 to 7 typical sector ranges such as margins, return on capital \
+            and leverage. costStructure: 4 to 7 cost shares that add up to 100. Use null for a share you cannot \
+            estimate. Texts: at most 25 words each."""),
+    OUTLOOK("research/sector-outlook-schema.json", """
+            This answer covers the life cycle, demand, regulation, opportunities and risks only. demandDrivers: 6 to \
+            8. regulation: 4 to 6. regulators: at most 6. opportunities: 6 to 9 across the three buckets. riskMap: 8 \
+            to 10. verdict: an assessment of the sector, not of any investment. Texts: at most 25 words each; reason \
+            and reasoning: at most 60 words.""");
+
+    private final String schemaPath;
+    private final String limits;
+
+    SectorAnalysisPart(String schemaPath, String limits) {
+        this.schemaPath = schemaPath;
+        this.limits = limits;
+    }
+
+    String schemaPath() {
+        return schemaPath;
+    }
+
+    String limits() {
+        return limits;
+    }
+}

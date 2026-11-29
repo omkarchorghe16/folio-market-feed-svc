@@ -38,7 +38,7 @@ class SectorAnalysisClientTest {
 
     private final SectorAnalysisPrompt prompt = new SectorAnalysisPromptFactory(new ObjectMapper(),
             new DefaultResourceLoader(), new ResearchProperties())
-            .createPrompt(SectorMarket.INDIA, "Banking", "Lenders");
+            .createPrompt(SectorMarket.INDIA, "Banking", "Lenders", SectorAnalysisPart.CORE);
 
     private MockRestServiceServer server;
     private GeminiSectorAnalysisClient geminiClient;
@@ -53,6 +53,7 @@ class SectorAnalysisClientTest {
         geminiProperties.setApiKey("gemini-test-key");
         GroqProperties groqProperties = new GroqProperties();
         groqProperties.setApiKey("groq-test-key");
+        groqProperties.setRetryDelaySeconds(0);
         geminiClient = new GeminiSectorAnalysisClient(restClient, geminiProperties);
         groqClient = new GroqSectorAnalysisClient(restClient, groqProperties);
     }
@@ -126,6 +127,7 @@ class SectorAnalysisClientTest {
                 .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer groq-test-key"))
                 .andExpect(jsonPath("$.response_format.json_schema.strict").value(true))
                 .andExpect(jsonPath("$.max_completion_tokens").value(6000))
+                .andExpect(jsonPath("$.temperature").value(0.2))
                 .andRespond(withSuccess(
                         "{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"content\":\"{}\"}}]}",
                         MediaType.APPLICATION_JSON));
@@ -178,14 +180,40 @@ class SectorAnalysisClientTest {
     }
 
     @Test
+    void groqAsksOnceMoreWhenTheAnswerDidNotFitTheSchema() {
+        server.expect(requestTo(GROQ_URL)).andRespond(withStatus(HttpStatus.BAD_REQUEST)
+                .body("{\"error\":{\"code\":\"json_validate_failed\"}}"));
+        server.expect(requestTo(GROQ_URL)).andRespond(withSuccess(
+                "{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"content\":\"{}\"}}]}",
+                MediaType.APPLICATION_JSON));
+
+        assertEquals("{}", groqClient.fetchAnalysis(prompt).json());
+        server.verify();
+    }
+
+    @Test
+    void geminiGoesStraightToTheFallbackModelWhileTheModelIsBusy() {
+        String answer =
+                "{\"candidates\":[{\"finishReason\":\"STOP\",\"content\":{\"parts\":[{\"text\":\"{}\"}]}}]}";
+        server.expect(requestTo(GEMINI_URL)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        server.expect(requestTo(GEMINI_FALLBACK_URL)).andRespond(withSuccess(answer, MediaType.APPLICATION_JSON));
+        server.expect(requestTo(GEMINI_FALLBACK_URL)).andRespond(withSuccess(answer, MediaType.APPLICATION_JSON));
+
+        geminiClient.fetchAnalysis(prompt);
+        geminiClient.fetchAnalysis(prompt);
+
+        server.verify();
+    }
+
+    @Test
     void failureMessageNamesTheProvidersErrorCodeOnly() {
         server.expect(requestTo(GROQ_URL)).andRespond(withStatus(HttpStatus.BAD_REQUEST)
-                .body("{\"error\":{\"message\":\"secret detail\",\"code\":\"json_validate_failed\"}}"));
+                .body("{\"error\":{\"message\":\"secret detail\",\"code\":\"model_not_found\"}}"));
 
         AiProviderException exception =
                 assertThrows(AiProviderException.class, () -> groqClient.fetchAnalysis(prompt));
 
-        assertEquals("Groq request failed (HTTP 400, json_validate_failed)", exception.getMessage());
+        assertEquals("Groq request failed (HTTP 400, model_not_found)", exception.getMessage());
     }
 
     @Test

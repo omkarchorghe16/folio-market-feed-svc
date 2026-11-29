@@ -5,6 +5,7 @@ import com.stocknews.ai.AiHttpErrors;
 import com.stocknews.ai.AiProviderException;
 import com.stocknews.ai.SectorAnalysisAnswer;
 import com.stocknews.ai.SectorAnalysisClient;
+import com.stocknews.ai.SectorAnalysisPart;
 import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.config.GroqProperties;
 import com.stocknews.model.AiProvider;
@@ -18,6 +19,7 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
@@ -56,8 +58,41 @@ public class GroqSectorAnalysisClient implements SectorAnalysisClient {
         return apiKey != null && !apiKey.isBlank();
     }
 
+    /** The free plan's tokens a minute leave room for the core sections only. */
+    @Override
+    public List<SectorAnalysisPart> parts() {
+        return List.of(SectorAnalysisPart.CORE);
+    }
+
+    /**
+     * Asks once more, after a wait that frees the tokens of the first attempt, when the answer did not fit the schema.
+     * Nothing else is retried.
+     */
     @Override
     public SectorAnalysisAnswer fetchAnalysis(SectorAnalysisPrompt prompt) {
+        try {
+            return requestAnalysis(prompt);
+        } catch (AiProviderException exception) {
+            if (!exception.isInvalidAnswer()) {
+                throw exception;
+            }
+            log.warn("Asking Groq once more: waitSeconds={} reason={}", groqProperties.getRetryDelaySeconds(),
+                    exception.getMessage());
+            waitBeforeRetry(exception);
+            return requestAnalysis(prompt);
+        }
+    }
+
+    private void waitBeforeRetry(AiProviderException failure) {
+        try {
+            Thread.sleep(Duration.ofSeconds(groqProperties.getRetryDelaySeconds()));
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw failure;
+        }
+    }
+
+    private SectorAnalysisAnswer requestAnalysis(SectorAnalysisPrompt prompt) {
         URI uri = UriComponentsBuilder.fromUriString(groqProperties.getBaseUrl())
                 .pathSegment("chat", "completions")
                 .build()
@@ -71,7 +106,8 @@ public class GroqSectorAnalysisClient implements SectorAnalysisClient {
                         "type", "json_schema",
                         "json_schema", Map.of("name", "sector_analysis", "strict", true, "schema", prompt.schema())),
                 "max_completion_tokens", groqProperties.getMaxCompletionTokens(),
-                "reasoning_effort", groqProperties.getReasoningEffort());
+                "reasoning_effort", groqProperties.getReasoningEffort(),
+                "temperature", groqProperties.getTemperature());
         try {
             String json = readText(restClient.post()
                     .uri(uri)
