@@ -27,4 +27,6 @@ public class TapetideProperties {
      * are served instead). A 429 with Retry-After uses that delay instead.
      */
     private int pauseMinutes = 180;
+    /** Pause after Tapetide says the plan itself has ended or must be upgraded; retrying sooner cannot help. */
+    private int planPauseMinutes = 1440;
 }

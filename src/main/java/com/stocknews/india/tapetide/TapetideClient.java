@@ -34,7 +34,8 @@ import java.util.regex.Pattern;
  * {@code POST /token} for a ~1 hour access token, refreshed shortly before expiry or after a 401.
  *
  * <p>Pause: after a quota or plan-expired answer (HTTP 429, or a tool error such as "Your free Tapetide access is now
- * over") or rejected credentials, no calls are made for {@code tapetide.pause-minutes} (or the 429's Retry-After);
+ * over") or rejected credentials, no calls are made for {@code tapetide.pause-minutes} (the 429's Retry-After, or
+ * {@code tapetide.plan-pause-minutes} when the plan has ended);
  * {@link #callTool} throws {@link TapetidePausedException} at once and callers serve saved rows.
  */
 @Component
@@ -46,6 +47,8 @@ public class TapetideClient {
     /** Tool-error texts that mean the account cannot make calls (quota used up or free access over), not a bad symbol. */
     private static final Pattern ACCOUNT_LIMIT_TEXT = Pattern.compile(
             "(?i)access is now over|upgrade your plan|rate limit|limit reached|quota|daily limit");
+    /** The subset of those that only a plan change fixes. */
+    private static final Pattern PLAN_ENDED_TEXT = Pattern.compile("(?i)access is now over|upgrade your plan");
 
     private final RestClient restClient;
     private final TapetideProperties tapetideProperties;
@@ -243,7 +246,10 @@ public class TapetideClient {
         if (result.path("isError").asBoolean(false)) {
             log.error("Tapetide {} reported a tool error: {}", tool, abbreviate(text));
             if (text != null && ACCOUNT_LIMIT_TEXT.matcher(text).find()) {
-                pause(defaultPause(), abbreviate(text));
+                Duration duration = PLAN_ENDED_TEXT.matcher(text).find()
+                        ? Duration.ofMinutes(Math.max(tapetideProperties.getPlanPauseMinutes(), 1))
+                        : defaultPause();
+                pause(duration, abbreviate(text));
                 throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
                         "Tapetide plan or quota limit: " + abbreviate(text));
             }

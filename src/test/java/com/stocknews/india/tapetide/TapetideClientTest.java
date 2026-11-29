@@ -168,11 +168,11 @@ class TapetideClientTest {
                 () -> client.callTool("get_stock_overview", Map.of("symbol", "INFY")));
         TapetideAvailability availability = client.availability();
         assertFalse(availability.available());
-        assertEquals(clock.instant().plus(Duration.ofMinutes(180)), availability.pausedUntil());
+        assertEquals(clock.instant().plus(Duration.ofMinutes(1440)), availability.pausedUntil());
         assertTrue(availability.reason().contains("access is now over"));
         server.verify();
 
-        clock.advance(Duration.ofMinutes(181));
+        clock.advance(Duration.ofMinutes(1441));
         assertTrue(client.availability().available());
     }
 

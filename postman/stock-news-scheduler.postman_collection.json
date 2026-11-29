@@ -1058,6 +1058,26 @@
           "response": []
         },
         {
+          "name": "Finnhub - US Market Data",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url}}/api/us/finnhub/market-data/AAPL?details=true",
+            "description": "Fallback price and ratios for a US symbol FMP could not update. 204 when there is no price."
+          },
+          "response": []
+        },
+        {
+          "name": "Upstox - Fundamentals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url}}/api/india/upstox/fundamentals/{{indiaSymbol}}",
+            "description": "Company profile and key ratios, upserted to upstox_stock_fundamentals and reused for a day. 204 for ETFs or when there is nothing."
+          },
+          "response": []
+        },
+        {
           "name": "Upstox - Unknown Symbol Is Skipped",
           "event": [
             {

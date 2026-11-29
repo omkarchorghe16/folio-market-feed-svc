@@ -20,6 +20,7 @@ import java.time.ZoneId;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -219,14 +220,11 @@ class FmpProfileServiceTest {
     }
 
     @Test
-    void rejectsWithTooManyRequestsWhenQuotaIsUsedUpAndNothingIsSaved() {
+    void returnsNothingWithoutCallingFmpWhenQuotaIsUsedUpAndNothingIsSaved() {
         when(profileRepository.findAllBySymbolIn(List.of("AAPL", "MSFT"))).thenReturn(List.of());
-        when(apiCallRepository.countByCalledAtAfter(any())).thenReturn(249L);
+        when(apiCallRepository.countByCalledAtAfter(any())).thenReturn(250L);
 
-        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
-                () -> service.getProfiles(List.of("AAPL", "MSFT")));
-
-        assertEquals(429, exception.getStatusCode().value());
+        assertTrue(service.getProfiles(List.of("AAPL", "MSFT")).isEmpty());
         verify(client, never()).fetchProfile(any());
     }
 
@@ -235,11 +233,20 @@ class FmpProfileServiceTest {
         when(profileRepository.findAllBySymbolIn(List.of("AAPL"))).thenReturn(List.of());
         when(apiCallRepository.countByCalledAtAfter(any())).thenReturn(249L);
 
-        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
-                () -> service.getProfiles(List.of("AAPL")));
-
-        assertEquals(429, exception.getStatusCode().value());
+        assertTrue(service.getProfiles(List.of("AAPL")).isEmpty());
         verify(client, never()).fetchProfile(any());
+    }
+
+    @Test
+    void makesNoFurtherFmpCallInLaterRequestsAfterARateLimit() {
+        when(profileRepository.findAllBySymbolIn(any())).thenReturn(List.of());
+        when(client.fetchProfile("AAPL")).thenThrow(new ResponseStatusException(
+                org.springframework.http.HttpStatus.TOO_MANY_REQUESTS, "FMP profile lookup failed for AAPL"));
+
+        service.getProfiles(List.of("AAPL"));
+        service.getProfiles(List.of("MSFT"));
+
+        verify(client, never()).fetchProfile("MSFT");
     }
 
     @Test

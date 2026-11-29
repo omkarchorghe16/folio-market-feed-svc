@@ -54,12 +54,17 @@ tapetide:
   timeout-seconds: ${TAPETIDE_TIMEOUT_SECONDS:30}
   # After a quota, plan-expired or rejected-token answer, skip Tapetide calls for this long and serve saved rows.
   pause-minutes: ${TAPETIDE_PAUSE_MINUTES:180}
+  # Longer pause when Tapetide says the plan has ended or must be upgraded.
+  plan-pause-minutes: ${TAPETIDE_PLAN_PAUSE_MINUTES:1440}
 
 upstox:
   # Live quotes and candles. Use the free read-only Analytics Token (valid ~1 year) from
   # https://account.upstox.com/developer/apps -> Analytics tab. Keep it in application-secrets.yml.
   base-url: ${UPSTOX_BASE_URL:https://api.upstox.com}
   access-token: ${UPSTOX_ACCESS_TOKEN:}
+  # Company profile and key ratios: refresh age, and the pause after a rate limit or refused token.
+  fundamentals-refresh-minutes: ${UPSTOX_FUNDAMENTALS_REFRESH_MINUTES:1440}
+  fundamentals-pause-minutes: ${UPSTOX_FUNDAMENTALS_PAUSE_MINUTES:60}
 
 nse:
   # Free, official NSE symbol lists (no API key). Downloaded weekly to storage-directory as CSV files
@@ -144,4 +149,5 @@ logging:
     root: INFO
     com.stocknews: DEBUG
   pattern:
-    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    # requestId groups the lines of one request or scheduled job.
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{requestId:-}] %logger{36} - %msg%n"

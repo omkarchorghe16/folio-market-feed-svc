@@ -44,7 +44,6 @@ public class FmpProfileController {
             @ApiResponse(responseCode = "200", description = "FMP stock profiles"),
             @ApiResponse(responseCode = "400", description = "Missing or invalid symbol list, or non-US symbol on the Basic plan"),
             @ApiResponse(responseCode = "404", description = "FMP returned no profile for a symbol"),
-            @ApiResponse(responseCode = "429", description = "FMP daily request quota used up and none of the symbols is saved yet"),
             @ApiResponse(responseCode = "503", description = "FMP API key is not configured"),
             @ApiResponse(responseCode = "502", description = "FMP request failed")
     })
@@ -67,7 +66,6 @@ public class FmpProfileController {
             @ApiResponse(responseCode = "200", description = "FMP stock profiles"),
             @ApiResponse(responseCode = "400", description = "Invalid symbol list or non-US symbol on the Basic plan"),
             @ApiResponse(responseCode = "404", description = "FMP returned no profile for a symbol"),
-            @ApiResponse(responseCode = "429", description = "FMP daily request quota used up and none of the symbols is saved yet"),
             @ApiResponse(responseCode = "503", description = "FMP API key is not configured"),
             @ApiResponse(responseCode = "502", description = "FMP request failed")
     })

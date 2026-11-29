@@ -40,14 +40,17 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   `fmp.profile-refresh-time-zone`) from PostgreSQL and fetch other symbols from FMP one at a time,
   saving each as soon as it is fetched. Key, US-exchange and quota checks run only when a fetch is
   needed. When the quota cannot cover every stale symbol, as many as fit are fetched (unsaved symbols
-  first, then the oldest rows) and the rest are returned from their saved rows; `429` only when nothing
-  can be returned. A failed refresh keeps the saved row.
+  first, then the oldest rows) and the rest are returned from their saved rows (an empty list when none is
+  saved). An FMP `429` stops FMP calls for an hour. `us/finnhub/FinnhubMarketDataService` is the fallback the
+  Angular app uses for symbols not updated today; it serializes calls and pauses after a rate limit. A failed refresh keeps the saved row.
 - Bulk stock-symbol ingestion (`POST /api/stock-symbols`, needs `sectorId` and non-empty `tickers`)
   delegates to `StockService.createBulk`: symbols are normalized, existing tickers in the same
   sector are skipped, and new records are returned.
 
 ## Providers
 
+- India fundamentals fall back to Upstox (`UpstoxFundamentalsService`, serialized so a limit error stops further
+  calls); the Angular India page merges them over saved Tapetide values.
 - FMP, Finnhub, Yahoo and Alpha Vantage (US); Tapetide and Upstox (India). Reuse the `RestClient`
   from `RestClientConfig`. Durable daily quotas are counted from persisted calls.
 - Tapetide: `TapetideClient` pauses all calls for `tapetide.pause-minutes` (or a 429's Retry-After) after a
@@ -67,6 +70,16 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   containers they live in `/app/data`: the `market-feed-data` Compose volume and an `emptyDir` in
   `k8s/deployment.yaml`.
 - Scheduling and notifications: see the project skill `spring-boot-scheduling-notifications`.
+
+## Logging
+
+- `logging/RequestLoggingFilter` logs each request once (5xx with a stack trace redacted by `ExceptionLog`);
+  `RequestExceptionRecorder` hands it the exception without changing the response.
+- `logging/LoggingAspect` logs public controller, service and component methods; do not add per-method entry or
+  exit logs. A new stereotype-annotated class is covered automatically.
+- Build every `RestClient` in `config/RestClientConfig` so `OutboundCallLoggingInterceptor` logs its calls. Add a
+  provider whose URL path holds a credential to the interceptor's redaction.
+- The ID in the log pattern is the `requestId` MDC value.
 
 ## Secrets and configuration
 

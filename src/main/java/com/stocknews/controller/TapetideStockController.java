@@ -128,7 +128,7 @@ public class TapetideStockController {
 
     private static <T> ResponseEntity<T> okOrNoContent(Optional<T> result, String dataName, String symbol) {
         if (result.isEmpty()) {
-            log.warn("{} for '{}': nothing saved and nothing fetched; responding 204", dataName, symbol);
+            log.info("{} for '{}': nothing saved and nothing fetched; responding 204", dataName, symbol);
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.ok(result.get());

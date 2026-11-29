@@ -32,6 +32,12 @@ spec:
             # PostgreSQL on the Mac is shared (max 100 connections by default), so keep this service's pool small.
             - name: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
               value: "5"
+            # Keep the dev logs readable: no SQL statements and no Spring MVC request detail. com.stocknews
+            # stays at DEBUG; each request is logged once by RequestLoggingFilter.
+            - name: SPRING_JPA_SHOW_SQL
+              value: "false"
+            - name: LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB
+              value: INFO
           volumeMounts:
             # NSE and NASDAQ symbol files. Kept across container restarts; a new pod downloads them again.
             - name: symbol-data

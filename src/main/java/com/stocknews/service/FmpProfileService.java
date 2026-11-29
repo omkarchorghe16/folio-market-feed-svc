@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -35,12 +37,16 @@ import java.util.Objects;
 public class FmpProfileService {
     /** Each fetched symbol costs two FMP calls: profile + ratios-ttm (P/E, EPS). */
     static final int CALLS_PER_SYMBOL = 2;
+    /** No FMP call is made for this long after FMP itself answers with a rate limit. */
+    static final Duration RATE_LIMIT_PAUSE = Duration.ofHours(1);
 
     private final FmpProfileClient fmpProfileClient;
     private final FmpStockProfileRepository profileRepository;
     private final FmpApiCallRepository apiCallRepository;
     private final FmpProperties fmpProperties;
     private final Clock clock;
+
+    private Instant pausedUntil = Instant.EPOCH;
 
     @Autowired
     public FmpProfileService(FmpProfileClient fmpProfileClient, FmpStockProfileRepository profileRepository,
@@ -63,7 +69,7 @@ public class FmpProfileService {
      * Returns one profile per requested symbol, in request order. Profiles updated today come from
      * PostgreSQL; other symbols are fetched from FMP, upserted, and returned, as far as the daily quota allows.
      * When the quota (or an FMP failure) leaves a symbol unrefreshed, its saved row is returned as it is; a symbol
-     * with no saved row is left out. Fails with 429 only when the quota is used up and nothing can be returned.
+     * with no saved row is left out, so the answer can be empty. Callers fill the gaps from Finnhub.
      */
     public synchronized List<FmpStockProfile> getProfiles(List<String> requestedSymbols) {
         List<String> symbols = StockSymbolNormalizer.normalize(requestedSymbols);
@@ -92,18 +98,13 @@ public class FmpProfileService {
                     .limit(affordableSymbols)
                     .toList();
             if (symbolsWithinQuota.size() < symbolsToFetch.size()) {
-                log.warn("FMP daily request limit leaves room for {} of {} symbols; "
-                                + "returning saved profiles for the other {}",
+                long unsaved = symbolsToFetch.stream().filter(symbol -> !profilesBySymbol.containsKey(symbol)).count();
+                log.warn("FMP limit leaves room for {} of {} symbols; the rest are served from {} saved rows "
+                                + "and {} have none",
                         symbolsWithinQuota.size(), symbolsToFetch.size(),
-                        symbolsToFetch.size() - symbolsWithinQuota.size());
+                        symbolsToFetch.size() - symbolsWithinQuota.size() - unsaved, unsaved);
             }
             fetchAndUpsertAll(symbolsWithinQuota, profilesBySymbol);
-            if (symbolsWithinQuota.isEmpty() && profilesBySymbol.isEmpty()) {
-                log.warn("FMP daily request limit reached and none of the {} requested symbols is saved",
-                        symbols.size());
-                throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
-                        "FMP daily request limit reached; try again after the quota window resets");
-            }
         }
         // Symbols that could not be fetched and have no saved row are left out of the response.
         return symbols.stream().map(profilesBySymbol::get).filter(Objects::nonNull).toList();
@@ -111,7 +112,7 @@ public class FmpProfileService {
 
     /**
      * Fetches each symbol in turn. A failed symbol keeps its saved row (if any) and does not stop the rest,
-     * except an FMP rate limit, which stops further calls in this request.
+     * except an FMP rate limit, which stops further calls here and for the next {@link #RATE_LIMIT_PAUSE}.
      */
     private void fetchAndUpsertAll(List<String> symbolsToFetch, Map<String, FmpStockProfile> profilesBySymbol) {
         List<String> skipped = new ArrayList<>();
@@ -123,7 +124,8 @@ public class FmpProfileService {
                 log.error("Skipping FMP profile for {}: status={}, reason={}",
                         symbol, exception.getStatusCode().value(), exception.getReason());
                 if (exception.getStatusCode().value() == HttpStatus.TOO_MANY_REQUESTS.value()) {
-                    log.error("FMP rate limit hit; not fetching remaining symbols this request");
+                    pausedUntil = clock.instant().plus(RATE_LIMIT_PAUSE);
+                    log.error("FMP rate limit hit; no further FMP calls until {}", pausedUntil);
                     break;
                 }
             }
@@ -205,6 +207,9 @@ public class FmpProfileService {
 
     /** How many symbols the calls left in the rolling 24-hour window can pay for. */
     private int affordableSymbolCount() {
+        if (clock.instant().isBefore(pausedUntil)) {
+            return 0;
+        }
         int dailyRequestLimit = fmpProperties.getDailyRequestLimit();
         if (dailyRequestLimit < 1) {
             throw new IllegalStateException("FMP daily request limit must be greater than zero");
@@ -219,7 +224,7 @@ public class FmpProfileService {
         }
         long remainingCalls = Math.max(dailyRequestLimit - callsInLast24Hours, 0);
         if (remainingCalls < CALLS_PER_SYMBOL) {
-            log.warn("FMP daily request limit reached ({} of {} calls used in the last 24 hours)",
+            log.debug("FMP daily request limit reached ({} of {} calls used in the last 24 hours)",
                     callsInLast24Hours, dailyRequestLimit);
         }
         return (int) (remainingCalls / CALLS_PER_SYMBOL);

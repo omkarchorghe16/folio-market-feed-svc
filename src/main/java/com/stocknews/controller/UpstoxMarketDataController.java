@@ -1,14 +1,19 @@
 package com.stocknews.controller;
 
+import com.stocknews.india.upstox.UpstoxFundamentalsService;
 import com.stocknews.india.upstox.UpstoxMarketDataService;
 import com.stocknews.model.UpstoxStockCandle;
+import com.stocknews.model.UpstoxStockFundamentals;
 import com.stocknews.model.UpstoxStockQuote;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,6 +39,7 @@ import java.util.List;
 public class UpstoxMarketDataController {
 
     private final UpstoxMarketDataService upstoxMarketDataService;
+    private final UpstoxFundamentalsService upstoxFundamentalsService;
 
     @GetMapping("/quotes")
     @Operation(summary = "Upstox live quotes, saved to PostgreSQL; unknown symbols are logged and skipped")
@@ -45,6 +51,19 @@ public class UpstoxMarketDataController {
         log.info("GET /api/india/upstox/quotes returning {} of {} requested symbols",
                 quotes.size(), symbols == null ? 0 : symbols.size());
         return quotes;
+    }
+
+    @GetMapping("/fundamentals/{symbol}")
+    @Operation(summary = "Upstox company profile and key ratios, saved to PostgreSQL",
+            description = "Served from PostgreSQL when refreshed within upstox.fundamentals-refresh-minutes. "
+                    + "Percentages are numbers without %. After a rate limit or a refused token, saved rows are served "
+                    + "and no call is made for upstox.fundamentals-pause-minutes.")
+    @ApiResponses({@ApiResponse(responseCode = "200", description = "Saved fundamentals"),
+            @ApiResponse(responseCode = "204", description = "Not an NSE company share, or nothing saved (see logs)")})
+    public ResponseEntity<UpstoxStockFundamentals> getFundamentals(@PathVariable String symbol) {
+        return upstoxFundamentalsService.getFundamentals(symbol)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @GetMapping("/candles/{symbol}")

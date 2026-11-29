@@ -1,5 +1,6 @@
 package com.stocknews.config;
 
+import com.stocknews.logging.OutboundCallLoggingInterceptor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.web.client.RestClientCustomizer;
 import org.springframework.context.annotation.Bean;
@@ -52,6 +53,9 @@ public class RestClientConfig {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(Duration.ofSeconds(timeoutSeconds));
         requestFactory.setReadTimeout(Duration.ofSeconds(timeoutSeconds));
-        return RestClient.builder().requestFactory(requestFactory).build();
+        return RestClient.builder()
+                .requestFactory(requestFactory)
+                .requestInterceptor(new OutboundCallLoggingInterceptor())
+                .build();
     }
 }

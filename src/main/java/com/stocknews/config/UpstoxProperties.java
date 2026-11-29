@@ -19,4 +19,8 @@ public class UpstoxProperties {
     private String instrumentsUrl = "https://assets.upstox.com/market-quote/instruments/exchange/{exchange}.json.gz";
     /** Time zone used to decide when the cached instrument list is stale. */
     private String timeZone = "Asia/Kolkata";
+    /** Saved fundamentals younger than this are returned from PostgreSQL without calling Upstox. */
+    private int fundamentalsRefreshMinutes = 1440;
+    /** After a rate limit or a refused token, no fundamentals calls are made for this long. */
+    private int fundamentalsPauseMinutes = 60;
 }

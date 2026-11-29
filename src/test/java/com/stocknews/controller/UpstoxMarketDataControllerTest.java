@@ -1,5 +1,6 @@
 package com.stocknews.controller;
 
+import com.stocknews.india.upstox.UpstoxFundamentalsService;
 import com.stocknews.india.upstox.UpstoxMarketDataService;
 import com.stocknews.model.UpstoxStockCandle;
 import com.stocknews.model.UpstoxStockQuote;
@@ -29,6 +30,9 @@ class UpstoxMarketDataControllerTest {
 
     @MockitoBean
     private UpstoxMarketDataService upstoxMarketDataService;
+
+    @MockitoBean
+    private UpstoxFundamentalsService upstoxFundamentalsService;
 
     @Test
     void getQuotesDefaultsToNse() throws Exception {

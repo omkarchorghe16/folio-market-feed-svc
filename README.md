@@ -522,8 +522,13 @@ one symbol needs an FMP call.
 When the daily limit cannot cover every stale symbol (2 FMP calls each), the service fetches as many as
 fit, symbols with no saved row first and then the oldest rows, and returns the **saved row unchanged** for
 the rest. A symbol whose refresh fails also keeps its saved row. Symbols with no saved row that could not
-be fetched are left out. The request fails with `429` only when the limit is used up and none of the
-requested symbols is saved.
+be fetched are left out, so the response can be an empty list. When FMP itself answers with a rate limit, no further
+FMP call is made for an hour.
+
+**Finnhub fallback.** `GET /api/us/finnhub/market-data/{symbol}?details=true` returns a price (and, with `details`,
+company name, industry, market cap, P/E, EPS, beta and 52-week range), saved to `finnhub_market_data`. Prices are
+reused for 15 minutes, details for a day. Calls are one a second; after a rate limit none is made for a minute.
+The Folio Pro US watchlist and dashboard use it for symbols FMP did not update today.
 FMP Basic/free accounts are US-exchange-only; requests containing `.NS` or `.BO` are rejected by
 default. Set `FMP_US_EXCHANGES_ONLY=false` only when your FMP plan supports those symbols.
 Every FMP profile record includes the complete raw provider record in `raw_payload`.
@@ -581,10 +586,11 @@ symbol Tapetide does not know returns **204 No Content** and is logged, not trea
 
 When Tapetide answers with a quota or plan-expired message (for example "Your free Tapetide access is now
 over"), a `429`, or rejects the token, the service **pauses Tapetide calls** for `tapetide.pause-minutes`
-(`TAPETIDE_PAUSE_MINUTES`, default 180; a `429` with `Retry-After` uses that delay). While paused, no request
+(`TAPETIDE_PAUSE_MINUTES`, default 180; a `429` with `Retry-After` uses that delay; a message that the plan has
+ended or must be upgraded uses `TAPETIDE_PLAN_PAUSE_MINUTES`, default 1440). While paused, no request
 reaches Tapetide: each endpoint returns the saved row, however old, or `204` when nothing is saved. The pause
 is logged once as a warning. `GET /api/india/tapetide/status` reports it. The Folio Pro India page then takes
-prices from the Upstox quotes endpoint and keeps the saved Tapetide fundamentals. Restart the service after
+prices from the Upstox quotes endpoint and merges Upstox fundamentals over the saved Tapetide ones. Restart the service after
 upgrading the plan or changing the token to end a pause early.
 Symbols are bare NSE tickers (`RELIANCE`, not `RELIANCE.NS`).
 
@@ -601,6 +607,12 @@ Symbols are bare NSE tickers (`RELIANCE`, not `RELIANCE.NS`).
 | GET | `/api/india/tapetide/history/{symbol}?days=&interval=daily` | Daily or weekly OHLCV with delivery % |
 | GET | `/api/india/upstox/quotes?symbols=A,B&exchange=NSE` | Live quotes for up to 500 symbols, saved to PostgreSQL |
 | GET | `/api/india/upstox/candles/{symbol}?exchange=NSE&unit=days&interval=1&from=&to=` | Historical candles, saved to PostgreSQL |
+| GET | `/api/india/upstox/fundamentals/{symbol}` | Company profile, P/E, P/B, ROE, ROA, ROCE, EV/EBITDA, quick ratio (NSE company shares), saved to PostgreSQL; `204` when there is nothing |
+
+Upstox fundamentals are saved to `upstox_stock_fundamentals` and reused for `upstox.fundamentals-refresh-minutes`
+(default 1440). Calls run one at a time: after a rate limit (`429`) or a refused token or plan (`401`/`403`), none
+is made for `upstox.fundamentals-pause-minutes` (default 60) and saved rows are returned. ETFs and funds are not
+requested.
 
 ```bash
 curl 'http://localhost:8082/api/india/tapetide/profile/RELIANCE?include=ratings,peers'
@@ -952,7 +964,23 @@ mvn test
 
 ## Logging
 
-The application writes logs to the console (stdout). Profile endpoint logs include provider, request
+The application writes logs to the console (stdout). Each line has the level, an ID and the logger:
+
+```
+2026-11-29 10:15:02.114 WARN  [3f9c1a7b2d10] c.stocknews.logging.LoggingAspect - Failed FmpProfileService.getProfiles(..) after 812 ms: exceptionType=ResponseStatusException origin=FmpProfileClient.java:71
+```
+
+| Logged by | What |
+|---|---|
+| `logging/RequestLoggingFilter` | one line per request with status and duration: INFO, WARN for 4xx, ERROR with the redacted stack trace for 5xx (not `/actuator`) |
+| `logging/LoggingAspect` | public methods of controllers, services, clients, notifiers and schedulers: start and completion at DEBUG; failures and calls over 3 s at WARN |
+| `logging/OutboundCallLoggingInterceptor` | calls to external providers: DEBUG, WARN on an error status or network failure |
+
+The ID in brackets is the request's `X-Request-ID` (returned in the response headers; a safe incoming value is
+kept) or `job-…` for a scheduled run. Search the logs for it to see everything one request did. In
+`../folio-pro-ui`, `bash scripts/folio-pro.sh logs k8s errors` follows the warnings and errors of all three apps.
+
+Profile endpoint logs include provider, request
 symbol count, and saved/returned record counts; provider failures log the symbol and exception type.
 API credentials, authorization data, and full provider payloads must not be logged.
 
