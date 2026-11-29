@@ -530,6 +530,16 @@ Each company costs two FMP calls (profile and `ratios-ttm`); ETFs and funds cost
 for a limited list of symbols, so P/E and EPS are often empty; a refresh without them keeps the saved values, and the
 Folio Pro app takes P/E from Finnhub.
 
+**Combined US market data.** `POST /api/market/us` with `{"symbols": ["AAPL"], "details": false}` answers at once
+from PostgreSQL with one merged row per symbol; each value carries its `source` and `asOf`:
+`{"rows": [{"symbol": "AAPL", "price": {"value": 358.54, "source": "Finnhub", "asOf": "2026-11-29T07:00:00Z"}}],
+"refreshing": ["AAPL"]}`. Stale prices (15 minutes) are refreshed in the background, one call at a time, and with
+`details` also ratios (a day) and FMP profiles; `refreshing` lists what is still running, so ask again shortly.
+A symbol is not retried for 15 minutes. The merge rules are in `us/market/UsMarketDataMerger`: price and change from
+the more recently saved provider (Finnhub when equal); P/E, EPS, beta and 52-week range from Finnhub (FMP for the
+first three when missing); market cap and company texts from FMP (Finnhub when missing); volume, sector and
+description from FMP.
+
 **Finnhub first.** `GET /api/us/finnhub/market-data/{symbol}?details=true` returns a price (and, with `details`,
 company name, industry, market cap, P/E, EPS, beta and 52-week range), saved to `finnhub_market_data`. Prices are
 reused for 15 minutes, details for a day. Calls are one a second; after a rate limit none is made for a minute.

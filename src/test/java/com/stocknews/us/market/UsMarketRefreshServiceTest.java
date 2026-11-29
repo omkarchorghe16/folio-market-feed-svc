@@ -1,0 +1,100 @@
+package com.stocknews.us.market;
+
+import com.stocknews.model.FinnhubMarketData;
+import com.stocknews.service.FmpProfileService;
+import com.stocknews.us.finnhub.FinnhubMarketDataService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+class UsMarketRefreshServiceTest {
+    private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-11-29T06:00:00Z"), ZoneOffset.UTC);
+
+    private final FinnhubMarketDataService finnhub = mock(FinnhubMarketDataService.class);
+    private final FmpProfileService fmp = mock(FmpProfileService.class);
+    private final ScheduledExecutorService executor = mock(ScheduledExecutorService.class);
+    private final UsMarketRefreshService service = new UsMarketRefreshService(finnhub, fmp, executor, CLOCK);
+
+    @BeforeEach
+    void setUp() {
+        FinnhubMarketData priced = new FinnhubMarketData();
+        priced.setPrice(BigDecimal.TEN);
+        when(finnhub.getMarketData(anyString(), anyBoolean())).thenReturn(Optional.of(priced));
+    }
+
+    @Test
+    void refreshesPricesBeforeRatiosAndProfiles() {
+        service.request(List.of("AAPL", "MSFT"), List.of("AAPL"), List.of("AAPL"));
+        assertEquals(List.of("AAPL", "MSFT"), service.pending(List.of("AAPL", "MSFT", "TSLA")));
+
+        runWorker();
+
+        InOrder order = inOrder(finnhub, fmp);
+        order.verify(finnhub).getMarketData("AAPL", false);
+        order.verify(finnhub).getMarketData("MSFT", false);
+        order.verify(finnhub).getMarketData("AAPL", true);
+        order.verify(fmp).getProfiles(List.of("AAPL"));
+        assertEquals(List.of(), service.pending(List.of("AAPL", "MSFT")));
+    }
+
+    @Test
+    void asksFmpWhenFinnhubHasNoPrice() {
+        when(finnhub.getMarketData("ODD", false)).thenReturn(Optional.empty());
+        service.request(List.of("ODD"), List.of(), List.of());
+
+        runWorker();
+
+        verify(fmp).getProfiles(List.of("ODD"));
+    }
+
+    @Test
+    void doesNotRetryASymbolStraightAway() {
+        service.request(List.of("AAPL"), List.of(), List.of());
+        runWorker();
+
+        service.request(List.of("AAPL"), List.of(), List.of());
+
+        assertEquals(List.of(), service.pending(List.of("AAPL")));
+        verify(finnhub, times(1)).getMarketData("AAPL", false);
+    }
+
+    @Test
+    void waitsWithoutCallingFinnhubWhileItIsPaused() {
+        when(finnhub.isPaused()).thenReturn(true);
+        service.request(List.of("AAPL"), List.of(), List.of());
+
+        runWorker();
+
+        verify(finnhub, never()).getMarketData(anyString(), anyBoolean());
+        verify(executor).schedule(any(Runnable.class), anyLong(), any(TimeUnit.class));
+        assertEquals(List.of("AAPL"), service.pending(List.of("AAPL")));
+    }
+
+    private void runWorker() {
+        ArgumentCaptor<Runnable> work = ArgumentCaptor.forClass(Runnable.class);
+        verify(executor).execute(work.capture());
+        work.getValue().run();
+    }
+}

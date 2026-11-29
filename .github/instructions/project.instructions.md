@@ -77,6 +77,12 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   database connections, and no SQL or Spring web debug logging.
 - Scheduling and notifications: see the project skill `spring-boot-scheduling-notifications`.
 
+## Combined market data
+
+- `us/market`: `UsMarketDataService` answers from saved rows and never waits for a provider;
+  `UsMarketRefreshService` refreshes stale symbols on one background thread; `UsMarketDataMerger` is the only place
+  that chooses between providers. Change a merge rule there, with its test, not in the Angular app.
+
 ## Logging
 
 - `logging/RequestLoggingFilter` logs each request once (5xx with a stack trace redacted by `ExceptionLog`);
@@ -114,6 +120,6 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 ## Before finishing
 
 - [ ] `mvn test` passes; no live provider or notification calls in tests.
-- [ ] If an endpoint used by the Angular app (`/api/fmp/*`, `/api/india/*`, `/api/us/*`, `/api/digest/*`,
+- [ ] If an endpoint used by the Angular app (`/api/market/*`, `/api/fmp/*`, `/api/india/*`, `/api/us/*`, `/api/digest/*`,
       `/api/sectors`, `/api/stocks`) changed,
       `../folio-pro-ui/src/app/core/services/` is checked and updated.

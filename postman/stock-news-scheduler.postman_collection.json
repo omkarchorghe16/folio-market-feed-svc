@@ -1058,6 +1058,17 @@
           "response": []
         },
         {
+          "name": "Combined US Market Data",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"symbols\": [\"AAPL\", \"TSM\"], \"details\": false}" },
+            "url": "{{url}}/api/market/us",
+            "description": "Saved data merged from all providers, with source and time per value. Stale symbols are refreshed in the background and listed in 'refreshing'."
+          },
+          "response": []
+        },
+        {
           "name": "Finnhub - US Market Data",
           "request": {
             "method": "GET",

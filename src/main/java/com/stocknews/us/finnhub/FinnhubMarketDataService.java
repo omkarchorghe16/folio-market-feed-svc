@@ -183,7 +183,18 @@ public class FinnhubMarketDataService {
         return time != null && time.isAfter(LocalDateTime.now(clock).minus(age));
     }
 
-    private boolean isPaused() {
+    /** True while no Finnhub call is made after a rate limit or a rejected key. */
+    public boolean isPaused() {
         return clock.instant().isBefore(pausedUntil);
+    }
+
+    /** Whether a saved row (or null) has no price recent enough to reuse. */
+    public boolean needsPrice(FinnhubMarketData saved) {
+        return saved == null || !isYoungerThan(saved.getUpdatedDate(), QUOTE_MAX_AGE);
+    }
+
+    /** Whether a saved row (or null) has no company details recent enough to reuse. */
+    public boolean needsDetails(FinnhubMarketData saved) {
+        return saved == null || !isYoungerThan(saved.getDetailsUpdatedDate(), DETAILS_MAX_AGE);
     }
 }
