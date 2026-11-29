@@ -1616,6 +1616,121 @@
               ]
             }
           }
+        },
+        {
+          "name": "List Industries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/research/sectors/1/industries?market=US",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "research",
+                "sectors",
+                "1",
+                "industries"
+              ],
+              "query": [
+                {
+                  "key": "market",
+                  "value": "US"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add Industry",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/research/sectors/1/industries",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "research",
+                "sectors",
+                "1",
+                "industries"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"market\": \"US\",\n  \"name\": \"Edge Chips\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Industry Analyses",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/research/sectors/1/industries/1/analyses?market=US",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "research",
+                "sectors",
+                "1",
+                "industries",
+                "1",
+                "analyses"
+              ],
+              "query": [
+                {
+                  "key": "market",
+                  "value": "US"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Request Industry Analysis (uses AI quota)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/research/sectors/1/industries/1/analyses?market=US&provider=AUTO",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "research",
+                "sectors",
+                "1",
+                "industries",
+                "1",
+                "analyses"
+              ],
+              "query": [
+                {
+                  "key": "market",
+                  "value": "US"
+                },
+                {
+                  "key": "provider",
+                  "value": "AUTO"
+                }
+              ]
+            }
+          }
         }
       ]
     }

@@ -22,6 +22,12 @@ public record SectorAnalysisContent(
         SectorCompetition competition,
         SectorOutlook outlook) {
 
+    /** An industry report lists no industries of its own. */
+    public SectorAnalysisContent withoutIndustries() {
+        return new SectorAnalysisContent(summary, businessModel, keyMetrics, marketSize, segments, List.of(),
+                valueChain, companies, growthDrivers, risks, swot, developments, competition, outlook);
+    }
+
     public SectorAnalysisContent withExtraSections(SectorCompetition newCompetition, SectorOutlook newOutlook) {
         return new SectorAnalysisContent(summary, businessModel, keyMetrics, marketSize, segments, industries,
                 valueChain, companies, growthDrivers, risks, swot, developments, newCompetition, newOutlook);

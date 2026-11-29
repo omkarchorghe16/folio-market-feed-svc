@@ -1,0 +1,45 @@
+package com.stocknews.controller;
+
+import com.stocknews.dto.ResearchIndustryRequest;
+import com.stocknews.dto.ResearchIndustryResponse;
+import com.stocknews.model.SectorMarket;
+import com.stocknews.service.ResearchIndustryService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/research/sectors/{sectorId}/industries")
+@RequiredArgsConstructor
+@Tag(name = "Sector research", description = "Sector lists and AI sector analyses")
+public class ResearchIndustryController {
+    private final ResearchIndustryService researchIndustryService;
+
+    @GetMapping
+    @Operation(summary = "List the industries of a sector, A to Z")
+    public List<ResearchIndustryResponse> listIndustries(@PathVariable Integer sectorId,
+            @RequestParam SectorMarket market) {
+        return researchIndustryService.listIndustries(sectorId, market);
+    }
+
+    @PostMapping
+    @Operation(summary = "Add a missing industry to a sector",
+            description = "Industries are shared by all users and cannot be changed or removed. 409 when it exists.")
+    public ResponseEntity<ResearchIndustryResponse> createIndustry(@PathVariable Integer sectorId,
+            @Valid @RequestBody ResearchIndustryRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(researchIndustryService.createIndustry(sectorId, request));
+    }
+}

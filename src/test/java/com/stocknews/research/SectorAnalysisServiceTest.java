@@ -6,6 +6,7 @@ import com.stocknews.ai.SectorAnalysisClient;
 import com.stocknews.ai.SectorAnalysisPart;
 import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.dto.AiProviderChoice;
+import com.stocknews.dto.ResearchIndustryRequest;
 import com.stocknews.dto.ResearchSectorRequest;
 import com.stocknews.dto.SectorAnalysesResponse;
 import com.stocknews.dto.SectorAnalysisContent;
@@ -16,6 +17,7 @@ import com.stocknews.model.SectorMarket;
 import com.stocknews.repository.AiApiCallRepository;
 import com.stocknews.repository.IndiaSectorAnalysisRepository;
 import com.stocknews.repository.UsSectorAnalysisRepository;
+import com.stocknews.service.ResearchIndustryService;
 import com.stocknews.service.ResearchSectorService;
 import com.stocknews.service.SectorAnalysisService;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,6 +27,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -46,6 +49,8 @@ class SectorAnalysisServiceTest {
     private SectorAnalysisService sectorAnalysisService;
     @Autowired
     private ResearchSectorService researchSectorService;
+    @Autowired
+    private ResearchIndustryService researchIndustryService;
     @Autowired
     private UsSectorAnalysisRepository usSectorAnalysisRepository;
     @Autowired
@@ -131,6 +136,10 @@ class SectorAnalysisServiceTest {
         assertEquals("From Gemini", saved.analyses().get(0).content().summary());
         assertEquals(1, saved.analyses().size());
         verify(groqClient, never()).fetchAnalysis(any());
+        assertEquals(saved.analyses().get(0).generatedAt().truncatedTo(ChronoUnit.MILLIS),
+                researchSectorService.listSectors(SectorMarket.US).stream()
+                        .filter(sector -> sector.id().equals(sectorId)).findFirst().orElseThrow()
+                        .lastGeneratedAt().truncatedTo(ChronoUnit.MILLIS));
         assertTrue(indiaSectorAnalysisRepository.findBySectorId(sectorId).isEmpty());
     }
 
@@ -213,6 +222,41 @@ class SectorAnalysisServiceTest {
         SectorAnalysesResponse saved = read();
         assertEquals("Complete", saved.analyses().get(0).content().summary());
         assertTrue(saved.failures().get(0).message().endsWith("The saved analysis is unchanged"));
+    }
+
+    @Test
+    void savesAnIndustryAnalysisApartFromTheSectorsAndAsksForNoOutlook() {
+        Integer industryId = researchIndustryService.createIndustry(sectorId,
+                new ResearchIndustryRequest(SectorMarket.US, "Foundries", null)).id();
+        answerParts("Industry view", "{\"fiveForces\":[{\"force\":\"RIVALRY\",\"rating\":\"HIGH\"}]}", "unused");
+        when(geminiClient.fetchAnalysis(any(SectorAnalysisPrompt.class))).thenReturn(
+                new SectorAnalysisAnswer("test-model",
+                        "{\"summary\":\"Industry view\",\"industries\":[{\"name\":\"Sibling\"}]}"),
+                new SectorAnalysisAnswer("test-model",
+                        "{\"fiveForces\":[{\"force\":\"RIVALRY\",\"rating\":\"HIGH\"}]}"));
+
+        sectorAnalysisService.requestIndustryAnalysis(sectorId, industryId, SectorMarket.US, AiProviderChoice.GEMINI);
+        runTasks();
+
+        SectorAnalysesResponse saved =
+                sectorAnalysisService.getIndustryAnalyses(sectorId, industryId, SectorMarket.US);
+        assertEquals("Foundries", saved.industryName());
+        assertEquals("Industry view", saved.analyses().get(0).content().summary());
+        assertTrue(saved.analyses().get(0).content().industries().isEmpty());
+        assertTrue(saved.failures().isEmpty());
+        assertEquals(2, aiApiCallRepository.count());
+        assertTrue(read().analyses().isEmpty());
+        assertEquals(List.of(AiProvider.GEMINI), researchIndustryService
+                .listIndustries(sectorId, SectorMarket.US).get(0).savedProviders());
+    }
+
+    @Test
+    void startsWithTheIndustriesOfTheBuiltInSectors() {
+        Integer semiconductors = researchSectorService.listSectors(SectorMarket.INDIA).stream()
+                .filter(sector -> sector.name().equals("Semiconductors")).findFirst().orElseThrow().id();
+
+        assertTrue(researchIndustryService.listIndustries(semiconductors, SectorMarket.INDIA).stream()
+                .anyMatch(industry -> industry.name().equals("Foundries") && industry.builtIn()));
     }
 
     @Test

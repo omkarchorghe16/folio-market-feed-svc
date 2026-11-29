@@ -17,6 +17,7 @@ import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -38,7 +39,8 @@ class SectorAnalysisClientTest {
 
     private final SectorAnalysisPrompt prompt = new SectorAnalysisPromptFactory(new ObjectMapper(),
             new DefaultResourceLoader(), new ResearchProperties())
-            .createPrompt(SectorMarket.INDIA, "Banking", "Lenders", SectorAnalysisPart.CORE);
+            .createPrompt(SectorMarket.INDIA, new AnalysisSubject("Banking", null, "Lenders", List.of()),
+                    SectorAnalysisPart.CORE);
 
     private MockRestServiceServer server;
     private GeminiSectorAnalysisClient geminiClient;

@@ -3,6 +3,7 @@ package com.stocknews.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stocknews.ai.AiProviderException;
+import com.stocknews.ai.AnalysisSubject;
 import com.stocknews.ai.SectorAnalysisAnswer;
 import com.stocknews.ai.SectorAnalysisClient;
 import com.stocknews.ai.SectorAnalysisPart;
@@ -20,10 +21,12 @@ import com.stocknews.exception.ResearchRejectedException;
 import com.stocknews.exception.ResourceNotFoundException;
 import com.stocknews.model.AiApiCall;
 import com.stocknews.model.AiProvider;
+import com.stocknews.model.ResearchIndustry;
 import com.stocknews.model.ResearchSector;
-import com.stocknews.model.SectorAnalysis;
+import com.stocknews.model.SavedAnalysis;
 import com.stocknews.model.SectorMarket;
 import com.stocknews.repository.AiApiCallRepository;
+import com.stocknews.research.AnalysisTarget;
 import com.stocknews.research.ResearchStore;
 import com.stocknews.research.ResearchTaskRunner;
 import com.stocknews.research.SectorAnalysisParser;
@@ -45,18 +48,18 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Saved sector analyses and requests for new ones. Reading never calls a provider. A request runs in the background;
+ * Saved analyses of sectors and their industries, and requests for new ones. Reading never calls a provider. A request runs in the background;
  * which requests are running or failed is kept in memory, so a restart forgets them.
  */
 @Service
 @Slf4j
 public class SectorAnalysisService {
 
-    private record JobKey(SectorMarket market, Integer sectorId, AiProvider provider) {
+    private record JobKey(AnalysisTarget target, AiProvider provider) {
     }
 
-    /** What an analysis is about, copied so the background work needs no entity. */
-    private record SectorSubject(SectorMarket market, Integer sectorId, String name, String description) {
+    /** A target with its names, copied so the background work needs no entity. */
+    private record Found(AnalysisTarget target, AnalysisSubject subject) {
     }
 
     private final ResearchStore researchStore;
@@ -97,22 +100,36 @@ public class SectorAnalysisService {
     }
 
     public SectorAnalysesResponse getAnalyses(Integer sectorId, SectorMarket market) {
-        return toResponse(findSector(sectorId, market), market);
+        return toResponse(findTarget(AnalysisTarget.ofSector(market, sectorId)));
+    }
+
+    public SectorAnalysesResponse getIndustryAnalyses(Integer sectorId, Integer industryId, SectorMarket market) {
+        return toResponse(findTarget(new AnalysisTarget(market, sectorId, industryId)));
     }
 
     /**
      * Starts writing a new analysis and returns at once. Does nothing when one of the chosen providers is already
-     * writing this sector's analysis.
+     * writing this analysis.
      *
      * @throws ResearchRejectedException when no chosen provider may be called now
      */
     public synchronized SectorAnalysesResponse requestAnalysis(Integer sectorId, SectorMarket market,
             AiProviderChoice choice) {
-        ResearchSector sector = findSector(sectorId, market);
+        return requestAnalysis(AnalysisTarget.ofSector(market, sectorId), choice);
+    }
+
+    /** As {@link #requestAnalysis(Integer, SectorMarket, AiProviderChoice)}, for one industry. */
+    public synchronized SectorAnalysesResponse requestIndustryAnalysis(Integer sectorId, Integer industryId,
+            SectorMarket market, AiProviderChoice choice) {
+        return requestAnalysis(new AnalysisTarget(market, sectorId, industryId), choice);
+    }
+
+    private SectorAnalysesResponse requestAnalysis(AnalysisTarget target, AiProviderChoice choice) {
+        Found found = findTarget(target);
         boolean alreadyRunning = choice.providers().stream()
-                .anyMatch(provider -> pending.contains(new JobKey(market, sectorId, provider)));
+                .anyMatch(provider -> pending.contains(new JobKey(target, provider)));
         if (alreadyRunning) {
-            return toResponse(sector, market);
+            return toResponse(found);
         }
         List<AiProvider> candidates = new ArrayList<>();
         List<String> refusals = new ArrayList<>();
@@ -122,7 +139,7 @@ public class SectorAnalysisService {
                 refusals.add(nameOf(provider) + " has no API key");
                 continue;
             }
-            Optional<String> limit = findLimit(new JobKey(market, sectorId, provider));
+            Optional<String> limit = findLimit(new JobKey(target, provider));
             if (limit.isPresent()) {
                 refusals.add(limit.get());
                 refusalStatus = HttpStatus.TOO_MANY_REQUESTS;
@@ -133,22 +150,20 @@ public class SectorAnalysisService {
         if (candidates.isEmpty()) {
             throw new ResearchRejectedException(refusalStatus, String.join(". ", refusals) + ".");
         }
-        choice.providers().forEach(provider -> failures.remove(new JobKey(market, sectorId, provider)));
-        JobKey first = new JobKey(market, sectorId, candidates.get(0));
-        pending.add(first);
+        choice.providers().forEach(provider -> failures.remove(new JobKey(target, provider)));
+        pending.add(new JobKey(target, candidates.get(0)));
         // Read before starting, so the answer shows the request as running.
-        SectorAnalysesResponse response = toResponse(sector, market);
-        SectorSubject subject = new SectorSubject(market, sectorId, sector.getName(), sector.getDescription());
-        researchTaskRunner.run(() -> writeAnalysis(subject, candidates));
+        SectorAnalysesResponse response = toResponse(found);
+        researchTaskRunner.run(() -> writeAnalysis(found, candidates));
         return response;
     }
 
     // ---- Background work ----
 
     /** Tries the providers in order until one gives an analysis. */
-    private void writeAnalysis(SectorSubject subject, List<AiProvider> candidates) {
+    private void writeAnalysis(Found found, List<AiProvider> candidates) {
         for (int index = 0; index < candidates.size(); index++) {
-            JobKey job = new JobKey(subject.market(), subject.sectorId(), candidates.get(index));
+            JobKey job = new JobKey(found.target(), candidates.get(index));
             pending.add(job);
             boolean isSaved = false;
             try {
@@ -158,7 +173,7 @@ public class SectorAnalysisService {
                     fail(job, limit.get());
                     continue;
                 }
-                callProvider(job, subject);
+                callProvider(job, found.subject());
                 isSaved = true;
                 return;
             } catch (AiProviderException exception) {
@@ -166,16 +181,16 @@ public class SectorAnalysisService {
                     pause(job.provider(), exception);
                 }
                 fail(job, exception.getMessage());
-                log.warn("Sector analysis failed: provider={} market={} sectorId={} reason={}", job.provider(),
-                        job.market(), job.sectorId(), exception.getMessage());
+                log.warn("Sector analysis failed: provider={} target={} reason={}", job.provider(), job.target(),
+                        exception.getMessage());
             } catch (RuntimeException exception) {
                 fail(job, "The analysis could not be saved");
-                log.error("Sector analysis failed: provider={} market={} sectorId={} exceptionType={}",
-                        job.provider(), job.market(), job.sectorId(), exception.getClass().getSimpleName());
+                log.error("Sector analysis failed: provider={} target={} exceptionType={}", job.provider(),
+                        job.target(), exception.getClass().getSimpleName());
             } finally {
                 // The next provider is marked first, so a reader never sees a gap between the two.
                 if (!isSaved && index + 1 < candidates.size()) {
-                    pending.add(new JobKey(job.market(), job.sectorId(), candidates.get(index + 1)));
+                    pending.add(new JobKey(job.target(), candidates.get(index + 1)));
                 }
                 pending.remove(job);
             }
@@ -187,14 +202,18 @@ public class SectorAnalysisService {
      * When an extra part is missing, a saved analysis that has extra sections is kept; otherwise what was written
      * is saved and the gap reported.
      */
-    private void callProvider(JobKey job, SectorSubject subject) {
+    private void callProvider(JobKey job, AnalysisSubject subject) {
         SectorAnalysisClient client = findClient(job.provider()).orElseThrow();
         Set<String> models = new LinkedHashSet<>();
         SectorAnalysisContent content = null;
         SectorCompetition competition = null;
         SectorOutlook outlook = null;
         String gap = null;
-        for (SectorAnalysisPart part : client.parts()) {
+        // An industry report is the shorter one: no outlook sections.
+        List<SectorAnalysisPart> parts = client.parts().stream()
+                .filter(part -> !job.target().isIndustry() || part != SectorAnalysisPart.OUTLOOK)
+                .toList();
+        for (SectorAnalysisPart part : parts) {
             try {
                 if (part != SectorAnalysisPart.CORE) {
                     Optional<String> limit = findQuotaLimit(job.provider());
@@ -204,8 +223,8 @@ public class SectorAnalysisService {
                     }
                 }
                 aiApiCallRepository.save(new AiApiCall(job.provider(), clock.instant()));
-                SectorAnalysisAnswer answer = client.fetchAnalysis(sectorAnalysisPromptFactory.createPrompt(
-                        subject.market(), subject.name(), subject.description(), part));
+                SectorAnalysisAnswer answer = client.fetchAnalysis(
+                        sectorAnalysisPromptFactory.createPrompt(job.target().market(), subject, part));
                 switch (part) {
                     case CORE -> content = sectorAnalysisParser.parse(answer.json());
                     case COMPETITION -> competition = sectorAnalysisParser.parseCompetition(answer.json());
@@ -217,8 +236,8 @@ public class SectorAnalysisService {
                     throw exception;
                 }
                 gap = exception.getMessage();
-                log.warn("Sector analysis part failed: provider={} part={} sectorId={} reason={}", job.provider(),
-                        part, job.sectorId(), gap);
+                log.warn("Sector analysis part failed: provider={} part={} target={} reason={}", job.provider(), part,
+                        job.target(), gap);
                 if (exception.isRateLimited()) {
                     pause(job.provider(), exception);
                     break;
@@ -231,17 +250,18 @@ public class SectorAnalysisService {
         if (gap != null && hasSavedExtraSections(job)) {
             throw new AiProviderException("Some sections could not be written: " + gap);
         }
-        researchStore.saveAnalysis(job.market(), job.sectorId(), job.provider(), String.join(", ", models),
-                toJson(content.withExtraSections(competition, outlook)), clock.instant());
+        SectorAnalysisContent report = content.withExtraSections(competition, outlook);
+        researchStore.saveAnalysis(job.target(), job.provider(), String.join(", ", models),
+                toJson(job.target().isIndustry() ? report.withoutIndustries() : report), clock.instant());
         if (gap != null) {
             failures.put(job, "Saved without some sections: " + gap);
         }
-        log.info("Saved sector analysis: provider={} models={} market={} sectorId={} complete={}", job.provider(),
-                models, job.market(), job.sectorId(), gap == null);
+        log.info("Saved sector analysis: provider={} models={} target={} complete={}", job.provider(), models,
+                job.target(), gap == null);
     }
 
     private boolean hasSavedExtraSections(JobKey job) {
-        return researchStore.findAnalyses(job.market(), job.sectorId()).stream()
+        return researchStore.findSavedAnalyses(job.target()).stream()
                 .filter(analysis -> analysis.getProvider() == job.provider())
                 .map(this::toAnalysis)
                 .flatMap(Optional::stream)
@@ -250,7 +270,7 @@ public class SectorAnalysisService {
     }
 
     private void fail(JobKey job, String reason) {
-        boolean hasSaved = researchStore.findAnalyses(job.market(), job.sectorId()).stream()
+        boolean hasSaved = researchStore.findSavedAnalyses(job.target()).stream()
                 .anyMatch(analysis -> analysis.getProvider() == job.provider());
         failures.put(job, hasSaved ? reason + ". The saved analysis is unchanged" : reason);
     }
@@ -272,7 +292,7 @@ public class SectorAnalysisService {
         }
         Instant now = clock.instant();
         Instant cooldownStart = now.minusSeconds(researchProperties.getCooldownSeconds());
-        boolean justFetched = researchStore.findAnalyses(job.market(), job.sectorId()).stream()
+        boolean justFetched = researchStore.findSavedAnalyses(job.target()).stream()
                 .anyMatch(analysis -> analysis.getProvider() == job.provider()
                         && analysis.getGeneratedAt().isAfter(cooldownStart));
         return justFetched
@@ -305,42 +325,55 @@ public class SectorAnalysisService {
 
     // ---- Mapping ----
 
-    private ResearchSector findSector(Integer sectorId, SectorMarket market) {
-        return researchStore.findSector(market, sectorId)
-                .orElseThrow(() -> new ResourceNotFoundException("Sector not found: " + sectorId));
+    private Found findTarget(AnalysisTarget target) {
+        ResearchSector sector = researchStore.findSector(target.market(), target.sectorId())
+                .orElseThrow(() -> new ResourceNotFoundException("Sector not found: " + target.sectorId()));
+        List<? extends ResearchIndustry> industries =
+                researchStore.findIndustries(target.market(), target.sectorId());
+        if (!target.isIndustry()) {
+            return new Found(target, new AnalysisSubject(sector.getName(), null, sector.getDescription(),
+                    industries.stream().map(ResearchIndustry::getName).toList()));
+        }
+        ResearchIndustry industry = industries.stream()
+                .filter(candidate -> candidate.getId().equals(target.industryId()))
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("Industry not found: " + target.industryId()));
+        return new Found(target, new AnalysisSubject(sector.getName(), industry.getName(),
+                industry.getDescription(), List.of()));
     }
 
-    private SectorAnalysesResponse toResponse(ResearchSector sector, SectorMarket market) {
+    private SectorAnalysesResponse toResponse(Found found) {
+        AnalysisTarget target = found.target();
         // Running requests are read first: one that finishes in between then shows as running, not as missing.
         List<AiProvider> running = Arrays.stream(AiProvider.values())
-                .filter(provider -> pending.contains(new JobKey(market, sector.getId(), provider)))
+                .filter(provider -> pending.contains(new JobKey(target, provider)))
                 .toList();
-        List<Analysis> analyses = researchStore.findAnalyses(market, sector.getId()).stream()
+        List<Analysis> analyses = researchStore.findSavedAnalyses(target).stream()
                 .sorted((first, second) -> first.getProvider().compareTo(second.getProvider()))
                 .map(this::toAnalysis)
                 .flatMap(Optional::stream)
                 .toList();
         List<Failure> failed = Arrays.stream(AiProvider.values())
-                .flatMap(provider -> Optional
-                        .ofNullable(failures.get(new JobKey(market, sector.getId(), provider)))
+                .flatMap(provider -> Optional.ofNullable(failures.get(new JobKey(target, provider)))
                         .map(message -> new Failure(provider, message))
                         .stream())
                 .toList();
         List<ProviderStatus> providers = Arrays.stream(AiProvider.values())
                 .map(provider -> new ProviderStatus(provider, isConfigured(provider)))
                 .toList();
-        return new SectorAnalysesResponse(sector.getId(), sector.getName(), sector.getDescription(), market,
-                analyses, running, failed, providers);
+        AnalysisSubject subject = found.subject();
+        return new SectorAnalysesResponse(target.sectorId(), subject.sectorName(), target.industryId(),
+                subject.industryName(), subject.description(), target.market(), analyses, running, failed, providers);
     }
 
     /** Empty for a saved row that can no longer be read, so it can be fetched again. */
-    private Optional<Analysis> toAnalysis(SectorAnalysis analysis) {
+    private Optional<Analysis> toAnalysis(SavedAnalysis analysis) {
         try {
             return Optional.of(new Analysis(analysis.getProvider(), analysis.getModel(), analysis.getGeneratedAt(),
                     sectorAnalysisParser.parse(analysis.getContent())));
         } catch (AiProviderException exception) {
-            log.warn("Unreadable saved sector analysis: provider={} sectorId={}", analysis.getProvider(),
-                    analysis.getSectorId());
+            log.warn("Unreadable saved sector analysis: provider={} analysisId={}", analysis.getProvider(),
+                    analysis.getId());
             return Optional.empty();
         }
     }

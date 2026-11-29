@@ -1,6 +1,17 @@
 package com.stocknews.research;
 
 import com.stocknews.model.AiProvider;
+import com.stocknews.model.IndiaIndustryAnalysis;
+import com.stocknews.model.IndiaResearchIndustry;
+import com.stocknews.model.IndustryAnalysis;
+import com.stocknews.model.ResearchIndustry;
+import com.stocknews.model.SavedAnalysis;
+import com.stocknews.model.UsIndustryAnalysis;
+import com.stocknews.model.UsResearchIndustry;
+import com.stocknews.repository.IndiaIndustryAnalysisRepository;
+import com.stocknews.repository.IndiaResearchIndustryRepository;
+import com.stocknews.repository.UsIndustryAnalysisRepository;
+import com.stocknews.repository.UsResearchIndustryRepository;
 import com.stocknews.model.IndiaResearchSector;
 import com.stocknews.model.IndiaSectorAnalysis;
 import com.stocknews.model.ResearchSector;
@@ -17,6 +28,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,6 +40,10 @@ public class ResearchStore {
     private final IndiaResearchSectorRepository indiaResearchSectorRepository;
     private final UsSectorAnalysisRepository usSectorAnalysisRepository;
     private final IndiaSectorAnalysisRepository indiaSectorAnalysisRepository;
+    private final UsResearchIndustryRepository usResearchIndustryRepository;
+    private final IndiaResearchIndustryRepository indiaResearchIndustryRepository;
+    private final UsIndustryAnalysisRepository usIndustryAnalysisRepository;
+    private final IndiaIndustryAnalysisRepository indiaIndustryAnalysisRepository;
 
     /** A to Z. */
     public List<? extends ResearchSector> findSectors(SectorMarket market) {
@@ -70,26 +86,79 @@ public class ResearchStore {
                 : usSectorAnalysisRepository.findBySectorId(sectorId);
     }
 
-    /** Replaces the provider's saved analysis of the sector, or adds the first one. */
+    /** A to Z. */
+    public List<? extends ResearchIndustry> findIndustries(SectorMarket market, Integer sectorId) {
+        return market == SectorMarket.INDIA
+                ? indiaResearchIndustryRepository.findBySectorIdOrderByNameAsc(sectorId)
+                : usResearchIndustryRepository.findBySectorIdOrderByNameAsc(sectorId);
+    }
+
+    public ResearchIndustry addIndustry(SectorMarket market, Integer sectorId, String name, String description,
+            boolean builtIn) {
+        ResearchIndustry industry =
+                market == SectorMarket.INDIA ? new IndiaResearchIndustry() : new UsResearchIndustry();
+        industry.setSectorId(sectorId);
+        industry.setName(name);
+        industry.setDescription(description);
+        industry.setBuiltIn(builtIn);
+        return industry instanceof IndiaResearchIndustry indiaIndustry
+                ? indiaResearchIndustryRepository.save(indiaIndustry)
+                : usResearchIndustryRepository.save((UsResearchIndustry) industry);
+    }
+
+    public List<? extends IndustryAnalysis> findIndustryAnalyses(SectorMarket market,
+            Collection<Integer> industryIds) {
+        return market == SectorMarket.INDIA
+                ? indiaIndustryAnalysisRepository.findByIndustryIdIn(industryIds)
+                : usIndustryAnalysisRepository.findByIndustryIdIn(industryIds);
+    }
+
+    /** The saved analyses of the sector, or of the industry. */
+    public List<? extends SavedAnalysis> findSavedAnalyses(AnalysisTarget target) {
+        if (!target.isIndustry()) {
+            return findAnalyses(target.market(), target.sectorId());
+        }
+        return target.market() == SectorMarket.INDIA
+                ? indiaIndustryAnalysisRepository.findByIndustryId(target.industryId())
+                : usIndustryAnalysisRepository.findByIndustryId(target.industryId());
+    }
+
+    /** Replaces the provider's saved analysis of the target, or adds the first one. */
     @Transactional
-    public void saveAnalysis(SectorMarket market, Integer sectorId, AiProvider provider, String model,
-            String content, Instant generatedAt) {
-        if (market == SectorMarket.INDIA) {
+    public void saveAnalysis(AnalysisTarget target, AiProvider provider, String model, String content,
+            Instant generatedAt) {
+        boolean isIndia = target.market() == SectorMarket.INDIA;
+        if (target.isIndustry() && isIndia) {
+            IndiaIndustryAnalysis analysis = indiaIndustryAnalysisRepository
+                    .findByIndustryIdAndProvider(target.industryId(), provider)
+                    .orElseGet(IndiaIndustryAnalysis::new);
+            analysis.setIndustryId(target.industryId());
+            fill(analysis, provider, model, content, generatedAt);
+            indiaIndustryAnalysisRepository.save(analysis);
+        } else if (target.isIndustry()) {
+            UsIndustryAnalysis analysis = usIndustryAnalysisRepository
+                    .findByIndustryIdAndProvider(target.industryId(), provider)
+                    .orElseGet(UsIndustryAnalysis::new);
+            analysis.setIndustryId(target.industryId());
+            fill(analysis, provider, model, content, generatedAt);
+            usIndustryAnalysisRepository.save(analysis);
+        } else if (isIndia) {
             IndiaSectorAnalysis analysis = indiaSectorAnalysisRepository
-                    .findBySectorIdAndProvider(sectorId, provider).orElseGet(IndiaSectorAnalysis::new);
-            fill(analysis, sectorId, provider, model, content, generatedAt);
+                    .findBySectorIdAndProvider(target.sectorId(), provider).orElseGet(IndiaSectorAnalysis::new);
+            analysis.setSectorId(target.sectorId());
+            fill(analysis, provider, model, content, generatedAt);
             indiaSectorAnalysisRepository.save(analysis);
         } else {
             UsSectorAnalysis analysis = usSectorAnalysisRepository
-                    .findBySectorIdAndProvider(sectorId, provider).orElseGet(UsSectorAnalysis::new);
-            fill(analysis, sectorId, provider, model, content, generatedAt);
+                    .findBySectorIdAndProvider(target.sectorId(), provider).orElseGet(UsSectorAnalysis::new);
+            analysis.setSectorId(target.sectorId());
+            fill(analysis, provider, model, content, generatedAt);
             usSectorAnalysisRepository.save(analysis);
         }
     }
 
-    private static void fill(SectorAnalysis analysis, Integer sectorId, AiProvider provider, String model,
-            String content, Instant generatedAt) {
-        analysis.setSectorId(sectorId);
+    private static void fill(SavedAnalysis analysis, AiProvider provider, String model, String content,
+            Instant generatedAt) {
         analysis.setProvider(provider);
         analysis.setModel(model);
         analysis.setContent(content);

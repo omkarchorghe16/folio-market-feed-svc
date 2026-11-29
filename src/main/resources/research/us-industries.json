@@ -1,0 +1,7 @@
+{
+  "Banking": ["Money Center Banks", "Regional Banks", "Investment Banks", "Consumer Finance & Credit Cards", "Digital Banks"],
+  "Healthcare Services": ["Hospitals", "Diagnostics & Laboratories", "Medical Devices", "Managed Care Insurers", "Pharmacy Benefit Managers", "Healthcare IT"],
+  "Quantum Computing": ["Quantum Hardware", "Quantum Software", "Quantum Networking & Security", "Quantum Sensing"],
+  "Photonics & Optical": ["Optical Transceivers", "Lasers", "Silicon Photonics", "Optical Components", "Optical Test Equipment"],
+  "Crypto & Digital Assets": ["Crypto Exchanges", "Bitcoin Mining", "Stablecoins & Payments", "Custody & Infrastructure", "Digital Asset Treasury Companies"]
+}

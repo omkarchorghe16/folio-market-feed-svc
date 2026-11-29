@@ -2,6 +2,7 @@ package com.stocknews.research;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.stocknews.model.ResearchSector;
 import com.stocknews.model.SectorMarket;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,9 +13,16 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
-/** Adds the missing sectors of the starter lists at startup. It never changes or removes a saved sector. */
+/**
+ * Adds the missing sectors and industries of the starter lists at startup. It never changes or removes a saved one.
+ */
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -29,6 +37,36 @@ public class ResearchSectorSeeder implements ApplicationRunner {
     public void run(ApplicationArguments arguments) throws IOException {
         seed(SectorMarket.US, "research/us-sectors.json");
         seed(SectorMarket.INDIA, "research/india-sectors.json");
+        seedIndustries(SectorMarket.US, "research/us-industries.json");
+        seedIndustries(SectorMarket.INDIA, "research/india-industries.json");
+    }
+
+    /** A market's own list of a sector replaces the common one. */
+    private void seedIndustries(SectorMarket market, String marketPath) throws IOException {
+        Map<String, List<String>> industriesBySector = new HashMap<>(readIndustries("research/common-industries.json"));
+        industriesBySector.putAll(readIndustries(marketPath));
+        int added = 0;
+        for (ResearchSector sector : researchStore.findSectors(market)) {
+            Set<String> saved = researchStore.findIndustries(market, sector.getId()).stream()
+                    .map(industry -> industry.getName().toLowerCase(Locale.ROOT))
+                    .collect(Collectors.toSet());
+            for (String name : industriesBySector.getOrDefault(sector.getName(), List.of())) {
+                if (!saved.contains(name.toLowerCase(Locale.ROOT))) {
+                    researchStore.addIndustry(market, sector.getId(), name, null, true);
+                    added++;
+                }
+            }
+        }
+        if (added > 0) {
+            log.info("Added {} research industries: market={}", added, market);
+        }
+    }
+
+    private Map<String, List<String>> readIndustries(String path) throws IOException {
+        try (InputStream stream = new ClassPathResource(path).getInputStream()) {
+            return objectMapper.readValue(stream, new TypeReference<>() {
+            });
+        }
     }
 
     private void seed(SectorMarket market, String path) throws IOException {

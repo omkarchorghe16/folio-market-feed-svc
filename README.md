@@ -28,7 +28,7 @@ Used by the Folio Pro **Sectors** page. US and India are separate: their own sec
 
 | Method | Path | Does |
 |---|---|---|
-| GET | `/api/research/sectors?market=US\|INDIA` | Sectors A to Z, with the providers that have a saved analysis |
+| GET | `/api/research/sectors?market=US\|INDIA` | Sectors A to Z, with the providers that have a saved analysis and when the newest one was written (`lastGeneratedAt`) |
 | POST | `/api/research/sectors` | Add a missing sector: `{"market":"US","name":"…","description":"…"}`. 201; 409 if the name exists. No update or delete |
 | GET | `/api/research/sectors/{id}/analyses?market=` | Saved analyses, running requests and failures. Never calls AI |
 | POST | `/api/research/sectors/{id}/analyses?market=&provider=AUTO\|GEMINI\|GROQ` | 202; writes in the background. `AUTO` tries Gemini, then Groq |
@@ -41,6 +41,13 @@ Used by the Folio Pro **Sectors** page. US and India are separate: their own sec
 diagrams); a new one replaces it, and a failed request keeps it. Tables: `us_research_sectors`,
 `india_research_sectors`, `us_sector_analyses`, `india_sector_analyses`, `ai_api_calls`. The starter lists in
 `src/main/resources/research/` are added at startup when missing. They are unrelated to the `sectors` table.
+
+**Industries.** Each built-in sector has a starter list of industries (`common-industries.json`, replaced per sector by
+`us-industries.json` / `india-industries.json`), added at startup when missing. `GET`/`POST
+/api/research/sectors/{id}/industries?market=` lists or adds them (no update or delete), and
+`…/industries/{industryId}/analyses` reads or requests an industry report like a sector's. An industry report has the
+core sections and, from Gemini, competition (two requests, no outlook). A sector analysis is asked to name its
+industries as in the list. Tables: `*_research_industries`, `*_industry_analyses`.
 
 **Sections.** Groq writes the core sections. Gemini makes three requests per analysis: core, competition (global
 landscape, Five Forces, competitors, typical profitability, costs) and outlook (life cycle, demand, regulation,
@@ -216,7 +223,7 @@ Both applications keep their tables together in the `public` schema:
 | Tables | Owner application | Managed by |
 | --- | --- | --- |
 | `portfolios`, `holdings`, `watchlists_*`, `watchlist_items_*`, `user_preferences`, `flyway_schema_history` | folio-portfolio-api | Flyway migrations (`ddl-auto: validate`) |
-| `sectors`, `stocks`, `sent_articles`, `*_research_sectors`, `*_sector_analyses`, `ai_api_calls`, `fmp_*`, `finnhub_*`, `yahoo_*`, `alpha_vantage_*` | this service | Hibernate `ddl-auto: update` |
+| `sectors`, `stocks`, `sent_articles`, `*_research_sectors`, `*_sector_analyses`, `*_research_industries`, `*_industry_analyses`, `ai_api_calls`, `fmp_*`, `finnhub_*`, `yahoo_*`, `alpha_vantage_*` | this service | Hibernate `ddl-auto: update` |
 
 Because the schema is shared:
 

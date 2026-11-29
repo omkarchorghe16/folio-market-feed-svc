@@ -1,0 +1,11 @@
+{
+  "Banking": ["Public Sector Banks", "Private Sector Banks", "Small Finance Banks", "Payments Banks"],
+  "NBFC & Housing Finance": ["Diversified NBFCs", "Housing Finance", "Microfinance", "Gold Loans", "Vehicle Finance"],
+  "Electronics Manufacturing": ["Electronics Manufacturing Services", "Mobile Phone Assembly", "Printed Circuit Boards", "Electronic Components", "Semiconductor Assembly & Testing"],
+  "Green Hydrogen": ["Electrolyser Manufacturing", "Hydrogen Production", "Green Ammonia", "Hydrogen Storage & Transport"],
+  "Railways": ["Rolling Stock", "Rail Infrastructure Construction", "Signalling & Electronics", "Rail Finance", "Rail Services & Ticketing"],
+  "Sugar & Ethanol": ["Sugar Mills", "Ethanol Distilleries", "Cogeneration Power", "Sugar By-products"],
+  "Gems & Jewellery": ["Organised Jewellery Retail", "Jewellery Manufacturing & Export", "Diamond Cutting & Polishing", "Lab-Grown Diamonds"],
+  "Paper & Packaging": ["Paper & Paperboard", "Flexible Packaging", "Rigid Packaging", "Corrugated Boxes"],
+  "Water & Waste Management": ["Water Treatment", "Wastewater & Sewage", "Solid Waste Management", "Recycling"]
+}

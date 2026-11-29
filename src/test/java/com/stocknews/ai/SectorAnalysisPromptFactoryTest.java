@@ -10,6 +10,7 @@ import org.springframework.core.io.DefaultResourceLoader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -30,7 +31,7 @@ class SectorAnalysisPromptFactoryTest {
     @Test
     void putsTheShippedPromptAfterTheRules() {
         SectorAnalysisPrompt prompt = factoryFor(new ResearchProperties().getPromptLocation())
-                .createPrompt(SectorMarket.US, "Banking", null, SectorAnalysisPart.CORE);
+                .createPrompt(SectorMarket.US, sector("Banking"), SectorAnalysisPart.CORE);
 
         assertTrue(prompt.instructions().startsWith("You are an equity research analyst."));
         assertFalse(prompt.instructions().contains("{{"));
@@ -43,13 +44,38 @@ class SectorAnalysisPromptFactoryTest {
                 "Study {{sector}} in {{country}}, in {{currency}}. {{unknown}} costs $5 \\ share.");
         SectorAnalysisPromptFactory factory = factoryFor(file.toUri().toString());
 
-        String first = factory.createPrompt(SectorMarket.INDIA, "A $1 {{country}}", null, SectorAnalysisPart.CORE).instructions();
+        String first = factory.createPrompt(SectorMarket.INDIA, sector("A $1 {{country}}"), SectorAnalysisPart.CORE).instructions();
         assertTrue(first.endsWith("Study A $1 {{country}} in India, in Indian rupees (crore). "
                 + "{{unknown}} costs $5 \\ share."));
 
         Files.writeString(file, "Second version");
-        assertTrue(factory.createPrompt(SectorMarket.US, "Banking", null, SectorAnalysisPart.CORE).instructions()
+        assertTrue(factory.createPrompt(SectorMarket.US, sector("Banking"), SectorAnalysisPart.CORE).instructions()
                 .endsWith("Second version"));
+    }
+
+    private static AnalysisSubject sector(String name) {
+        return new AnalysisSubject(name, null, null, List.of());
+    }
+
+    @Test
+    void asksASectorAnalysisToUseTheSavedIndustryNames() {
+        SectorAnalysisPrompt prompt = factoryFor(new ResearchProperties().getPromptLocation()).createPrompt(
+                SectorMarket.US,
+                new AnalysisSubject("Semiconductors", null, null, List.of("Foundries", "Memory Chips")),
+                SectorAnalysisPart.CORE);
+
+        assertTrue(prompt.rules().contains("Foundries; Memory Chips."));
+    }
+
+    @Test
+    void asksAboutOneIndustryOfASector() {
+        SectorAnalysisPrompt prompt = factoryFor(new ResearchProperties().getPromptLocation()).createPrompt(
+                SectorMarket.US, new AnalysisSubject("Semiconductors", "Foundries", null, List.of()),
+                SectorAnalysisPart.CORE);
+
+        assertTrue(prompt.request().contains("Industry: Foundries"));
+        assertTrue(prompt.rules().contains("empty industries list"));
+        assertTrue(prompt.ownerPrompt().contains("Foundries (an industry in Semiconductors)"));
     }
 
     @Test
@@ -57,7 +83,7 @@ class SectorAnalysisPromptFactoryTest {
         Path file = Files.writeString(directory.resolve("prompt.txt"), "[SECTOR] in [COUNTRY/REGION], [OTHER]");
 
         String ownerPrompt = factoryFor(file.toUri().toString())
-                .createPrompt(SectorMarket.INDIA, "Banking", null, SectorAnalysisPart.OUTLOOK).ownerPrompt();
+                .createPrompt(SectorMarket.INDIA, sector("Banking"), SectorAnalysisPart.OUTLOOK).ownerPrompt();
 
         assertEquals("Banking in India, [OTHER]", ownerPrompt);
     }

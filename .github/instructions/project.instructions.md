@@ -52,7 +52,8 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   format rules stay in `SectorAnalysisPromptFactory`. A new field needs the schema, `SectorAnalysisContent`, the parser, the prompt's size
   limits and the Angular models. Keep answers within Groq's free 8,000 tokens a minute. Calls run one at a time, are
   counted in `ai_api_calls` and pause after a 429. Only Gemini has a fallback model, used for server errors and
-  timeouts, never after a 429 or a refusal. Groq retries once only for `json_validate_failed`. These tables are unrelated to `sectors`/`stocks`.
+  timeouts, never after a 429 or a refusal. Groq retries once only for `json_validate_failed`. These tables are unrelated to `sectors`/`stocks`. Industries sit under a sector with their own tables and
+  reports (`AnalysisTarget`); an industry report has no outlook part.
 - Bulk stock-symbol ingestion (`POST /api/stock-symbols`, needs `sectorId` and non-empty `tickers`)
   delegates to `StockService.createBulk`: symbols are normalized, existing tickers in the same
   sector are skipped, and new records are returned.
