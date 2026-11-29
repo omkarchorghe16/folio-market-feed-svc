@@ -66,6 +66,10 @@ public class FinnhubMarketData extends AuditedEntity {
     @Column(length = 120)
     private String industry;
 
+    /** The company's reporting currency, when details were fetched. */
+    @Column(length = 10)
+    private String currency;
+
     @Column(length = 255)
     private String website;
 

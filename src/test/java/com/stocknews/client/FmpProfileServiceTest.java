@@ -52,6 +52,8 @@ class FmpProfileServiceTest {
     void setUp() {
         properties = new FmpProperties();
         properties.setApiKey("test-api-key");
+        // Most tests use a one-day refresh age; the default has its own test.
+        properties.setProfileRefreshDays(1);
         service = new FmpProfileService(client, profileRepository, apiCallRepository, properties, CLOCK);
     }
 
@@ -235,6 +237,23 @@ class FmpProfileServiceTest {
 
         assertTrue(service.getProfiles(List.of("AAPL")).isEmpty());
         verify(client, never()).fetchProfile(any());
+    }
+
+    @Test
+    void reusesAProfileForTheRefreshDaysAndFetchesItAfterwards() {
+        FmpProperties defaults = new FmpProperties();
+        defaults.setApiKey("key");
+        FmpProfileService withDefaults =
+                new FmpProfileService(client, profileRepository, apiCallRepository, defaults, CLOCK);
+        LocalDateTime now = LocalDateTime.now(CLOCK);
+        when(profileRepository.findAllBySymbolIn(List.of("AAPL", "MSFT"))).thenReturn(List.of(
+                profile("AAPL", now.minusDays(20)), profile("MSFT", now.minusDays(21))));
+        when(apiCallRepository.countByCalledAtAfter(any())).thenReturn(250L);
+
+        assertEquals(2, withDefaults.getProfiles(List.of("AAPL", "MSFT")).size());
+
+        // MSFT is due, so the quota is checked; AAPL alone would not need it.
+        verify(apiCallRepository).countByCalledAtAfter(any());
     }
 
     @Test

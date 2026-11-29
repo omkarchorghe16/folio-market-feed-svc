@@ -28,9 +28,9 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Serves FMP company profiles from PostgreSQL, calling FMP only for symbols whose saved row was not
- * updated today (in {@code fmp.profile-refresh-time-zone}) or that are not saved yet, and only as many as the
- * daily request limit allows; the rest are served from their saved rows.
+ * Serves FMP company profiles from PostgreSQL, calling FMP only for symbols whose saved row is
+ * {@code fmp.profile-refresh-days} old or older (calendar days in {@code fmp.profile-refresh-time-zone}) or that are
+ * not saved yet, and only as many as the daily request limit allows; the rest are served from their saved rows.
  */
 @Service
 @Slf4j
@@ -66,7 +66,7 @@ public class FmpProfileService {
     }
 
     /**
-     * Returns one profile per requested symbol, in request order. Profiles updated today come from
+     * Returns one profile per requested symbol, in request order. Fresh profiles come from
      * PostgreSQL; other symbols are fetched from FMP, upserted, and returned, as far as the daily quota allows.
      * When the quota (or an FMP failure) leaves a symbol unrefreshed, its saved row is returned as it is; a symbol
      * with no saved row is left out, so the answer can be empty. Callers fill the gaps from Finnhub.
@@ -86,7 +86,7 @@ public class FmpProfileService {
 
         LocalDate today = LocalDate.now(clock);
         List<String> symbolsToFetch = symbols.stream()
-                .filter(symbol -> !isUpdatedOn(profilesBySymbol.get(symbol), today))
+                .filter(symbol -> !isFresh(profilesBySymbol.get(symbol), today))
                 .toList();
         log.info("FMP profiles: {} requested, {} served from PostgreSQL, {} to fetch from FMP",
                 symbols.size(), symbols.size() - symbolsToFetch.size(), symbolsToFetch.size());
@@ -146,9 +146,10 @@ public class FmpProfileService {
         return symbolsToFetch.stream().sorted(oldestFirst).toList();
     }
 
-    private boolean isUpdatedOn(FmpStockProfile profile, LocalDate day) {
+    private boolean isFresh(FmpStockProfile profile, LocalDate today) {
+        int refreshDays = Math.max(fmpProperties.getProfileRefreshDays(), 1);
         return profile != null && profile.getUpdatedDate() != null
-                && profile.getUpdatedDate().toLocalDate().isEqual(day);
+                && profile.getUpdatedDate().toLocalDate().isAfter(today.minusDays(refreshDays));
     }
 
     private void validateCanFetch(List<String> symbolsToFetch) {

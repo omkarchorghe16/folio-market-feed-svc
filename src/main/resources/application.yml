@@ -39,7 +39,9 @@ fmp:
   api-key: ${FMP_API_KEY:}
   daily-request-limit: ${FMP_DAILY_REQUEST_LIMIT:250}
   us-exchanges-only: ${FMP_US_EXCHANGES_ONLY:true}
-  # A saved profile updated today (in this zone) is served from PostgreSQL; otherwise FMP is called.
+  # A saved profile younger than this many days is served from PostgreSQL; prices come from Finnhub.
+  profile-refresh-days: ${FMP_PROFILE_REFRESH_DAYS:21}
+  # Calendar days are counted in this zone.
   profile-refresh-time-zone: ${FMP_PROFILE_REFRESH_TIME_ZONE:America/Chicago}
 
 tapetide:

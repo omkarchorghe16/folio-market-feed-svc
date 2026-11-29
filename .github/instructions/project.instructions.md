@@ -36,13 +36,13 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   `user_preferences`), keep table names unique, and never suggest `flyway clean` on this database.
 - H2 for tests via `src/test/resources/application.yml`.
 - FMP profiles are upserted by unique symbol, keeping `id` and `created_date`; `updated_date` changes
-  on each refresh. GET and POST `/api/fmp/profiles` serve rows updated today (in
-  `fmp.profile-refresh-time-zone`) from PostgreSQL and fetch other symbols from FMP one at a time,
+  on each refresh. GET and POST `/api/fmp/profiles` serve rows younger than
+  `fmp.profile-refresh-days` (21; days in `fmp.profile-refresh-time-zone`) from PostgreSQL and fetch other symbols from FMP one at a time,
   saving each as soon as it is fetched. Key, US-exchange and quota checks run only when a fetch is
   needed. When the quota cannot cover every stale symbol, as many as fit are fetched (unsaved symbols
   first, then the oldest rows) and the rest are returned from their saved rows (an empty list when none is
-  saved). An FMP `429` stops FMP calls for an hour. `us/finnhub/FinnhubMarketDataService` is the fallback the
-  Angular app uses for symbols not updated today; it serializes calls and pauses after a rate limit. A failed refresh keeps the saved row.
+  saved). An FMP `429` stops FMP calls for an hour. `us/finnhub/FinnhubMarketDataService` is the Angular app's first
+  source of US prices and ratios (FMP: company details); it serializes calls and pauses after a rate limit. A failed refresh keeps the saved row.
 - Bulk stock-symbol ingestion (`POST /api/stock-symbols`, needs `sectorId` and non-empty `tickers`)
   delegates to `StockService.createBulk`: symbols are normalized, existing tickers in the same
   sector are skipped, and new records are returned.

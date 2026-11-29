@@ -21,7 +21,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
- * US market data from Finnhub, the fallback for symbols FMP could not update. Prices are reused for 15 minutes,
+ * US market data from Finnhub, the first source of US prices and ratios. Prices are reused for 15 minutes,
  * company details for a day. Fetches run one at a time and at most one call a second (the free plan allows 60 a
  * minute). After a rate limit no call is made for a minute, after a rejected key for an hour; saved rows are
  * returned meanwhile. Nothing here throws for a Finnhub failure.
@@ -104,6 +104,7 @@ public class FinnhubMarketDataService {
             FinnhubMarketData target = row;
             profile.ifPresent(value -> applyProfile(target, value));
             metrics.ifPresent(value -> applyMetrics(target, value));
+            removeForeignCurrencyAmounts(target);
             row.setDetailsUpdatedDate(LocalDateTime.now(clock));
             row = repository.saveAndFlush(row);
         }
@@ -126,6 +127,7 @@ public class FinnhubMarketDataService {
         row.setCompanyName(profile.path("name").asText(null));
         row.setExchange(profile.path("exchange").asText(null));
         row.setIndustry(profile.path("finnhubIndustry").asText(null));
+        row.setCurrency(profile.path("currency").asText(null));
         row.setWebsite(profile.path("weburl").asText(null));
         decimal(profile, "marketCapitalization", value -> row.setMarketCap(value.multiply(MILLION)));
     }
@@ -136,6 +138,20 @@ public class FinnhubMarketDataService {
         decimal(metrics, "beta", row::setBeta);
         decimal(metrics, "52WeekHigh", row::setWeek52High);
         decimal(metrics, "52WeekLow", row::setWeek52Low);
+    }
+
+    /**
+     * For foreign listings Finnhub reports market cap, EPS and the 52-week range in the company's own currency,
+     * while the price is in US dollars. Those amounts are dropped; ratios such as P/E and beta have no currency.
+     */
+    private static void removeForeignCurrencyAmounts(FinnhubMarketData row) {
+        if (row.getCurrency() == null || "USD".equals(row.getCurrency())) {
+            return;
+        }
+        row.setMarketCap(null);
+        row.setEps(null);
+        row.setWeek52High(null);
+        row.setWeek52Low(null);
     }
 
     private static void decimal(JsonNode data, String field, Consumer<BigDecimal> setter) {

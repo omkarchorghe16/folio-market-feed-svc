@@ -9,7 +9,8 @@ import org.springframework.web.server.ResponseStatusException;
 @Component
 @Slf4j
 public class FinnhubRateLimiter {
-    private static final long MINIMUM_INTERVAL_NANOS = 1_000_000_000L;
+    /** Slightly over a second, to stay under the free plan's 60 calls a minute. */
+    private static final long MINIMUM_INTERVAL_NANOS = 1_100_000_000L;
     private long nextAllowedRequestNanos;
 
     public synchronized void awaitNextCall() {

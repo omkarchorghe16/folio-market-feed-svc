@@ -12,6 +12,11 @@ public class FmpProperties {
     private String apiKey;
     private int dailyRequestLimit = 250;
     private boolean usExchangesOnly = true;
-    /** Time zone that defines "today" when deciding whether a saved profile is fresh. */
+    /**
+     * A saved profile is reused for this many days before FMP is asked again (1: only on the day it was saved).
+     * Prices come from Finnhub, so company details can be older and the daily quota covers more symbols.
+     */
+    private int profileRefreshDays = 21;
+    /** Time zone whose calendar days count the profile's age. */
     private String profileRefreshTimeZone = "America/Chicago";
 }

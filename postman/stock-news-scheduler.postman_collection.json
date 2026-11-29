@@ -652,7 +652,7 @@
           "response": []
         },
         {
-          "name": "Get FMP Stock Profiles (DB if updated today, else FMP)",
+          "name": "Get FMP Stock Profiles (DB if recent, else FMP)",
           "event": [
             {
               "listen": "test",

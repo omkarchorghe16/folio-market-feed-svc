@@ -36,8 +36,8 @@ public class FmpProfileController {
 
     @GetMapping("/profiles")
     @Operation(summary = "Get FMP stock profiles",
-            description = "Returns one profile per symbol in request order. Profiles updated today are read from "
-                    + "PostgreSQL; any symbol not updated today (or not saved yet) is fetched from FMP for that "
+            description = "Returns one profile per symbol in request order. Profiles younger than "
+                    + "fmp.profile-refresh-days are read from PostgreSQL; others (or unsaved) are fetched from FMP for that "
                     + "symbol only, upserted, and returned. If the daily quota cannot cover every such symbol, the rest "
                     + "are returned from their saved rows.")
     @ApiResponses({
@@ -58,8 +58,8 @@ public class FmpProfileController {
 
     @PostMapping("/profiles")
     @Operation(summary = "Get FMP stock profiles (symbols in a JSON body)",
-            description = "Same as GET with a JSON body: profiles updated today are read from PostgreSQL; any symbol "
-                    + "not updated today (or not saved yet) is fetched from FMP for that symbol only, upserted by "
+            description = "Same as GET with a JSON body: profiles younger than "
+                    + "fmp.profile-refresh-days are read from PostgreSQL; others are fetched from FMP, upserted by "
                     + "symbol, and returned. If the daily quota cannot cover every such symbol, the rest are returned "
                     + "from their saved rows.")
     @ApiResponses({

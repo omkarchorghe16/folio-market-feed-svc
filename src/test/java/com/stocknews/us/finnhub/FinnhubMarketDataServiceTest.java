@@ -18,6 +18,7 @@ import java.time.ZoneOffset;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -51,6 +52,23 @@ class FinnhubMarketDataServiceTest {
         assertEquals(new BigDecimal("358.54"), result.getPrice());
         verify(client, never()).fetchProfile(anyString());
         verify(client, never()).fetchMetrics(anyString());
+    }
+
+    @Test
+    void dropsAmountsInAForeignCurrency() throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        when(client.fetchQuote("TSM")).thenReturn(Optional.of(mapper.readTree("{\"c\":353.34}")));
+        when(client.fetchProfile("TSM")).thenReturn(Optional.of(mapper.readTree(
+                "{\"currency\":\"TWD\",\"marketCapitalization\":55624919}")));
+        when(client.fetchMetrics("TSM")).thenReturn(Optional.of(mapper.readTree(
+                "{\"peTTM\":21.83,\"epsTTM\":98.25,\"52WeekHigh\":2590}")));
+
+        FinnhubMarketData result = service.getMarketData("TSM", true).orElseThrow();
+
+        assertEquals(new BigDecimal("21.83"), result.getPeRatio());
+        assertNull(result.getMarketCap());
+        assertNull(result.getEps());
+        assertNull(result.getWeek52High());
     }
 
     @Test

@@ -510,11 +510,12 @@ Every `fmp_stock_profiles` row has `created_date` (set once, when the symbol is 
 `updated_date` (set on every FMP refresh). Both `GET` and `POST /api/fmp/profiles` apply the same
 per-symbol rule:
 
-- `updated_date` is **today** → the saved row is returned from PostgreSQL; no FMP call, no quota used.
-- Not updated today, or not saved yet → FMP is called **for that symbol only**, the row is upserted by
+- `updated_date` within the last `fmp.profile-refresh-days` days (`FMP_PROFILE_REFRESH_DAYS`, default 21;
+  calendar days in `fmp.profile-refresh-time-zone`) → the saved row is returned from PostgreSQL; no FMP call.
+- Older, or not saved yet → FMP is called **for that symbol only**, the row is upserted by
   ticker symbol (keeping its `id` and `created_date`), and the fresh record is returned.
 
-"Today" is evaluated in `FMP_PROFILE_REFRESH_TIME_ZONE` (default `America/Chicago`), so host and
+Days are counted in `FMP_PROFILE_REFRESH_TIME_ZONE` (default `America/Chicago`), so host and
 container runs agree on the date. Each refreshed symbol is saved as soon as it is fetched, so if a later
 symbol fails, earlier ones are kept. The API key, US-exchange, and quota checks apply only when at least
 one symbol needs an FMP call.
@@ -525,10 +526,12 @@ the rest. A symbol whose refresh fails also keeps its saved row. Symbols with no
 be fetched are left out, so the response can be an empty list. When FMP itself answers with a rate limit, no further
 FMP call is made for an hour.
 
-**Finnhub fallback.** `GET /api/us/finnhub/market-data/{symbol}?details=true` returns a price (and, with `details`,
+**Finnhub first.** `GET /api/us/finnhub/market-data/{symbol}?details=true` returns a price (and, with `details`,
 company name, industry, market cap, P/E, EPS, beta and 52-week range), saved to `finnhub_market_data`. Prices are
 reused for 15 minutes, details for a day. Calls are one a second; after a rate limit none is made for a minute.
-The Folio Pro US watchlist and dashboard use it for symbols FMP did not update today.
+The Folio Pro US watchlist and dashboard take prices and ratios from it for every US stock, and use FMP for company
+details (and as the price when Finnhub has none). For companies reporting in another currency, market cap, EPS and
+the 52-week range are left out.
 FMP Basic/free accounts are US-exchange-only; requests containing `.NS` or `.BO` are rejected by
 default. Set `FMP_US_EXCHANGES_ONLY=false` only when your FMP plan supports those symbols.
 Every FMP profile record includes the complete raw provider record in `raw_payload`.
