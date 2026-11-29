@@ -5,9 +5,11 @@ import com.stocknews.ai.gemini.GeminiSectorAnalysisClient;
 import com.stocknews.ai.groq.GroqSectorAnalysisClient;
 import com.stocknews.config.GeminiProperties;
 import com.stocknews.config.GroqProperties;
+import com.stocknews.config.ResearchProperties;
 import com.stocknews.model.SectorMarket;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -34,7 +36,8 @@ class SectorAnalysisClientTest {
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
     private static final String GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
-    private final SectorAnalysisPrompt prompt = new SectorAnalysisPromptFactory(new ObjectMapper())
+    private final SectorAnalysisPrompt prompt = new SectorAnalysisPromptFactory(new ObjectMapper(),
+            new DefaultResourceLoader(), new ResearchProperties())
             .createPrompt(SectorMarket.INDIA, "Banking", "Lenders");
 
     private MockRestServiceServer server;
@@ -128,6 +131,36 @@ class SectorAnalysisClientTest {
                         MediaType.APPLICATION_JSON));
 
         assertEquals("{}", groqClient.fetchAnalysis(prompt).json());
+    }
+
+    @Test
+    void groqLeavesOutAPromptTooLongForItsFreePlan() {
+        SectorAnalysisPrompt longPrompt =
+                new SectorAnalysisPrompt("rules", "x".repeat(2_501), prompt.request(), prompt.schema());
+        server.expect(requestTo(GROQ_URL))
+                .andExpect(jsonPath("$.messages[0].content").value("rules"))
+                .andRespond(withSuccess(
+                        "{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"content\":\"{}\"}}]}",
+                        MediaType.APPLICATION_JSON));
+
+        groqClient.fetchAnalysis(longPrompt);
+
+        server.verify();
+    }
+
+    @Test
+    void groqSendsAShortPromptAfterTheRules() {
+        SectorAnalysisPrompt shortPrompt =
+                new SectorAnalysisPrompt("rules", "focus on margins", prompt.request(), prompt.schema());
+        server.expect(requestTo(GROQ_URL))
+                .andExpect(jsonPath("$.messages[0].content").value("rules\n\nfocus on margins"))
+                .andRespond(withSuccess(
+                        "{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"content\":\"{}\"}}]}",
+                        MediaType.APPLICATION_JSON));
+
+        groqClient.fetchAnalysis(shortPrompt);
+
+        server.verify();
     }
 
     @Test

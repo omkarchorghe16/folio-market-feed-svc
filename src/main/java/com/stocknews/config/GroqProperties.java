@@ -16,4 +16,6 @@ public class GroqProperties {
     /** The free plan allows 8,000 tokens a minute, prompt included. */
     private int maxCompletionTokens = 6_000;
     private String reasoningEffort = "low";
+    /** A longer prompt file would exceed the free tokens a minute, so Groq then gets the fixed rules only. */
+    private int maxPromptCharacters = 2_500;
 }

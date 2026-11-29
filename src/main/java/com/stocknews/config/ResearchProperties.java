@@ -17,4 +17,6 @@ public class ResearchProperties {
     private int pauseMinutes = 5;
     /** Writing an analysis takes much longer than other API calls. */
     private int timeoutSeconds = 120;
+    /** The editable analysis prompt: classpath:... (built into the jar) or file:... */
+    private String promptLocation = "classpath:research/sector-analysis-prompt.txt";
 }

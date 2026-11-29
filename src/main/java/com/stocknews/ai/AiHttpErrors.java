@@ -28,6 +28,10 @@ public final class AiHttpErrors {
         if (status == 401 || status == 403) {
             return new AiProviderException(providerName + " refused the API key (HTTP " + status + ")", exception);
         }
+        if (status == 413) {
+            return new AiProviderException(providerName + " refused the request as too large; shorten the prompt file",
+                    exception);
+        }
         if (status == 503) {
             return AiProviderException.unavailable(providerName + " is busy (HTTP 503); try again later", exception);
         }

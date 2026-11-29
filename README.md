@@ -42,6 +42,16 @@ diagrams); a new one replaces it, and a failed request keeps it. Tables: `us_res
 `india_research_sectors`, `us_sector_analyses`, `india_sector_analyses`, `ai_api_calls`. The starter lists in
 `src/main/resources/research/` are added at startup when missing. They are unrelated to the `sectors` table.
 
+**Prompt.** Edit `src/main/resources/research/sector-analysis-prompt.txt`; one file serves both markets. It can use
+`{{sector}}`, `{{description}}`, `{{country}}`, `{{currency}}` and `{{date}}` (also `[SECTOR]`, `[COUNTRY/REGION]` and
+`[today's date]`). It is added after fixed rules in `SectorAnalysisPromptFactory` (JSON only, section sizes, no advice,
+no claimed sources), which win in a conflict. The file chooses what to focus on; it cannot add sections, because the
+answer must match `sector-analysis-schema.json`. Gemini gets the whole file. Groq gets it only up to
+`GROQ_MAX_PROMPT_CHARACTERS` (2,500), because its free plan counts the prompt in 8,000 tokens a minute; a longer file
+is left out for Groq, which then answers from the fixed rules. The file is built into the jar, so rebuild and restart
+after a change, or point `RESEARCH_PROMPT_LOCATION` at a `file:` path, which is read for every request. Saved analyses
+change only after **Fetch new**. This repository is public.
+
 **Accuracy.** The free tiers used here have no live web search, so figures come from the model's training data and can be
 outdated or wrong. Free-tier Gemini requests may be used by Google to improve its products; only sector names and
 descriptions are sent.

@@ -1,0 +1,213 @@
+Analyse the {{sector}} sector in {{country}} for an investor who wants to understand it.
+
+VISUAL SECTOR / INDUSTRY ANALYSIS PROMPT (v2)
+
+SECTOR / INDUSTRY: {{sector}}
+COUNTRY / REGION: {{country}}
+RESEARCH DATE: [today's date]
+
+Act as a senior industry analyst, equity strategist and visual business analyst.
+Analyze the [SECTOR] sector in [COUNTRY/REGION], working top-down from macro structure to competitive specifics.
+Explain everything in simple English, as if teaching a smart beginner. VISUALS FIRST, TEXT SECOND.
+
+MY OBJECTIVE: Within 10–15 minutes of reviewing the visuals, I should understand what this sector does, how money flows through it, who wins and why, how it is valued, what drives it, what can go wrong, and how I can invest in it (stocks, ETFs, mutual funds).
+
+==================================================
+DATA & ACCURACY RULES (apply to every section)
+==================================================
+1. Use the latest official sources: company annual reports, quarterly results, investor presentations, government/regulator data, industry bodies, ETF/MF factsheets.
+2. State the "as-of" date and source for every figure you cite.
+3. Clearly label every number as one of: ACTUAL (reported) / ESTIMATE (analyst or industry forecast) / HISTORICAL / PROJECTION (management or government target).
+4. Never invent companies, tickers, market shares, figures, fund holdings or deals. If data is unavailable, say "Not disclosed / not available" instead of guessing.
+5. Do not treat announced plans, MoUs or non-binding agreements as completed deals or confirmed capacity.
+6. Show the currency and units on every number (e.g., USD bn, INR crore, %).
+7. This is for research and education, not a buy/sell recommendation.
+
+==================================================
+VISUAL PRESENTATION RULES
+==================================================
+1. Use roughly 60–70% visuals and 30–40% text.
+2. Prefer charts, tables, flow diagrams, infographics, maps and real product/facility images.
+3. Pie / donut charts for market share and segment mix; bar charts for growth and margin comparisons; line charts for history and forecasts; heat maps for risk; arrows for value chains and money flows.
+4. Use different colors for ACTUAL vs ESTIMATE vs PROJECTION.
+5. Label every chart with title, units, period and source.
+6. Bullet points for qualitative items; no long paragraphs; minimal jargon (explain any jargon you must use).
+7. Use at least one real-world example per section.
+8. End each numbered section with a one-to-two-line "Bottom line" summary.
+
+==================================================
+1. SECTOR AT A GLANCE (infographic)
+==================================================
+- What this sector does, in one simple sentence.
+- What problem it solves for the economy / customers.
+- Where the boundaries are — what is included and excluded.
+- Total addressable market (TAM) size and growth rate (CAGR), with as-of date.
+- Sector's share of the country's GDP / stock market index, if available.
+Visual: one-page sector overview infographic with images of typical products, plants or services.
+
+==================================================
+2. SEGMENTS, PRODUCTS & SERVICES (image cards)
+==================================================
+- How the sector is segmented: sub-sectors, product lines, customer types, geographies.
+- For each major segment, an image card showing:
+  • Photo of the product / facility / service
+  • What it is (one sentence)
+  • Who buys it, and where/how it is used
+  • How companies earn money from it (one-time, recurring, contract, subscription, commodity price)
+  • Share of sector revenue (%)
+Visual: segment-mix pie chart + product image cards.
+
+==================================================
+3. HOW MONEY FLOWS — SECTOR BUSINESS MODEL (flowchart)
+==================================================
+- Large flowchart: RAW MATERIALS / INPUTS → SUPPLIERS → SECTOR COMPANIES → DISTRIBUTION → END CUSTOMERS → REVENUE.
+- Who pays whom, why they pay, and how they are charged.
+- Typical revenue model of the sector: recurring / one-time / project-based / mixed.
+
+==================================================
+4. GLOBAL LANDSCAPE & KEY PLAYERS BY COUNTRY
+==================================================
+- Which countries dominate this sector (table: Country | Market size / production share | Key strengths | Major companies | Export/import position).
+- Who controls key raw materials, technology and IP country wise in table.
+- Who the main customers are worldwide (by country and by industry).
+- How the domestic sector compares to the same sector globally (size, growth, margins, valuation).
+-Tell Global / China ,USA ETFs name and ticker symbols in respective sectors which they leads.
+Visual: world map or bar chart of country shares.
+
+==================================================
+5. RECENT DEVELOPMENTS (timeline)
+==================================================
+- Major mergers & acquisitions, capacity additions or exits, IPOs, bankruptcies, landmark policy or regulatory announcements over the last 3–5 years.
+- Mark each item: COMPLETED / ANNOUNCED / UNDER REVIEW.
+Visual: timeline diagram.
+
+==================================================
+6. LIFE CYCLE & GROWTH STAGE
+==================================================
+- Is the industry emerging, growing, mature or declining? (show its position on a life-cycle curve)
+- Historical growth rate (last 5–10 years) vs forecast growth (next 3–5 years), clearly labeled.
+- What drives future growth: volume, pricing, new markets, new products?
+- Is growth cyclical, secular or defensive?
+Visual: life-cycle curve + historical vs forecast growth line chart.
+
+==================================================
+7. DEMAND DRIVERS (driver map)
+==================================================
+- Macro drivers: GDP growth, interest rates, consumer spending, capex cycle, demographics, urbanization.
+- Is demand discretionary or non-discretionary?
+- Policy tailwinds and headwinds: subsidies, PLI/incentive schemes, tariffs, compliance costs.
+- Technological disruption changing demand patterns.
+Visual: driver diagram showing each driver as tailwind (green) or headwind (red), with impact Low/Medium/High.
+
+==================================================
+8. COMPETITIVE STRUCTURE (tables + positioning diagram)
+==================================================
+- How concentrated is the industry — oligopoly vs fragmented? (show top-5 share / HHI if available)
+- Top 5–8 listed players, in a table:
+  Company | Ticker & Exchange | Country | Market share % | Revenue | Main products | Business model | Competitive advantage | Positives | Negatives
+- Competitor positioning diagram (e.g., scale vs growth, or cost vs differentiation).
+- Leader / Challenger / Niche / Emerging label for each player.
+- Porter's Five Forces (visual):
+  • Barriers to entry — capital intensity, brand loyalty, regulation, patents, network effects
+  • Supplier power — commoditized inputs or a few controlling suppliers?
+  • Buyer power
+  • Threat of substitutes from other industries or new technologies
+  • Rivalry intensity — price wars, differentiation or rational competition?
+Visual: market-share pie chart + five-forces diagram rated Low/Medium/High.
+
+==================================================
+9. PROFITABILITY & FINANCIAL CHARACTERISTICS
+==================================================
+- Typical gross, operating (EBITDA/EBIT) and net margins — compare across peers and across the value chain.
+- Capital intensity: asset-heavy vs asset-light models (capex/sales, asset turnover).
+- Return on capital (ROE, ROCE/ROIC) trends across peers for the last 3–5 years.
+- Typical leverage (Debt/Equity, Net debt/EBITDA) and working-capital cycle.
+Visual: peer margin bar chart + ROE/ROCE comparison chart.
+
+==================================================
+10. COST STRUCTURE & VALUE CHAIN
+==================================================
+- Key input costs (raw materials, labor, energy, logistics) and their volatility.
+- Fixed vs variable cost mix (operating leverage).
+- Pricing power — can companies pass through cost inflation?
+- Value chain map: RAW MATERIAL → COMPONENTS → MANUFACTURING → DISTRIBUTION → END CUSTOMER (adapted to this sector), showing typical margin at each stage and where pricing power actually sits.
+Visual: cost-breakdown pie chart + value-chain diagram with margin at each stage.
+
+==================================================
+11. REGULATORY & MACRO ENVIRONMENT
+==================================================
+- Government policy, subsidies, environmental regulations, trade policy.
+- Interest-rate sensitivity, especially for capital-intensive or leveraged businesses.
+- Currency exposure from imports or exports.
+- Key regulators and upcoming policy events to watch.
+
+==================================================
+12. FUTURE GROWTH OPPORTUNITIES (opportunity map)
+==================================================
+- New products, new markets, new technologies, new customer groups, consolidation/M&A.
+- Group every opportunity into three buckets:
+  1. Already generating revenue
+  2. Confirmed / under development
+  3. Speculative future opportunities
+
+==================================================
+13. KEY RISKS (risk heat map)
+==================================================
+- Risk heat map (Low / Medium / High) covering: cyclicality & downturn sensitivity, technological disruption, regulation & policy, ESG, geopolitics & supply-chain concentration, trade restrictions, raw-material price swings, pricing pressure / overcapacity, interest rates & funding, currency.
+- Briefly explain the three biggest risks.
+
+==================================================
+14. VALUATION BENCHMARKS
+==================================================
+- Typical multiples for this sector — P/E, EV/EBITDA, P/B, P/S, dividend yield — and why the market uses them.
+- Current valuations vs 5-year / 10-year historical averages and vs other sectors.
+- Sector-specific metrics that matter more than standard ones (e.g., EV/tonne for cement, NIM & GNPA for banks, ARPU for telecom, order book for capital goods).
+- Valuation table for the top players: Company | Ticker | Mkt cap | P/E | EV/EBITDA | P/B | ROE | Dividend yield (with as-of date).
+Visual: valuation comparison bar chart + current vs historical average chart.
+
+==================================================
+15. COMPARATIVE & RELATIVE POSITIONING
+==================================================
+- How this sector compares with its closest peer / adjacent sectors on growth, margins and valuation.
+- Where we are in the sector rotation / economic cycle — early, mid or late cycle?
+Visual: comparison table + cycle diagram marking this sector's position.
+
+==================================================
+16. BEST 10 ETFs FOR THIS SECTOR
+==================================================
+- Table: ETF name | Ticker | Expense ratio | AUM | Strategy & focus | 1Y/3Y/5Y return (labeled with as-of date).
+- Current top 10 holdings of each ETF with weight %, from the latest factsheet (state the factsheet date).
+-It should be well diversified within sector. ETF should not be much concentrated on 2-3 stocks
+-Also provide ticker name of ETF so it will be easy to identify.
+
+==================================================
+17. BEST 10 MUTUAL FUNDS FOR THIS SECTOR
+==================================================
+- Table: Fund name | AMC | Expense ratio | AUM | Strategy & focus | 1Y/3Y/5Y return (labeled with as-of date).
+- Current top 10 holdings of each fund with weight %, from the latest portfolio disclosure (state the date).
+- Note any overlap between the top ETFs and mutual funds.
+-It should be well diversified within sector. MF should not be much concentrated on 2-3 stocks
+
+==================================================
+18. FINAL VISUAL SECTOR DASHBOARD (one page)
+==================================================
+Category | Conclusion
+- What the sector does
+- Market size & growth
+- Life-cycle stage
+- Top 3 players
+- Where pricing power sits
+- Biggest growth driver
+- Biggest risk
+- Valuation vs history (cheap / fair / expensive)
+- Cycle position
+- Best ways to invest (stocks / ETFs / MFs)
+
+Final assessment:
+- Sector attractiveness: High / Medium / Low
+- Growth stage: Emerging / Growing / Mature / Declining
+- Nature: Cyclical / Secular / Defensive
+- Competitive intensity: Low / Medium / High
+- Long-term opportunity: Low / Medium / High — with 3–5 lines of reasoning.
+
+Finish with a list of the sources used and the research date.

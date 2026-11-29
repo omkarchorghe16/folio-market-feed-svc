@@ -47,7 +47,8 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   source of US prices and ratios (FMP: company details); it serializes calls and pauses after a rate limit. A failed refresh keeps the saved row.
 - Sector research (`/api/research/sectors`, packages `ai` and `research`): US and India have separate tables, one saved
   analysis per sector and provider. Providers return JSON for `research/sector-analysis-schema.json` (never HTML);
-  `SectorAnalysisParser` checks it. A new field needs the schema, `SectorAnalysisContent`, the parser, the prompt's size
+  `SectorAnalysisParser` checks it. `research/sector-analysis-prompt.txt` is the owner's prompt: never rewrite it;
+  format rules stay in `SectorAnalysisPromptFactory`. A new field needs the schema, `SectorAnalysisContent`, the parser, the prompt's size
   limits and the Angular models. Keep answers within Groq's free 8,000 tokens a minute. Calls run one at a time, are
   counted in `ai_api_calls` and pause after a 429. Only Gemini has a fallback model, used for server errors and
   timeouts, never after a 429 or a refusal. These tables are unrelated to `sectors`/`stocks`.

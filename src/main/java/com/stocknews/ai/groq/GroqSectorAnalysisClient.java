@@ -8,6 +8,7 @@ import com.stocknews.ai.SectorAnalysisClient;
 import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.config.GroqProperties;
 import com.stocknews.model.AiProvider;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -20,8 +21,12 @@ import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
-/** Groq chat completions with strict structured output. */
+/**
+ * Groq chat completions with strict structured output. An editable prompt too long for the free plan is left out, and
+ * Groq then answers from the fixed rules alone.
+ */
 @Component
+@Slf4j
 public class GroqSectorAnalysisClient implements SectorAnalysisClient {
     private final RestClient restClient;
     private final GroqProperties groqProperties;
@@ -60,7 +65,7 @@ public class GroqSectorAnalysisClient implements SectorAnalysisClient {
         Map<String, Object> body = Map.of(
                 "model", groqProperties.getModel(),
                 "messages", List.of(
-                        Map.of("role", "system", "content", prompt.instructions()),
+                        Map.of("role", "system", "content", chooseInstructions(prompt)),
                         Map.of("role", "user", "content", prompt.request())),
                 "response_format", Map.of(
                         "type", "json_schema",
@@ -79,6 +84,16 @@ public class GroqSectorAnalysisClient implements SectorAnalysisClient {
         } catch (RestClientException exception) {
             throw AiHttpErrors.toException("Groq", exception);
         }
+    }
+
+    private String chooseInstructions(SectorAnalysisPrompt prompt) {
+        int length = prompt.ownerPrompt().length();
+        if (length <= groqProperties.getMaxPromptCharacters()) {
+            return prompt.instructions();
+        }
+        log.info("Groq gets the fixed rules only: promptCharacters={} limit={}", length,
+                groqProperties.getMaxPromptCharacters());
+        return prompt.rules();
     }
 
     private String readText(ChatResponse response) {

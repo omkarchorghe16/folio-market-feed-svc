@@ -89,6 +89,8 @@ groq:
   # The free plan allows 8,000 tokens a minute, prompt included.
   max-completion-tokens: ${GROQ_MAX_COMPLETION_TOKENS:6000}
   reasoning-effort: ${GROQ_REASONING_EFFORT:low}
+  # A longer prompt file is not sent to Groq (the fixed rules are); raise this with a paid plan.
+  max-prompt-characters: ${GROQ_MAX_PROMPT_CHARACTERS:2500}
 
 research:
   # Calls to one AI provider in any 24 hours, counted from table ai_api_calls.
@@ -98,6 +100,8 @@ research:
   # Pause after a provider's rate limit answer without a Retry-After header.
   pause-minutes: ${RESEARCH_PAUSE_MINUTES:5}
   timeout-seconds: ${RESEARCH_TIMEOUT_SECONDS:120}
+  # Editable prompt for both providers: classpath:... (built into the jar) or file:/path/to/prompt.txt
+  prompt-location: ${RESEARCH_PROMPT_LOCATION:classpath:research/sector-analysis-prompt.txt}
 
 nse:
   # Free, official NSE symbol lists (no API key). Downloaded weekly to storage-directory as CSV files
