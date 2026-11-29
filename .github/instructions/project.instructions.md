@@ -49,7 +49,8 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   analysis per sector and provider. Providers return JSON for `research/sector-analysis-schema.json` (never HTML);
   `SectorAnalysisParser` checks it. A new field needs the schema, `SectorAnalysisContent`, the parser, the prompt's size
   limits and the Angular models. Keep answers within Groq's free 8,000 tokens a minute. Calls run one at a time, are
-  counted in `ai_api_calls` and pause after a 429. These tables are unrelated to `sectors`/`stocks`.
+  counted in `ai_api_calls` and pause after a 429. Only Gemini has a fallback model, used for server errors and
+  timeouts, never after a 429 or a refusal. These tables are unrelated to `sectors`/`stocks`.
 - Bulk stock-symbol ingestion (`POST /api/stock-symbols`, needs `sectorId` and non-empty `tickers`)
   delegates to `StockService.createBulk`: symbols are normalized, existing tickers in the same
   sector are skipped, and new records are returned.

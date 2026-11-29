@@ -2,10 +2,12 @@ package com.stocknews.ai.gemini;
 
 import com.stocknews.ai.AiHttpErrors;
 import com.stocknews.ai.AiProviderException;
+import com.stocknews.ai.SectorAnalysisAnswer;
 import com.stocknews.ai.SectorAnalysisClient;
 import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.config.GeminiProperties;
 import com.stocknews.model.AiProvider;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -17,8 +19,12 @@ import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
-/** Gemini generateContent with JSON output. The key goes in a header, never in the URL. */
+/**
+ * Gemini generateContent with JSON output. When the model is busy, failing or too slow, the fallback model is asked
+ * once; a rate limit or any other refusal is not retried. The key goes in a header, never in the URL.
+ */
 @Component
+@Slf4j
 public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
     private static final String API_KEY_HEADER = "x-goog-api-key";
 
@@ -56,14 +62,25 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
     }
 
     @Override
-    public String model() {
-        return geminiProperties.getModel();
+    public SectorAnalysisAnswer fetchAnalysis(SectorAnalysisPrompt prompt) {
+        String model = geminiProperties.getModel();
+        try {
+            return fetchAnalysisFrom(model, prompt);
+        } catch (AiProviderException exception) {
+            String fallbackModel = geminiProperties.getFallbackModel();
+            if (!exception.isTemporary() || fallbackModel == null || fallbackModel.isBlank()
+                    || fallbackModel.equals(model)) {
+                throw exception;
+            }
+            log.warn("Trying the Gemini fallback model: model={} fallbackModel={} reason={}", model, fallbackModel,
+                    exception.getMessage());
+            return fetchAnalysisFrom(fallbackModel, prompt);
+        }
     }
 
-    @Override
-    public String fetchAnalysis(SectorAnalysisPrompt prompt) {
+    private SectorAnalysisAnswer fetchAnalysisFrom(String model, SectorAnalysisPrompt prompt) {
         URI uri = UriComponentsBuilder.fromUriString(geminiProperties.getBaseUrl())
-                .pathSegment("models", geminiProperties.getModel() + ":generateContent")
+                .pathSegment("models", model + ":generateContent")
                 .build()
                 .toUri();
         Map<String, Object> body = Map.of(
@@ -74,13 +91,14 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
                         "responseJsonSchema", prompt.schema(),
                         "maxOutputTokens", geminiProperties.getMaxOutputTokens()));
         try {
-            return readText(restClient.post()
+            String json = readText(restClient.post()
                     .uri(uri)
                     .header(API_KEY_HEADER, geminiProperties.getApiKey())
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(body)
                     .retrieve()
                     .body(GenerateResponse.class));
+            return new SectorAnalysisAnswer(model, json);
         } catch (RestClientException exception) {
             throw AiHttpErrors.toException("Gemini", exception);
         }

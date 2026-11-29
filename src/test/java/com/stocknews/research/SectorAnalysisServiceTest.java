@@ -1,6 +1,7 @@
 package com.stocknews.research;
 
 import com.stocknews.ai.AiProviderException;
+import com.stocknews.ai.SectorAnalysisAnswer;
 import com.stocknews.ai.SectorAnalysisClient;
 import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.dto.AiProviderChoice;
@@ -72,9 +73,8 @@ class SectorAnalysisServiceTest {
     private static void answer(SectorAnalysisClient client, AiProvider provider, String summary) {
         when(client.provider()).thenReturn(provider);
         when(client.isConfigured()).thenReturn(true);
-        when(client.model()).thenReturn("test-model");
         when(client.fetchAnalysis(any(SectorAnalysisPrompt.class)))
-                .thenReturn("{\"summary\":\"" + summary + "\"}");
+                .thenReturn(new SectorAnalysisAnswer("test-model", "{\"summary\":\"" + summary + "\"}"));
     }
 
     private void runTasks() {
@@ -146,7 +146,7 @@ class SectorAnalysisServiceTest {
         answer(geminiClient, AiProvider.GEMINI, "Second");
         request(AiProviderChoice.GEMINI);
         runTasks();
-        when(geminiClient.fetchAnalysis(any())).thenReturn("broken");
+        when(geminiClient.fetchAnalysis(any())).thenReturn(new SectorAnalysisAnswer("test-model", "broken"));
         request(AiProviderChoice.GEMINI);
         runTasks();
 

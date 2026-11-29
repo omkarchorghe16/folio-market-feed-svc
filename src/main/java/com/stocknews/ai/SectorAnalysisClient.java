@@ -10,11 +10,9 @@ public interface SectorAnalysisClient {
     /** True when an API key is set. */
     boolean isConfigured();
 
-    String model();
-
     /**
-     * @return the analysis as JSON text that should match the prompt's schema; the caller checks it
+     * @return the analysis, which the caller checks
      * @throws AiProviderException when the provider gives no complete answer
      */
-    String fetchAnalysis(SectorAnalysisPrompt prompt);
+    SectorAnalysisAnswer fetchAnalysis(SectorAnalysisPrompt prompt);
 }

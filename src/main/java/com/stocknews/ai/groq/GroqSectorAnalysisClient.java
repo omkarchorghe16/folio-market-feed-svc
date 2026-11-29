@@ -3,6 +3,7 @@ package com.stocknews.ai.groq;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.stocknews.ai.AiHttpErrors;
 import com.stocknews.ai.AiProviderException;
+import com.stocknews.ai.SectorAnalysisAnswer;
 import com.stocknews.ai.SectorAnalysisClient;
 import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.config.GroqProperties;
@@ -51,12 +52,7 @@ public class GroqSectorAnalysisClient implements SectorAnalysisClient {
     }
 
     @Override
-    public String model() {
-        return groqProperties.getModel();
-    }
-
-    @Override
-    public String fetchAnalysis(SectorAnalysisPrompt prompt) {
+    public SectorAnalysisAnswer fetchAnalysis(SectorAnalysisPrompt prompt) {
         URI uri = UriComponentsBuilder.fromUriString(groqProperties.getBaseUrl())
                 .pathSegment("chat", "completions")
                 .build()
@@ -72,13 +68,14 @@ public class GroqSectorAnalysisClient implements SectorAnalysisClient {
                 "max_completion_tokens", groqProperties.getMaxCompletionTokens(),
                 "reasoning_effort", groqProperties.getReasoningEffort());
         try {
-            return readText(restClient.post()
+            String json = readText(restClient.post()
                     .uri(uri)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + groqProperties.getApiKey())
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(body)
                     .retrieve()
                     .body(ChatResponse.class));
+            return new SectorAnalysisAnswer(groqProperties.getModel(), json);
         } catch (RestClientException exception) {
             throw AiHttpErrors.toException("Groq", exception);
         }

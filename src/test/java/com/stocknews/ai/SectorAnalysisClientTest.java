@@ -30,6 +30,8 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 class SectorAnalysisClientTest {
     private static final String GEMINI_URL =
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent";
+    private static final String GEMINI_FALLBACK_URL =
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
     private static final String GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
     private final SectorAnalysisPrompt prompt = new SectorAnalysisPromptFactory(new ObjectMapper())
@@ -71,7 +73,8 @@ class SectorAnalysisClientTest {
                          "usageMetadata":{"totalTokenCount":10}}
                         """, MediaType.APPLICATION_JSON));
 
-        assertEquals("{\"summary\":\"ok\"}", geminiClient.fetchAnalysis(prompt));
+        assertEquals(new SectorAnalysisAnswer("gemini-3.6-flash", "{\"summary\":\"ok\"}"),
+                geminiClient.fetchAnalysis(prompt));
     }
 
     @Test
@@ -84,6 +87,37 @@ class SectorAnalysisClientTest {
     }
 
     @Test
+    void geminiAsksTheFallbackModelWhenTheModelIsBusy() {
+        server.expect(requestTo(GEMINI_URL)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        server.expect(requestTo(GEMINI_FALLBACK_URL)).andRespond(withSuccess(
+                "{\"candidates\":[{\"finishReason\":\"STOP\",\"content\":{\"parts\":[{\"text\":\"{}\"}]}}]}",
+                MediaType.APPLICATION_JSON));
+
+        assertEquals(new SectorAnalysisAnswer("gemini-3.5-flash-lite", "{}"), geminiClient.fetchAnalysis(prompt));
+        server.verify();
+    }
+
+    @Test
+    void geminiReportsTheFailureWhenTheFallbackModelIsBusyToo() {
+        server.expect(requestTo(GEMINI_URL)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        server.expect(requestTo(GEMINI_FALLBACK_URL)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+
+        assertThrows(AiProviderException.class, () -> geminiClient.fetchAnalysis(prompt));
+        server.verify();
+    }
+
+    @Test
+    void geminiDoesNotTryAnotherModelAfterARateLimit() {
+        server.expect(requestTo(GEMINI_URL)).andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+
+        AiProviderException exception =
+                assertThrows(AiProviderException.class, () -> geminiClient.fetchAnalysis(prompt));
+
+        assertTrue(exception.isRateLimited());
+        server.verify();
+    }
+
+    @Test
     void groqAsksForStrictStructuredOutput() {
         server.expect(requestTo(GROQ_URL))
                 .andExpect(header(HttpHeaders.AUTHORIZATION, "Bearer groq-test-key"))
@@ -93,7 +127,7 @@ class SectorAnalysisClientTest {
                         "{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"content\":\"{}\"}}]}",
                         MediaType.APPLICATION_JSON));
 
-        assertEquals("{}", groqClient.fetchAnalysis(prompt));
+        assertEquals("{}", groqClient.fetchAnalysis(prompt).json());
     }
 
     @Test

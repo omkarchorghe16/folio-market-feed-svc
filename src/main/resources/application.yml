@@ -74,6 +74,8 @@ gemini:
   base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
   api-key: ${GEMINI_API_KEY:}
   model: ${GEMINI_MODEL:gemini-3.6-flash}
+  # Asked once when the model above is busy, failing or too slow (not after a rate limit); empty for none.
+  fallback-model: ${GEMINI_FALLBACK_MODEL:gemini-3.5-flash-lite}
   # Includes thinking tokens.
   max-output-tokens: ${GEMINI_MAX_OUTPUT_TOKENS:16384}
 

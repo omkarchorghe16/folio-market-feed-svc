@@ -46,6 +46,10 @@ diagrams); a new one replaces it, and a failed request keeps it. Tables: `us_res
 outdated or wrong. Free-tier Gemini requests may be used by Google to improve its products; only sector names and
 descriptions are sent.
 
+**Gemini fallback.** When `gemini-3.6-flash` is busy, fails with a server error or takes too long,
+`GEMINI_FALLBACK_MODEL` (`gemini-3.5-flash-lite`) is asked once; the saved analysis names the model that wrote it. A
+rate limit is not retried. Both attempts count as one request in the daily limit.
+
 **Limits.** 50 calls per provider in 24 hours (`research.daily-call-limit`), 60 seconds between fetches of the same
 analysis, one request at a time, and a pause after a provider's rate limit. Models are `GEMINI_MODEL`
 (`gemini-3.6-flash`) and `GROQ_MODEL` (`openai/gpt-oss-120b`, 8,000 tokens a minute on the free plan). Running and

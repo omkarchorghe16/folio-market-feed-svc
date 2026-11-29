@@ -18,7 +18,7 @@ public final class AiHttpErrors {
 
     public static AiProviderException toException(String providerName, RestClientException exception) {
         if (!(exception instanceof RestClientResponseException response)) {
-            return new AiProviderException(providerName + " could not be reached or took too long", exception);
+            return AiProviderException.unavailable(providerName + " could not be reached or took too long", exception);
         }
         int status = response.getStatusCode().value();
         if (status == 429) {
@@ -29,7 +29,11 @@ public final class AiHttpErrors {
             return new AiProviderException(providerName + " refused the API key (HTTP " + status + ")", exception);
         }
         if (status == 503) {
-            return new AiProviderException(providerName + " is busy (HTTP 503); try again later", exception);
+            return AiProviderException.unavailable(providerName + " is busy (HTTP 503); try again later", exception);
+        }
+        if (status >= 500) {
+            return AiProviderException.unavailable(
+                    providerName + " request failed (HTTP " + status + ")", exception);
         }
         return new AiProviderException(providerName + " request failed (HTTP " + status
                 + readErrorCode(response.getResponseBodyAsString()) + ")", exception);

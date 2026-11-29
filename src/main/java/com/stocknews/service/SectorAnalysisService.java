@@ -3,6 +3,7 @@ package com.stocknews.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stocknews.ai.AiProviderException;
+import com.stocknews.ai.SectorAnalysisAnswer;
 import com.stocknews.ai.SectorAnalysisClient;
 import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.ai.SectorAnalysisPromptFactory;
@@ -177,11 +178,12 @@ public class SectorAnalysisService {
     private void callProvider(JobKey job, SectorAnalysisPrompt prompt) {
         SectorAnalysisClient client = findClient(job.provider()).orElseThrow();
         aiApiCallRepository.save(new AiApiCall(job.provider(), clock.instant()));
-        SectorAnalysisContent content = sectorAnalysisParser.parse(client.fetchAnalysis(prompt));
-        researchStore.saveAnalysis(job.market(), job.sectorId(), job.provider(), client.model(), toJson(content),
+        SectorAnalysisAnswer answer = client.fetchAnalysis(prompt);
+        SectorAnalysisContent content = sectorAnalysisParser.parse(answer.json());
+        researchStore.saveAnalysis(job.market(), job.sectorId(), job.provider(), answer.model(), toJson(content),
                 clock.instant());
-        log.info("Saved sector analysis: provider={} market={} sectorId={}", job.provider(), job.market(),
-                job.sectorId());
+        log.info("Saved sector analysis: provider={} model={} market={} sectorId={}", job.provider(), answer.model(),
+                job.market(), job.sectorId());
     }
 
     private void pause(AiProvider provider, AiProviderException exception) {
