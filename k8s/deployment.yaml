@@ -6,6 +6,11 @@ metadata:
 spec:
   # Keep one replica: each instance runs the scheduled digest job.
   replicas: 1
+  # Stop the old pod before starting the new one: it frees its database connections and never runs the scheduled
+  # jobs twice. The API is unavailable until the new pod is ready. rollingUpdate: null clears the old default.
+  strategy:
+    type: Recreate
+    rollingUpdate: null
   selector:
     matchLabels:
       app: folio-market-feed-svc
@@ -24,6 +29,9 @@ spec:
           env:
             - name: SPRING_DATASOURCE_URL
               value: jdbc:postgresql://host.docker.internal:5432/folio_pro
+            # PostgreSQL on the Mac is shared (max 100 connections by default), so keep this service's pool small.
+            - name: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+              value: "5"
           volumeMounts:
             # NSE and NASDAQ symbol files. Kept across container restarts; a new pod downloads them again.
             - name: symbol-data

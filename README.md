@@ -291,6 +291,8 @@ one-time setup for all three repositories (fork pull request approval, runner in
 folio-pro-ui README, section "Deploy from GitHub to Docker Desktop (dev)".
 
 Keep the deployment at one replica because each instance runs the scheduled digest job.
+The Deployment uses the `Recreate` strategy and at most 5 database connections: the old pod stops before the new
+one starts, so the service is briefly unavailable on each deploy.
 
 **Merged branches are deleted automatically.** `.github/workflows/delete-merged-branches.yml` deletes a pull request's
 branch when the pull request is merged (not for forks, and not while another open pull request uses the branch). To
@@ -316,7 +318,8 @@ scheduled digest job; increasing replicas can send duplicate digests.
 2. Build the image locally; Docker Desktop Kubernetes uses the image from the local Docker engine:
 
    ```bash
-   docker build -t folio-market-feed-svc:local .
+   tag="local-$(date +%Y%m%d%H%M%S)"   # a new tag per build: the cluster can reuse a cached copy of an old tag
+   docker build -t "folio-market-feed-svc:$tag" .
    ```
 
    The multi-stage `Dockerfile` runs the Maven build inside Docker. The pod keeps symbol files in an
@@ -358,7 +361,7 @@ scheduled digest job; increasing replicas can send duplicate digests.
    Deployment, and runs a readiness smoke test through a temporary port-forward on port `18080`:
 
    ```bash
-   bash scripts/deploy-local-k8s.sh local
+   bash scripts/deploy-local-k8s.sh "$tag"
    kubectl get pods,services,ingress -n dev
    kubectl logs -n dev deployment/folio-market-feed-svc
    ```
