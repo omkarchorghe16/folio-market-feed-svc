@@ -14,6 +14,9 @@ final class CompanyNames {
             "corporation", "co", "company", "ltd", "limited", "plc", "llc", "lp", "sa", "se", "nv", "ag", "holding",
             "holdings", "group", "common", "ordinary", "stock", "share", "shares", "class", "a", "b", "c",
             "american", "depositary", "receipt", "receipts", "ads", "adr", "new", "com");
+    /** Words left out of initials; others such as "corporation" count, as in IRCTC. */
+    private static final Set<String> WORDS_WITHOUT_INITIAL =
+            Set.of("the", "of", "and", "limited", "ltd", "inc", "plc");
     /** Shorter beginnings are too likely to be shared by different companies. */
     private static final int MINIMUM_PREFIX_LENGTH = 4;
     private static final int MINIMUM_INITIALS_LENGTH = 2;
@@ -43,7 +46,9 @@ final class CompanyNames {
         if (shorterJoined.length() >= MINIMUM_PREFIX_LENGTH && longerJoined.startsWith(shorterJoined)) {
             return true;
         }
-        return isInitials(firstJoined, second) || isInitials(secondJoined, first);
+        return isInitials(firstJoined, second) || isInitials(secondJoined, first)
+                || isInitials(firstJoined, words(listed, WORDS_WITHOUT_INITIAL))
+                || isInitials(secondJoined, words(written, WORDS_WITHOUT_INITIAL));
     }
 
     private static boolean isInitials(String text, List<String> words) {
@@ -53,6 +58,10 @@ final class CompanyNames {
 
     /** Lower case, without accents, punctuation, text in brackets, the security type after " - " or generic words. */
     private static List<String> words(String name) {
+        return words(name, GENERIC_WORDS);
+    }
+
+    private static List<String> words(String name, Set<String> leftOut) {
         if (name == null) {
             return List.of();
         }
@@ -62,7 +71,7 @@ final class CompanyNames {
                 .split(" - ", 2)[0]
                 .toLowerCase(Locale.ROOT);
         return Arrays.stream(plain.split("[^a-z0-9]+"))
-                .filter(word -> !word.isEmpty() && !GENERIC_WORDS.contains(word))
+                .filter(word -> !word.isEmpty() && !leftOut.contains(word))
                 .toList();
     }
 }

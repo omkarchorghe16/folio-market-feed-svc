@@ -88,6 +88,7 @@ class TickerCheckerTest {
         "L&T|Larsen & Toubro Limited|true",
         "State Bank of India|State Bank of India|true",
         "SBI|State Bank of India|true",
+        "IRCTC|Indian Railway Catering And Tourism Corporation Limited|true",
         "Marvell Technology Group Ltd.|Marvell Technology, Inc. - Common Stock|true",
         "SkyWater Technology Inc.|SkyWest, Inc. - Common Stock|false",
         "HDFC Bank|HDFC Asset Management Company Limited|false",
