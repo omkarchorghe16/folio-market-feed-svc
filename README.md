@@ -48,7 +48,7 @@ descriptions are sent.
 
 **Limits.** 50 calls per provider in 24 hours (`research.daily-call-limit`), 60 seconds between fetches of the same
 analysis, one request at a time, and a pause after a provider's rate limit. Models are `GEMINI_MODEL`
-(`gemini-3.8-flash`) and `GROQ_MODEL` (`openai/gpt-oss-120b`, 8,000 tokens a minute on the free plan). Running and
+(`gemini-3.6-flash`) and `GROQ_MODEL` (`openai/gpt-oss-120b`, 8,000 tokens a minute on the free plan). Running and
 failed requests are kept in memory, so a restart forgets them.
 
 ## Tech Stack

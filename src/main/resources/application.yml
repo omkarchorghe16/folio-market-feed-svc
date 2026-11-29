@@ -73,7 +73,7 @@ gemini:
   # Keep the key in application-secrets.yml or set GEMINI_API_KEY in the environment.
   base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
   api-key: ${GEMINI_API_KEY:}
-  model: ${GEMINI_MODEL:gemini-3.8-flash}
+  model: ${GEMINI_MODEL:gemini-3.6-flash}
   # Includes thinking tokens.
   max-output-tokens: ${GEMINI_MAX_OUTPUT_TOKENS:16384}
 

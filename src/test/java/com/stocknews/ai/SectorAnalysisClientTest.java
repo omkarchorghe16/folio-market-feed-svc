@@ -29,7 +29,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 
 class SectorAnalysisClientTest {
     private static final String GEMINI_URL =
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent";
     private static final String GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
     private final SectorAnalysisPrompt prompt = new SectorAnalysisPromptFactory(new ObjectMapper())
@@ -108,6 +108,17 @@ class SectorAnalysisClientTest {
 
         assertTrue(exception.isRateLimited());
         assertEquals(Optional.of(Duration.ofSeconds(42)), exception.getRetryAfter());
+    }
+
+    @Test
+    void failureMessageNamesTheProvidersErrorCodeOnly() {
+        server.expect(requestTo(GROQ_URL)).andRespond(withStatus(HttpStatus.BAD_REQUEST)
+                .body("{\"error\":{\"message\":\"secret detail\",\"code\":\"json_validate_failed\"}}"));
+
+        AiProviderException exception =
+                assertThrows(AiProviderException.class, () -> groqClient.fetchAnalysis(prompt));
+
+        assertEquals("Groq request failed (HTTP 400, json_validate_failed)", exception.getMessage());
     }
 
     @Test

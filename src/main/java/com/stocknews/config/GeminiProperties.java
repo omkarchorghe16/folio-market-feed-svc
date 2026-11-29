@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 public class GeminiProperties {
     private String baseUrl = "https://generativelanguage.googleapis.com/v1beta";
     private String apiKey;
-    private String model = "gemini-3.8-flash";
+    private String model = "gemini-3.6-flash";
     /** Includes the model's thinking tokens. */
     private int maxOutputTokens = 16_384;
 }
