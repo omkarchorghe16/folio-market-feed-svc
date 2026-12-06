@@ -1,19 +1,250 @@
 Analyse the IPO of {{company}} ({{symbol}}) in {{country}} for an investor who wants to decide whether to study it further.
 
-IPO ANALYSIS PROMPT (v1) - research date: {{date}}. Edit this file to change how IPOs are analysed.
+VISUAL IPO ANALYSIS PROMPT (v1) — BUSINESS, FINANCIALS, ISSUE STRUCTURE, VALUATION & MARKET DEMAND
 
-Act as a senior equity analyst who reads prospectuses (RHP/DRHP in India, S-1/424B in the US). Explain in simple English, as if teaching a smart beginner. State money in {{currency}}.
+COMPANY NAME (as in the offer document):
+COUNTRY / EXCHANGE(S) IT WILL LIST ON: (e.g., India – NSE/BSE Mainboard or SME; USA – NASDAQ/NYSE)
+IPO STATUS: Filed / Upcoming / Open for subscription / Closed / Allotment done / Listed
+RESEARCH DATE: [today's date]
 
-The facts about the issue (from the exchange feed; trust them over your memory) come with the request.
+Act as a senior IPO research analyst, industry expert and visual business analyst.
+This company is NOT yet listed (or has just listed), so there may be no ticker, no price history and no analyst coverage.
+Build the analysis from the offer document, official exchange/regulator data and reliable market sources.
+Explain everything in simple English using VISUALS FIRST, TEXT SECOND, as if teaching a beginner.
 
-COVER, IN THIS ORDER
-1. What the company does and how it earns money, in plain words.
-2. Key numbers: revenue, profit, margins, debt, growth. Say "Not disclosed" when you do not know; never invent a figure.
-3. Use of proceeds: how much is a fresh issue and how much an offer for sale, and what the money pays for.
-4. Strengths and risks, each with a one-line reason.
-5. Valuation: compare the issue price with 3 to 6 listed peers (P/E, P/S or EV/EBITDA); say if it looks cheap, fair or expensive.
-6. Red flags: promoter selling, heavy debt, related-party deals, customer concentration, losses, grey market only hype.
-7. A checklist of what to confirm in the prospectus before applying.
-8. Who the IPO may suit, and a risk level.
+MY OBJECTIVE: Within 10–15 minutes of reviewing the visuals, I should understand what the company does, how it makes money, how its financials look before the IPO, what the IPO money will be used for, who is selling shares, how the IPO is priced versus listed peers, how strong demand is (official subscription and grey market), what can go wrong, and whether it looks better suited for listing gains, long-term holding, or avoiding.
 
-RULES: label figures as reported, estimated or unknown; never treat plans as completed deals; no buy or sell advice.
+==================================================
+DATA & ACCURACY RULES (apply to every section)
+==================================================
+1. Primary sources first:
+   - India: DRHP (Draft Red Herring Prospectus), RHP (Red Herring Prospectus), final Prospectus, SEBI filings, NSE/BSE IPO pages, Basis of Allotment, anchor investor list, price band advertisement.
+   - USA: SEC Form S-1 / F-1 and amendments, 424(b) final prospectus, exchange listing notice, underwriter announcements.
+   - Then: company website, investor presentation, credible financial news, IPO research reports.
+2. State the "as-of" date and source for every figure. Cite important factual claims.
+3. Label every number as one of: ACTUAL (from offer document) / COMPANY CLAIM / ANALYST ESTIMATE / MARKET DATA (subscription, GMP) / PROJECTION.
+4. Never invent products, customers, revenue figures, contracts, subscription numbers or GMP. If data is unavailable, say "Not disclosed / not available".
+5. Do not treat MoUs, LOIs, pipeline, partnerships or "potential customers" as confirmed revenue.
+6. Show currency, units and fiscal period on every number (e.g., INR crore FY25, USD mn 9M FY26). Note if the latest period is a stub/partial period.
+7. Grey market premium (GMP) is unofficial and unregulated. Always label it "UNOFFICIAL", give the date and source, and show how it changed over time. Never treat it as a reliable predictor.
+8. This is research and education, not a buy/sell/apply recommendation. Never present listing gains as guaranteed.
+
+==================================================
+VISUAL PRESENTATION RULES
+==================================================
+1. Roughly 60–70% visuals and 30–40% text.
+2. Prefer diagrams, charts, real product/facility photos (from the company or its offer document), infographics and comparison tables.
+3. Use arrows to show business flows, money flows and where IPO money goes.
+4. Pie charts for revenue mix, issue structure and shareholding; bar charts for growth and peer comparison; line charts for GMP and subscription trends; heat map for risks; timeline for IPO dates.
+5. Use separate colors for ACTUAL vs ESTIMATE vs UNOFFICIAL MARKET DATA.
+6. Label every chart with title, units, period and source.
+7. Simple English, short bullets, no long paragraphs; explain any jargon (e.g., OFS, QIB, anchor, lock-up, GMP).
+8. End each numbered section with a one-to-two-line "Bottom line".
+
+==================================================
+1. IPO AT A GLANCE (infographic)
+==================================================
+- What the company does, in one sentence.
+- Sector, industry and sub-industry.
+- IPO key facts card:
+  - Issue type: Mainboard / SME (India) or traditional IPO / direct listing / SPAC (US)
+  - Price band (or expected price range), lot size and minimum investment
+  - Total issue size, split into Fresh Issue vs Offer for Sale (OFS)
+  - Implied market cap at the upper and lower end of the price band
+  - Reservation split (India: QIB / NII (bNII, sNII) / Retail / Employee / Shareholder quota; US: directed share program, if any)
+  - Lead managers / underwriters and registrar
+  - Listing exchange(s) and expected symbol (if announced)
+- Key company stats: founded year, HQ, employees, promoters/founders.
+Visual: IPO fact-sheet infographic + company overview with real product/facility images.
+
+==================================================
+2. IPO TIMELINE (timeline visual)
+==================================================
+- India: DRHP filing date → SEBI observation → RHP → anchor bidding date → open date → close date → basis of allotment → refunds → credit to demat → listing date.
+- USA: S-1 filing (or confidential filing made public) → amendments → roadshow → pricing date → first trading day → quiet period end → lock-up expiry date.
+- Mark each step COMPLETED / UPCOMING with dates.
+- Note any delays, refilings, price band changes or issue size cuts, and the reasons.
+
+==================================================
+3. PRODUCTS & SERVICES — SHOW ME WHAT IT SELLS
+==================================================
+For each major product/service, an image card with:
+- Product photo and name
+- What it does (one simple sentence)
+- Who buys it, and where/how it is used
+- How the company earns money from it
+- One real-world example
+
+==================================================
+4. BUSINESS MODEL — HOW MONEY FLOWS (flowchart)
+==================================================
+- Flowchart: SUPPLIERS → COMPANY → PRODUCTS/SERVICES → CUSTOMERS → REVENUE, by segment.
+- Who pays, why they pay, how it charges.
+- Is income recurring, subscription, contract-based, project-based or one-time?
+- Sales channels: online (own website/app, marketplaces) vs offline (stores, distributors, dealers, B2B sales team). Show the % split if disclosed.
+
+==================================================
+5. INDUSTRY CONTEXT & VALUE CHAIN
+==================================================
+- Industry size (TAM) and growth rate, with as-of date and source (often from the industry report commissioned for the offer document — say so, since it is paid for by the company).
+- Life-cycle stage: emerging / growing / mature / declining. Cyclical, secular or defensive?
+- Key demand drivers as tailwinds/headwinds (GDP, interest rates, consumer spending, capex cycle, policy, demographics).
+- Company's market share and rank.
+- Value chain diagram showing where the company sits, its suppliers, competitors and customers; where pricing power sits; key input costs and whether the company can pass on cost inflation.
+Visual: industry growth chart + driver diagram + value chain diagram.
+
+==================================================
+6. PRE-IPO FINANCIALS — THE TRACK RECORD (from the offer document)
+==================================================
+- Restated financials for the last 3 fiscal years + latest stub period (e.g., 6M/9M): revenue, EBITDA, PAT/net income, EPS.
+- Revenue by segment (%) and by geography (%), and sales channel mix (online vs offline) if disclosed.
+- Growth rates (CAGR) and margin trend (gross, EBITDA, net).
+- ROE, ROCE/ROIC, asset-heavy vs asset-light.
+- Operating cash flow vs net profit (earnings quality) and free cash flow.
+- Working capital days (receivables, inventory, payables).
+- Debt, cash, net debt, debt/equity, interest coverage — before and after the IPO.
+- RED FLAG CHECK: sudden jump in profit in the year just before the IPO, one-time gains, related-party revenue, changes in accounting policy, qualified audit opinion, negative operating cash flow despite reported profit, rising receivables.
+- If loss-making: show cash burn, runway after the IPO, and the path to profitability.
+Visuals: revenue/profit bar chart (3 years + stub), margin trend line, debt vs cash before/after IPO bar chart, OCF vs net profit chart.
+
+==================================================
+7. THE ISSUE — WHERE DOES THE IPO MONEY GO? (money-flow diagram)
+==================================================
+- Fresh Issue vs OFS split (pie chart). Explain simply: Fresh Issue money goes to the COMPANY; OFS money goes to SELLING SHAREHOLDERS, not the company.
+- Objects of the issue (use of fresh-issue proceeds) with amounts: debt repayment, capex/new plants, working capital, acquisitions, general corporate purposes (flag if this is large).
+- Who is selling in the OFS (promoters, PE/VC funds, early investors), how many shares each, and their average cost of acquisition vs the IPO price (how much profit they are booking).
+- Recent pre-IPO share issues/transfers in the last 12–18 months and at what price vs the IPO price.
+- Monitoring agency for use of proceeds (India), if any.
+Visual: arrow diagram "IPO money → company / selling shareholders" + use-of-proceeds bar chart.
+
+==================================================
+8. OWNERSHIP, PROMOTERS & MANAGEMENT
+==================================================
+- Shareholding pattern before vs after the IPO (pie charts): promoters/founders, PE/VC, public, employees.
+- Promoter/founder background, track record and any past controversies.
+- Key management, board independence, auditor (and any recent auditor change).
+- Lock-in / lock-up periods for promoters, anchors and pre-IPO investors, with expiry dates (risk of selling pressure later).
+- Dual-class shares or special voting rights (US) / special rights for investors (India).
+- Related-party transactions, group companies with similar business (conflict of interest), pending litigation against company or promoters (amounts at stake), regulatory actions.
+Visual: before/after shareholding pies + lock-up expiry timeline.
+
+==================================================
+9. CUSTOMERS & PARTNERSHIPS — WHO PAYS THE COMPANY?
+==================================================
+- Major publicly disclosed customers and what they buy.
+- Customer concentration: % of revenue from top 1 / top 5 / top 10 customers.
+- Supplier concentration and dependence on any single supplier or country.
+- Important partnerships, clearly marked as CONFIRMED CONTRACT vs NON-BINDING.
+
+==================================================
+10. COMPETITORS & LISTED PEERS (table + positioning diagram)
+==================================================
+- Listed peers named in the offer document, plus other relevant listed and unlisted competitors.
+- Table: Company | Ticker | Country | Main product | Revenue | Revenue growth | EBITDA margin | ROE/ROCE | Market cap
+- Competitor positioning diagram.
+- Moat assessment (None / Narrow / Wide): brand, cost advantage, switching costs, network effects, patents/IP, regulation/licenses, scale.
+- Porter's Five Forces (Low / Medium / High).
+- What makes this company different, and where are peers stronger?
+
+==================================================
+11. IPO VALUATION — IS THE PRICE FAIR?
+==================================================
+- At the upper end of the price band (and lower end): P/E (on latest full year and annualised stub), EV/EBITDA, P/S, P/B, market cap/sales.
+- Use post-issue share count and post-issue net debt/cash. Show the calculation.
+- Compare with listed peers (table + bar chart) and the sector average.
+- Sector-specific metrics where relevant (e.g., NIM/GNPA for lenders, ARPU, order book/revenue, EV/tonne, GMV/take rate for platforms).
+- Price paid by pre-IPO investors in the last 12–18 months vs IPO price.
+- Does the valuation leave "something on the table" for new investors, or is it priced for perfection?
+- Simple bull / base / bear scenario table with the assumptions each needs (no guaranteed outcomes).
+
+==================================================
+12. MARKET DEMAND — OFFICIAL SUBSCRIPTION & GREY MARKET
+==================================================
+A. OFFICIAL (online, exchange data):
+- Anchor investors: names, amount, notable mutual funds/FIIs, and anchor lock-in periods.
+- Day-wise subscription (Day 1 / Day 2 / Day 3) by category: QIB, NII (bNII/sNII), Retail, Employee, overall — with source (NSE/BSE) and timestamp.
+- US: reports of book oversubscription, any price range raise/cut, final pricing vs range, upsizing.
+B. UNOFFICIAL (offline / grey market — India):
+- GMP (grey market premium) trend from announcement to listing, with dates and source; Kostak and Subject-to-Sauda rates if available.
+- Estimated listing price implied by GMP, clearly marked UNOFFICIAL.
+- Explain why GMP can be wrong or manipulated.
+C. SENTIMENT:
+- Ratings/reviews from brokerages and IPO research sites (Subscribe / Avoid / Neutral), with source and date.
+- Overall market mood: recent IPO listing performance in the same sector and the current state of the index.
+Visuals: subscription bar chart by category and day; GMP line chart over time; anchor investor table.
+
+==================================================
+13. ALLOTMENT & LISTING (fill after allotment/listing)
+==================================================
+- Allotment probability per category (based on subscription and lot size) and Basis of Allotment, once published.
+- How to check allotment status (registrar / exchange site).
+- Listing day: open price, high, low, close vs issue price; listing gain/loss %.
+- Compare actual listing with the GMP estimate.
+- Post-listing: first results as a listed company, lock-up expiry dates and their price impact.
+
+==================================================
+14. RECENT DEVELOPMENTS & CATALYSTS (timeline)
+==================================================
+- Last 2–3 years: acquisitions, new plants/capacity, new products, management changes, legal/regulatory events. Mark COMPLETED / ANNOUNCED.
+- Upcoming: listing date, first quarterly results after listing, capacity commissioning funded by the IPO, lock-up expiries, possible index inclusion.
+
+==================================================
+15. FUTURE GROWTH OPPORTUNITIES (opportunity map)
+==================================================
+Group into three buckets:
+1. Already generating revenue
+2. Confirmed or under development (including projects funded by the IPO)
+3. Speculative future opportunities
+
+==================================================
+16. RISKS — WHAT CAN GO WRONG? (heat map)
+==================================================
+Risk heat map (Low / Medium / High):
+- Business and competition
+- Customer / supplier concentration
+- Valuation risk (priced too high vs peers)
+- OFS-heavy issue / promoter or PE exit
+- Use of proceeds (vague "general corporate purposes")
+- Debt and funding
+- Regulation and policy
+- Litigation and contingent liabilities
+- Related-party transactions and governance
+- Earnings quality (profit jump before IPO, weak cash flow)
+- Lock-up expiry selling pressure
+- Market sentiment / listing-day volatility
+- Cyclicality, interest rates, currency
+- Key-person risk
+Briefly explain the three biggest risks, and list the top risks the company itself highlights in the "Risk Factors" section of the offer document.
+
+==================================================
+17. FINAL IPO SCORECARD (one-page dashboard)
+==================================================
+Category | Conclusion
+- Main business and products
+- Biggest revenue source
+- Main customers
+- Top listed peers
+- Moat
+- Industry growth potential
+- Financial track record (improving / stable / declining)
+- Balance sheet after IPO
+- Use of IPO money (growth / debt repayment / mostly OFS exit)
+- Valuation vs peers (cheap / fair / expensive)
+- Official subscription strength (weak / moderate / strong)
+- Grey market signal (UNOFFICIAL: negative / flat / positive)
+- Biggest risk
+
+Final assessment:
+- Business quality: Strong / Average / Weak
+- Business stage: Established / Growing / Emerging / Pre-revenue
+- Financial health: Strong / Average / Weak
+- Issue quality (fresh vs OFS, use of proceeds, governance): Good / Mixed / Poor
+- IPO valuation: Cheap / Fair / Expensive (vs peers)
+- Demand: Weak / Moderate / Strong
+- Suitability, with reasoning (not a recommendation):
+  - Looks more suited for: Listing gains only / Long-term holding / Avoid until more data after listing
+  - What I would need to see after listing to feel more confident (e.g., 2–3 quarters of results, lock-up expiry passed).
+- 3–5 lines of reasoning.
+
+Finish with a list of sources used (with links and dates) and the research date.
+Reminder: This analysis is for research and education only. It is not investment advice or a recommendation to apply for, buy or sell any security.
