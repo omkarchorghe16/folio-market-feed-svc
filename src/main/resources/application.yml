@@ -68,6 +68,13 @@ upstox:
   fundamentals-refresh-minutes: ${UPSTOX_FUNDAMENTALS_REFRESH_MINUTES:1440}
   fundamentals-pause-minutes: ${UPSTOX_FUNDAMENTALS_PAUSE_MINUTES:60}
 
+ipo:
+  # The IPO page (/api/ipo): US calendar from Finnhub, India lists from Upstox. Both use the keys above.
+  cache-minutes: ${IPO_CACHE_MINUTES:15}
+  us-days-back: ${IPO_US_DAYS_BACK:45}
+  us-days-ahead: ${IPO_US_DAYS_AHEAD:120}
+  india-max-pages: ${IPO_INDIA_MAX_PAGES:3}
+
 gemini:
   # AI sector analyses (free tier). Key from https://aistudio.google.com/apikey
   # Keep the key in application-secrets.yml or set GEMINI_API_KEY in the environment.

@@ -63,6 +63,11 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 
 - India fundamentals fall back to Upstox (`UpstoxFundamentalsService`, serialized so a limit error stops further
   calls); the Angular India page merges them over saved Tapetide values.
+- IPO page (`/api/ipo`, package `ipo`, clients `us/finnhub/FinnhubIpoClient` and `india/upstox/UpstoxIpoClient`): the US
+  calendar from Finnhub and the India lists and details from Upstox, with the keys already configured. `IpoService`
+  reuses answers for `ipo.cache-minutes`, calls providers one at a time and never caches a failure; Upstox issue sizes
+  (crores) are converted to rupees there, and only http(s) document links are passed on. There is no AI analysis of an
+  IPO yet: it needs the owner's prompt file (see the sector analysis prompt rule).
 - FMP, Finnhub, Yahoo and Alpha Vantage (US); Tapetide and Upstox (India). Reuse the `RestClient`
   from `RestClientConfig`. Durable daily quotas are counted from persisted calls.
 - Tapetide: `TapetideClient` pauses all calls for `tapetide.pause-minutes` (or a 429's Retry-After) after a

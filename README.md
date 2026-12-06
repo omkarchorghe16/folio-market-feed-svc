@@ -13,6 +13,7 @@ A complete Java Spring Boot application that fetches daily stock market news for
 - **Stock Profiles**: Fetch Finnhub, Yahoo Finance, Alpha Vantage, and FMP company information and persist it in PostgreSQL
 - **US Symbols**: Every US-listed stock and ETF ticker and name (NASDAQ, NYSE, NYSE American, NYSE Arca, Cboe, IEX) from Nasdaq Trader's free symbol directory, synced daily, under `/api/us/nasdaq/*`
 - **India Stocks**: Tapetide (NSE/BSE fundamentals, profiles, financials, shareholding, forecasts, history) and Upstox (live quotes, candles) under `/api/india/*`, cached in PostgreSQL to save provider quota
+- **IPOs**: the US IPO calendar from Finnhub and the India IPO lists and details from Upstox under `/api/ipo/*`, reused for 15 minutes (`ipo.cache-minutes`) so the page cannot use up the providers' limits; they use the Finnhub key and Upstox token you already set
 - **Browser access (CORS)**: `/api/**` accepts calls from the Folio Pro Angular app (`http://localhost:4200` by default)
 - **Sector and Stock Management**: CRUD endpoints for sectors and sector-associated stock tickers, including bulk stock creation
 - **Sector Research**: US and India sector lists with AI-written analyses (Gemini or Groq, free tiers) under `/api/research/sectors`
@@ -137,13 +138,16 @@ com/stocknews/
 │   ├── StockSymbolController.java
 │   ├── TapetideStockController.java # /api/india/tapetide/* (fundamentals)
 │   ├── UpstoxMarketDataController.java # /api/india/upstox/* (quotes, candles)
+│   ├── IpoController.java           # /api/ipo/* (US calendar, India lists and details)
 │   └── UsStockProfileController.java # Finnhub / Yahoo / Alpha Vantage profiles
 ├── india/
 │   ├── IndiaSymbols.java            # NSE symbol normalization
 │   ├── nse/                         # NSE symbol-list CSV client, parser + search service
 │   ├── tapetide/                    # Tapetide client + service (PostgreSQL-cached)
-│   └── upstox/                      # Upstox market-data client + service
+│   └── upstox/                      # Upstox market-data, fundamentals and IPO clients + services
+├── ipo/                             # IpoService: caches and combines the IPO calendar and lists
 ├── us/
+│   ├── finnhub/                     # Finnhub market-data and IPO-calendar clients + service
 │   └── nasdaq/                      # Nasdaq Trader symbol-directory client, parser + search service
 ├── ai/                              # Gemini and Groq sector-analysis clients and the shared prompt
 ├── research/                        # Sector research storage, starter lists, answer checks, background runner
@@ -1191,3 +1195,16 @@ MIT
 ## Support
 
 For issues and feature requests, open an issue on GitHub.
+
+## IPOs (`/api/ipo`)
+
+| Endpoint | Data |
+|---|---|
+| `GET /api/ipo/us?from=2026-11-01&to=2027-01-31` | US calendar from Finnhub (`/calendar/ipo`): expected, priced, filed and withdrawn IPOs with date, exchange, price range, shares and offer size. Without dates: 45 days back to 120 days ahead (`ipo.us-days-back`, `ipo.us-days-ahead`); at most 366 days. |
+| `GET /api/ipo/us/{symbol}` | Finnhub profile (`/stock/profile2`) and latest quote of the symbol; 204 when Finnhub has neither. |
+| `GET /api/ipo/india?status=upcoming&issueType=sme` | Upstox `/v2/ipos`: `status` is upcoming, open, closed or listed (default upcoming), `issueType` regular or sme (both when omitted). Up to `ipo.india-max-pages` pages of 30. Issue sizes are converted from crores to rupees. |
+| `GET /api/ipo/india/{id}` | Upstox `/v2/ipos/{id}`: timeline, lot size, face value, cut-off and listing price, documents, registrar; a listed IPO also carries its latest NSE price. |
+
+Both lists and details are reused for `ipo.cache-minutes` (15); provider calls are made one at a time and a failed call is
+not cached. Provider errors reach the caller as 429 (rate limit), 503 (key or token missing or refused) or 502. The UI is
+`/ipo` in `../folio-pro-ui`.

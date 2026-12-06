@@ -1733,6 +1733,105 @@
           }
         }
       ]
+    },
+    {
+      "name": "IPOs",
+      "item": [
+        {
+          "name": "US IPO calendar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/ipo/us?from=2026-11-01&to=2027-01-31",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "ipo",
+                "us"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "2026-11-01"
+                },
+                {
+                  "key": "to",
+                  "value": "2027-01-31"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "US IPO symbol detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/ipo/us/AAPL",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "ipo",
+                "us",
+                "AAPL"
+              ]
+            }
+          }
+        },
+        {
+          "name": "India IPOs by status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/ipo/india?status=upcoming&issueType=regular",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "ipo",
+                "india"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "upcoming"
+                },
+                {
+                  "key": "issueType",
+                  "value": "regular"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "India IPO detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/ipo/india/gujarat-victory-forging-limited-ipo",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "ipo",
+                "india",
+                "gujarat-victory-forging-limited-ipo"
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }
