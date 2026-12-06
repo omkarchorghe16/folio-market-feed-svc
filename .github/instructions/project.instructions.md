@@ -72,6 +72,11 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   is `research/ipo-analysis-prompt.txt`, which is the owner's: never rewrite or "improve" it, and keep it under
   `groq.max-prompt-characters`. The answer's format lives in `ipo-analysis-schema.json` (keep it in step with
   `IpoAnalysisContent` and `IpoAnalysisParser`) and the fixed rules in `IpoAnalysisPromptFactory`.
+- ETF type analysis (`/api/etf-types/{us|india}/analysis`, `etf/EtfTypeAnalysisService`): same machinery as the IPO analysis,
+  saved per market, type name and provider in `etf_type_analyses`. Two requests per analysis (CORE by every provider, EXTRA by
+  Gemini only), so Groq's free plan fits; keep `etf-type-analysis-schema.json` small and in step with `EtfTypeAnalysisContent`,
+  `EtfTypeAnalysisParser` and the limits in `EtfTypePart`. The editable prompt `research/etf-type-analysis-prompt.txt` is the
+  owner's: never rewrite it.
 - FMP, Finnhub, Yahoo and Alpha Vantage (US); Tapetide and Upstox (India). Reuse the `RestClient`
   from `RestClientConfig`. Durable daily quotas are counted from persisted calls.
 - Tapetide: `TapetideClient` pauses all calls for `tapetide.pause-minutes` (or a 429's Retry-After) after a

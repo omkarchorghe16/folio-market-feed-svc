@@ -1,0 +1,442 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "lifeCycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "type": "string",
+          "enum": [
+            "EMERGING",
+            "GROWING",
+            "MATURE",
+            "DECLINING",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "nature": {
+          "type": "string",
+          "enum": [
+            "CYCLICAL",
+            "SECULAR",
+            "DEFENSIVE",
+            "HEDGE",
+            "MIXED"
+          ]
+        },
+        "reasoning": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "stage",
+        "nature",
+        "reasoning"
+      ]
+    },
+    "performance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "asOf": {
+          "type": "string"
+        },
+        "returns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "period": {
+                "type": "string"
+              },
+              "categoryPercent": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "benchmarkPercent": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "period",
+              "categoryPercent",
+              "benchmarkPercent"
+            ]
+          }
+        },
+        "risk": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "value",
+              "note"
+            ]
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "asOf",
+        "returns",
+        "risk",
+        "notes"
+      ]
+    },
+    "valuation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "assessment": {
+          "type": "string",
+          "enum": [
+            "CHEAP",
+            "FAIR",
+            "EXPENSIVE",
+            "UNCLEAR"
+          ]
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "value",
+              "note"
+            ]
+          }
+        },
+        "reasoning": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "assessment",
+        "metrics",
+        "reasoning"
+      ]
+    },
+    "costs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "expenseRatio": {
+          "type": "string"
+        },
+        "tracking": {
+          "type": "string"
+        },
+        "liquidity": {
+          "type": "string"
+        },
+        "hiddenCosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "expenseRatio",
+        "tracking",
+        "liquidity",
+        "hiddenCosts"
+      ]
+    },
+    "worstEtfs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "symbol",
+          "reason"
+        ]
+      }
+    },
+    "issuers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sharePercent": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "sharePercent",
+          "note"
+        ]
+      }
+    },
+    "tax": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "crossBorder": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "summary",
+        "crossBorder"
+      ]
+    },
+    "comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "comparison": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "comparison"
+        ]
+      }
+    },
+    "portfolioRole": {
+      "type": "string"
+    },
+    "fundAlternatives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "provider",
+          "note"
+        ]
+      }
+    },
+    "howItWorks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "detail"
+        ]
+      }
+    },
+    "structure": {
+      "type": "string"
+    },
+    "indices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "constituents": {
+            "type": "string"
+          },
+          "weighting": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "provider",
+          "constituents",
+          "weighting",
+          "note"
+        ]
+      }
+    },
+    "countries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sharePercent": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "sharePercent",
+          "note"
+        ]
+      }
+    },
+    "developments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "period": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "period",
+          "title",
+          "detail"
+        ]
+      }
+    },
+    "calendarYears": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "year": {
+            "type": "integer"
+          },
+          "percent": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "year",
+          "percent"
+        ]
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "lifeCycle",
+    "performance",
+    "valuation",
+    "costs",
+    "worstEtfs",
+    "issuers",
+    "tax",
+    "comparisons",
+    "portfolioRole",
+    "fundAlternatives",
+    "howItWorks",
+    "structure",
+    "indices",
+    "countries",
+    "developments",
+    "calendarYears",
+    "sources"
+  ]
+}

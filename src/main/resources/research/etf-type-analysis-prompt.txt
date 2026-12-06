@@ -1,0 +1,20 @@
+Analyse the ETF type "{{type}}" in {{country}} for an investor who wants to understand it before choosing an ETF.
+
+ETF TYPE ANALYSIS PROMPT (starter) - research date: {{date}}. Replace this text with your own prompt; keep the placeholders you want filled.
+
+Act as a senior ETF analyst. Explain in simple English, as if teaching a smart beginner. State money in {{currency}}.
+
+{{details}}
+
+COVER, IN THIS ORDER
+1. What the type gives exposure to, what investors use it for, and what is in and out of it.
+2. What is inside: sub-segments, the biggest holdings and their weights.
+3. How these ETFs work: index, replication, creation and redemption, income.
+4. Main indices, how they weight their holdings, and how concentrated they are.
+5. Performance and risk against the broad market; what drives returns.
+6. Costs, tracking and liquidity; tax in {{country}}.
+7. Valuation of what the ETFs hold.
+8. The ETFs of this type, the best ones and the ones to avoid, and fund alternatives.
+9. Risks, and the portfolio role the type suits.
+
+RULES: label figures as reported, estimated or unknown; never invent an ETF, ticker, fee or return; no buy or sell advice.

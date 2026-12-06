@@ -1229,3 +1229,29 @@ comes from `ipo-analysis-schema.json` and the fixed rules in `IpoAnalysisPromptF
 without rebuilding, point `RESEARCH_IPO_PROMPT_LOCATION` at a `file:` path, which is read for every request. Keep the file
 under `GROQ_MAX_PROMPT_CHARACTERS` (2500): Groq's free plan cannot take more, and Groq then answers from the fixed rules
 alone. Saved analyses are not rewritten when the prompt changes; use Fetch new.
+
+### AI analysis of an ETF type
+
+| Endpoint | Data |
+|---|---|
+| `GET /api/etf-types/{us\|india}/analysis?name=Nifty 50` | The saved analyses of the ETF type (one per provider), what is being written (`pending`), why the last request failed (`failures`) and which providers have a key. Never calls a provider. |
+| `POST /api/etf-types/{us\|india}/analysis?provider=AUTO` | Body `{"name": "Nifty 50", "symbols": ["NIFTYBEES"]}` (the type's name and the tickers kept in it, which the prompt shows as data). Starts a new analysis and answers 202 at once; read the `GET` until `pending` is empty. `AUTO` asks Gemini, then Groq if Gemini gives nothing. 429 for a limit, 503 without a key. |
+
+The ETF types themselves live in folio-portfolio-api; this service only needs the name, so the analysis is saved per
+market, type name (ignoring case and spacing) and provider in table `etf_type_analyses`, and a new analysis replaces the
+provider's saved one. It works like the sector analyses: the same Gemini and Groq clients, daily limit, cooldown, pause on a
+rate limit and single worker. The answer is written in two requests, each counted in `ai_api_calls`: the first (CORE:
+summary, what it is used for, figures, composition, top holdings, drivers, risks, ETFs of the type, best picks, verdict) is
+written by every provider; the second (EXTRA: life cycle, performance, valuation, costs, worst picks, issuers, tax,
+comparisons, fund alternatives, how it works, indices, countries, developments, calendar years, sources) only by Gemini. Groq
+writes the first only because of its free plan's 8000 tokens per minute. If the second fails, the first is saved and the page
+says so; a saved analysis that already has the second part is kept.
+
+**The editable prompt** is `src/main/resources/research/etf-type-analysis-prompt.txt`: paste the prompt there. Placeholders:
+`{{type}}`, `{{country}}`, `{{currency}}`, `{{date}}`, `{{symbols}}` and `{{details}}`; the brackets `[ETF TYPE]`,
+`[COUNTRY/REGION]` and `[today's date]` are filled too. The answer's format comes from `etf-type-analysis-schema.json` and
+`etf-type-analysis-extra-schema.json` and the fixed rules in `EtfTypeAnalysisPromptFactory`, which are not in the file, so a
+prompt with its own output layout (such as a 20-section report) is answered in that format. To edit without rebuilding, point
+`RESEARCH_ETF_TYPE_PROMPT_LOCATION` at a `file:` path, which is read for every request. A prompt over
+`GROQ_MAX_PROMPT_CHARACTERS` (2500) is not sent to Groq, which then answers from the fixed rules alone; Gemini reads it all.
+Saved analyses are not rewritten when the prompt changes; use Fetch new.

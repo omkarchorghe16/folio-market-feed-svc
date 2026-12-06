@@ -1876,6 +1876,33 @@
             ]
             }
           }
+        },
+        {
+          "name": "ETF type analyses (saved)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/etf-types/india/analysis?name=Nifty 50",
+              "host": ["{{url}}"],
+              "path": ["api", "etf-types", "india", "analysis"],
+              "query": [{ "key": "name", "value": "Nifty 50" }]
+            }
+          }
+        },
+        {
+          "name": "ETF type analysis (ask Gemini, then Groq)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Nifty 50\",\n  \"symbols\": [\"NIFTYBEES\", \"HDFCNIFTY\"]\n}" },
+            "url": {
+              "raw": "{{url}}/api/etf-types/india/analysis?provider=AUTO",
+              "host": ["{{url}}"],
+              "path": ["api", "etf-types", "india", "analysis"],
+              "query": [{ "key": "provider", "value": "AUTO" }]
+            }
+          }
         }
       ]
     }
