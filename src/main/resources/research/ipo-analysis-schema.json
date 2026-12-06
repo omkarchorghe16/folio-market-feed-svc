@@ -1,0 +1,85 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "summary": {"type": "string"},
+    "businessModel": {"type": "string"},
+    "highlights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"label": {"type": "string"}, "value": {"type": "string"}, "note": {"type": "string"}},
+        "required": ["label", "value", "note"]
+      }
+    },
+    "useOfProceeds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "purpose": {"type": "string"},
+          "sharePercent": {"type": ["number", "null"]},
+          "detail": {"type": "string"}
+        },
+        "required": ["purpose", "sharePercent", "detail"]
+      }
+    },
+    "strengths": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"title": {"type": "string"}, "detail": {"type": "string"}},
+        "required": ["title", "detail"]
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {"type": "string"},
+          "level": {"type": "string", "enum": ["LOW", "MEDIUM", "HIGH"]},
+          "detail": {"type": "string"}
+        },
+        "required": ["title", "level", "detail"]
+      }
+    },
+    "peers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {"name": {"type": "string"}, "symbol": {"type": "string"}, "comparison": {"type": "string"}},
+        "required": ["name", "symbol", "comparison"]
+      }
+    },
+    "valuation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "assessment": {"type": "string", "enum": ["ATTRACTIVE", "FAIR", "EXPENSIVE", "UNCLEAR"]},
+        "reasoning": {"type": "string"}
+      },
+      "required": ["assessment", "reasoning"]
+    },
+    "redFlags": {"type": "array", "items": {"type": "string"}},
+    "checklist": {"type": "array", "items": {"type": "string"}},
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "riskLevel": {"type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "VERY_HIGH"]},
+        "suitedFor": {"type": "string"},
+        "reasoning": {"type": "string"}
+      },
+      "required": ["riskLevel", "suitedFor", "reasoning"]
+    },
+    "notes": {"type": "string"}
+  },
+  "required": ["summary", "businessModel", "highlights", "useOfProceeds", "strengths", "risks", "peers", "valuation",
+    "redFlags", "checklist", "verdict", "notes"]
+}

@@ -1,0 +1,59 @@
+package com.stocknews.ipo;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.stocknews.ai.SectorAnalysisPrompt;
+import com.stocknews.config.ResearchProperties;
+import com.stocknews.model.SectorMarket;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.core.io.DefaultResourceLoader;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class IpoAnalysisPromptFactoryTest {
+
+    private static IpoAnalysisPromptFactory factory(String location) {
+        ResearchProperties properties = new ResearchProperties();
+        properties.setIpoPromptLocation(location);
+        return new IpoAnalysisPromptFactory(new ObjectMapper(), new DefaultResourceLoader(), properties);
+    }
+
+    @Test
+    void fillsThePlaceholdersOfTheBundledPromptFile() {
+        SectorAnalysisPrompt prompt = factory("classpath:research/ipo-analysis-prompt.txt")
+                .createPrompt(SectorMarket.INDIA, "Acme Pumps", "ACME", "- Price high: 66");
+
+        assertTrue(prompt.ownerPrompt().contains("Acme Pumps (ACME) in India"));
+        assertFalse(prompt.ownerPrompt().contains("{{"));
+        assertTrue(prompt.request().contains("- Price high: 66"));
+        assertTrue(prompt.request().contains("Indian rupees (crore)"));
+        assertTrue(prompt.instructions().startsWith("You are an equity research analyst"));
+        assertTrue(prompt.schema().has("properties"));
+        assertTrue(prompt.ownerPrompt().length() < 2_500, "Groq drops a longer prompt file");
+    }
+
+    @Test
+    void readsAFileOutsideTheJarForEveryRequest(@TempDir Path directory) throws IOException {
+        Path file = directory.resolve("ipo.txt");
+        Files.writeString(file, "First version for {{company}}");
+        IpoAnalysisPromptFactory factory = factory("file:" + file);
+        assertTrue(factory.createPrompt(SectorMarket.US, "Acme", null, "").ownerPrompt()
+                .contains("First version for Acme"));
+
+        Files.writeString(file, "Second version for {{company}} {{symbol}}");
+
+        assertTrue(factory.createPrompt(SectorMarket.US, "Acme", null, "").ownerPrompt()
+                .contains("Second version for Acme no symbol yet"));
+    }
+
+    @Test
+    void failsAtStartWhenThePromptFileIsMissing() {
+        assertThrows(IllegalStateException.class, () -> factory("file:/does/not/exist.txt"));
+    }
+}

@@ -19,4 +19,6 @@ public class ResearchProperties {
     private int timeoutSeconds = 120;
     /** The editable analysis prompt: classpath:... (built into the jar) or file:... */
     private String promptLocation = "classpath:research/sector-analysis-prompt.txt";
+    /** The editable IPO analysis prompt, like promptLocation. Keep it short: Groq drops a prompt over its limit. */
+    private String ipoPromptLocation = "classpath:research/ipo-analysis-prompt.txt";
 }

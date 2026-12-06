@@ -1208,3 +1208,24 @@ For issues and feature requests, open an issue on GitHub.
 Both lists and details are reused for `ipo.cache-minutes` (15); provider calls are made one at a time and a failed call is
 not cached. Provider errors reach the caller as 429 (rate limit), 503 (key or token missing or refused) or 502. The UI is
 `/ipo` in `../folio-pro-ui`.
+
+### AI analysis of an IPO
+
+| Endpoint | Data |
+|---|---|
+| `GET /api/ipo/{us\|india}/{id}/analysis` | The saved analyses of the IPO (one per provider), what is being written (`pending`), why the last request failed (`failures`) and which providers have a key. Never calls a provider. |
+| `POST /api/ipo/{us\|india}/{id}/analysis?provider=AUTO` | Starts a new analysis and answers 202 at once; read the `GET` until `pending` is empty. `AUTO` asks Gemini, then Groq if Gemini gives nothing; `GEMINI` or `GROQ` ask one. 404 when the IPO is not in the provider's current list, 429 for a limit, 503 without a key. |
+
+It works like the sector analyses: the same Gemini and Groq clients, the same daily limit (`research.daily-call-limit`, counted
+in `ai_api_calls`), cooldown, pause on a provider's rate limit and single background worker. One request is made per
+analysis (no extra sections). The result is saved as JSON in table `ipo_analyses` (market, IPO id, provider), and a new
+analysis replaces the provider's saved one. The facts of the issue (price band, size, dates, lot size, latest price,
+profile) come from the same providers as the page and are sent with the request; the prompt says to trust them over the
+model's memory.
+
+**The editable prompt** is `src/main/resources/research/ipo-analysis-prompt.txt`, with the placeholders `{{company}}`,
+`{{symbol}}`, `{{country}}`, `{{currency}}`, `{{date}}` and `{{details}}`. Change its wording freely: the answer's format
+comes from `ipo-analysis-schema.json` and the fixed rules in `IpoAnalysisPromptFactory`, which are not in the file. To edit
+without rebuilding, point `RESEARCH_IPO_PROMPT_LOCATION` at a `file:` path, which is read for every request. Keep the file
+under `GROQ_MAX_PROMPT_CHARACTERS` (2500): Groq's free plan cannot take more, and Groq then answers from the fixed rules
+alone. Saved analyses are not rewritten when the prompt changes; use Fetch new.

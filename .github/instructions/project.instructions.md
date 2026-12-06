@@ -66,8 +66,12 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 - IPO page (`/api/ipo`, package `ipo`, clients `us/finnhub/FinnhubIpoClient` and `india/upstox/UpstoxIpoClient`): the US
   calendar from Finnhub and the India lists and details from Upstox, with the keys already configured. `IpoService`
   reuses answers for `ipo.cache-minutes`, calls providers one at a time and never caches a failure; Upstox issue sizes
-  (crores) are converted to rupees there, and only http(s) document links are passed on. There is no AI analysis of an
-  IPO yet: it needs the owner's prompt file (see the sector analysis prompt rule).
+  (crores) are converted to rupees there, and only http(s) document links are passed on.
+- IPO analysis (`/api/ipo/{us|india}/{id}/analysis`, `IpoAnalysisService`): reuses the Gemini and Groq clients, limits and
+  worker of the sector analyses and saves one analysis per market, IPO and provider in `ipo_analyses`. Its editable prompt
+  is `research/ipo-analysis-prompt.txt`, which is the owner's: never rewrite or "improve" it, and keep it under
+  `groq.max-prompt-characters`. The answer's format lives in `ipo-analysis-schema.json` (keep it in step with
+  `IpoAnalysisContent` and `IpoAnalysisParser`) and the fixed rules in `IpoAnalysisPromptFactory`.
 - FMP, Finnhub, Yahoo and Alpha Vantage (US); Tapetide and Upstox (India). Reuse the `RestClient`
   from `RestClientConfig`. Durable daily quotas are counted from persisted calls.
 - Tapetide: `TapetideClient` pauses all calls for `tapetide.pause-minutes` (or a 429's Retry-After) after a

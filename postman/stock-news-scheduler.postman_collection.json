@@ -1830,6 +1830,52 @@
               ]
             }
           }
+        },
+        {
+          "name": "IPO analyses (saved)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/ipo/india/gujarat-victory-forging-limited-ipo/analysis",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "ipo",
+                "india",
+                "gujarat-victory-forging-limited-ipo",
+                "analysis"
+              ]
+            }
+          }
+        },
+        {
+          "name": "IPO analysis (ask Gemini, then Groq)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/ipo/india/gujarat-victory-forging-limited-ipo/analysis?provider=AUTO",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "ipo",
+                "india",
+                "gujarat-victory-forging-limited-ipo",
+                "analysis"
+              ],
+            "query": [
+              {
+                "key": "provider",
+                "value": "AUTO"
+              }
+            ]
+            }
+          }
         }
       ]
     }
