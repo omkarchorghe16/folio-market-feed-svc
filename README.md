@@ -1230,6 +1230,23 @@ without rebuilding, point `RESEARCH_IPO_PROMPT_LOCATION` at a `file:` path, whic
 under `GROQ_MAX_PROMPT_CHARACTERS` (2500): Groq's free plan cannot take more, and Groq then answers from the fixed rules
 alone. Saved analyses are not rewritten when the prompt changes; use Fetch new.
 
+### AI analysis of a coin or a group of coins
+
+| Endpoint | Data |
+|---|---|
+| `GET /api/crypto/analysis?kind=COIN&name=Solana&symbol=SOL` | The saved analyses of the coin (found by its ticker) or, with `kind=GROUP&name=DeFi`, of a group of coins (found by name, ignoring case and spacing): one per provider, what is being written (`pending`), why the last request failed (`failures`) and which providers have a key. Never calls a provider. |
+| `POST /api/crypto/analysis?provider=AUTO` | Body `{"kind": "COIN", "name": "Solana", "symbol": "SOL", "symbols": []}`; for a group `{"kind": "GROUP", "name": "DeFi", "symbols": ["UNI", "AAVE"]}` (the tickers kept in it, shown to the prompt as data). Starts a new analysis and answers 202 at once; read the `GET` until `pending` is empty. `AUTO` asks Gemini, then Groq if Gemini gives nothing. 429 for a limit, 503 without a key. |
+
+The coins and groups live in folio-portfolio-api (the Crypto page, US only); this service only needs the subject, so the
+analysis is saved per subject (`coin:SOL` or `group:defi`) and provider in table `crypto_analyses`, and a new analysis
+replaces the provider's saved one. It works like the ETF type analyses (same Gemini and Groq clients, daily limit, cooldown,
+pause on a rate limit and single worker) but is written in one request per provider (summary, what it is, figures,
+technology, tokenomics, price behaviour, drivers, risks, competitors, regulation, security, developments, verdict). The
+editable prompt is `research/crypto-analysis-prompt.txt` (placeholders `{{kind}}`, `{{subject}}`, `{{country}}`,
+`{{currency}}`, `{{date}}`, `{{symbols}}`, `{{details}}`; point `RESEARCH_CRYPTO_PROMPT_LOCATION` at a `file:` path to edit it
+without rebuilding, and keep it under `GROQ_MAX_PROMPT_CHARACTERS`); the fixed rules and the answer's format
+(`crypto-analysis-schema.json`) are not in it. Figures are the model's estimates from its training data.
+
 ### AI analysis of an ETF type
 
 | Endpoint | Data |

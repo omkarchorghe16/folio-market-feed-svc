@@ -118,6 +118,8 @@ research:
   ipo-prompt-location: ${RESEARCH_IPO_PROMPT_LOCATION:classpath:research/ipo-analysis-prompt.txt}
   # Editable prompt for ETF type analyses; keep it under groq.max-prompt-characters so Groq reads it too.
   etf-type-prompt-location: ${RESEARCH_ETF_TYPE_PROMPT_LOCATION:classpath:research/etf-type-analysis-prompt.txt}
+  # Editable prompt for crypto analyses (a coin or a group of coins); keep it under groq.max-prompt-characters.
+  crypto-prompt-location: ${RESEARCH_CRYPTO_PROMPT_LOCATION:classpath:research/crypto-analysis-prompt.txt}
 
 nse:
   # Free, official NSE symbol lists (no API key). Downloaded weekly to storage-directory as CSV files

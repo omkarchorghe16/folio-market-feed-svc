@@ -22,4 +22,6 @@ public class ResearchProperties {
     /** The editable IPO analysis prompt, like promptLocation. Keep it short: Groq drops a prompt over its limit. */
     private String ipoPromptLocation = "classpath:research/ipo-analysis-prompt.txt";
     private String etfTypePromptLocation = "classpath:research/etf-type-analysis-prompt.txt";
+    /** The editable crypto analysis prompt, like promptLocation. */
+    private String cryptoPromptLocation = "classpath:research/crypto-analysis-prompt.txt";
 }

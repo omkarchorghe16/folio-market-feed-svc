@@ -1,0 +1,20 @@
+Analyse the {{kind}} "{{subject}}" for an investor in {{country}} who wants to understand it before deciding anything.
+
+CRYPTO ANALYSIS PROMPT (starter) - research date: {{date}}. Replace this text with your own prompt; keep the placeholders you want filled.
+
+Act as a senior crypto research analyst. Explain in simple English, as if teaching a smart beginner. State money in {{currency}}.
+
+{{details}}
+
+COVER, IN THIS ORDER
+1. What it is, who made it and why, and what it is used for (for a group: what the coins share).
+2. How the technology works: network, consensus, speed and cost, and what makes it different.
+3. Tokenomics: supply, how new coins appear, what is locked or burned, and who holds the most.
+4. Market position: rank, market size, main competitors and what sets it apart.
+5. Price behaviour: returns over several periods, volatility and the worst falls.
+6. What drives the price up or down: adoption, upgrades, regulation, the wider crypto market.
+7. Security record, custody and exchange risks.
+8. Regulation and tax in {{country}}.
+9. Risks, and what would make the idea wrong.
+
+RULES: label figures as reported, estimated or unknown; never invent a coin, ticker, figure or event; no buy or sell advice.
