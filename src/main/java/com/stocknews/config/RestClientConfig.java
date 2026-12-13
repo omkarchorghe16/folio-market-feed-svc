@@ -27,6 +27,8 @@ public class RestClientConfig {
 
     private final ResearchProperties researchProperties;
 
+    private final GrowwProperties growwProperties;
+
     @Bean
     @Primary
     public RestClient restClient() {
@@ -55,6 +57,12 @@ public class RestClientConfig {
     @Bean
     public RestClient aiRestClient() {
         return withTimeout(researchProperties.getTimeoutSeconds());
+    }
+
+    /** Groww's internal mutual fund API; a fund's page data is about 270 KB. */
+    @Bean
+    public RestClient growwRestClient() {
+        return withTimeout(growwProperties.getTimeoutSeconds());
     }
 
     private static RestClient withTimeout(int timeoutSeconds) {

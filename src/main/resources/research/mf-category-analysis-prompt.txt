@@ -1,0 +1,18 @@
+Analyse the Indian {{kind}} "{{subject}}" ({{group}}) for an investor in India who wants to understand it before choosing a fund.
+
+MUTUAL FUND CATEGORY PROMPT (starter) - research date: {{date}}. Replace this text with your own prompt; keep the placeholders you want filled: {{kind}}, {{subject}}, {{group}}, {{category}}, {{date}}, {{facts}}.
+
+Act as a senior Indian mutual fund analyst. Explain in simple English, as if teaching a smart beginner.
+
+{{facts}}
+
+COVER, IN THIS ORDER
+1. What funds in this category must hold under SEBI's rules, and why the category exists.
+2. Typical returns, risk and costs, using the averages given.
+3. How funds in the category differ from each other (style, size, concentration), naming the funds worth knowing.
+4. What helps or hurts the category: rates, market cycles, flows.
+5. Risks, and when the category is a poor fit.
+6. Related categories and how they compare.
+7. Who it suits (horizon, risk appetite) and how it is taxed in India.
+
+RULES: use the facts given; label your own figures as estimates; never invent a fund or figure; no buy or sell advice.

@@ -122,6 +122,9 @@ research:
   crypto-prompt-location: ${RESEARCH_CRYPTO_PROMPT_LOCATION:classpath:research/crypto-analysis-prompt.txt}
   # Editable prompt for the analysis of a single ETF (US or India); keep it under groq.max-prompt-characters.
   etf-prompt-location: ${RESEARCH_ETF_PROMPT_LOCATION:classpath:research/etf-analysis-prompt.txt}
+  # Editable prompts for mutual fund category and fund analyses; keep each under groq.max-prompt-characters.
+  mf-category-prompt-location: ${RESEARCH_MF_CATEGORY_PROMPT_LOCATION:classpath:research/mf-category-analysis-prompt.txt}
+  mf-fund-prompt-location: ${RESEARCH_MF_FUND_PROMPT_LOCATION:classpath:research/mf-fund-analysis-prompt.txt}
 
 nse:
   # Free, official NSE symbol lists (no API key). Downloaded weekly to storage-directory as CSV files
@@ -135,6 +138,25 @@ nse:
   schedule:
     cron-expression: ${NSE_SCHEDULE_CRON_EXPRESSION:0 0 6 * * SUN}  # Sundays 06:00
     timezone: ${NSE_SCHEDULE_TIMEZONE:Asia/Kolkata}
+
+# Groww's internal (unofficial) mutual fund API. One call at a time; a 429 is never retried.
+groww:
+  base-url: ${GROWW_BASE_URL:https://groww.in}
+  timeout-seconds: ${GROWW_TIMEOUT_SECONDS:30}
+  page-size: 100
+  request-interval-millis: ${GROWW_REQUEST_INTERVAL_MILLIS:1000}
+
+# India's mutual fund catalog (mf_* tables), synced from Groww.
+mutual-funds:
+  detail-refresh-days: ${MUTUAL_FUNDS_DETAIL_REFRESH_DAYS:7}
+  # No Groww call for this long after a 429 that names no wait.
+  limit-pause-minutes: ${MUTUAL_FUNDS_LIMIT_PAUSE_MINUTES:60}
+  # A full sync (about an hour) once at startup while the catalog is empty.
+  sync-on-startup: ${MUTUAL_FUNDS_SYNC_ON_STARTUP:true}
+  schedule:
+    list-cron: ${MUTUAL_FUNDS_LIST_CRON:0 30 6 * * *}
+    details-cron: ${MUTUAL_FUNDS_DETAILS_CRON:0 0 2 * * SUN}
+    timezone: ${MUTUAL_FUNDS_TIMEZONE:Asia/Kolkata}
 
 nasdaq:
   # Free, official US symbol directory from Nasdaq Trader (no API key): nasdaqlisted.txt covers NASDAQ,

@@ -26,4 +26,7 @@ public class ResearchProperties {
     private String cryptoPromptLocation = "classpath:research/crypto-analysis-prompt.txt";
     /** The editable analysis prompt of a single ETF, like promptLocation. */
     private String etfPromptLocation = "classpath:research/etf-analysis-prompt.txt";
+    /** The editable analysis prompts of a mutual fund category and of a single fund, like promptLocation. */
+    private String mfCategoryPromptLocation = "classpath:research/mf-category-analysis-prompt.txt";
+    private String mfFundPromptLocation = "classpath:research/mf-fund-analysis-prompt.txt";
 }

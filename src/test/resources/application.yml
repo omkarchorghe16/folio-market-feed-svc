@@ -15,3 +15,7 @@ nse:
   sync-on-startup: false
 nasdaq:
   sync-on-startup: false
+mutual-funds:
+  sync-on-startup: false
+groww:
+  request-interval-millis: 0

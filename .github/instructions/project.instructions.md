@@ -81,6 +81,13 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   request per provider), saved per market, upper-case ticker and provider in `etf_fund_analyses`. Keep
   `etf-analysis-schema.json` in step with `EtfAnalysisContent`, `EtfAnalysisParser` and the Angular `EtfAnalysisContent`.
   The editable prompt `research/etf-analysis-prompt.txt` is the owner's once they replace the starter: never rewrite it.
+- Mutual funds (`/api/mutual-funds`, package `mutualfund`, Groww in `india/groww`): the read endpoints use only the `mf_*`
+  tables; only `MutualFundSyncService` calls the source, through `MutualFundSource`. Never retry a Groww 429 and never start
+  a sync while `pausedUntil` lies ahead (the owner asked for this, so the page can explain the pause instead). Keep the Groww
+  fixtures in `src/test/resources/groww` real (trimmed) answers, and map new fields in `GrowwMutualFundMapper` from what they
+  contain. Keep `mf-analysis-schema.json` in step with `MutualFundAnalysisDtos.Content`, `MutualFundAnalysisParser` and the
+  Angular `MfAnalysisContent`. The two `research/mf-*-analysis-prompt.txt` files are the owner's once they replace the
+  starters: never rewrite them.
 - FMP, Finnhub, Yahoo and Alpha Vantage (US); Tapetide and Upstox (India). Reuse the `RestClient`
   from `RestClientConfig`. Durable daily quotas are counted from persisted calls.
 - Tapetide: `TapetideClient` pauses all calls for `tapetide.pause-minutes` (or a 429's Retry-After) after a
