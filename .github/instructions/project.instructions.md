@@ -81,6 +81,11 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   request per provider), saved per market, upper-case ticker and provider in `etf_fund_analyses`. Keep
   `etf-analysis-schema.json` in step with `EtfAnalysisContent`, `EtfAnalysisParser` and the Angular `EtfAnalysisContent`.
   The editable prompt `research/etf-analysis-prompt.txt` is the owner's once they replace the starter: never rewrite it.
+- Single stock analysis (`/api/stocks/{us|india}/analysis`, `stock/StockAnalysisService`, the watchlists' AI button):
+  built like the single ETF analysis, saved per market, upper-case ticker and provider in `stock_ai_analyses`. Keep
+  `stock-analysis-schema.json` in step with `StockAnalysisContent`, `StockAnalysisParser` and the Angular
+  `StockAnalysisContent`. The editable prompt `research/stock-analysis-prompt.txt` is the owner's once they replace the
+  starter: never rewrite it.
 - Mutual funds (`/api/mutual-funds`, package `mutualfund`, Groww in `india/groww`): the read endpoints use only the `mf_*`
   tables; only `MutualFundSyncService` calls the source, through `MutualFundSource`. Never retry a Groww 429 and never start
   a sync while `pausedUntil` lies ahead (the owner asked for this, so the page can explain the pause instead). Keep the Groww

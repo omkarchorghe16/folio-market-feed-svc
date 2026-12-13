@@ -1258,6 +1258,26 @@ editable prompt is `research/crypto-analysis-prompt.txt` (placeholders `{{kind}}
 without rebuilding, and keep it under `GROQ_MAX_PROMPT_CHARACTERS`); the fixed rules and the answer's format
 (`crypto-analysis-schema.json`) are not in it. Figures are the model's estimates from its training data.
 
+### AI analysis of a single stock (watchlist AI button)
+
+| Endpoint | Data |
+|---|---|
+| `GET /api/stocks/{us\|india}/analysis?symbol=AAPL` | The saved analyses of the stock (one per provider, found by market and ticker ignoring case, each with `generatedAt`, when the prompt last ran), what is being written (`pending`), why the last request failed (`failures`) and which providers have a key. Never calls a provider. |
+| `POST /api/stocks/{us\|india}/analysis?provider=AUTO` | Body `{"symbol": "RELIANCE", "name": "Reliance Industries Ltd.", "sector": "Energy", "industry": "Oil & Gas Refining"}` (shown to the prompt as data; the country comes from the market). Starts a new analysis and answers 202 at once; read the `GET` until `pending` is empty. `AUTO` asks Gemini, then Groq. 429 for a limit, 503 without a key. |
+
+Saved in table `stock_ai_analyses` (created by Hibernate): one row per market, upper-case ticker and provider, so a stock has
+at most one Gemini and one Groq analysis whichever watchlists it is in; a new analysis replaces that provider's row. The UI
+reads the saved row first and asks a provider only when there is none (or on Fetch new). Content: summary, the business,
+key facts, revenue split, share price performance, strengths and weaknesses, drivers, risks, peers, valuation, outlook and a
+verdict (attractiveness, risk, valuation, opportunity), saved as checked JSON (`StockAnalysisContent`). It shares the Gemini
+and Groq clients, daily limit, cooldown, rate-limit pause and single worker with the other analyses.
+
+**The editable prompt** is `src/main/resources/research/stock-analysis-prompt.txt` (a starter: paste your own there).
+Placeholders: `{{symbol}}`, `{{name}}`, `{{subject}}`, `{{country}}`, `{{exchange}}`, `{{currency}}`, `{{sector}}`,
+`{{industry}}`, `{{date}}` and `{{details}}`. Point `RESEARCH_STOCK_PROMPT_LOCATION` at a `file:` path to edit it without
+rebuilding, and keep it under `GROQ_MAX_PROMPT_CHARACTERS`. The fixed rules and the answer's format
+(`stock-analysis-schema.json`) are not in it.
+
 ### AI analysis of a single ETF
 
 | Endpoint | Data |

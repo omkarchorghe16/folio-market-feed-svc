@@ -122,6 +122,9 @@ research:
   crypto-prompt-location: ${RESEARCH_CRYPTO_PROMPT_LOCATION:classpath:research/crypto-analysis-prompt.txt}
   # Editable prompt for the analysis of a single ETF (US or India); keep it under groq.max-prompt-characters.
   etf-prompt-location: ${RESEARCH_ETF_PROMPT_LOCATION:classpath:research/etf-analysis-prompt.txt}
+  # Editable prompt for the analysis of a single stock (US or India watchlist AI button); keep it under
+  # groq.max-prompt-characters. Point it at a file outside the jar to change it without a rebuild.
+  stock-prompt-location: ${RESEARCH_STOCK_PROMPT_LOCATION:classpath:research/stock-analysis-prompt.txt}
   # Editable prompts for mutual fund category and fund analyses; keep each under groq.max-prompt-characters.
   mf-category-prompt-location: ${RESEARCH_MF_CATEGORY_PROMPT_LOCATION:classpath:research/mf-category-analysis-prompt.txt}
   mf-fund-prompt-location: ${RESEARCH_MF_FUND_PROMPT_LOCATION:classpath:research/mf-fund-analysis-prompt.txt}

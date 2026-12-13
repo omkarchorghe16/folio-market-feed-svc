@@ -1,0 +1,223 @@
+package com.stocknews.stock;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.stocknews.ai.AiProviderException;
+import com.stocknews.ai.SectorAnalysisAnswer;
+import com.stocknews.ai.SectorAnalysisClient;
+import com.stocknews.ai.SectorAnalysisPart;
+import com.stocknews.ai.SectorAnalysisPrompt;
+import com.stocknews.config.ResearchProperties;
+import com.stocknews.dto.AiProviderChoice;
+import com.stocknews.dto.StockAnalysesResponse;
+import com.stocknews.dto.StockAnalysisContent;
+import com.stocknews.dto.StockAnalysisRequest;
+import com.stocknews.exception.ResearchRejectedException;
+import com.stocknews.model.AiProvider;
+import com.stocknews.model.StockAnalysis;
+import com.stocknews.model.SectorMarket;
+import com.stocknews.repository.AiApiCallRepository;
+import com.stocknews.repository.StockAnalysisRepository;
+import com.stocknews.research.ResearchTaskRunner;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.core.io.DefaultResourceLoader;
+import org.springframework.http.HttpStatus;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+/** The stock analysis service, prompt and parser, with fake providers. */
+class StockAnalysisTest {
+    private static final String ANSWER = """
+            {"summary":"Apple sells iPhones and services.","business":"Phones, Macs and services.",
+             "keyFacts":[{"label":"P/E","value":"30","note":"FY2025"},{"label":"","value":"x","note":""}],
+             "segments":[{"name":"iPhone","percent":51},{"name":" ","percent":2}],
+             "strengths":["Brand"," "],"weaknesses":[],
+             "risks":[{"title":"China","level":"extreme","detail":""},{"title":"","level":"LOW","detail":""}],
+             "peers":[{"name":"Samsung","symbol":"005930","comparison":""},{"name":"","symbol":"X","comparison":""}],
+             "performance":{"asOf":"2025","returns":[{"period":"1y","percent":null},{"period":"","percent":3}],"risk":[],"notes":""},
+             "verdict":{"attractiveness":"high","riskLevel":"nonsense","valuation":"expensive","opportunity":"MEDIUM",
+                        "researchFurther":["Margins"],"watch":[" "],"reasoning":"ok"}}""";
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final StockAnalysisParser parser = new StockAnalysisParser(objectMapper);
+    private final StockAnalysisRepository repository = mock(StockAnalysisRepository.class);
+    private final AiApiCallRepository callRepository = mock(AiApiCallRepository.class);
+    private final ResearchTaskRunner runner = mock(ResearchTaskRunner.class);
+    private final List<StockAnalysis> saved = new ArrayList<>();
+    private final Clock clock = Clock.fixed(Instant.parse("2026-12-12T10:00:00Z"), ZoneOffset.UTC);
+    private FakeClient gemini;
+    private FakeClient groq;
+
+    private static final class FakeClient implements SectorAnalysisClient {
+        private final AiProvider provider;
+        private final boolean configured;
+        private Function<SectorAnalysisPrompt, SectorAnalysisAnswer> behaviour;
+        private final List<SectorAnalysisPrompt> prompts = new ArrayList<>();
+
+        FakeClient(AiProvider provider, boolean configured) {
+            this.provider = provider;
+            this.configured = configured;
+            this.behaviour = prompt -> new SectorAnalysisAnswer(provider + "-model", ANSWER);
+        }
+
+        @Override public AiProvider provider() { return provider; }
+        @Override public boolean isConfigured() { return configured; }
+        @Override public List<SectorAnalysisPart> parts() { return List.of(SectorAnalysisPart.CORE); }
+
+        @Override
+        public SectorAnalysisAnswer fetchAnalysis(SectorAnalysisPrompt prompt) {
+            prompts.add(prompt);
+            return behaviour.apply(prompt);
+        }
+    }
+
+    @BeforeEach
+    void setUp() {
+        doAnswer(invocation -> {
+            ((Runnable) invocation.getArgument(0)).run();
+            return null;
+        }).when(runner).run(any(Runnable.class));
+        when(repository.save(any(StockAnalysis.class))).thenAnswer(invocation -> {
+            StockAnalysis analysis = invocation.getArgument(0);
+            saved.removeIf(old -> old.getProvider() == analysis.getProvider());
+            saved.add(analysis);
+            return analysis;
+        });
+        when(repository.findByMarketAndSymbol(any(), any())).thenAnswer(invocation -> saved.stream()
+                .filter(analysis -> analysis.getMarket() == invocation.getArgument(0)
+                        && analysis.getSymbol().equals(invocation.getArgument(1)))
+                .toList());
+        when(repository.findByMarketAndSymbolAndProvider(any(), any(), any())).thenAnswer(invocation -> saved.stream()
+                .filter(analysis -> analysis.getMarket() == invocation.getArgument(0)
+                        && analysis.getSymbol().equals(invocation.getArgument(1))
+                        && analysis.getProvider() == invocation.getArgument(2))
+                .findFirst());
+        gemini = new FakeClient(AiProvider.GEMINI, true);
+        groq = new FakeClient(AiProvider.GROQ, true);
+    }
+
+    private StockAnalysisService service(SectorAnalysisClient... clients) {
+        ResearchProperties properties = new ResearchProperties();
+        return new StockAnalysisService(repository, callRepository,
+                new StockAnalysisPromptFactory(objectMapper, new DefaultResourceLoader(), properties), parser, runner,
+                properties, objectMapper, List.of(clients), clock);
+    }
+
+    private static StockAnalysisRequest apple() {
+        return new StockAnalysisRequest(" aapl ", " Apple Inc. ", "Technology", "Consumer Electronics");
+    }
+
+    @Test
+    void parserKeepsUsableEntriesAndFixesUnknownLevels() {
+        StockAnalysisContent content = parser.parse(ANSWER);
+
+        assertEquals(1, content.keyFacts().size());
+        assertEquals(1, content.segments().size());
+        assertEquals(List.of("Brand"), content.strengths());
+        assertEquals("MEDIUM", content.risks().get(0).level());
+        assertEquals(1, content.risks().size());
+        assertEquals(1, content.peers().size());
+        assertEquals(1, content.performance().returns().size());
+        assertNull(content.performance().returns().get(0).percent());
+        assertEquals("HIGH", content.verdict().attractiveness());
+        assertEquals("MEDIUM", content.verdict().riskLevel());
+        assertEquals("EXPENSIVE", content.verdict().valuation());
+        assertEquals(List.of(), content.verdict().watch());
+        assertEquals(List.of(), content.drivers());
+    }
+
+    @Test
+    void parserRejectsAnAnswerWithoutSummaryAndText() {
+        assertThrows(AiProviderException.class, () -> parser.parse("{\"summary\":\" \"}"));
+        assertThrows(AiProviderException.class, () -> parser.parse("not json"));
+    }
+
+    @Test
+    void promptNamesTheStockItsCountryAndProfileAsData() {
+        StockAnalysisPromptFactory factory = new StockAnalysisPromptFactory(objectMapper, new DefaultResourceLoader(),
+                new ResearchProperties());
+
+        SectorAnalysisPrompt india = factory.createPrompt(SectorMarket.INDIA,
+                new StockAnalysisRequest("RELIANCE", "Reliance Industries Ltd.", "Energy", "Oil & Gas Refining"));
+        SectorAnalysisPrompt us = factory.createPrompt(SectorMarket.US, new StockAnalysisRequest("NVDA", "", "", ""));
+
+        assertTrue(india.request().contains("Ticker: RELIANCE on NSE"));
+        assertTrue(india.request().contains("Country: India"));
+        assertTrue(india.request().contains("Industry: Oil & Gas Refining"));
+        assertTrue(india.request().contains("Indian rupees"));
+        assertTrue(india.ownerPrompt().contains("Reliance Industries Ltd. (RELIANCE)"));
+        assertTrue(us.request().contains("Analyse the stock of NVDA for an investor in the United States"));
+        assertTrue(us.request().contains("Country: United States"));
+        assertTrue(!us.request().contains("Sector:"));
+        assertTrue(us.schema().get("properties").has("peers"));
+    }
+
+    @Test
+    void geminiWritesAndTheAnalysisIsSavedUnderTheUpperCaseTicker() {
+        StockAnalysesResponse response = service(gemini, groq).requestAnalysis(SectorMarket.US, apple(), AiProviderChoice.AUTO);
+
+        assertEquals(List.of(AiProvider.GEMINI), response.pending());
+        assertEquals(1, gemini.prompts.size());
+        assertEquals(0, groq.prompts.size());
+        assertEquals("AAPL", saved.get(0).getSymbol());
+        assertEquals("Apple Inc.", saved.get(0).getCompanyName());
+        assertEquals(SectorMarket.US, saved.get(0).getMarket());
+        StockAnalysesResponse after = service(gemini, groq).getAnalyses(SectorMarket.US, "aapl");
+        assertEquals("Apple sells iPhones and services.", after.analyses().get(0).content().summary());
+        assertEquals("GEMINI-model", after.analyses().get(0).model());
+        assertTrue(service(gemini, groq).getAnalyses(SectorMarket.INDIA, "AAPL").analyses().isEmpty());
+    }
+
+    @Test
+    void groqWritesWhenGeminiFails() {
+        gemini.behaviour = prompt -> {
+            throw new AiProviderException("Gemini is busy");
+        };
+
+        service(gemini, groq).requestAnalysis(SectorMarket.INDIA, new StockAnalysisRequest("TCS", null, null, null),
+                AiProviderChoice.AUTO);
+
+        assertEquals(AiProvider.GROQ, saved.get(0).getProvider());
+        assertNull(saved.get(0).getCompanyName());
+    }
+
+    @Test
+    void aRateLimitPausesTheProviderAndTheReasonIsShown() {
+        gemini.behaviour = prompt -> {
+            throw AiProviderException.rateLimit("Gemini reached its free limit", null, null);
+        };
+        StockAnalysisService service = service(gemini);
+
+        service.requestAnalysis(SectorMarket.US, apple(), AiProviderChoice.GEMINI);
+
+        assertEquals("Gemini reached its free limit", service.getAnalyses(SectorMarket.US, "AAPL").failures().get(0).message());
+        ResearchRejectedException refusal = assertThrows(ResearchRejectedException.class,
+                () -> service.requestAnalysis(SectorMarket.US, apple(), AiProviderChoice.GEMINI));
+        assertEquals(HttpStatus.TOO_MANY_REQUESTS, refusal.getStatus());
+    }
+
+    @Test
+    void refusesWithoutAnApiKey() {
+        StockAnalysisService service = service(new FakeClient(AiProvider.GEMINI, false), new FakeClient(AiProvider.GROQ, false));
+
+        ResearchRejectedException refusal = assertThrows(ResearchRejectedException.class,
+                () -> service.requestAnalysis(SectorMarket.US, apple(), AiProviderChoice.AUTO));
+
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, refusal.getStatus());
+        assertTrue(saved.isEmpty());
+    }
+}

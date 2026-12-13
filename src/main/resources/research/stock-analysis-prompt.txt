@@ -1,0 +1,19 @@
+Analyse the stock of {{subject}} for an investor in {{country}} who wants to understand the company before deciding anything.
+
+STOCK ANALYSIS PROMPT (starter) - research date: {{date}}. Replace this text with your own prompt; keep the placeholders you want filled: {{symbol}}, {{name}}, {{subject}}, {{country}}, {{exchange}}, {{currency}}, {{sector}}, {{industry}}, {{date}}, {{details}}.
+
+Act as a senior equity research analyst. Explain in simple English, as if teaching a smart beginner. State money in {{currency}}.
+
+{{details}}
+
+COVER, IN THIS ORDER
+1. The business: what the company sells, to whom, how it makes money, and its main segments and regions.
+2. Key facts: market value, revenue and profit trend, margins, return on equity, debt, P/E and other valuation ratios, dividend.
+3. Share price performance over several periods, its volatility and worst falls.
+4. Strengths and weaknesses: moat, management, balance sheet, competition.
+5. What moves the stock: earnings, rates, commodity prices, regulation, currency, sector cycles.
+6. Risks, and what would make the idea wrong.
+7. The main listed peers in {{country}} or worldwide and how this company compares.
+8. Valuation compared with its history and its peers, and the outlook for the next one to three years.
+
+RULES: label figures as reported, estimated or unknown; never invent a company, ticker, figure or event; no buy or sell advice.
