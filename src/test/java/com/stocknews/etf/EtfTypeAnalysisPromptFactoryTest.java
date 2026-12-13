@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.config.ResearchProperties;
 import com.stocknews.model.SectorMarket;
+import com.stocknews.prompt.PromptFiles;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -24,7 +25,8 @@ class EtfTypeAnalysisPromptFactoryTest {
     private static EtfTypeAnalysisPromptFactory factory(String location) {
         ResearchProperties properties = new ResearchProperties();
         properties.setEtfTypePromptLocation(location);
-        return new EtfTypeAnalysisPromptFactory(new ObjectMapper(), new DefaultResourceLoader(), properties);
+        return new EtfTypeAnalysisPromptFactory(new ObjectMapper(),
+                new PromptFiles(new DefaultResourceLoader(), properties)::read);
     }
 
     @Test
@@ -34,13 +36,14 @@ class EtfTypeAnalysisPromptFactoryTest {
 
         assertTrue(prompt.ownerPrompt().contains("\"Nifty 50\" in India"));
         assertFalse(prompt.ownerPrompt().contains("{{"));
-        assertTrue(prompt.ownerPrompt().contains("NIFTYBEES, BSLNIFTY"));
+        assertFalse(prompt.ownerPrompt().contains("[ETF TYPE]"));
+        assertTrue(prompt.request().contains("NIFTYBEES, BSLNIFTY"));
         assertTrue(prompt.request().contains("- ETF type: Nifty 50"));
         assertTrue(prompt.request().contains("Indian rupees (crore)"));
         assertTrue(prompt.instructions().startsWith("You are an ETF research analyst"));
         assertTrue(prompt.rules().contains("categoryStats"));
         assertTrue(prompt.schema().get("properties").has("etfs"));
-        assertTrue(prompt.ownerPrompt().length() < 2_500, "Groq drops a longer prompt file");
+        // The owner's prompt is longer than Groq's limit: Groq then answers from the fixed rules alone.
     }
 
     @Test

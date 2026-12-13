@@ -18,6 +18,7 @@ import com.stocknews.model.SectorMarket;
 import com.stocknews.repository.AiApiCallRepository;
 import com.stocknews.repository.IpoAnalysisRepository;
 import com.stocknews.research.ResearchTaskRunner;
+import com.stocknews.prompt.PromptFiles;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -121,7 +122,8 @@ class IpoAnalysisServiceTest {
         ObjectMapper objectMapper = new ObjectMapper();
         ResearchProperties properties = new ResearchProperties();
         return new IpoAnalysisService(ipoService, repository, callRepository,
-                new IpoAnalysisPromptFactory(objectMapper, new DefaultResourceLoader(), properties),
+                new IpoAnalysisPromptFactory(objectMapper,
+                new PromptFiles(new DefaultResourceLoader(), properties)::read),
                 new IpoAnalysisParser(objectMapper), runner, properties, objectMapper, List.of(clients), clock);
     }
 

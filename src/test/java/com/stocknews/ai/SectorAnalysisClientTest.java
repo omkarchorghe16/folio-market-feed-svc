@@ -7,6 +7,7 @@ import com.stocknews.config.GeminiProperties;
 import com.stocknews.config.GroqProperties;
 import com.stocknews.config.ResearchProperties;
 import com.stocknews.model.SectorMarket;
+import com.stocknews.prompt.PromptFiles;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -38,7 +39,7 @@ class SectorAnalysisClientTest {
     private static final String GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
     private final SectorAnalysisPrompt prompt = new SectorAnalysisPromptFactory(new ObjectMapper(),
-            new DefaultResourceLoader(), new ResearchProperties())
+                new PromptFiles(new DefaultResourceLoader(), new ResearchProperties())::read)
             .createPrompt(SectorMarket.INDIA, new AnalysisSubject("Banking", null, "Lenders", List.of()),
                     SectorAnalysisPart.CORE);
 

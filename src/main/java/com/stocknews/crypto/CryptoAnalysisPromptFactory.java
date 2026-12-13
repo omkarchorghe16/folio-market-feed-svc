@@ -3,17 +3,15 @@ package com.stocknews.crypto;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stocknews.ai.SectorAnalysisPrompt;
-import com.stocknews.config.ResearchProperties;
 import com.stocknews.dto.CryptoSubjectKind;
+import com.stocknews.prompt.PromptKey;
+import com.stocknews.prompt.PromptTexts;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -50,20 +48,15 @@ public class CryptoAnalysisPromptFactory {
             words each; reasoning: at most 60 words.""";
 
     private final JsonNode schema;
-    private final Resource promptFile;
+    private final PromptTexts promptTexts;
 
-    public CryptoAnalysisPromptFactory(ObjectMapper objectMapper, ResourceLoader resourceLoader,
-            ResearchProperties researchProperties) {
+    public CryptoAnalysisPromptFactory(ObjectMapper objectMapper, PromptTexts promptTexts) {
         try (InputStream stream = new ClassPathResource(SCHEMA_PATH).getInputStream()) {
             this.schema = objectMapper.readTree(stream);
         } catch (IOException exception) {
             throw new UncheckedIOException("Cannot read " + SCHEMA_PATH, exception);
         }
-        this.promptFile = resourceLoader.getResource(researchProperties.getCryptoPromptLocation());
-        if (!promptFile.exists()) {
-            throw new IllegalStateException(
-                    "Crypto analysis prompt not found: " + researchProperties.getCryptoPromptLocation());
-        }
+        this.promptTexts = promptTexts;
     }
 
     /**
@@ -84,18 +77,10 @@ public class CryptoAnalysisPromptFactory {
                 + (kind == CryptoSubjectKind.GROUP ? "\n- Coins the user keeps in this group: " + tickers : "");
         String request = "Analyse the " + kindText + " \"" + name + "\" for an investor in " + country + ".\n" + details
                 + "\nState money in " + currency + ". Today is " + date + ".";
-        String editable = fillPlaceholders(readPromptFile(), Map.of(
+        String editable = fillPlaceholders(promptTexts.text(PromptKey.CRYPTO), Map.of(
                 "kind", kindText, "subject", name, "country", country, "currency", currency, "date", date,
                 "symbols", tickers, "details", details));
         return new SectorAnalysisPrompt(RULES, editable, request, schema);
-    }
-
-    private String readPromptFile() {
-        try {
-            return promptFile.getContentAsString(StandardCharsets.UTF_8).strip();
-        } catch (IOException exception) {
-            throw new UncheckedIOException("Cannot read the crypto analysis prompt", exception);
-        }
     }
 
     /** One pass, so a value that looks like a placeholder stays as it is. */

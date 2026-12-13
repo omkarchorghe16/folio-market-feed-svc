@@ -1905,6 +1905,91 @@
           }
         }
       ]
+    },
+    {
+      "name": "AI prompts",
+      "item": [
+        {
+          "name": "List prompts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/prompts",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "prompts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get prompt",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/prompts/stock-analysis",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "prompts",
+                "stock-analysis"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Save prompt (replaces the prompt in use)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/api/prompts/stock-analysis",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "prompts",
+                "stock-analysis"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Look at {{subject}} closely.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete saved prompt",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{url}}/api/prompts/stock-analysis",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "prompts",
+                "stock-analysis"
+              ]
+            }
+          }
+        }
+      ]
     }
   ]
 }

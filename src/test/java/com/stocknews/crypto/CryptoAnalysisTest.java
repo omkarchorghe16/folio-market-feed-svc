@@ -18,6 +18,7 @@ import com.stocknews.model.CryptoAnalysis;
 import com.stocknews.repository.AiApiCallRepository;
 import com.stocknews.repository.CryptoAnalysisRepository;
 import com.stocknews.research.ResearchTaskRunner;
+import com.stocknews.prompt.PromptFiles;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -102,7 +103,8 @@ class CryptoAnalysisTest {
     private CryptoAnalysisService service(SectorAnalysisClient... clients) {
         ResearchProperties properties = new ResearchProperties();
         return new CryptoAnalysisService(repository, callRepository,
-                new CryptoAnalysisPromptFactory(objectMapper, new DefaultResourceLoader(), properties), parser, runner,
+                new CryptoAnalysisPromptFactory(objectMapper,
+                new PromptFiles(new DefaultResourceLoader(), properties)::read), parser, runner,
                 properties, objectMapper, List.of(clients), clock);
     }
 
@@ -131,8 +133,8 @@ class CryptoAnalysisTest {
 
     @Test
     void promptNamesTheCoinAndTheGroupsCoinsAsData() {
-        CryptoAnalysisPromptFactory factory = new CryptoAnalysisPromptFactory(objectMapper, new DefaultResourceLoader(),
-                new ResearchProperties());
+        CryptoAnalysisPromptFactory factory = new CryptoAnalysisPromptFactory(objectMapper,
+                new PromptFiles(new DefaultResourceLoader(), new ResearchProperties())::read);
 
         SectorAnalysisPrompt coin = factory.createPrompt(CryptoSubjectKind.COIN, "Solana", "SOL", List.of());
         SectorAnalysisPrompt group = factory.createPrompt(CryptoSubjectKind.GROUP, "DeFi", null, List.of("UNI", "AAVE"));

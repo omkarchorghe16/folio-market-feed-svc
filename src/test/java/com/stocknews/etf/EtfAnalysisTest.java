@@ -18,6 +18,7 @@ import com.stocknews.model.SectorMarket;
 import com.stocknews.repository.AiApiCallRepository;
 import com.stocknews.repository.EtfAnalysisRepository;
 import com.stocknews.research.ResearchTaskRunner;
+import com.stocknews.prompt.PromptFiles;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -31,6 +32,7 @@ import java.util.List;
 import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -111,7 +113,8 @@ class EtfAnalysisTest {
     private EtfAnalysisService service(SectorAnalysisClient... clients) {
         ResearchProperties properties = new ResearchProperties();
         return new EtfAnalysisService(repository, callRepository,
-                new EtfAnalysisPromptFactory(objectMapper, new DefaultResourceLoader(), properties), parser, runner,
+                new EtfAnalysisPromptFactory(objectMapper,
+                new PromptFiles(new DefaultResourceLoader(), properties)::read), parser, runner,
                 properties, objectMapper, List.of(clients), clock);
     }
 
@@ -145,8 +148,8 @@ class EtfAnalysisTest {
 
     @Test
     void promptNamesTheEtfItsMarketAndTypesAsData() {
-        EtfAnalysisPromptFactory factory = new EtfAnalysisPromptFactory(objectMapper, new DefaultResourceLoader(),
-                new ResearchProperties());
+        EtfAnalysisPromptFactory factory = new EtfAnalysisPromptFactory(objectMapper,
+                new PromptFiles(new DefaultResourceLoader(), new ResearchProperties())::read);
 
         SectorAnalysisPrompt india = factory.createPrompt(SectorMarket.INDIA, "NIFTYBEES", "Nippon India Nifty 50 BeES",
                 List.of("Nifty 50", "Index"));
@@ -155,7 +158,8 @@ class EtfAnalysisTest {
         assertTrue(india.request().contains("Ticker: NIFTYBEES on NSE"));
         assertTrue(india.request().contains("Nifty 50, Index"));
         assertTrue(india.request().contains("Indian rupees"));
-        assertTrue(india.ownerPrompt().contains("Nippon India Nifty 50 BeES (NIFTYBEES)"));
+        assertTrue(india.request().contains("Nippon India Nifty 50 BeES (NIFTYBEES)"));
+        assertFalse(india.ownerPrompt().contains("{{"));
         assertTrue(us.request().contains("Analyse the ETF GLD for an investor in the United States"));
         assertTrue(us.request().contains("none given"));
         assertTrue(us.schema().get("properties").has("holdings"));

@@ -22,6 +22,9 @@ spring:
     properties:
       hibernate:
         format_sql: true
+        # Lets Hibernate create the ai_prompts schema of the editable prompts.
+        hbm2ddl:
+          create_namespaces: true
   task:
     scheduling:
       enabled: true
@@ -112,6 +115,8 @@ research:
   # Pause after a provider's rate limit answer without a Retry-After header.
   pause-minutes: ${RESEARCH_PAUSE_MINUTES:5}
   timeout-seconds: ${RESEARCH_TIMEOUT_SECONDS:120}
+  # Prompts saved from the Admin page go to the database and also into these files when they are on disk.
+  prompt-source-directory: ${RESEARCH_PROMPT_SOURCE_DIRECTORY:src/main/resources/research}
   # Editable prompt for both providers: classpath:... (built into the jar) or file:/path/to/prompt.txt
   prompt-location: ${RESEARCH_PROMPT_LOCATION:classpath:research/sector-analysis-prompt.txt}
   # Editable prompt for IPO analyses; keep it under groq.max-prompt-characters so Groq reads it too.

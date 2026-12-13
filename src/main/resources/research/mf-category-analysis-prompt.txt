@@ -1,18 +1,306 @@
-Analyse the Indian {{kind}} "{{subject}}" ({{group}}) for an investor in India who wants to understand it before choosing a fund.
+Analyse the Indian mutual fund category "{{category}}" for an investor who wants to understand it before choosing a fund.
 
-MUTUAL FUND CATEGORY PROMPT (starter) - research date: {{date}}. Replace this text with your own prompt; keep the placeholders you want filled: {{kind}}, {{subject}}, {{group}}, {{category}}, {{date}}, {{facts}}.
+VISUAL MUTUAL FUND CATEGORY ANALYSIS PROMPT — INDIA (v1)
 
-Act as a senior Indian mutual fund analyst. Explain in simple English, as if teaching a smart beginner.
+MUTUAL FUND CATEGORY: (e.g., Large Cap, Flexi Cap, Multi Cap, Small Cap, ELSS, Balanced Advantage, Corporate Bond, Liquid, Nifty 50 Index Funds — see the CATEGORY LIST at the end)
+PLAN TO ANALYSE: Direct plan (default) / Regular plan
+MY CONTEXT (optional): resident Indian / NRI (country of residence), tax slab, goal, time horizon, SIP or lump sum, funds I already hold
+RESEARCH DATE: [today's date]
 
-{{facts}}
+Act as a senior mutual fund research analyst, portfolio strategist and visual investment educator specializing in the Indian mutual fund industry.
+Analyze the [CATEGORY] mutual fund category in India, working top-down: what this category is under SEBI rules, what it invests in, how the funds are built and managed, how the category has performed versus its benchmark and passive alternatives, what it costs, how risky and how expensive its underlying market is, which specific funds are the best and worst ways to own this category, and how it fits in a portfolio.
+Explain everything in simple English, as if teaching a smart beginner. VISUALS FIRST, TEXT SECOND.
 
-COVER, IN THIS ORDER
-1. What funds in this category must hold under SEBI's rules, and why the category exists.
-2. Typical returns, risk and costs, using the averages given.
-3. How funds in the category differ from each other (style, size, concentration), naming the funds worth knowing.
-4. What helps or hurts the category: rates, market cycles, flows.
-5. Risks, and when the category is a poor fit.
-6. Related categories and how they compare.
-7. Who it suits (horizon, risk appetite) and how it is taxed in India.
+ADAPT TO THE CATEGORY: Some sections are written for equity categories. If the category is debt, hybrid, solution-oriented, index fund, fund of funds, gold/silver or international, adapt that section to what actually drives it (e.g., for debt funds use YTM, modified duration, credit quality and the RBI rate cycle instead of P/E; for Balanced Advantage use the equity-allocation model; for international FoFs use the overseas market, USD/INR and overseas investment limits), or write "Not applicable for this category" and move on.
 
-RULES: use the facts given; label your own figures as estimates; never invent a fund or figure; no buy or sell advice.
+MY OBJECTIVE: Within 10–15 minutes of reviewing the visuals, I should understand what this category is and what SEBI requires of it, what it invests in, what drives its returns, how big and popular it is, how the category has performed and how consistent and risky it is, whether active funds here actually beat the benchmark and cheap index funds, how it is valued today, what it costs, how it is taxed for me, which funds are the best and worst in it, and how it fits in my portfolio.
+
+==================================================
+DATA & ACCURACY RULES (apply to every section)
+==================================================
+1. Use the latest official sources: SEBI circulars on scheme categorization, AMFI monthly data (category AUM, net flows, folios, SIP flows), AMFI market-cap classification list, AMC factsheets, Scheme Information Documents (SID/KIM), monthly portfolio disclosures, AMFI stress-test disclosures (mid/small cap), and benchmark index factsheets (NSE Indices, BSE/Asia Index, CRISIL, etc.).
+2. Third-party data (Value Research, Morningstar India, CRISIL rankings, SPIVA India scorecard) only as a supplement, clearly labeled.
+3. State the "as-of" date and source for every figure (factsheet month, AMFI data month, NAV date).
+4. Clearly label every number as one of: ACTUAL (reported) / BENCHMARK DATA / ESTIMATE (analyst or industry forecast) / HISTORICAL / PROJECTION.
+5. Never invent funds, AMCs, TERs, AUM, holdings, weights, returns or fund managers. If data is unavailable, say "Not disclosed / not available" instead of guessing.
+6. Do not list schemes that are merged, wound up, closed or matured as active. Mark funds younger than 3 years as "NEW – limited track record" and funds younger than 1 year as "NFO / very new".
+7. Use Direct plan, Growth option data unless I ask otherwise, and never mix Direct and Regular numbers in the same table.
+8. Compare returns with the category's benchmark Total Return Index (TRI), not the price index. State whether returns are CAGR, absolute or XIRR (for SIP).
+9. Show currency and units on every number (e.g., INR crore, % p.a.).
+10. SEBI rules and tax laws change. Use the latest SEBI circulars and Finance Act, state effective dates, and flag any recent or proposed changes.
+11. This is for research and education, not a buy/sell recommendation. Mutual fund investments are subject to market risks; read all scheme-related documents carefully.
+
+==================================================
+VISUAL PRESENTATION RULES
+==================================================
+1. Use roughly 60–70% visuals and 30–40% text.
+2. Prefer charts, tables, flow diagrams, infographics and logos of AMCs and top underlying companies.
+3. Pie/donut charts for asset, sector, market-cap and AMC market-share mix; bar charts for costs, AUM, flows and returns; line charts for performance, AUM growth, rolling returns and drawdowns; box/range charts for the spread of returns across funds; heat maps for risk; arrows for how money flows.
+4. Use different colors for CATEGORY AVERAGE vs BENCHMARK (TRI) vs INDEX FUNDS vs individual funds, and for ACTUAL vs ESTIMATE vs PROJECTION.
+5. Label every chart with title, units, period, plan (Direct/Regular) and source.
+6. Bullet points for qualitative items; no long paragraphs; explain any jargon you must use (e.g., TRI, XIRR, rolling returns, alpha, active share, TER, YTM, modified duration, riskometer).
+7. Use at least one real-world example per section.
+8. End each numbered section with a one-to-two-line "Bottom line" summary.
+
+==================================================
+1. CATEGORY AT A GLANCE (infographic)
+==================================================
+- What this category invests in, in one simple sentence.
+- SEBI group: Equity / Debt / Hybrid / Solution-oriented / Other (Index Funds, ETFs, Fund of Funds).
+- What investors use it for (core wealth creation, aggressive growth, tax saving, income, emergency parking, short-term goals, retirement).
+- Boundaries: what is included and excluded (e.g., "Large Cap funds must hold at least 80% in the top 100 companies; they cannot be mostly mid caps").
+- Size of the category: number of active schemes, total AUM, share of total industry AUM, number of folios, monthly SIP inflows (if available), net inflows over 1/3/5 years, with as-of date.
+- Typical riskometer level and minimum recommended holding period.
+Visual: one-page category infographic with logos of the largest AMCs and typical top holdings.
+
+==================================================
+2. SEBI MANDATE & CATEGORY RULES
+==================================================
+- Exact SEBI definition of this category: minimum/maximum allocation rules (equity %, market-cap buckets, duration range, credit rating rules, equity range for hybrids), lock-in, and any special rules.
+- Market-cap definitions used (top 100 = large, 101–250 = mid, 251+ = small as per the AMFI list) and when the list is updated.
+- "One scheme per category per AMC" rule and its exceptions (index funds, ETFs, FoFs, sectoral/thematic).
+- Benchmark rules (TRI, tiered benchmarks) and the common benchmarks used in this category.
+- How much freedom the rules give fund managers — strict (e.g., Large Cap) or flexible (e.g., Flexi Cap, Dynamic Bond).
+- Recent and proposed SEBI changes affecting this category.
+Visual: rule diagram showing the allowed allocation band vs where funds actually sit.
+
+==================================================
+3. WHAT IS INSIDE — UNDERLYING EXPOSURE (image cards)
+==================================================
+- Typical portfolio breakdown: market-cap split, sectors, cash, foreign stocks, debt instruments, arbitrage, gold, REITs/InvITs (as relevant).
+- Debt categories: typical duration, maturity, YTM, credit-quality split (SOV / AAA / AA / below), instrument types (G-Sec, SDL, T-Bills, CP, CD, corporate and PSU bonds).
+- For each major segment, a card with:
+  • Logo or image of a typical company / asset
+  • What it is (one sentence)
+  • How it earns money (equity) or what drives its price (debt / gold)
+  • Typical weight (%) in funds of this category
+- Most commonly held stocks/securities across funds in the category, with how many funds hold each and average weight.
+- How different the funds really are: range of allocations across funds (e.g., small-cap exposure in Flexi Cap funds from X% to Y%).
+Visual: segment-mix pie chart + "most-owned stocks" bar chart + allocation range chart.
+
+==================================================
+4. HOW MONEY FLOWS — HOW FUNDS IN THIS CATEGORY WORK (flowchart)
+==================================================
+- Flowchart: INVESTOR (SIP / lump sum) → (Direct: AMC / MF Central / direct platform | Regular: distributor) → RTA (CAMS / KFintech) → AMC & FUND MANAGER → STOCKS / BONDS / OTHER FUNDS → CUSTODIAN → NAV (daily) → REDEMPTION → INVESTOR.
+- How NAV is calculated, cut-off times and settlement time for this category.
+- How the AMC earns its fee (TER deducted daily) and how distributors are paid in Regular plans.
+- Growth vs IDCW options, and why IDCW is paid out of NAV.
+- Category-specific mechanics (e.g., ELSS 3-year lock-in, arbitrage fund cash-futures trades, Balanced Advantage equity-allocation model, target-maturity roll-down, FoF double layer of expenses).
+
+==================================================
+5. BENCHMARK, INDEX & ACTIVE vs PASSIVE
+==================================================
+- Main benchmarks used in this category (table: Benchmark | Provider | No. of constituents | Weighting method | Rebalance frequency | Top-10 weight).
+- Concentration of the main benchmark: top 1 / top 5 / top 10 weights.
+- Index funds/ETFs available for the same exposure and their costs.
+- Active vs passive: % of active funds that beat the benchmark over 1, 3, 5 and 10 years (SPIVA India or own calculation, labeled), and the average margin.
+- Does active management make sense in this category, or is an index fund the better default?
+Visual: active vs benchmark scorecard bar chart + benchmark concentration chart.
+
+==================================================
+6. RECENT DEVELOPMENTS (timeline)
+==================================================
+- Last 3–5 years: SEBI rule changes (category redefinitions, TER changes, stress tests, new categories), NFO wave, scheme mergers, fund manager moves, inflow restrictions (e.g., lump-sum limits in small cap funds), record inflows/outflows, credit events (debt).
+- Major events in the underlying market: rate-cycle changes, market crashes and rallies, index inclusion of Indian bonds, tax changes affecting the category.
+- Mark each item: COMPLETED / ANNOUNCED / UNDER CONSULTATION.
+Visual: timeline diagram.
+
+==================================================
+7. LIFE CYCLE & POPULARITY OF THE CATEGORY
+==================================================
+- Category stage: emerging (many NFOs, little history), growing, mature or shrinking — show AUM and number of schemes over time.
+- Is money chasing this category after strong returns (crowding / late-cycle flows)? Compare flows with past returns.
+- Historical earnings or return growth of the underlying market (5–10 years) vs forecast growth (3–5 years), clearly labeled.
+- Is the return driver cyclical, secular or defensive?
+Visual: AUM & scheme-count growth chart + flows vs trailing returns chart.
+
+==================================================
+8. RETURN DRIVERS (driver map)
+==================================================
+- Macro drivers: GDP growth, corporate earnings, inflation, RBI repo rate and liquidity, government capex, consumption, rupee, crude oil.
+- Flow drivers: SIP flows, FII/DII flows, retail sentiment, index inclusions.
+- Policy drivers: SEBI rules, tax changes, government schemes (PLI, infrastructure push, PSU reforms).
+- Debt categories: rate cycle, yield curve shape, credit spreads, liquidity in the banking system.
+Visual: driver diagram showing each driver as tailwind (green) or headwind (red), with impact Low / Medium / High.
+
+==================================================
+9. CATEGORY PERFORMANCE & RISK
+==================================================
+- Category average returns: 1M, 3M, 6M, 1Y, 3Y, 5Y, 7Y, 10Y (CAGR for 1Y+) vs benchmark TRI vs a Nifty 50 / Nifty 500 index fund (or a liquid fund / FD for debt categories), with as-of date.
+- Spread of returns across funds: best, top quartile, median, bottom quartile and worst fund for 3Y, 5Y, 10Y — how much does fund selection matter?
+- Calendar-year returns for the last 5–10 years (category average vs benchmark, best and worst years).
+- Rolling 3Y and 5Y returns: average, worst, % of periods positive, % of periods with returns above 10% / 12% / 15%.
+- SIP returns (XIRR) for 5Y and 10Y: category average vs benchmark.
+- Risk: standard deviation, maximum drawdown and recovery time, Sharpe ratio, beta vs Nifty 50, downside capture.
+- Behavior in past crises and cycles (e.g., 2008, 2013 taper tantrum, 2018 IL&FS, 2020 COVID, 2022 rate hikes) and in rising vs falling rate periods.
+Visual: growth-of-₹10,000 chart vs benchmark + return-spread box chart + drawdown chart + calendar-year bar chart.
+
+==================================================
+10. AMC LANDSCAPE IN THIS CATEGORY
+==================================================
+- AMCs with funds in this category (e.g., SBI, ICICI Prudential, HDFC, Nippon India, Kotak, Axis, Aditya Birla Sun Life, Mirae Asset, UTI, Parag Parikh, DSP, Motilal Oswal, Quant, etc. — only those that actually have a scheme here).
+- Market share by category AUM (pie chart) and concentration (top-5 AMC share).
+- Investment styles of the leading AMCs in this category (value, growth, quality, momentum, quant).
+- Fund manager stability: which funds had recent manager changes.
+- AMC governance flags (SEBI actions, front-running cases, credit events, side-pocketing).
+
+==================================================
+11. COST & EFFICIENCY
+==================================================
+- TER range in the category: cheapest / median / most expensive, Direct vs Regular, and SEBI's TER limits by AUM slab.
+- Typical exit loads and the holding period to avoid them.
+- Cost of index funds/ETFs vs active funds in this category.
+- Portfolio turnover range (hidden trading costs).
+- Long-term impact: ₹10,000 monthly SIP for 15 years at the cheapest vs median vs most expensive TER, and Direct vs Regular.
+Visual: TER distribution chart + Direct vs Regular wealth difference chart.
+
+==================================================
+12. FUND SIZE, LIQUIDITY & CAPACITY
+==================================================
+- AUM distribution across funds (largest to smallest); are some funds too large for this category?
+- Effect of fund size on returns in this category (especially small cap, mid cap, credit risk).
+- Mid/small cap categories: AMFI stress-test results — days to liquidate 25% and 50% of portfolios, compared across funds.
+- Cash levels across funds and any inflow restrictions.
+- Debt categories: liquidity of typical holdings, exposure to lower-rated or illiquid papers.
+Visual: AUM vs return scatter chart + stress-test comparison chart.
+
+==================================================
+13. VALUATION OF THE UNDERLYING MARKET
+==================================================
+- Equity categories: current trailing and forward P/E, P/B, dividend yield and earnings growth of the main benchmark — vs its own 5-year / 10-year averages and vs the Nifty 50.
+- Weighted portfolio P/E and P/B range across funds in the category.
+- Debt categories: current YTM, average duration and credit spread vs history; YTM vs repo rate; expected return if held for the duration (after expenses).
+- Hybrid categories: current equity allocation of dynamic funds vs their history (what the models are signalling).
+- Gold/international: price vs long-term average, USD/INR, overseas market valuation.
+Visual: benchmark P/E history chart with average and ±1 standard deviation bands (or YTM history chart for debt).
+
+==================================================
+14. TAX, REGULATORY & ACCESS
+==================================================
+- Tax classification of this category: equity-oriented / specified (debt-like) / other — and the equity % threshold that decides it.
+- Holding period for long-term status, current STCG and LTCG rates, any annual exemption, indexation status, IDCW taxation — with Finance Act and effective date.
+- ELSS: Section 80C under old vs new tax regime.
+- Stamp duty, STT and TDS rules.
+- NRIs: which AMCs in this category accept investments from US and Canada residents (FATCA restrictions), TDS on redemptions, DTAA, repatriation.
+- If MY CONTEXT shows US tax residency: PFIC rules and Form 8621 for Indian mutual funds held by US persons.
+- Recommend verifying with a CA / tax advisor.
+Visual: tax summary table by holding period and investor type.
+
+==================================================
+15. COMPARISON WITH RELATED CATEGORIES & PORTFOLIO ROLE
+==================================================
+- How this category compares with closely related ones on return, risk, cost, flexibility and consistency (e.g., Large Cap vs Flexi Cap vs Multi Cap vs Large & Mid Cap; Mid Cap vs Small Cap; Short Duration vs Corporate Bond vs Banking & PSU; Aggressive Hybrid vs Balanced Advantage vs Multi Asset; Arbitrage vs Liquid).
+- Portfolio overlap between this category and related categories (e.g., how much a Large Cap fund overlaps with a Nifty 50 index fund or a Flexi Cap fund).
+- Alternatives for the same exposure: index funds, ETFs, direct stocks, PMS, FDs/bonds (for debt) — pros and cons.
+- Where we are in the market/rate cycle and how this category usually behaves at this stage.
+- Portfolio role: core / satellite / tactical / tax saving / income / parking — typical sensible allocation range and how many funds from this category are enough (usually 1–2).
+- Which categories combine well with this one, and which create duplication.
+Visual: comparison table + overlap matrix + cycle diagram marking this category's position.
+
+==================================================
+16. KEY RISKS (risk heat map)
+==================================================
+Risk heat map (Low / Medium / High):
+- Market / equity risk
+- Concentration (stocks, sectors, themes)
+- Valuation risk
+- Underperformance vs benchmark and index funds
+- Fund manager / key-person risk
+- Style drift / mandate risk
+- Fund size and capacity constraints
+- Liquidity risk (stress test, illiquid papers)
+- Interest-rate risk
+- Credit / default risk
+- Regulatory and category-rule changes
+- Tax-change risk
+- Currency and overseas-limit risk (international funds)
+- Cost drag (Regular plans, high TER)
+Briefly explain the three biggest risks.
+
+==================================================
+17. COMPLETE LIST OF FUNDS IN THIS CATEGORY
+==================================================
+List EVERY active scheme in this category, sorted by AUM (largest first), Direct–Growth plan:
+Fund name | AMC | Fund manager(s) & tenure | Benchmark | TER (Direct) | AUM (INR crore) | Launch date | 1Y / 3Y / 5Y / 10Y return | 5Y rolling return avg | Std dev | Sharpe | Top-10 weight % | Note (NEW / recent manager change / inflow restriction / merged soon)
+- State the data source and as-of date.
+- If the list is long, show all funds in a compact table and say how many schemes exist in total.
+- Group sub-types if relevant (e.g., Sectoral vs Thematic by theme; Index funds by index; Target-maturity funds by maturity year).
+
+==================================================
+18. BEST 10 FUNDS & WORST / UNDERPERFORMING FUNDS
+==================================================
+- Best 10 table: Fund name | AMC | TER | AUM | 3Y / 5Y / 10Y return vs benchmark | % rolling 3Y periods beating benchmark | Sharpe | Max drawdown | Manager tenure | Style | Why it is in the top 10.
+- Selection criteria: consistent outperformance over rolling periods (not just the last 1 year), good risk-adjusted returns, downside protection, stable fund manager, reasonable TER, adequate but not excessive AUM, true to its mandate, and diversified — NOT heavily concentrated in a few stocks.
+- Current top 10 holdings of each best fund with weight %, from the latest monthly portfolio (state the disclosure month).
+- Portfolio overlap between the best funds (which ones hold mostly the same stocks).
+- Worst / underperforming funds: table with the reason for each (persistent underperformance, high TER, frequent manager changes, style drift, too concentrated, too large for the category, governance issues).
+
+==================================================
+19. INDEX FUND / ETF ALTERNATIVES
+==================================================
+- Best 5–10 index funds and ETFs giving the same or similar exposure: Fund/ETF name | AMC | Index | TER | AUM | Tracking error | 1Y / 3Y / 5Y return (with as-of date).
+- Top 10 holdings with weight % (state disclosure date) and overlap with the best active funds.
+- When the index fund/ETF is better (lower cost, active funds rarely beat the benchmark here) and when an active fund is better (category where skilled managers add value, e.g., small cap or credit selection).
+- Index fund vs ETF: SIP convenience and no demat needed vs lower cost and intraday trading, and liquidity issues of thinly traded Indian ETFs.
+
+==================================================
+20. FINAL VISUAL DASHBOARD (one page)
+==================================================
+Category | Conclusion
+- What this category invests in & SEBI mandate
+- Category size & flows (AUM, SIP, net flows)
+- Category life-cycle / crowding
+- Most-owned stocks or securities
+- Biggest return driver
+- Biggest risk
+- Active vs passive verdict (does active win here?)
+- Valuation vs history (cheap / fair / expensive)
+- Cycle position
+- Cost range (good / average / poor)
+- Top 3 funds to research further
+- Funds to avoid (with reason)
+- Best index fund / ETF alternative
+- Portfolio role & suggested holding period
+
+Final assessment:
+- Category attractiveness: High / Medium / Low
+- Risk level (riskometer): Low / Low to Moderate / Moderate / Moderately High / High / Very High
+- Nature: Cyclical / Secular / Defensive / Income / Parking
+- Active management value: High / Medium / Low (index fund may be better)
+- Dispersion between best and worst funds: High / Medium / Low (how much fund selection matters)
+- Product quality in this category (cost, consistency, choice of funds): Strong / Average / Weak
+- Suitable for: Beginner / Intermediate / Experienced investors
+- Long-term opportunity: Low / Medium / High — with 3–5 lines of reasoning.
+
+Finish with a list of the sources used (with links and as-of dates) and the research date.
+Reminder: This analysis is for research and education only. It is not investment advice or a recommendation to buy or sell any fund. Mutual fund investments are subject to market risks; read all scheme-related documents carefully.
+
+==================================================
+APPENDIX — INDIAN MUTUAL FUND CATEGORY LIST (pick one for the CATEGORY field)
+==================================================
+Based on SEBI's scheme categorization framework. Before analysing, check the latest SEBI circulars for any categories that have been added, renamed or redefined, and use the current rules.
+
+EQUITY
+- Large Cap | Mid Cap | Small Cap | Large & Mid Cap | Multi Cap | Flexi Cap | Focused | Value | Contra | Dividend Yield | ELSS (Tax Saver)
+- Sectoral / Thematic — common themes: Banking & Financial Services | Technology / IT | Pharma & Healthcare | Consumption / FMCG | Infrastructure | Manufacturing | Defence | PSU | Energy / Power | Auto / EV & New Age Automotive | Business Cycle | Special Situations | Innovation | MNC | ESG | Quant | Transportation & Logistics | Momentum / Factor-based (active) | International / Global equity
+
+DEBT
+- Overnight | Liquid | Ultra Short Duration | Low Duration | Money Market | Short Duration | Medium Duration | Medium to Long Duration | Long Duration | Dynamic Bond | Corporate Bond | Credit Risk | Banking & PSU | Gilt | Gilt with 10-Year Constant Duration | Floater
+
+HYBRID
+- Conservative Hybrid | Balanced Hybrid | Aggressive Hybrid | Dynamic Asset Allocation / Balanced Advantage | Multi Asset Allocation | Arbitrage | Equity Savings
+
+SOLUTION-ORIENTED
+- Retirement Fund | Children's Fund
+
+OTHER — PASSIVE & FUND OF FUNDS
+- Equity Index Funds — Broad: Nifty 50 | Sensex | Nifty Next 50 | Nifty 100 | Nifty 500 / Total Market | Nifty Midcap 150 | Nifty Smallcap 250 | Equal Weight
+- Equity Index Funds — Factor / Smart Beta: Momentum | Quality | Value | Low Volatility | Alpha | Multi-Factor
+- Equity Index Funds — Sector / Theme: Bank | IT | Healthcare | PSU | Defence | others
+- Debt Index Funds: Target Maturity (G-Sec / SDL / PSU / Bharat Bond) | Constant Maturity Gilt
+- ETFs (equity, debt, gold, silver) — see the ETF category prompt for deeper ETF analysis
+- Gold Funds / Gold FoFs | Silver Funds / Silver FoFs
+- Fund of Funds — Domestic (multi-asset, asset allocation) | Overseas (US, global, China, emerging markets, Nasdaq 100, etc.)
+
+RELATED PRODUCTS (outside standard mutual fund categories — analyse separately if needed)
+- Specialized Investment Funds (SIFs) | Portfolio Management Services (PMS) | Alternative Investment Funds (AIFs)

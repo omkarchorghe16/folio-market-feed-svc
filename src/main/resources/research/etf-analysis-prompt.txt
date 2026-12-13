@@ -1,19 +1,287 @@
-Analyse the ETF {{subject}} for an investor in {{country}} who wants to understand it before deciding anything.
+VISUAL ETF ANALYSIS PROMPT — INDIA & US (v1)
 
-ETF ANALYSIS PROMPT (starter) - research date: {{date}}. Replace this text with your own prompt; keep the placeholders you want filled: {{symbol}}, {{subject}}, {{types}}, {{country}}, {{exchange}}, {{currency}}, {{date}}, {{details}}.
+ETF NAME / TICKER:
+EXCHANGE / COUNTRY: (e.g., NSE/BSE – India, NYSE Arca/Nasdaq/Cboe – US)
+RESEARCH DATE: [today's date]
+MY CONTEXT (optional): country of residence / tax status (e.g., US resident, NRI, Indian resident), investing goal (core / satellite / income / hedge), time horizon
 
-Act as a senior ETF research analyst. Explain in simple English, as if teaching a smart beginner. State money in {{currency}}.
+Act as a senior ETF and fund research analyst, index methodology expert and visual financial educator.
+Analyze this ETF and explain it in simple English using VISUALS FIRST, TEXT SECOND.
+Use real-world examples and explain everything as if teaching a beginner.
 
-{{details}}
+MY OBJECTIVE: Within 10–15 minutes of reviewing the visuals, I should understand what this ETF holds, which index it tracks and how that index is built, how the ETF works behind the scenes, how well it tracks its index, what it really costs to own, how liquid it is, how it has performed against its index and peers, how risky and how expensive its holdings are, how it is taxed for me, what role it can play in a portfolio, and what can go wrong.
 
-COVER, IN THIS ORDER
-1. What the fund is: issuer, the index or strategy it follows, and how it holds its assets (physical, synthetic, active).
-2. Key facts: expense ratio, fund size, age, number of holdings, dividend policy, tracking error and trading volume.
-3. What it holds: the largest holdings and the sector split, and how concentrated it is.
-4. Performance over several periods, compared with its index, and its volatility and worst falls.
-5. What moves it: rates, earnings, currency, sector cycles, flows.
-6. Risks: concentration, liquidity, tracking, currency, and what would make the idea wrong.
-7. Similar ETFs in {{country}} and how this one compares on cost, size and tracking.
-8. Who it suits, and how it is taxed in {{country}}.
+==================================================
+DATA & ACCURACY RULES (apply to every section)
+==================================================
+1. Use official sources first:
+   - US: issuer website and fact sheet, summary & statutory prospectus, SAI, annual/semi-annual shareholder reports (N-CSR), holdings files (N-PORT / daily holdings), index provider methodology documents.
+   - India: AMC website, monthly factsheet, Scheme Information Document (SID), Key Information Memorandum (KIM), monthly portfolio disclosure, AMFI data, NSE/BSE ETF pages (price, iNAV, volume), index provider methodology (NSE Indices, BSE/Asia Index, MSCI, etc.).
+   - Third-party data (Morningstar, ETF.com, Value Research, etc.) only as a supplement, clearly labeled.
+2. State the "as-of" date and source for every figure. Holdings, AUM and yields change daily — always show the date.
+3. Clearly label every number as one of: ACTUAL (reported fund data) / INDEX DATA / BACKTESTED (index history before the fund existed) / THIRD-PARTY ESTIMATE / ANALYST ESTIMATE (e.g., forward EPS of holdings) / PROJECTION.
+4. Never present backtested index returns as the ETF's live track record.
+5. Never invent holdings, weights, returns, expense ratios or flows. If data is unavailable, say "Not disclosed / not available".
+6. Show the currency, units and period on every number (e.g., USD mn, INR crore, % p.a., 3Y annualized, as of 30-Nov-2026).
+7. Distinguish NAV returns from market-price returns.
+8. Tax rules change often (especially India's Finance Act updates). State the rule, the effective date and the source, and recommend verifying with a tax advisor.
+9. Never present projections as guaranteed. This is for research and education, not a buy/sell recommendation.
 
-RULES: label figures as reported, estimated or unknown; never invent a fund, ticker, holding or figure; no buy or sell advice.
+==================================================
+VISUAL PRESENTATION RULES
+==================================================
+1. Use roughly 60–70% visuals and 30–40% text.
+2. Prefer diagrams, charts, infographics, logo grids and comparison tables.
+3. Use actual company logos for top holdings and the issuer/AMC logo where available.
+4. Use arrows to explain how the ETF works and how money and units move.
+5. Pie/donut charts for sector, country and market-cap mix; treemap for holdings; bar charts for returns and peer comparison; line charts for growth of 10,000, NAV vs price, AUM and drawdowns; heat map for risk.
+6. Use separate colors for ETF vs INDEX vs CATEGORY AVERAGE vs PEERS, and for ACTUAL vs BACKTESTED vs ESTIMATE.
+7. Label every chart with title, units, period and source.
+8. Simple English, short bullets, no long paragraphs; explain any jargon you must use.
+9. End each numbered section with a one-to-two-line "Bottom line" summary.
+
+==================================================
+1. ETF AT A GLANCE (infographic)
+==================================================
+- What this ETF does, in one sentence.
+- ETF type: broad market / sector / thematic / factor (smart beta) / dividend / bond / commodity (gold, silver) / international / active / leveraged / inverse.
+- Asset class, region and style (large/mid/small cap; growth/value/blend).
+- Issuer / AMC, fund manager(s), inception date, domicile, legal structure.
+- Index tracked (or "actively managed").
+- Key stats (with as-of date): price, NAV, iNAV (India), premium/discount, 52-week range, AUM, expense ratio/TER, number of holdings, distribution policy and yield, average daily volume.
+Visual: ETF overview infographic with issuer logo and top-holding logos.
+
+==================================================
+2. WHAT'S INSIDE — SHOW ME WHAT IT HOLDS
+==================================================
+For each of the top 10 holdings, a card with:
+- Company logo and name, ticker, weight %
+- What the company does (one simple sentence)
+- Sector and country
+- Why it is in this index (rule that put it there)
+Also show:
+- % of the ETF in the top 10 holdings and the number of holdings
+- Holdings treemap sized by weight
+- For bond ETFs: top issuers, and the split between government / corporate / other
+- For commodity ETFs: what is actually held (physical metal in a vault, futures contracts, or a mix), and where it is stored/custodied
+
+==================================================
+3. HOW THE ETF WORKS — STRUCTURE & MONEY FLOW (flowchart)
+==================================================
+- Flowchart: INVESTOR → BROKER → STOCK EXCHANGE → MARKET MAKER / AUTHORIZED PARTICIPANT → ETF ISSUER/AMC (creation/redemption of units) → CUSTODIAN → UNDERLYING SECURITIES.
+- Show where the expense ratio is deducted and where securities-lending income (if any) flows.
+- Replication method: full replication / sampling / synthetic (swap-based). Explain counterparty risk if synthetic.
+- US: structure (open-end 1940 Act fund / UIT / grantor trust / ETN / LP with K-1). Note if it is an ETN (debt of the issuer, not a fund).
+- India: SEBI-regulated mutual fund scheme; role of market makers; who can create/redeem directly with the AMC and the current threshold; how iNAV is published.
+- Is it active or passive? Leveraged/inverse? If leveraged/inverse, explain daily reset and volatility decay with a simple numerical example.
+
+==================================================
+4. THE INDEX — HOW IS IT BUILT? (methodology diagram)
+==================================================
+- Index provider and index name.
+- Selection universe and eligibility rules (size, liquidity, free float, profitability, ESG screens, etc.).
+- Weighting method: market cap / free-float / equal weight / factor / dividend / fundamental; any single-stock or sector caps.
+- Rebalancing and reconstitution frequency; recent additions and deletions.
+- How concentrated is the index, and how does this method differ from the main market benchmark (e.g., Nifty 50, Sensex, S&P 500, Nasdaq-100)?
+- Strengths and weaknesses of this method (e.g., momentum chasing, sector tilts, high turnover).
+Visual: step-by-step index construction diagram (UNIVERSE → SCREENS → SELECTION → WEIGHTING → CAPS → FINAL INDEX).
+
+==================================================
+5. EXPOSURE BREAKDOWN — WHERE IS MY MONEY REALLY GOING?
+==================================================
+- Sector allocation (%) vs main benchmark.
+- Country / region allocation (%) and currency exposure.
+- Market-cap split (mega/large/mid/small) and style (growth/value).
+- Look-through revenue exposure where available (e.g., % of revenue earned outside the home country).
+- Bond ETFs: average duration, average maturity, credit-quality split, yield to maturity, SEC 30-day yield (US).
+- Commodity ETFs: physical vs futures, roll schedule, contango/backwardation impact.
+Visual: sector donut + country map + market-cap bar, each compared to the benchmark.
+
+==================================================
+6. SECTOR / THEME CONTEXT — WHAT DRIVES THIS ETF?
+==================================================
+- For sector/thematic ETFs: theme size (TAM) and growth rate, life-cycle stage (emerging / growing / mature / declining), cyclical vs secular vs defensive.
+- For broad-market ETFs: the economy and market it represents (GDP growth, earnings growth, demographics, policy).
+- Key drivers shown as tailwinds/headwinds: interest rates, inflation, GDP, consumer spending, capex cycle, government policy, commodity prices, currency (USD/INR).
+- Is the theme already widely owned / crowded?
+Visual: driver diagram + theme growth chart.
+
+==================================================
+7. PERFORMANCE — ACTUAL vs INDEX vs PEERS
+==================================================
+- Trailing returns: 1M, 3M, 6M, YTD, 1Y, 3Y, 5Y, 10Y, since inception (annualized for >1Y), for NAV, market price, index and category average.
+- Calendar-year returns for the last 5–10 years vs index and peers.
+- Growth of 10,000 (USD or INR) since inception vs index and main benchmark.
+- Rolling 1Y / 3Y returns: best, worst, average, % of periods positive.
+- India: SIP returns (e.g., monthly SIP over 3Y / 5Y) where available.
+- Total return (with dividends reinvested) vs price return.
+- Best and worst periods, and how it behaved in major market falls (e.g., 2020 COVID crash, 2022 rate-hike sell-off).
+- Clearly mark any period before inception as BACKTESTED index data.
+Visuals: grouped bar chart of returns (ETF / index / category); growth-of-10,000 line chart; calendar-year bar chart.
+
+==================================================
+8. TRACKING QUALITY — DOES IT DO ITS JOB?
+==================================================
+- Tracking difference (ETF return minus index return) for 1Y, 3Y, 5Y.
+- Tracking error (volatility of the difference), annualized, with as-of date.
+- Premium/discount to NAV: current, 1-year average, max premium, max discount; how often it trades away from NAV.
+- iNAV vs market price behavior (India), especially in volatile sessions.
+- Main causes of tracking gaps (fees, cash drag, sampling, dividends, taxes, rebalancing costs).
+Visual: tracking difference bar chart vs peers + premium/discount line chart.
+
+==================================================
+9. COST OF OWNERSHIP — WHAT DOES IT REALLY COST?
+==================================================
+- Expense ratio / TER (and any fee waivers with expiry dates).
+- Bid-ask spread (average %, and in volatile periods).
+- Trading costs: brokerage, STT and exchange charges (India), commissions (US).
+- Securities-lending income offset (if disclosed).
+- Portfolio turnover and the hidden trading costs it causes.
+- Estimated total cost of ownership per year for a 10,000 investment held 1 year and 10 years.
+Visual: cost stack bar chart vs 3–5 cheapest peers.
+
+==================================================
+10. LIQUIDITY, SIZE & FLOWS
+==================================================
+- AUM trend for 3–5 years.
+- Net inflows/outflows: last month, quarter, year.
+- Average daily volume (units and value) and median spread.
+- Number of market makers (India) and liquidity of the underlying holdings.
+- Is the AUM large enough to be safe from closure or merger?
+- Best time of day to trade and why limit orders matter for this ETF.
+Visual: AUM and flows bar chart + volume trend line.
+
+==================================================
+11. RISK & VOLATILITY PROFILE
+==================================================
+- Standard deviation, beta vs main benchmark, Sharpe and Sortino ratios (3Y and 5Y).
+- Maximum drawdown and recovery time.
+- Upside and downside capture ratios.
+- Correlation with Nifty 50 / Sensex / S&P 500 / US Aggregate Bond (as relevant).
+- Concentration risk: top-10 weight, largest single holding, largest sector.
+- Bond ETFs: interest-rate sensitivity (what a 1% rate rise would roughly do), credit risk.
+- Currency risk for international ETFs (USD/INR impact).
+Visual: drawdown chart + risk/return scatter vs peers.
+
+==================================================
+12. VALUATION & FUNDAMENTALS OF THE HOLDINGS
+==================================================
+- Weighted-average P/E (trailing & forward), P/B, P/S, EV/EBITDA, dividend yield, with as-of date.
+- Weighted-average earnings growth (historical ACTUAL and forward ANALYST ESTIMATE), ROE, net margin, debt/equity.
+- Current valuation vs its own index's 5–10-year average and range.
+- Valuation vs main benchmark and vs peer ETFs.
+- Bond ETFs: yield to maturity vs history, credit spreads vs history.
+- Is the ETF currently cheap / fair / expensive relative to its history? What earnings growth is priced in?
+Visual: P/E history line chart with average and ±1 standard deviation bands + peer valuation bar chart.
+
+==================================================
+13. INCOME & DISTRIBUTIONS
+==================================================
+- Distribution policy: distributing vs accumulating/reinvesting; frequency.
+- Trailing 12-month yield, SEC yield (US) and distribution history for 5 years.
+- Dividend growth rate and consistency.
+- Return of capital or capital-gains distributions (US), if any.
+- India: whether the ETF pays dividends at all, and how dividends from holdings are handled.
+Visual: distribution history bar chart.
+
+==================================================
+14. ISSUER, MANAGEMENT & GOVERNANCE
+==================================================
+- Issuer/AMC size, ETF market share, reputation and track record.
+- Fund manager(s) and how long they have managed the fund.
+- Index licensing, fee history (cuts or hikes), past fund closures or mergers by this issuer.
+- Securities-lending policy and collateral, use of derivatives.
+- Any regulatory actions, errors or governance red flags.
+- For active ETFs: strategy, process, manager track record and how much they deviate from the benchmark (active share).
+
+==================================================
+15. PEER COMPARISON — BETTER ALTERNATIVES? (table + bar chart)
+==================================================
+- 5–8 ETFs tracking the same or similar index/theme, in the same market and (if relevant) cross-market alternatives:
+  ETF | Ticker | Issuer | Index | Expense ratio | AUM | Avg daily value traded | Spread | Tracking difference | 1Y / 3Y / 5Y return | Holdings | Top-10 %
+- Index funds or mutual funds tracking the same index (fees, minimums, SIP availability).
+- Holdings overlap % with popular core ETFs (e.g., Nifty 50 / Nifty Next 50 ETF in India; S&P 500 / total market / Nasdaq-100 ETF in US).
+- Which one wins on cost, liquidity, tracking and size — and why.
+Visual: peer bar chart + overlap Venn diagram.
+
+==================================================
+16. TAXATION & HOW TO BUY IT (India & US)
+==================================================
+- How to buy: exchanges, trading hours, minimum lot, available on which brokers, SIP option (India).
+- US investors: capital-gains treatment (short vs long term), qualified vs non-qualified dividends, Form 1099 vs K-1, wash-sale rule, special rules for commodity/collectible ETFs.
+- India investors: how this ETF is classified for tax (equity-oriented / other / gold / international / debt), holding period for long-term status, current STCG/LTCG rates and exemptions, dividend taxation, STT — state the Finance Act/effective date.
+- Cross-border (if relevant to MY CONTEXT): NRI investing in Indian ETFs (TDS, repatriation, NRE/NRO), US persons holding non-US ETFs (PFIC rules), Indian residents buying US ETFs under LRS (TCS, reporting), US estate-tax exposure for non-US investors.
+- Recommend verifying with a qualified tax advisor.
+Visual: tax summary table by investor type.
+
+==================================================
+17. RECENT DEVELOPMENTS & UPCOMING CATALYSTS (timeline)
+==================================================
+- Last 2–3 years: index methodology changes, fee changes, name/strategy changes, mergers, large inflows/outflows, new competing launches, regulatory changes. Mark each COMPLETED / ANNOUNCED.
+- Upcoming: next index rebalance/reconstitution date, expected additions/deletions, distribution dates, fee-waiver expiry, regulatory or tax changes, earnings season for major holdings.
+
+==================================================
+18. PORTFOLIO ROLE & FUTURE OUTLOOK (opportunity map)
+==================================================
+- Best use: core holding / satellite / income / tactical / hedge / diversifier.
+- What it adds to a portfolio that already holds a broad market ETF (overlap and diversification benefit).
+- Suggested type of investor and minimum time horizon (education, not advice).
+- Growth drivers grouped into three buckets:
+  1. Already showing up in holdings' earnings
+  2. Expected / under way (with evidence)
+  3. Speculative future themes
+- Simple bull / base / bear scenario table showing what assumptions each would require (earnings growth, valuation change, rates, currency) — no guaranteed outcomes.
+
+==================================================
+19. ETF RISKS — WHAT CAN GO WRONG? (heat map)
+==================================================
+Risk heat map (Low / Medium / High):
+- Market / equity risk
+- Concentration (single stock, sector, country)
+- Theme/sector cyclicality or fad risk
+- Valuation risk
+- Tracking error / tracking difference
+- Liquidity and wide spreads
+- Premium/discount to NAV
+- Counterparty risk (synthetic replication, securities lending)
+- Interest-rate and credit risk (bond ETFs)
+- Currency risk (USD/INR)
+- Leverage / daily-reset decay (leveraged and inverse ETFs)
+- Commodity futures roll / contango
+- Fund closure or merger (small AUM)
+- Index methodology risk
+- Regulatory and tax changes
+- Geopolitical and trade restrictions
+Briefly explain the three biggest risks.
+
+==================================================
+20. FINAL VISUAL DASHBOARD (one page)
+==================================================
+Category | Conclusion
+- What the ETF is
+- Index tracked & method
+- Top holdings & top-10 weight
+- Biggest sector / country exposure
+- Expense ratio & total cost
+- Tracking quality
+- Liquidity & size
+- Performance vs index & peers
+- Risk level
+- Valuation of holdings vs history & peers (cheap / fair / expensive)
+- Tax efficiency for my situation
+- Best alternative ETF
+- Main growth driver
+- Biggest risk
+
+Final assessment:
+- ETF quality: Strong / Average / Weak
+- Cost: Low / Average / High (vs peers)
+- Tracking: Excellent / Good / Poor
+- Liquidity: High / Medium / Low
+- Diversification: High / Medium / Low (concentrated)
+- Risk level: Low / Moderate / High / Very High
+- Valuation: Cheap / Fair / Expensive (vs history and peers)
+- Portfolio role: Core / Satellite / Income / Tactical / Hedge
+- Long-term suitability: Low / Medium / High — with 3–5 lines of reasoning.
+
+Finish with a list of sources used (fact sheet, prospectus/SID, index methodology, exchange data, third-party data) and the research date.

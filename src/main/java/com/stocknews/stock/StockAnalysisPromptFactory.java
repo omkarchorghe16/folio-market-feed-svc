@@ -3,18 +3,16 @@ package com.stocknews.stock;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stocknews.ai.SectorAnalysisPrompt;
-import com.stocknews.config.ResearchProperties;
 import com.stocknews.dto.StockAnalysisRequest;
 import com.stocknews.model.SectorMarket;
+import com.stocknews.prompt.PromptKey;
+import com.stocknews.prompt.PromptTexts;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.HashMap;
@@ -51,20 +49,15 @@ public class StockAnalysisPromptFactory {
             each; reasoning: at most 60 words.""";
 
     private final JsonNode schema;
-    private final Resource promptFile;
+    private final PromptTexts promptTexts;
 
-    public StockAnalysisPromptFactory(ObjectMapper objectMapper, ResourceLoader resourceLoader,
-            ResearchProperties researchProperties) {
+    public StockAnalysisPromptFactory(ObjectMapper objectMapper, PromptTexts promptTexts) {
         try (InputStream stream = new ClassPathResource(SCHEMA_PATH).getInputStream()) {
             this.schema = objectMapper.readTree(stream);
         } catch (IOException exception) {
             throw new UncheckedIOException("Cannot read " + SCHEMA_PATH, exception);
         }
-        this.promptFile = resourceLoader.getResource(researchProperties.getStockPromptLocation());
-        if (!promptFile.exists()) {
-            throw new IllegalStateException("Stock analysis prompt not found: "
-                    + researchProperties.getStockPromptLocation());
-        }
+        this.promptTexts = promptTexts;
     }
 
     /** @param facts the ticker, company name, sector and industry; the texts are trimmed and may be empty */
@@ -97,19 +90,11 @@ public class StockAnalysisPromptFactory {
         values.put("industry", industry.isEmpty() ? "not given" : industry);
         values.put("date", date);
         values.put("details", details);
-        return new SectorAnalysisPrompt(RULES, fillPlaceholders(readPromptFile(), values), request, schema);
+        return new SectorAnalysisPrompt(RULES, fillPlaceholders(promptTexts.text(PromptKey.STOCK), values), request, schema);
     }
 
     private static String orEmpty(String text) {
         return text == null ? "" : text.trim();
-    }
-
-    private String readPromptFile() {
-        try {
-            return promptFile.getContentAsString(StandardCharsets.UTF_8).strip();
-        } catch (IOException exception) {
-            throw new UncheckedIOException("Cannot read the stock analysis prompt", exception);
-        }
     }
 
     /** One pass, so a value that looks like a placeholder stays as it is. */

@@ -29,6 +29,7 @@ import com.stocknews.model.AiProvider;
 import com.stocknews.model.MfAnalysis;
 import com.stocknews.repository.AiApiCallRepository;
 import com.stocknews.repository.MfAnalysisRepository;
+import com.stocknews.prompt.PromptFiles;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -128,7 +129,8 @@ class MutualFundAnalysisTest {
     private MutualFundAnalysisService service(SectorAnalysisClient... clients) {
         ResearchProperties properties = new ResearchProperties();
         return new MutualFundAnalysisService(repository, callRepository,
-                new MutualFundAnalysisPromptFactory(objectMapper, new DefaultResourceLoader(), properties), parser,
+                new MutualFundAnalysisPromptFactory(objectMapper,
+                new PromptFiles(new DefaultResourceLoader(), properties)::read), parser,
                 catalog, runner, properties, objectMapper, List.of(clients), clock);
     }
 
@@ -159,7 +161,8 @@ class MutualFundAnalysisTest {
         assertTrue(request.contains("HDFC Bank Ltd 8.59"));
         assertTrue(request.contains("- Managers: Mansi Kariya"));
         assertFalse(request.contains("Lock-in"), "missing values are left out");
-        assertTrue(gemini.prompts.get(0).ownerPrompt().contains("PPFAS Mutual Fund"));
+        assertTrue(request.contains("PPFAS Mutual Fund"));
+        assertFalse(gemini.prompts.get(0).ownerPrompt().contains("{{"));
         assertEquals("fund:122639", saved.get(0).getSubjectKey());
         assertEquals("A flexi cap fund with foreign stocks.",
                 service(gemini).getAnalyses(SubjectKind.FUND, "122639").analyses().get(0).content().summary());

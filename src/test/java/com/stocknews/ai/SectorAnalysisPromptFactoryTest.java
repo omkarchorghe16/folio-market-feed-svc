@@ -3,6 +3,7 @@ package com.stocknews.ai;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stocknews.config.ResearchProperties;
 import com.stocknews.model.SectorMarket;
+import com.stocknews.prompt.PromptFiles;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -25,7 +26,8 @@ class SectorAnalysisPromptFactoryTest {
     private SectorAnalysisPromptFactory factoryFor(String location) {
         ResearchProperties researchProperties = new ResearchProperties();
         researchProperties.setPromptLocation(location);
-        return new SectorAnalysisPromptFactory(new ObjectMapper(), new DefaultResourceLoader(), researchProperties);
+        return new SectorAnalysisPromptFactory(new ObjectMapper(),
+                new PromptFiles(new DefaultResourceLoader(), researchProperties)::read);
     }
 
     @Test

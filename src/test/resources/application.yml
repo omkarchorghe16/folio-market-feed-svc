@@ -7,6 +7,10 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+    properties:
+      hibernate:
+        hbm2ddl:
+          create_namespaces: true
   task:
     scheduling:
       enabled: false
@@ -19,3 +23,6 @@ mutual-funds:
   sync-on-startup: false
 groww:
   request-interval-millis: 0
+research:
+  # Tests never write the real prompt files.
+  prompt-source-directory: target/no-prompt-sources

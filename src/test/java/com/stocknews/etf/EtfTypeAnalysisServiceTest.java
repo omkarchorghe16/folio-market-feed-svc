@@ -16,6 +16,7 @@ import com.stocknews.model.SectorMarket;
 import com.stocknews.repository.AiApiCallRepository;
 import com.stocknews.repository.EtfTypeAnalysisRepository;
 import com.stocknews.research.ResearchTaskRunner;
+import com.stocknews.prompt.PromptFiles;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -117,7 +118,8 @@ class EtfTypeAnalysisServiceTest {
         ObjectMapper objectMapper = new ObjectMapper();
         ResearchProperties properties = new ResearchProperties();
         return new EtfTypeAnalysisService(repository, callRepository,
-                new EtfTypeAnalysisPromptFactory(objectMapper, new DefaultResourceLoader(), properties),
+                new EtfTypeAnalysisPromptFactory(objectMapper,
+                new PromptFiles(new DefaultResourceLoader(), properties)::read),
                 new EtfTypeAnalysisParser(objectMapper), runner, properties, objectMapper, List.of(clients), clock);
     }
 

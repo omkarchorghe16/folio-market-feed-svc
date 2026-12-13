@@ -1,20 +1,287 @@
 Analyse the ETF type "{{type}}" in {{country}} for an investor who wants to understand it before choosing an ETF.
 
-ETF TYPE ANALYSIS PROMPT (starter) - research date: {{date}}. Replace this text with your own prompt; keep the placeholders you want filled.
+VISUAL ETF TYPE / CATEGORY ANALYSIS PROMPT (v1)
 
-Act as a senior ETF analyst. Explain in simple English, as if teaching a smart beginner. State money in {{currency}}.
+ETF TYPE / CATEGORY: (e.g., Semiconductors, Nifty 50, PSU Banks, Momentum, Gold, Long-Term Treasury, India country ETFs — see the ETF TYPE LIST at the end)
+COUNTRY / REGION WHERE THE ETFs ARE LISTED: (e.g., USA, India, Global)
+MY TAX RESIDENCY (optional):
+RESEARCH DATE: [today's date]
 
-{{details}}
+Act as a senior ETF analyst, index strategist and visual investment educator.
+Analyze the [ETF TYPE] ETF category in [COUNTRY/REGION], working top-down: what this type of ETF gives exposure to, how the underlying market works, how the ETFs are built, how they have performed, what they cost, and which specific ETFs are the best and worst ways to own this exposure.
+Explain everything in simple English, as if teaching a smart beginner. VISUALS FIRST, TEXT SECOND.
 
-COVER, IN THIS ORDER
-1. What the type gives exposure to, what investors use it for, and what is in and out of it.
-2. What is inside: sub-segments, the biggest holdings and their weights.
-3. How these ETFs work: index, replication, creation and redemption, income.
-4. Main indices, how they weight their holdings, and how concentrated they are.
-5. Performance and risk against the broad market; what drives returns.
-6. Costs, tracking and liquidity; tax in {{country}}.
-7. Valuation of what the ETFs hold.
-8. The ETFs of this type, the best ones and the ones to avoid, and fund alternatives.
-9. Risks, and the portfolio role the type suits.
+ADAPT TO THE ETF TYPE: Some sections are written for equity sector/thematic ETFs. If the type is a bond, commodity, currency, crypto, factor, broad-index, leveraged/inverse or multi-asset ETF, adapt that section to what actually drives it (e.g., for bond ETFs use yield, duration and credit quality instead of P/E; for gold use real interest rates, central-bank buying and the dollar), or write "Not applicable for this ETF type" and move on.
 
-RULES: label figures as reported, estimated or unknown; never invent an ETF, ticker, fee or return; no buy or sell advice.
+MY OBJECTIVE: Within 10–15 minutes of reviewing the visuals, I should understand what this ETF type gives me exposure to, what drives its returns, how the underlying index is built, which ETFs exist in this category, which are the best and worst on cost, liquidity, tracking and diversification, how this category has performed and how risky it is, how it is valued today, and how it fits in a portfolio.
+
+==================================================
+DATA & ACCURACY RULES (apply to every section)
+==================================================
+1. Use the latest official sources: ETF issuer websites and factsheets, index provider methodology documents (S&P, MSCI, FTSE Russell, Nasdaq, NSE Indices, BSE), exchange data, regulator data (SEC, SEBI), and company filings for the underlying holdings.
+2. State the "as-of" date and source for every figure (factsheet date, index date, price date).
+3. Clearly label every number as one of: ACTUAL (reported) / ESTIMATE (analyst or industry forecast) / HISTORICAL / PROJECTION.
+4. Never invent ETFs, tickers, expense ratios, AUM, holdings, weights or returns. If data is unavailable, say "Not disclosed / not available" instead of guessing.
+5. Do not list ETFs that are closed, delisted, merged or matured as active. Mark newly launched ETFs (less than 1 year old) as "NEW – limited track record".
+6. Show currency and units on every number (e.g., USD bn, INR crore, %). State whether returns are price returns or total returns (with dividends), and annualised or absolute.
+7. This is for research and education, not a buy/sell recommendation.
+
+==================================================
+VISUAL PRESENTATION RULES
+==================================================
+1. Use roughly 60–70% visuals and 30–40% text.
+2. Prefer charts, tables, flow diagrams, infographics, maps and real product/facility images of the underlying businesses or assets.
+3. Pie/donut charts for holdings, sector and country mix; bar charts for costs, AUM and returns; line charts for performance history and drawdowns; heat maps for risk; arrows for how money and units flow.
+4. Use different colors for ACTUAL vs ESTIMATE vs PROJECTION.
+5. Label every chart with title, units, period and source.
+6. Bullet points for qualitative items; no long paragraphs; explain any jargon you must use (e.g., tracking error, iNAV, creation unit, duration, contango).
+7. Use at least one real-world example per section.
+8. End each numbered section with a one-to-two-line "Bottom line" summary.
+
+==================================================
+1. ETF TYPE AT A GLANCE (infographic)
+==================================================
+- What this ETF type gives me exposure to, in one simple sentence.
+- What investors use it for (growth, income, hedge, inflation protection, parking cash, tactical bet).
+- Boundaries: what is included and excluded (e.g., "semiconductor ETFs hold chip designers and equipment makers, not general tech").
+- Size of the category: number of ETFs, total AUM, AUM growth and net inflows over 1/3/5 years, with as-of date.
+- Size of the underlying market (TAM / market cap / asset market size) and its growth rate.
+Visual: one-page category infographic with images of typical underlying products, companies or assets.
+
+==================================================
+2. WHAT IS INSIDE — UNDERLYING EXPOSURE (image cards)
+==================================================
+- How the underlying exposure breaks down: sub-industries, market-cap sizes, countries, bond maturities/credit ratings, or commodity types.
+- For each major segment, an image card:
+  • Photo of the product / facility / asset
+  • What it is (one sentence)
+  • Who buys it and how it earns money (for equity), or what drives its price (for bonds/commodities)
+  • Typical weight (%) in ETFs of this type
+- Most common holdings across ETFs of this type, with how many ETFs hold each.
+Visual: segment-mix pie chart + image cards.
+
+==================================================
+3. HOW MONEY FLOWS — HOW THESE ETFs WORK (flowchart)
+==================================================
+- Flowchart: INVESTOR → STOCK EXCHANGE → ETF → INDEX → UNDERLYING STOCKS / BONDS / COMMODITIES (or futures / physical metal / spot crypto) → RETURNS (price change + dividends/interest) → INVESTOR.
+- Creation/redemption by authorised participants / market makers, in simple terms, and why it keeps the ETF price close to NAV.
+- How the ETF earns its fee and what other costs exist (expense ratio, trading spread, futures roll, securities lending income).
+- Physical vs synthetic vs futures-based replication, and full vs sampled replication.
+- Income treatment: distributing vs accumulating/growth, distribution frequency.
+
+==================================================
+4. INDEX & METHODOLOGY
+==================================================
+- Main indices this ETF type tracks and their providers (table: Index | Provider | No. of constituents | Weighting method | Rebalance frequency | Caps on single holdings).
+- Weighting method explained: market-cap, equal-weight, factor/score-based, fundamental, modified cap, rules for bonds (maturity, rating) or commodities (futures contracts).
+- Concentration: top 1 / top 5 / top 10 holding weights of the main indices.
+- Active vs passive ETFs in this category, and how active ones differ.
+Visual: weighting comparison diagram + concentration bar chart.
+
+==================================================
+5. GLOBAL LANDSCAPE & KEY ETFs BY COUNTRY
+==================================================
+- Which countries/regions dominate the underlying exposure (table: Country | Share of exposure | Key strengths | Major companies/assets).
+- Who controls key raw materials, technology and IP, country-wise, in a table (for equity sector/thematic types).
+- Largest ETFs of this type listed in the USA, India, Europe, China/Hong Kong and other major markets — name and ticker for each.
+- How the [COUNTRY/REGION] ETFs of this type compare with global ones on size, cost, liquidity and returns.
+Visual: world map or bar chart of country shares + table of leading ETFs by market.
+
+==================================================
+6. RECENT DEVELOPMENTS (timeline)
+==================================================
+- Last 3–5 years: new ETF launches, closures/delistings, mergers, fee cuts, index methodology changes, regulatory approvals (e.g., new product types), record inflows/outflows.
+- Major events in the underlying market: M&A, capacity changes, policy changes, defaults, supply shocks.
+- Mark each item: COMPLETED / ANNOUNCED / UNDER REVIEW.
+Visual: timeline diagram.
+
+==================================================
+7. LIFE CYCLE & GROWTH STAGE
+==================================================
+- Stage of the underlying industry/asset: emerging, growing, mature or declining (show on a life-cycle curve).
+- Stage of the ETF category itself: new and crowded with launches, or mature and consolidating?
+- Historical return/earnings growth of the underlying (5–10 years) vs forecast growth (3–5 years), clearly labeled.
+- Is the return driver cyclical, secular or defensive?
+Visual: life-cycle curve + historical vs forecast line chart.
+
+==================================================
+8. RETURN DRIVERS (driver map)
+==================================================
+- Macro drivers: GDP growth, interest rates, inflation, consumer spending, capex cycle, demographics, currency, commodity prices.
+- Policy tailwinds and headwinds: subsidies, PLI/incentive schemes, tariffs, regulation, tax changes.
+- Technology disruption changing demand.
+- Flow drivers: retail/institutional inflows, index inclusions, investor sentiment.
+Visual: driver diagram showing each driver as tailwind (green) or headwind (red), with impact Low/Medium/High.
+
+==================================================
+9. COMPETITIVE STRUCTURE OF THE UNDERLYING (tables + positioning diagram)
+==================================================
+(For equity ETF types; adapt or skip for bonds/commodities.)
+- How concentrated is the underlying industry — oligopoly or fragmented? (top-5 share / HHI if available)
+- Top 5–8 underlying companies that dominate these ETFs, in a table:
+  Company | Ticker & Exchange | Country | Market share % | Revenue | Main products | Typical weight in ETFs | Competitive advantage | Positives | Negatives
+- Leader / Challenger / Niche / Emerging label for each.
+- Porter's Five Forces for the underlying industry, rated Low/Medium/High.
+Visual: market-share pie chart + five-forces diagram.
+
+==================================================
+10. ETF ISSUER LANDSCAPE
+==================================================
+- Main ETF providers in this category (e.g., iShares, Vanguard, SPDR, Invesco, Global X, VanEck; Nippon, SBI, ICICI Prudential, Motilal Oswal, Mirae, HDFC in India).
+- Market share by AUM (pie chart), and fee competition (how expense ratios have moved).
+- Which issuers have the longest track record and the most liquid ETFs in this type.
+
+==================================================
+11. PERFORMANCE & RISK
+==================================================
+- Category returns: 1M, 3M, 6M, 1Y, 3Y, 5Y, 10Y (annualised for 1Y+), vs the broad market benchmark (e.g., S&P 500 or Nifty 50), with as-of date.
+- Calendar-year returns for the last 5–10 years (best and worst years).
+- Risk: volatility, maximum drawdown and recovery time, Sharpe ratio, beta and correlation to the broad market.
+- How the category behaved in past crises (e.g., 2008, 2020, 2022) and in rising vs falling interest-rate periods.
+Visual: growth-of-10,000 line chart vs benchmark + drawdown chart + calendar-year bar chart.
+
+==================================================
+12. COST, TRACKING & TRADING QUALITY
+==================================================
+- Expense ratio range in the category (cheapest / median / most expensive).
+- Tracking error and tracking difference vs the index (1Y and 3Y).
+- Liquidity: average daily volume and value traded, bid-ask spread, AUM.
+- Premium/discount to NAV/iNAV — especially important for thinly traded ETFs (common in India).
+- Hidden costs: futures roll cost (contango) for commodity/volatility ETFs, daily-reset decay for leveraged/inverse ETFs, currency conversion and foreign withholding tax for international ETFs.
+Visual: cost vs liquidity scatter chart of all ETFs in the category.
+
+==================================================
+13. TAX & REGULATORY ENVIRONMENT
+==================================================
+- How this ETF type is taxed in [COUNTRY/REGION] (e.g., India: equity vs non-equity ETF tax rules; USA: qualified dividends, collectibles tax on physical gold/silver ETFs, K-1 forms for some commodity funds).
+- If MY TAX RESIDENCY differs from the listing country, flag cross-border issues (e.g., US residents holding India-listed ETFs face PFIC rules and Form 8621; foreign investors in US ETFs face dividend withholding tax and possible US estate tax).
+- Key regulators and upcoming rule changes to watch.
+- Interest-rate and currency sensitivity of this ETF type.
+
+==================================================
+14. VALUATION OF THE UNDERLYING
+==================================================
+- Equity types: current P/E, forward P/E, EV/EBITDA, P/B, dividend yield of the main index — vs its own 5-year / 10-year averages and vs the broad market.
+- Sector-specific metrics that matter more (e.g., NIM & GNPA for banks, EV/tonne for cement, ARPU for telecom, order book for capital goods, book-to-bill for semiconductors).
+- Bond types: yield to maturity, average duration, credit quality, spread vs government bonds.
+- Commodity/crypto types: price vs long-term average, real interest rates, supply/demand balance, futures curve shape.
+- Valuation table for the top underlying holdings: Company | Ticker | Mkt cap | P/E | EV/EBITDA | P/B | ROE | Dividend yield | 1Y/3Y/5Y return (with as-of date).
+Visual: current vs historical valuation chart + top-holdings valuation bar chart.
+
+==================================================
+15. COMPARATIVE & RELATIVE POSITIONING
+==================================================
+- How this ETF type compares with closely related ETF types (e.g., Semiconductors vs Technology; Momentum vs Quality; Gold vs Gold Miners; Short-term vs Long-term Treasury) on return, risk, cost and valuation.
+- Alternatives for the same exposure: index mutual funds, active mutual funds, direct stocks, futures — pros and cons of each.
+- Where we are in the economic / market cycle and how this ETF type usually behaves at this stage.
+- Portfolio role: core holding, satellite/tactical, hedge or income — and a typical sensible allocation range for that role.
+Visual: comparison table + cycle diagram marking this ETF type's position.
+
+==================================================
+16. KEY RISKS (risk heat map)
+==================================================
+Risk heat map (Low / Medium / High):
+- Concentration in a few holdings
+- Cyclicality & downturn sensitivity
+- Valuation risk
+- Technological disruption
+- Regulation & policy
+- Geopolitics & supply-chain concentration
+- Interest-rate and currency risk
+- Liquidity / wide spreads / premium-discount
+- Tracking error
+- Product-structure risk (futures roll, leverage decay, counterparty risk for synthetic ETFs)
+- Closure risk for small ETFs
+- Tax risk
+Briefly explain the three biggest risks.
+
+==================================================
+17. COMPLETE LIST OF ETFs UNDER THIS TYPE
+==================================================
+List EVERY active ETF of this type listed in [COUNTRY/REGION], sorted by AUM (largest first):
+ETF name | Ticker | Exchange | Issuer | Index tracked | Expense ratio | AUM | Launch date | Avg daily volume | 1Y / 3Y / 5Y return | Top-3 holdings combined weight % | Note (NEW / low liquidity / closing)
+- State the data source and as-of date.
+- If the list is very long, show all in a compact table and say how many ETFs exist in total.
+- Group sub-types if relevant (e.g., Nifty Bank vs Private Bank vs PSU Bank; Gold physical vs Gold miners).
+
+==================================================
+18. BEST 10 ETFs & WORST / UNDERPERFORMING ETFs
+==================================================
+- Best 10 table: ETF name | Ticker | Expense ratio | AUM | Tracking error | Liquidity | Strategy & focus | 1Y/3Y/5Y return (with as-of date) | Why it is in the top 10.
+- Selection criteria: low cost, low tracking error, good liquidity, adequate AUM, reasonable track record, and well diversified — NOT heavily concentrated in 2–3 holdings.
+- Current top 10 holdings of each best ETF with weight %, from the latest factsheet (state the factsheet date).
+- Overlap between the best ETFs (which hold mostly the same stocks).
+- Worst / underperforming ETFs: table with the reason for each (high cost, high tracking error, poor liquidity, tiny AUM, too concentrated, poor returns vs peers, closure risk).
+
+==================================================
+19. MUTUAL FUND / INDEX FUND ALTERNATIVES
+==================================================
+- Best 5–10 mutual funds or index funds giving the same exposure: Fund name | AMC | Plan (Direct) | Expense ratio | AUM | Strategy | 1Y/3Y/5Y return (with as-of date).
+- Top 10 holdings with weight % (state disclosure date) and overlap with the best ETFs.
+- When a mutual fund is better than an ETF here (SIP convenience, no demat needed, better liquidity for thinly traded ETFs) and when the ETF is better (lower cost, intraday trading).
+- Worst / underperforming funds in this category.
+
+==================================================
+20. FINAL VISUAL DASHBOARD (one page)
+==================================================
+Category | Conclusion
+- What this ETF type gives exposure to
+- Category size & growth (AUM, flows)
+- Underlying life-cycle stage
+- Top 3 underlying holdings
+- Biggest return driver
+- Biggest risk
+- Valuation vs history (cheap / fair / expensive)
+- Cycle position
+- Cost & liquidity of the category (good / average / poor)
+- Top 3 ETFs to research further (with tickers)
+- ETFs to avoid (with tickers and reason)
+- Portfolio role (core / satellite / hedge / income)
+
+Final assessment:
+- ETF type attractiveness: High / Medium / Low
+- Risk level: Low / Medium / High / Very High
+- Nature: Cyclical / Secular / Defensive / Hedge
+- Diversification within the type: Well diversified / Concentrated
+- Product quality in this market (cost, liquidity, tracking): Strong / Average / Weak
+- Long-term opportunity: Low / Medium / High — with 3–5 lines of reasoning.
+
+Finish with a list of the sources used (with links and as-of dates) and the research date.
+Reminder: This analysis is for research and education only. It is not investment advice or a recommendation to buy or sell any security.
+
+==================================================
+APPENDIX — ETF TYPE LIST (pick one for the ETF TYPE field)
+==================================================
+BROAD MARKET & SIZE
+- India: Nifty 50 | Sensex | Nifty Next 50 / Sensex Next | Large Cap (Nifty 100 / BSE 100) | Broad / Total Market (Nifty 200/500, BSE 500, MSCI India) | Mid Cap | Small Cap | Equal Weight
+- USA: S&P 500 | Total US Market | Large Cap Blend / Dow | Nasdaq 100 | Large Cap Growth | Large Cap Value | Mid Cap | Mid Cap Growth / Value | Small Cap | Small Cap Growth / Value | Micro Cap | Equal Weight
+
+SECTORS
+- India: Banking (Nifty Bank / Top 10 Banks) | Private Banks | PSU Banks | Financial Services / Capital Markets / Insurance | IT / Digital / Internet | Healthcare / Pharma / Hospitals | FMCG / Consumption | Auto / EV | Energy / Oil & Gas / Power | Metals / Commodities / Chemicals / Cement | Infrastructure / Realty / Manufacturing | PSU / CPSE / Railways | Defence | Services / MNC / Tourism
+- USA: Technology | Semiconductors | Communication Services | Consumer Discretionary / Retail | Consumer Staples | Financials | Banks / Regional Banks | Health Care | Biotech / Pharma / Medical Devices | Industrials | Aerospace & Defense | Energy | Utilities | Materials | Real Estate (REITs) | Homebuilders | Transportation / Travel
+
+THEMATIC
+- USA: Infrastructure / Data Centers | Clean Energy | Uranium / Nuclear | Lithium / Batteries / EV | AI / Robotics | Cybersecurity | Cloud / Internet | Fintech / Blockchain | Disruptive Innovation / Space / Quantum | Gaming / Esports | Cannabis | Water / Natural Resources / Agribusiness | IPO
+- India: EV & New Age Automotive | Defence | Railways PSU | India Internet / Digital | Manufacturing | Tourism | IPO
+
+FACTOR / STRATEGY
+- India: Momentum | Quality | Value | Low Volatility | Alpha / Growth | Multi-Factor (Momentum + Quality) | Dividend | ESG / Shariah | Hybrid (Equity + G-Sec)
+- USA: Dividend | Covered Call / Income | Momentum | Quality | Low Volatility | Value / Multi-Factor / Fundamental | Buffer / Defined Outcome | ESG | Shariah
+
+LEVERAGED, INVERSE & VOLATILITY (USA)
+- Leveraged (Bull) | Inverse (Bear) | Volatility
+
+CRYPTO (USA)
+- Bitcoin (Spot) | Ethereum (Spot)
+
+INTERNATIONAL
+- USA-listed: Total World / International ex-US | Developed Markets | Emerging Markets | Europe | Japan | China | India | Single Country (Other)
+- India-listed: International (Nasdaq 100, S&P 500 Top 50, NYSE FANG+, Hang Seng)
+
+BONDS / FIXED INCOME
+- India: Liquid / Overnight | Government Bonds (G-Sec / Gilt) | Target Maturity (Bharat Bond)
+- USA: US Aggregate Bonds | T-Bills / Ultra-Short / Cash | Short-Term Treasury | Intermediate Treasury | Long-Term Treasury | TIPS (Inflation-Protected) | Investment-Grade Corporate | High Yield (Junk) | Municipal (Tax-Free) | Mortgage-Backed | Floating Rate / Bank Loans / CLO | Preferred / Convertible | International / EM Bonds | Target Maturity Bonds
+
+COMMODITIES, CURRENCY & MULTI-ASSET
+- India: Gold | Silver
+- USA: Gold | Silver | Gold & Silver Miners | Broad Commodities | Oil & Natural Gas (Commodity) | Agriculture (Commodity) | Industrial Metals / Copper / Rare Earths | Currency | Asset Allocation / Multi-Asset

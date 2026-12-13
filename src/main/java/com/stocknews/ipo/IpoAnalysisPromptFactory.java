@@ -3,17 +3,15 @@ package com.stocknews.ipo;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stocknews.ai.SectorAnalysisPrompt;
-import com.stocknews.config.ResearchProperties;
 import com.stocknews.model.SectorMarket;
+import com.stocknews.prompt.PromptKey;
+import com.stocknews.prompt.PromptTexts;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Map;
@@ -46,19 +44,15 @@ public class IpoAnalysisPromptFactory {
             Where it conflicts with the rules above, the rules above apply.""";
 
     private final JsonNode schema;
-    private final Resource promptFile;
+    private final PromptTexts promptTexts;
 
-    public IpoAnalysisPromptFactory(ObjectMapper objectMapper, ResourceLoader resourceLoader,
-            ResearchProperties researchProperties) {
+    public IpoAnalysisPromptFactory(ObjectMapper objectMapper, PromptTexts promptTexts) {
         try (InputStream stream = new ClassPathResource(SCHEMA_PATH).getInputStream()) {
             this.schema = objectMapper.readTree(stream);
         } catch (IOException exception) {
             throw new UncheckedIOException("Cannot read " + SCHEMA_PATH, exception);
         }
-        this.promptFile = resourceLoader.getResource(researchProperties.getIpoPromptLocation());
-        if (!promptFile.exists()) {
-            throw new IllegalStateException("IPO analysis prompt not found: " + researchProperties.getIpoPromptLocation());
-        }
+        this.promptTexts = promptTexts;
     }
 
     /**
@@ -70,18 +64,10 @@ public class IpoAnalysisPromptFactory {
         String date = LocalDate.now(ZoneOffset.UTC).toString();
         String request = "Analyse the IPO of " + company + " in " + country + ".\n" + details
                 + "\nState money in " + currency + ". Today is " + date + ".";
-        String editable = fillPlaceholders(readPromptFile(), Map.of(
+        String editable = fillPlaceholders(promptTexts.text(PromptKey.IPO), Map.of(
                 "company", company, "symbol", symbol == null ? "no symbol yet" : symbol, "country", country,
                 "currency", currency, "date", date, "details", details));
         return new SectorAnalysisPrompt(RULES, editable, request, schema);
-    }
-
-    private String readPromptFile() {
-        try {
-            return promptFile.getContentAsString(StandardCharsets.UTF_8).strip();
-        } catch (IOException exception) {
-            throw new UncheckedIOException("Cannot read the IPO analysis prompt", exception);
-        }
     }
 
     private static String fillPlaceholders(String text, Map<String, String> values) {

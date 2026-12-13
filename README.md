@@ -1368,3 +1368,20 @@ prompt with its own output layout (such as a 20-section report) is answered in t
 `RESEARCH_ETF_TYPE_PROMPT_LOCATION` at a `file:` path, which is read for every request. A prompt over
 `GROQ_MAX_PROMPT_CHARACTERS` (2500) is not sent to Groq, which then answers from the fixed rules alone; Gemini reads it all.
 Saved analyses are not rewritten when the prompt changes; use Fetch new.
+
+## Editable AI prompts
+
+The Admin page of folio-pro-ui edits the eight analysis prompts through this API.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /api/prompts` | The prompts, with whether each was saved from the UI and when. |
+| `GET /api/prompts/{key}` | The text in use, its placeholders, the file's state (`IN_SYNC`, `DIFFERENT`, `UNAVAILABLE`) and Groq's character limit. |
+| `PUT /api/prompts/{key}` | Body `{"content": "..."}` (at most 100,000 characters). Creates or replaces the saved prompt. |
+| `DELETE /api/prompts/{key}` | Deletes the saved prompt. 404 when none is saved. |
+
+Keys: `sector-analysis`, `ipo-analysis`, `etf-analysis`, `etf-type-analysis`, `stock-analysis`, `crypto-analysis`,
+`mf-category-analysis`, `mf-fund-analysis`. A saved prompt is stored in `ai_prompts.prompts` and also written to its file
+under `src/main/resources/research` (`RESEARCH_PROMPT_SOURCE_DIRECTORY`) or to its `file:` location; inside a container
+there is no file, so only the database is written. The database wins over the file, so after a save, edit the prompt
+in the UI, not in the file. The database user needs `CREATE` on the database for the first start. The API has no login.

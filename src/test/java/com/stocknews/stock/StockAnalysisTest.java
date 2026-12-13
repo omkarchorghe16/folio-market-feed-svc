@@ -18,6 +18,7 @@ import com.stocknews.model.SectorMarket;
 import com.stocknews.repository.AiApiCallRepository;
 import com.stocknews.repository.StockAnalysisRepository;
 import com.stocknews.research.ResearchTaskRunner;
+import com.stocknews.prompt.PromptFiles;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -113,7 +114,8 @@ class StockAnalysisTest {
     private StockAnalysisService service(SectorAnalysisClient... clients) {
         ResearchProperties properties = new ResearchProperties();
         return new StockAnalysisService(repository, callRepository,
-                new StockAnalysisPromptFactory(objectMapper, new DefaultResourceLoader(), properties), parser, runner,
+                new StockAnalysisPromptFactory(objectMapper,
+                new PromptFiles(new DefaultResourceLoader(), properties)::read), parser, runner,
                 properties, objectMapper, List.of(clients), clock);
     }
 
@@ -148,8 +150,8 @@ class StockAnalysisTest {
 
     @Test
     void promptNamesTheStockItsCountryAndProfileAsData() {
-        StockAnalysisPromptFactory factory = new StockAnalysisPromptFactory(objectMapper, new DefaultResourceLoader(),
-                new ResearchProperties());
+        StockAnalysisPromptFactory factory = new StockAnalysisPromptFactory(objectMapper,
+                new PromptFiles(new DefaultResourceLoader(), new ResearchProperties())::read);
 
         SectorAnalysisPrompt india = factory.createPrompt(SectorMarket.INDIA,
                 new StockAnalysisRequest("RELIANCE", "Reliance Industries Ltd.", "Energy", "Oil & Gas Refining"));

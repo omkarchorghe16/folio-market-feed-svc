@@ -3,17 +3,15 @@ package com.stocknews.etf;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stocknews.ai.SectorAnalysisPrompt;
-import com.stocknews.config.ResearchProperties;
 import com.stocknews.model.SectorMarket;
+import com.stocknews.prompt.PromptKey;
+import com.stocknews.prompt.PromptTexts;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.EnumMap;
@@ -47,10 +45,9 @@ public class EtfTypeAnalysisPromptFactory {
             only. Be concise.""";
 
     private final Map<EtfTypePart, JsonNode> schemas = new EnumMap<>(EtfTypePart.class);
-    private final Resource promptFile;
+    private final PromptTexts promptTexts;
 
-    public EtfTypeAnalysisPromptFactory(ObjectMapper objectMapper, ResourceLoader resourceLoader,
-            ResearchProperties researchProperties) {
+    public EtfTypeAnalysisPromptFactory(ObjectMapper objectMapper, PromptTexts promptTexts) {
         for (EtfTypePart part : EtfTypePart.values()) {
             try (InputStream stream = new ClassPathResource(part.schemaPath()).getInputStream()) {
                 schemas.put(part, objectMapper.readTree(stream));
@@ -58,11 +55,7 @@ public class EtfTypeAnalysisPromptFactory {
                 throw new UncheckedIOException("Cannot read " + part.schemaPath(), exception);
             }
         }
-        this.promptFile = resourceLoader.getResource(researchProperties.getEtfTypePromptLocation());
-        if (!promptFile.exists()) {
-            throw new IllegalStateException(
-                    "ETF type analysis prompt not found: " + researchProperties.getEtfTypePromptLocation());
-        }
+        this.promptTexts = promptTexts;
     }
 
     /**
@@ -80,18 +73,10 @@ public class EtfTypeAnalysisPromptFactory {
                 + "\n- ETFs the analyst keeps in this type: " + tickers;
         String request = "Analyse the ETF type \"" + name + "\" in " + country + ".\n" + details
                 + "\nState money in " + currency + ". Today is " + date + ".";
-        String editable = fillPlaceholders(readPromptFile(), Map.of(
+        String editable = fillPlaceholders(promptTexts.text(PromptKey.ETF_TYPE), Map.of(
                 "type", name, "country", country, "currency", currency, "date", date, "symbols", tickers,
                 "details", details));
         return new SectorAnalysisPrompt(RULES + "\n" + part.limits(), editable, request, schemas.get(part));
-    }
-
-    private String readPromptFile() {
-        try {
-            return promptFile.getContentAsString(StandardCharsets.UTF_8).strip();
-        } catch (IOException exception) {
-            throw new UncheckedIOException("Cannot read the ETF type analysis prompt", exception);
-        }
     }
 
     /** One pass, so a value that looks like a placeholder stays as it is. */

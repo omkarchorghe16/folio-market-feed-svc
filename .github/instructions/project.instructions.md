@@ -59,6 +59,14 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   delegates to `StockService.createBulk`: symbols are normalized, existing tickers in the same
   sector are skipped, and new records are returned.
 
+## Editable prompts
+
+- `/api/prompts` (`PromptService`, package `prompt`) edits the `research/*-prompt.txt` prompts from the Admin page. A new
+  prompt needs a `PromptKey`. Prompt factories read `PromptTexts`, never a file directly.
+- A saved prompt lives in `ai_prompts.prompts` (the one table outside `public`; Hibernate creates the schema) and wins
+  over the file. It is also written to the file when one is on disk (`research.prompt-source-directory`, or a `file:`
+  prompt location). Deleting it restores the file's text from before the first save unless the file was changed since.
+
 ## Providers
 
 - India fundamentals fall back to Upstox (`UpstoxFundamentalsService`, serialized so a limit error stops further
