@@ -126,6 +126,20 @@ class MutualFundSyncIntegrationTest {
     }
 
     @Test
+    void aFailedRegularPlanStillCountsTheFundAsFetched() {
+        source.details.remove(REGULAR_SLUG);
+        source.failingSlugs.add(REGULAR_SLUG);
+
+        syncService.start(true, false);
+
+        MfSyncRun run = runRepository.findFirstByOrderByStartedAtDesc().orElseThrow();
+        assertEquals(MfSyncRun.Status.DONE, run.getStatus());
+        assertEquals(1, run.getDetailsFetched());
+        Integer fundId = fundRepository.findBySchemeCode("122639").orElseThrow().getId();
+        assertEquals(1, planRepository.findByFundIdOrderByPlanTypeAsc(fundId).size());
+    }
+
+    @Test
     void savingTheListAgainUpdatesRowsInsteadOfAddingThem() {
         syncService.start(false, false);
         source.listings.set(0, withAum(source.listings.get(0), new BigDecimal("1")));
@@ -212,6 +226,7 @@ class MutualFundSyncIntegrationTest {
                         "Aggressive Hybrid", "3589")));
         final Map<String, MutualFundDetail> details = new HashMap<>();
         final List<Integer> pagesRead = new ArrayList<>();
+        final java.util.Set<String> failingSlugs = new java.util.HashSet<>();
         int total = 3;
         int limitAfterCalls = Integer.MAX_VALUE;
         int calls;
@@ -234,6 +249,9 @@ class MutualFundSyncIntegrationTest {
         public Optional<MutualFundDetail> fetchDetail(String slug) {
             count();
             detailCalls++;
+            if (failingSlugs.contains(slug)) {
+                throw new MutualFundSourceException("Groww's fund page answered 308 without saying where to", null);
+            }
             return Optional.ofNullable(details.get(slug));
         }
 

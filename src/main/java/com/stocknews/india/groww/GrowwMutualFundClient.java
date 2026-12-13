@@ -31,7 +31,10 @@ import java.util.Optional;
 public class GrowwMutualFundClient implements MutualFundSource {
     private static final String LIST_PATH = "/v1/api/search/v1/derived/scheme";
     private static final String DETAIL_PATH = "/v1/api/data/mf/web/v2/scheme/search/{slug}";
-    /** An old page id answers 308 with the new one; one hop is enough. */
+    /**
+     * An old page id answers 308. Groww sends no Location header: the body (all other fields null) names the current page
+     * in search_id. One hop is enough.
+     */
     private static final int MAX_REDIRECTS = 2;
 
     private record Answer(int status, String location, String retryAfter, String body) {
@@ -75,8 +78,13 @@ public class GrowwMutualFundClient implements MutualFundSource {
                 .buildAndExpand(slug).encode().toUri();
         for (int hop = 0; hop <= MAX_REDIRECTS; hop++) {
             Answer answer = getWithOneRetry(uri);
-            if (answer.status() >= 300 && answer.status() < 400 && answer.location() != null) {
-                uri = uri.resolve(answer.location());
+            if (answer.status() >= 300 && answer.status() < 400) {
+                Optional<URI> next = redirectTarget(uri, answer);
+                if (next.isEmpty()) {
+                    throw new MutualFundSourceException("Groww's fund page answered " + answer.status()
+                            + " without saying where to", null);
+                }
+                uri = next.get();
                 continue;
             }
             if (answer.status() == 404) {
@@ -88,6 +96,25 @@ public class GrowwMutualFundClient implements MutualFundSource {
             return GrowwMutualFundMapper.toDetail(read(answer.body()));
         }
         throw new MutualFundSourceException("Groww redirected the fund page too often", null);
+    }
+
+    /** The Location header when there is one, else the page named by search_id in the body; empty when neither. */
+    private Optional<URI> redirectTarget(URI current, Answer answer) {
+        if (answer.location() != null && !answer.location().isBlank()) {
+            return Optional.of(current.resolve(answer.location()));
+        }
+        String slug;
+        try {
+            slug = GrowwMutualFundMapper.searchId(read(answer.body()));
+        } catch (MutualFundSourceException exception) {
+            return Optional.empty();
+        }
+        if (slug == null) {
+            return Optional.empty();
+        }
+        URI next = UriComponentsBuilder.fromUriString(properties.getBaseUrl()).path(DETAIL_PATH)
+                .buildAndExpand(slug).encode().toUri();
+        return next.equals(current) ? Optional.empty() : Optional.of(next);
     }
 
     private Answer getWithOneRetry(URI uri) {

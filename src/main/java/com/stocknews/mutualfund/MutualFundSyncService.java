@@ -233,7 +233,10 @@ public class MutualFundSyncService {
         }
     }
 
-    /** The Direct plan's page, then the Regular plan's when the fund has one. */
+    /**
+     * The Direct plan's page, then the Regular plan's when the fund has one. The Regular plan is extra: when only it fails,
+     * the fund still counts as fetched (a 429 still stops the run).
+     */
     private void syncFund(Integer fundId, MfFund fund) {
         Optional<MutualFundDetail> direct = source.fetchDetail(fund.getSlug());
         waitBetweenCalls();
@@ -245,10 +248,20 @@ public class MutualFundSyncService {
         if (regularSlug == null || regularSlug.equals(direct.get().slug())) {
             return;
         }
-        Optional<MutualFundDetail> regular = source.fetchDetail(regularSlug);
-        waitBetweenCalls();
-        regular.filter(plan -> !fund.getSchemeCode().equals(plan.schemeCode()))
-                .ifPresent(plan -> store.savePlanDetail(fundId, plan, source.name(), clock.instant()));
+        try {
+            Optional<MutualFundDetail> regular = source.fetchDetail(regularSlug);
+            // An old id can lead back to this fund's own page (a merged scheme): that is not another plan.
+            regular.filter(plan -> !fund.getSchemeCode().equals(plan.schemeCode()))
+                    .ifPresent(plan -> store.savePlanDetail(fundId, plan, source.name(), clock.instant()));
+        } catch (MutualFundSourceException exception) {
+            if (exception.isRateLimited()) {
+                throw exception;
+            }
+            log.info("Mutual fund Regular plan skipped: schemeCode={} reason={}", fund.getSchemeCode(),
+                    exception.getMessage());
+        } finally {
+            waitBetweenCalls();
+        }
     }
 
     private void finish(MfSyncRun run, Status status, Instant pausedUntil, String message) {

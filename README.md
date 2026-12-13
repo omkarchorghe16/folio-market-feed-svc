@@ -1299,7 +1299,7 @@ read endpoints never call Groww. The source sits behind `MutualFundSource` (`Gro
 **The sync** (`MutualFundSyncService`, one at a time on its own thread) reads Groww's list (`/v1/api/search/v1/derived/scheme`,
 100 a page, about 18 pages, Direct Growth plans only), saves each fund with its fund house and category, and marks funds no
 longer listed after a complete pass. With details it then reads each fund's page (`/v1/api/data/mf/web/v2/scheme/search/{slug}`)
-and its Regular plan's page (the old slug redirects with a 308, followed by hand), skipping funds fetched within
+and its Regular plan's page (an old id answers 308 without a Location header; the body's `search_id` names the current page, which is followed; when only the Regular plan fails the fund still counts as fetched), skipping funds fetched within
 `mutual-funds.detail-refresh-days` (7) unless `force=true`. Calls are `groww.request-interval-millis` (1000) apart with a
 browser User-Agent and a 30 s timeout; a fund that fails is logged and skipped; a 5xx or network error is tried once more.
 **A 429 is never retried**: the run stops at once (status `RATE_LIMITED`), saved data is kept, and every sync, manual or

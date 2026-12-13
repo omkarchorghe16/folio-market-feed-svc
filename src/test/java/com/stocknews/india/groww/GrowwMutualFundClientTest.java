@@ -67,6 +67,27 @@ class GrowwMutualFundClientTest {
     }
 
     @Test
+    void followsTheSearchIdOfA308WithoutLocationAsGrowwSendsIt() throws IOException {
+        server.expect(requestTo(DETAIL + "parag-parikh-long-term-value-fund-regular-growth"))
+                .andRespond(withStatus(HttpStatus.PERMANENT_REDIRECT).contentType(MediaType.APPLICATION_JSON)
+                        .body("{\"scheme_code\":null,\"search_id\":\"parag-parikh-flexi-cap-fund-regular-growth\"}"));
+        server.expect(requestTo(DETAIL + "parag-parikh-flexi-cap-fund-regular-growth"))
+                .andRespond(withSuccess(fixture("scheme-detail-regular.json"), MediaType.APPLICATION_JSON));
+
+        assertEquals("122640", client.fetchDetail("parag-parikh-long-term-value-fund-regular-growth").orElseThrow()
+                .schemeCode());
+        server.verify();
+    }
+
+    @Test
+    void a308ThatNamesNoPageIsAFailure() {
+        server.expect(requestTo(DETAIL + "gone")).andRespond(withStatus(HttpStatus.PERMANENT_REDIRECT)
+                .contentType(MediaType.APPLICATION_JSON).body("{\"search_id\":null}"));
+
+        assertThrows(MutualFundSourceException.class, () -> client.fetchDetail("gone"));
+    }
+
+    @Test
     void neverRetriesA429AndPassesOnTheWait() {
         server.expect(ExpectedCount.once(), requestTo(DETAIL + "some-fund"))
                 .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS).header(HttpHeaders.RETRY_AFTER, "120"));

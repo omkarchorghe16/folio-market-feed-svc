@@ -126,6 +126,11 @@ public final class GrowwMutualFundMapper {
     }
 
     /** "3 years", "1 year 6 months" or null without a lock-in. */
+    /** The page id an answer names (search_id), such as the target of a 308; null when missing. */
+    static String searchId(JsonNode body) {
+        return text(body, "search_id");
+    }
+
     static String lockIn(JsonNode node) {
         List<String> parts = new ArrayList<>();
         for (String unit : List.of("years", "months", "days")) {
