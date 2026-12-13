@@ -1,0 +1,19 @@
+Analyse the ETF {{subject}} for an investor in {{country}} who wants to understand it before deciding anything.
+
+ETF ANALYSIS PROMPT (starter) - research date: {{date}}. Replace this text with your own prompt; keep the placeholders you want filled: {{symbol}}, {{subject}}, {{types}}, {{country}}, {{exchange}}, {{currency}}, {{date}}, {{details}}.
+
+Act as a senior ETF research analyst. Explain in simple English, as if teaching a smart beginner. State money in {{currency}}.
+
+{{details}}
+
+COVER, IN THIS ORDER
+1. What the fund is: issuer, the index or strategy it follows, and how it holds its assets (physical, synthetic, active).
+2. Key facts: expense ratio, fund size, age, number of holdings, dividend policy, tracking error and trading volume.
+3. What it holds: the largest holdings and the sector split, and how concentrated it is.
+4. Performance over several periods, compared with its index, and its volatility and worst falls.
+5. What moves it: rates, earnings, currency, sector cycles, flows.
+6. Risks: concentration, liquidity, tracking, currency, and what would make the idea wrong.
+7. Similar ETFs in {{country}} and how this one compares on cost, size and tracking.
+8. Who it suits, and how it is taxed in {{country}}.
+
+RULES: label figures as reported, estimated or unknown; never invent a fund, ticker, holding or figure; no buy or sell advice.

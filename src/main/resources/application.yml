@@ -120,6 +120,8 @@ research:
   etf-type-prompt-location: ${RESEARCH_ETF_TYPE_PROMPT_LOCATION:classpath:research/etf-type-analysis-prompt.txt}
   # Editable prompt for crypto analyses (a coin or a group of coins); keep it under groq.max-prompt-characters.
   crypto-prompt-location: ${RESEARCH_CRYPTO_PROMPT_LOCATION:classpath:research/crypto-analysis-prompt.txt}
+  # Editable prompt for the analysis of a single ETF (US or India); keep it under groq.max-prompt-characters.
+  etf-prompt-location: ${RESEARCH_ETF_PROMPT_LOCATION:classpath:research/etf-analysis-prompt.txt}
 
 nse:
   # Free, official NSE symbol lists (no API key). Downloaded weekly to storage-directory as CSV files

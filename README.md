@@ -1247,6 +1247,25 @@ editable prompt is `research/crypto-analysis-prompt.txt` (placeholders `{{kind}}
 without rebuilding, and keep it under `GROQ_MAX_PROMPT_CHARACTERS`); the fixed rules and the answer's format
 (`crypto-analysis-schema.json`) are not in it. Figures are the model's estimates from its training data.
 
+### AI analysis of a single ETF
+
+| Endpoint | Data |
+|---|---|
+| `GET /api/etfs/{us\|india}/analysis?symbol=SPY` | The saved analyses of the ETF (one per provider, found by market and ticker ignoring case), what is being written (`pending`), why the last request failed (`failures`) and which providers have a key. Never calls a provider. |
+| `POST /api/etfs/{us\|india}/analysis?provider=AUTO` | Body `{"symbol": "NIFTYBEES", "name": "Nippon India ETF Nifty 50 BeES", "types": ["Nifty 50"]}` (the name and the user's ETF types it is in are shown to the prompt as data). Starts a new analysis and answers 202 at once; read the `GET` until `pending` is empty. `AUTO` asks Gemini, then Groq. 429 for a limit, 503 without a key. |
+
+The ETFs live in folio-portfolio-api (the ETF page); the analysis is saved per market, ticker and provider in table
+`etf_fund_analyses` (not `etf_*`, which belongs to folio-portfolio-api), and a new analysis replaces the provider's saved one.
+It works like the crypto analyses: the same Gemini and Groq clients, daily limit, cooldown, pause on a rate limit and single
+worker, one request per provider (summary, what it tracks, key facts, largest holdings, sector split, performance, drivers,
+risks, similar ETFs, who it suits, tax, verdict).
+
+**The editable prompt** is `src/main/resources/research/etf-analysis-prompt.txt` (a starter: paste your own there).
+Placeholders: `{{symbol}}`, `{{subject}}`, `{{types}}`, `{{country}}`, `{{exchange}}`, `{{currency}}`, `{{date}}` and
+`{{details}}`. The answer's format (`etf-analysis-schema.json`) and the fixed rules in `EtfAnalysisPromptFactory` are not in
+it. Point `RESEARCH_ETF_PROMPT_LOCATION` at a `file:` path to edit it without rebuilding, and keep it under
+`GROQ_MAX_PROMPT_CHARACTERS` (2500). Saved analyses are not rewritten when the prompt changes; use Fetch new.
+
 ### AI analysis of an ETF type
 
 | Endpoint | Data |

@@ -77,6 +77,10 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   Gemini only), so Groq's free plan fits; keep `etf-type-analysis-schema.json` small and in step with `EtfTypeAnalysisContent`,
   `EtfTypeAnalysisParser` and the limits in `EtfTypePart`. The editable prompt `research/etf-type-analysis-prompt.txt` is the
   owner's: never rewrite it.
+- Single ETF analysis (`/api/etfs/{us|india}/analysis`, `etf/EtfAnalysisService`): built like the crypto analysis (one
+  request per provider), saved per market, upper-case ticker and provider in `etf_fund_analyses`. Keep
+  `etf-analysis-schema.json` in step with `EtfAnalysisContent`, `EtfAnalysisParser` and the Angular `EtfAnalysisContent`.
+  The editable prompt `research/etf-analysis-prompt.txt` is the owner's once they replace the starter: never rewrite it.
 - FMP, Finnhub, Yahoo and Alpha Vantage (US); Tapetide and Upstox (India). Reuse the `RestClient`
   from `RestClientConfig`. Durable daily quotas are counted from persisted calls.
 - Tapetide: `TapetideClient` pauses all calls for `tapetide.pause-minutes` (or a 429's Retry-After) after a
