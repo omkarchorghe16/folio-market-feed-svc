@@ -1,6 +1,6 @@
 # Written by dev-standards/sync.sh. Do not edit; run sync.sh instead.
 source https://github.com/omkarchorghe16/dev-standards
-commit e6492a4
+commit a62d32a
 stacks common java-spring
 file .claude/skills/java-coding-standards/SKILL.md
 file .github/instructions/architecture.instructions.md

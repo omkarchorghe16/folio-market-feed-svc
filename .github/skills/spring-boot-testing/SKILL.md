@@ -28,7 +28,8 @@ provider or database workflow. Reference test classes for this repository are li
 
 ## Implementation sequence
 
-1. Find nearby tests and follow their naming, package and setup conventions.
+1. Find nearby tests and follow their naming and setup. A test sits in the same feature package as
+   the class it tests.
 2. Test at the responsible boundary: controller contract, service rule, provider mapping or
    persistence behavior. Load the whole application only when the integration is under test.
 3. Cover the normal path and the most important invalid/error path.
