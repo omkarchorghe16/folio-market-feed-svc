@@ -1,9 +1,8 @@
 package com.stocknews.ai;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.stocknews.config.ResearchProperties;
-import com.stocknews.model.SectorMarket;
+import com.stocknews.common.model.SectorMarket;
 import com.stocknews.prompt.PromptFiles;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -92,6 +91,6 @@ class SectorAnalysisPromptFactoryTest {
 
     @Test
     void failsAtStartupWithoutThePromptFile() {
-        assertThrows(IllegalStateException.class, () -> factoryFor("classpath:research/missing.txt"));
+        assertThrows(IllegalStateException.class, () -> factoryFor("classpath:research/prompts/missing.txt"));
     }
 }

@@ -64,7 +64,7 @@ analysis with extra sections is kept; otherwise the rest is saved and the gap re
 `GROQ_RETRY_DELAY_SECONDS` (60), when its answer does not fit the format (`json_validate_failed`). ETF and fund
 holdings, returns and valuations are not asked for, as they need real data.
 
-**Prompt.** Edit `src/main/resources/research/sector-analysis-prompt.txt`; one file serves both markets. It can use
+**Prompt.** Edit `src/main/resources/research/prompts/sector-analysis-prompt.txt`; one file serves both markets. It can use
 `{{sector}}`, `{{description}}`, `{{country}}`, `{{currency}}` and `{{date}}` (also `[SECTOR]`, `[COUNTRY/REGION]` and
 `[today's date]`). It is added after fixed rules in `SectorAnalysisPromptFactory` (JSON only, section sizes, no advice,
 no claimed sources), which win in a conflict. The file chooses what to focus on; it cannot add sections, because the
@@ -101,66 +101,27 @@ failed requests are kept in memory, so a restart forgets them.
 
 ## Project Structure
 
+One package per feature. Each holds its controllers, services, entities, repositories and DTOs; tests mirror the
+same packages.
+
 ```
 com/stocknews/
 ├── StockNewsApplication.java
-├── config/
-│   ├── AppProperties.java          # app.* (notifications, APIs, schedule)
-│   ├── FmpProperties.java / TapetideProperties.java / UpstoxProperties.java / NseProperties.java
-│   ├── OpenApiConfiguration.java
-│   ├── RestClientConfig.java       # one RestClient per provider
-│   └── WebConfig.java              # CORS for /api/** (cors.allowed-origins)
-├── scheduler/
-│   ├── DigestScheduler.java        # Scheduled cron job
-│   ├── NseSymbolSyncScheduler.java # Weekly NSE stock/ETF symbol-list download
-│   └── NasdaqSymbolSyncScheduler.java # Daily US (Nasdaq Trader) stock/ETF symbol-list download
-├── digest/
-│   ├── DigestService.java          # Orchestrates fetch → dedup → format → notify
-│   └── DigestFormatter.java        # Formats messages for each channel
-├── client/
-│   ├── NewsItem.java               # Record: title, url, source, publishedAt, symbol, market
-│   ├── NewsSourceClient.java       # Interface
-│   ├── FinnhubNewsClient.java      # Finnhub API integration
-│   ├── NewsApiClient.java          # NewsAPI.org integration
-│   └── FmpProfileClient.java       # FMP HTTP request and response parsing
-├── notification/
-│   ├── Notifier.java               # Interface
-│   ├── SlackNotifier.java          # Slack Webhook
-│   ├── TelegramNotifier.java       # Telegram Bot API
-│   └── WhatsAppNotifier.java       # Twilio WhatsApp API
-├── controller/
-│   ├── DigestController.java        # /api/digest/* (on-demand daily digest)
-│   ├── FmpProfileController.java    # /api/fmp/profiles
-│   ├── NasdaqSymbolController.java  # /api/us/nasdaq/* (US stock + ETF ticker search)
-│   ├── NseSymbolController.java     # /api/india/nse/* (stock + ETF ticker search)
-│   ├── SectorController.java
-│   ├── ResearchSectorController.java / SectorAnalysisController.java # /api/research/sectors
-│   ├── StockController.java
-│   ├── StockSymbolController.java
-│   ├── TapetideStockController.java # /api/india/tapetide/* (fundamentals)
-│   ├── UpstoxMarketDataController.java # /api/india/upstox/* (quotes, candles)
-│   ├── IpoController.java           # /api/ipo/* (US calendar, India lists and details)
-│   └── UsStockProfileController.java # Finnhub / Yahoo / Alpha Vantage profiles
-├── india/
-│   ├── IndiaSymbols.java            # NSE symbol normalization
-│   ├── nse/                         # NSE symbol-list CSV client, parser + search service
-│   ├── tapetide/                    # Tapetide client + service (PostgreSQL-cached)
-│   └── upstox/                      # Upstox market-data, fundamentals and IPO clients + services
-├── ipo/                             # IpoService: caches and combines the IPO calendar and lists
-├── us/
-│   ├── finnhub/                     # Finnhub market-data and IPO-calendar clients + service
-│   └── nasdaq/                      # Nasdaq Trader symbol-directory client, parser + search service
-├── ai/                              # Gemini and Groq sector-analysis clients and the shared prompt
-├── research/                        # Sector research storage, starter lists, answer checks, background runner
-├── dto/                            # Validated requests and API response records
-├── model/                          # JPA entities and provider-specific records
-├── repository/                     # Spring Data repositories (PostgreSQL)
-├── alphavantage/
-│   ├── AlphaVantageOverviewClient.java
-│   ├── AlphaVantageOverviewService.java
-│   └── AlphaVantageRateLimiter.java
-├── service/                        # Stock/profile workflows, FMP quotas, normalization, and rate limits
-└── exception/                      # API exceptions and centralized ProblemDetail mapping
+├── stock/  etf/  crypto/  ipo/  mutualfund/   # AI analyses (and the IPO and mutual fund data) per asset
+├── research/              # sector and industry research: /api/research/sectors
+├── sector/                # sector and stock records
+├── prompt/                # the Admin page's prompt editor: /api/prompts
+├── ai/                    # Gemini and Groq clients, shared analysis types, research.* settings
+├── marketdata/
+│   ├── us/                # finnhub/ fmp/ yahoo/ alphavantage/ nasdaq/ market/
+│   └── india/             # tapetide/ upstox/ nse/ groww/ market/
+├── digest/                # daily news digest, its scheduler, news/ clients and notification/
+└── common/                # config/ exception/ logging/ model/
+
+src/main/resources/research/
+├── prompts/               # editable prompt text files
+├── schemas/               # the JSON format each answer must follow
+└── catalog/               # starter sectors and industries
 ```
 
 Repository coding guidance lives in `.github/copilot-instructions.md` and focused standards in
@@ -610,7 +571,7 @@ from PostgreSQL with one merged row per symbol; each value carries its `source` 
 "refreshing": ["AAPL"]}`. Stale prices (15 minutes) are refreshed in the background, one call at a time, and with
 `details` also ratios (a day) and FMP profiles; `refreshing` lists what is still running, so ask again shortly. The symbols asked for last are refreshed first
 (prices, then profiles, then ratios). `company` holds the other saved FMP profile facts.
-A symbol is not retried for 15 minutes. The merge rules are in `us/market/UsMarketDataMerger`: price and change from
+A symbol is not retried for 15 minutes. The merge rules are in `marketdata/us/market/UsMarketDataMerger`: price and change from
 the more recently saved provider (Finnhub when equal); P/E, EPS, beta and 52-week range from Finnhub (FMP for the
 first three when missing); market cap and company texts from FMP (Finnhub when missing); volume, sector and
 description from FMP.
@@ -619,7 +580,7 @@ description from FMP.
 works the same way with Upstox and Tapetide. Quotes older than 50 seconds are refreshed (up to 500 symbols in one
 Upstox call), and with `details` Tapetide profiles older than a day and, for those, Upstox ratios. `company` holds the
 other Tapetide figures (growth, analysts, pros and cons), in rupees. The merge rules are in
-`india/market/IndiaMarketDataMerger`: price and the day's values from the newer of the Upstox quote and the Tapetide
+`marketdata/india/market/IndiaMarketDataMerger`: price and the day's values from the newer of the Upstox quote and the Tapetide
 price; P/E, P/B, ROE, ROA and ROCE from Upstox when saved after the Tapetide profile (either fills the other's gaps);
 name, industry and description from Tapetide, else Upstox; everything else from Tapetide.
 
@@ -846,7 +807,7 @@ CORS for browser clients (the Folio Pro Angular dev server):
 
 ```yaml
 cors:
-  # Comma-separated origins allowed to call /api/** (configured in config/WebConfig.java).
+  # Comma-separated origins allowed to call /api/** (configured in common/config/WebConfig.java).
   allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
 ```
 
@@ -1012,7 +973,7 @@ private static final int DEDUP_DAYS = 3;  // Change to desired number
 ## Database setup
 
 The application reads and writes data through Spring Data JPA repositories in
-`model`, using the PostgreSQL datasource. Hibernate creates or updates
+each feature package, using the PostgreSQL datasource. Hibernate creates or updates
 the PostgreSQL tables from the JPA entities at startup. H2 is used only for automated tests.
 
 The `folio_pro` database and `folio_pro` role are created by folio-portfolio-api's setup; this
@@ -1082,9 +1043,9 @@ The application writes logs to the console (stdout). Each line has the level, an
 
 | Logged by | What |
 |---|---|
-| `logging/RequestLoggingFilter` | one line per request with status and duration: INFO, WARN for 4xx, ERROR with the redacted stack trace for 5xx (not `/actuator`) |
-| `logging/LoggingAspect` | public methods of controllers, services, clients, notifiers and schedulers: start and completion at DEBUG; failures and calls over 3 s at WARN |
-| `logging/OutboundCallLoggingInterceptor` | calls to external providers: DEBUG, WARN on an error status or network failure |
+| `common/logging/RequestLoggingFilter` | one line per request with status and duration: INFO, WARN for 4xx, ERROR with the redacted stack trace for 5xx (not `/actuator`) |
+| `common/logging/LoggingAspect` | public methods of controllers, services, clients, notifiers and schedulers: start and completion at DEBUG; failures and calls over 3 s at WARN |
+| `common/logging/OutboundCallLoggingInterceptor` | calls to external providers: DEBUG, WARN on an error status or network failure |
 
 The ID in brackets is the request's `X-Request-ID` (returned in the response headers; a safe incoming value is
 kept) or `job-…` for a scheduled run. Search the logs for it to see everything one request did. In
@@ -1234,7 +1195,7 @@ analysis replaces the provider's saved one. The facts of the issue (price band, 
 profile) come from the same providers as the page and are sent with the request; the prompt says to trust them over the
 model's memory.
 
-**The editable prompt** is `src/main/resources/research/ipo-analysis-prompt.txt`, with the placeholders `{{company}}`,
+**The editable prompt** is `src/main/resources/research/prompts/ipo-analysis-prompt.txt`, with the placeholders `{{company}}`,
 `{{symbol}}`, `{{country}}`, `{{currency}}`, `{{date}}` and `{{details}}`. Change its wording freely: the answer's format
 comes from `ipo-analysis-schema.json` and the fixed rules in `IpoAnalysisPromptFactory`, which are not in the file. To edit
 without rebuilding, point `RESEARCH_IPO_PROMPT_LOCATION` at a `file:` path, which is read for every request. Keep the file
@@ -1253,7 +1214,7 @@ analysis is saved per subject (`coin:SOL` or `group:defi`) and provider in table
 replaces the provider's saved one. It works like the ETF type analyses (same Gemini and Groq clients, daily limit, cooldown,
 pause on a rate limit and single worker) but is written in one request per provider (summary, what it is, figures,
 technology, tokenomics, price behaviour, drivers, risks, competitors, regulation, security, developments, verdict). The
-editable prompt is `research/crypto-analysis-prompt.txt` (placeholders `{{kind}}`, `{{subject}}`, `{{country}}`,
+editable prompt is `research/prompts/crypto-analysis-prompt.txt` (placeholders `{{kind}}`, `{{subject}}`, `{{country}}`,
 `{{currency}}`, `{{date}}`, `{{symbols}}`, `{{details}}`; point `RESEARCH_CRYPTO_PROMPT_LOCATION` at a `file:` path to edit it
 without rebuilding, and keep it under `GROQ_MAX_PROMPT_CHARACTERS`); the fixed rules and the answer's format
 (`crypto-analysis-schema.json`) are not in it. Figures are the model's estimates from its training data.
@@ -1272,7 +1233,7 @@ key facts, revenue split, share price performance, strengths and weaknesses, dri
 verdict (attractiveness, risk, valuation, opportunity), saved as checked JSON (`StockAnalysisContent`). It shares the Gemini
 and Groq clients, daily limit, cooldown, rate-limit pause and single worker with the other analyses.
 
-**The editable prompt** is `src/main/resources/research/stock-analysis-prompt.txt` (a starter: paste your own there).
+**The editable prompt** is `src/main/resources/research/prompts/stock-analysis-prompt.txt` (a starter: paste your own there).
 Placeholders: `{{symbol}}`, `{{name}}`, `{{subject}}`, `{{country}}`, `{{exchange}}`, `{{currency}}`, `{{sector}}`,
 `{{industry}}`, `{{date}}` and `{{details}}`. Point `RESEARCH_STOCK_PROMPT_LOCATION` at a `file:` path to edit it without
 rebuilding, and keep it under `GROQ_MAX_PROMPT_CHARACTERS`. The fixed rules and the answer's format
@@ -1291,7 +1252,7 @@ It works like the crypto analyses: the same Gemini and Groq clients, daily limit
 worker, one request per provider (summary, what it tracks, key facts, largest holdings, sector split, performance, drivers,
 risks, similar ETFs, who it suits, tax, verdict).
 
-**The editable prompt** is `src/main/resources/research/etf-analysis-prompt.txt` (a starter: paste your own there).
+**The editable prompt** is `src/main/resources/research/prompts/etf-analysis-prompt.txt` (a starter: paste your own there).
 Placeholders: `{{symbol}}`, `{{subject}}`, `{{types}}`, `{{country}}`, `{{exchange}}`, `{{currency}}`, `{{date}}` and
 `{{details}}`. The answer's format (`etf-analysis-schema.json`) and the fixed rules in `EtfAnalysisPromptFactory` are not in
 it. Point `RESEARCH_ETF_PROMPT_LOCATION` at a `file:` path to edit it without rebuilding, and keep it under
@@ -1302,7 +1263,7 @@ it. Point `RESEARCH_ETF_PROMPT_LOCATION` at a `file:` path to edit it without re
 India's mutual funds for the Folio Pro Mutual Funds page. The catalog is copied from **Groww's internal API** (unofficial,
 no key; it can change without notice) into this service's own tables in the shared PostgreSQL `public` schema, so the
 read endpoints never call Groww. The source sits behind `MutualFundSource` (`GrowwMutualFundClient` and
-`GrowwMutualFundMapper` in `india/groww`), so another provider can replace it.
+`GrowwMutualFundMapper` in `marketdata/india/groww`), so another provider can replace it.
 
 | Endpoint | Data |
 |---|---|
@@ -1338,7 +1299,7 @@ fund, its Direct Growth plan), `mf_fund_plans` (Direct and Regular), `mf_fund_re
 **AI analyses** of a category or a fund work like the single ETF analysis (same clients, limits and worker; one table
 `mf_analyses` keyed `category:<key>` or `fund:<scheme code>`). The prompt gives the model the catalog's own figures
 (returns, costs, risk ratios, allocation, top holdings; for a category the averages and largest funds) as facts. The
-editable prompts are `research/mf-category-analysis-prompt.txt` and `research/mf-fund-analysis-prompt.txt` (starters;
+editable prompts are `research/prompts/mf-category-analysis-prompt.txt` and `research/prompts/mf-fund-analysis-prompt.txt` (starters;
 `RESEARCH_MF_CATEGORY_PROMPT_LOCATION` and `RESEARCH_MF_FUND_PROMPT_LOCATION` for `file:` paths), with placeholders `{{kind}}`,
 `{{subject}}`, `{{group}}`, `{{category}}`, `{{amc}}`, `{{date}}` and `{{facts}}`; the answer's format is
 `mf-analysis-schema.json`.
@@ -1360,7 +1321,7 @@ comparisons, fund alternatives, how it works, indices, countries, developments, 
 writes the first only because of its free plan's 8000 tokens per minute. If the second fails, the first is saved and the page
 says so; a saved analysis that already has the second part is kept.
 
-**The editable prompt** is `src/main/resources/research/etf-type-analysis-prompt.txt`: paste the prompt there. Placeholders:
+**The editable prompt** is `src/main/resources/research/prompts/etf-type-analysis-prompt.txt`: paste the prompt there. Placeholders:
 `{{type}}`, `{{country}}`, `{{currency}}`, `{{date}}`, `{{symbols}}` and `{{details}}`; the brackets `[ETF TYPE]`,
 `[COUNTRY/REGION]` and `[today's date]` are filled too. The answer's format comes from `etf-type-analysis-schema.json` and
 `etf-type-analysis-extra-schema.json` and the fixed rules in `EtfTypeAnalysisPromptFactory`, which are not in the file, so a

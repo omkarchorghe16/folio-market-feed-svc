@@ -1,20 +1,19 @@
 package com.stocknews.etf;
 
+import com.stocknews.ai.AiProviderException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
-import com.stocknews.ai.AiProviderException;
-import com.stocknews.dto.EtfAnalysisContent;
-import com.stocknews.dto.EtfAnalysisContent.Alternative;
-import com.stocknews.dto.EtfAnalysisContent.Driver;
-import com.stocknews.dto.EtfAnalysisContent.Holding;
-import com.stocknews.dto.EtfAnalysisContent.Metric;
-import com.stocknews.dto.EtfAnalysisContent.Performance;
-import com.stocknews.dto.EtfAnalysisContent.Return;
-import com.stocknews.dto.EtfAnalysisContent.Risk;
-import com.stocknews.dto.EtfAnalysisContent.Verdict;
-import com.stocknews.dto.EtfAnalysisContent.Weight;
+import com.stocknews.etf.EtfAnalysisContent.Alternative;
+import com.stocknews.etf.EtfAnalysisContent.Driver;
+import com.stocknews.etf.EtfAnalysisContent.Holding;
+import com.stocknews.etf.EtfAnalysisContent.Metric;
+import com.stocknews.etf.EtfAnalysisContent.Performance;
+import com.stocknews.etf.EtfAnalysisContent.Return;
+import com.stocknews.etf.EtfAnalysisContent.Risk;
+import com.stocknews.etf.EtfAnalysisContent.Verdict;
+import com.stocknews.etf.EtfAnalysisContent.Weight;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

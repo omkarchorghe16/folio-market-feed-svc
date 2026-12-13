@@ -1,12 +1,10 @@
 package com.stocknews.research;
 
-import com.stocknews.dto.SectorAnalysisContent;
-import com.stocknews.dto.TickerCheck;
-import com.stocknews.india.nse.NseSymbol;
-import com.stocknews.india.nse.NseSymbolService;
-import com.stocknews.model.SectorMarket;
-import com.stocknews.us.nasdaq.NasdaqSymbol;
-import com.stocknews.us.nasdaq.NasdaqSymbolService;
+import com.stocknews.common.model.SectorMarket;
+import com.stocknews.marketdata.india.nse.NseSymbol;
+import com.stocknews.marketdata.india.nse.NseSymbolService;
+import com.stocknews.marketdata.us.nasdaq.NasdaqSymbol;
+import com.stocknews.marketdata.us.nasdaq.NasdaqSymbolService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

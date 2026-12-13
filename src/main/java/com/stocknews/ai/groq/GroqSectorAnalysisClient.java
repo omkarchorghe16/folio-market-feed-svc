@@ -1,14 +1,14 @@
 package com.stocknews.ai.groq;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.stocknews.ai.AiHttpErrors;
+import com.stocknews.ai.AiProvider;
 import com.stocknews.ai.AiProviderException;
+import com.stocknews.ai.GroqProperties;
 import com.stocknews.ai.SectorAnalysisAnswer;
 import com.stocknews.ai.SectorAnalysisClient;
 import com.stocknews.ai.SectorAnalysisPart;
 import com.stocknews.ai.SectorAnalysisPrompt;
-import com.stocknews.config.GroqProperties;
-import com.stocknews.model.AiProvider;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;

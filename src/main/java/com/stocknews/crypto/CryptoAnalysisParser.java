@@ -1,22 +1,21 @@
 package com.stocknews.crypto;
 
+import com.stocknews.ai.AiProviderException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
-import com.stocknews.ai.AiProviderException;
-import com.stocknews.dto.CryptoAnalysisContent;
-import com.stocknews.dto.CryptoAnalysisContent.CoinRow;
-import com.stocknews.dto.CryptoAnalysisContent.Competitor;
-import com.stocknews.dto.CryptoAnalysisContent.Development;
-import com.stocknews.dto.CryptoAnalysisContent.Driver;
-import com.stocknews.dto.CryptoAnalysisContent.Metric;
-import com.stocknews.dto.CryptoAnalysisContent.Performance;
-import com.stocknews.dto.CryptoAnalysisContent.Point;
-import com.stocknews.dto.CryptoAnalysisContent.Return;
-import com.stocknews.dto.CryptoAnalysisContent.Risk;
-import com.stocknews.dto.CryptoAnalysisContent.Tokenomics;
-import com.stocknews.dto.CryptoAnalysisContent.Verdict;
+import com.stocknews.crypto.CryptoAnalysisContent.CoinRow;
+import com.stocknews.crypto.CryptoAnalysisContent.Competitor;
+import com.stocknews.crypto.CryptoAnalysisContent.Development;
+import com.stocknews.crypto.CryptoAnalysisContent.Driver;
+import com.stocknews.crypto.CryptoAnalysisContent.Metric;
+import com.stocknews.crypto.CryptoAnalysisContent.Performance;
+import com.stocknews.crypto.CryptoAnalysisContent.Point;
+import com.stocknews.crypto.CryptoAnalysisContent.Return;
+import com.stocknews.crypto.CryptoAnalysisContent.Risk;
+import com.stocknews.crypto.CryptoAnalysisContent.Tokenomics;
+import com.stocknews.crypto.CryptoAnalysisContent.Verdict;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

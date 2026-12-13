@@ -1,23 +1,20 @@
 package com.stocknews.research;
 
+import com.stocknews.ai.AiProviderException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
-import com.stocknews.ai.AiProviderException;
-import com.stocknews.dto.SectorAnalysisContent;
-import com.stocknews.dto.SectorAnalysisContent.Company;
-import com.stocknews.dto.SectorAnalysisContent.Development;
-import com.stocknews.dto.SectorAnalysisContent.Industry;
-import com.stocknews.dto.SectorAnalysisContent.KeyMetric;
-import com.stocknews.dto.SectorAnalysisContent.MarketSize;
-import com.stocknews.dto.SectorAnalysisContent.MarketSizePoint;
-import com.stocknews.dto.SectorAnalysisContent.Point;
-import com.stocknews.dto.SectorAnalysisContent.Segment;
-import com.stocknews.dto.SectorAnalysisContent.Swot;
-import com.stocknews.dto.SectorAnalysisContent.ValueChainStage;
-import com.stocknews.dto.SectorCompetition;
-import com.stocknews.dto.SectorOutlook;
+import com.stocknews.research.SectorAnalysisContent.Company;
+import com.stocknews.research.SectorAnalysisContent.Development;
+import com.stocknews.research.SectorAnalysisContent.Industry;
+import com.stocknews.research.SectorAnalysisContent.KeyMetric;
+import com.stocknews.research.SectorAnalysisContent.MarketSize;
+import com.stocknews.research.SectorAnalysisContent.MarketSizePoint;
+import com.stocknews.research.SectorAnalysisContent.Point;
+import com.stocknews.research.SectorAnalysisContent.Segment;
+import com.stocknews.research.SectorAnalysisContent.Swot;
+import com.stocknews.research.SectorAnalysisContent.ValueChainStage;
 import org.springframework.stereotype.Component;
 
 import java.util.Comparator;

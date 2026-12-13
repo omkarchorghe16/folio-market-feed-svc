@@ -1,8 +1,7 @@
 package com.stocknews.ipo;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stocknews.ai.AiProviderException;
-import com.stocknews.dto.IpoAnalysisContent;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -1,14 +1,12 @@
 package com.stocknews.digest;
 
-import com.stocknews.client.FinnhubNewsClient;
-import com.stocknews.client.NewsApiClient;
-import com.stocknews.client.NewsItem;
-import com.stocknews.notification.SlackNotifier;
-import com.stocknews.notification.TelegramNotifier;
-import com.stocknews.notification.WhatsAppNotifier;
-import com.stocknews.logging.ExceptionLog;
-import com.stocknews.model.SentArticle;
-import com.stocknews.repository.SentArticleRepository;
+import com.stocknews.common.logging.ExceptionLog;
+import com.stocknews.digest.news.FinnhubNewsClient;
+import com.stocknews.digest.news.NewsApiClient;
+import com.stocknews.digest.news.NewsItem;
+import com.stocknews.digest.notification.SlackNotifier;
+import com.stocknews.digest.notification.TelegramNotifier;
+import com.stocknews.digest.notification.WhatsAppNotifier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

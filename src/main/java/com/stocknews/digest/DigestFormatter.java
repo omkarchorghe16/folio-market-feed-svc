@@ -1,6 +1,6 @@
 package com.stocknews.digest;
 
-import com.stocknews.client.NewsItem;
+import com.stocknews.digest.news.NewsItem;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 

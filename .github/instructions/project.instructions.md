@@ -9,12 +9,20 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 
 ## Layout and reference classes
 
-- Base package `com.stocknews`: `controller`, `service`, `dto`, `model` (entities), `repository`,
-  `config` (`AppProperties`, provider `*Properties`, `RestClientConfig`, `WebConfig`), `client` and
-  provider packages (`alphavantage`, `india/tapetide`, `india/upstox`, `india/nse`, `us/nasdaq`, `us/finnhub`),
-  `scheduler`, `digest`, `notification`, `logging`, `exception/GlobalExceptionHandler` (ProblemDetail errors).
+- Base package `com.stocknews`, one package per feature. A feature package holds its controllers, services, entities,
+  repositories, DTOs and `*Properties`; this replaces the shared rules' `controller` / `service` layer packages, while
+  the layering itself (controller -> service -> repository) still applies.
+  - `stock`, `etf`, `crypto`, `ipo`, `mutualfund`: the AI analyses and catalogs of each asset.
+  - `research` (sector and industry research), `sector` (sector and stock records), `prompt` (Admin prompt editor),
+    `ai` (Gemini and Groq clients, `ResearchProperties`, shared analysis types).
+  - `marketdata`: `us/{finnhub,fmp,yahoo,alphavantage,nasdaq,market}` and `india/{tapetide,upstox,nse,groww,market}`.
+  - `digest` (with `news` clients and `notification`).
+  - `common`: `config` (`AppProperties`, `RestClientConfig`, `WebConfig`), `logging`,
+    `exception/GlobalExceptionHandler` (ProblemDetail errors), `model`.
+- Resources under `research/`: `prompts/` (editable prompt text), `schemas/` (answer formats), `catalog/` (starter
+  sectors and industries).
 - Match `StockController` / `StockService` for CRUD and `FmpProfileClient` / `FmpProfileService`
-  for a provider. Controller tests: `src/test/java/com/stocknews/controller/*ControllerTest`.
+  for a provider. Controller tests: `*ControllerTest` in the same feature package under `src/test/java`.
 - Lombok is used: `@RequiredArgsConstructor` and `@Slf4j` where nearby code uses them.
 
 ## Naming exceptions
@@ -43,12 +51,12 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   saving each as soon as it is fetched. Key, US-exchange and quota checks run only when a fetch is
   needed. When the quota cannot cover every stale symbol, as many as fit are fetched (unsaved symbols
   first, then the oldest rows) and the rest are returned from their saved rows (an empty list when none is
-  saved). An FMP `429` stops FMP calls for an hour. `us/finnhub/FinnhubMarketDataService` is the Angular app's first
+  saved). An FMP `429` stops FMP calls for an hour. `marketdata/us/finnhub/FinnhubMarketDataService` is the Angular app's first
   source of US prices and ratios (FMP: company details); it serializes calls and pauses after a rate limit. A failed refresh keeps the saved row.
 - Sector research (`/api/research/sectors`, packages `ai` and `research`): US and India have separate tables, one saved
   analysis per sector and provider. Providers return JSON (never HTML) for the schema of each `SectorAnalysisPart`
-  (`research/sector-*-schema.json`);
-  `SectorAnalysisParser` checks it. `research/sector-analysis-prompt.txt` is the owner's prompt: never rewrite it;
+  (`research/schemas/sector-*-schema.json`);
+  `SectorAnalysisParser` checks it. `research/prompts/sector-analysis-prompt.txt` is the owner's prompt: never rewrite it;
   format rules stay in `SectorAnalysisPromptFactory`. A new field needs the schema, `SectorAnalysisContent`, the parser, the prompt's size
   limits and the Angular models. Keep answers within Groq's free 8,000 tokens a minute. Calls run one at a time, are
   counted in `ai_api_calls` and pause after a 429. Only Gemini has a fallback model, used once after a server error,
@@ -61,7 +69,7 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 
 ## Editable prompts
 
-- `/api/prompts` (`PromptService`, package `prompt`) edits the `research/*-prompt.txt` prompts from the Admin page. A new
+- `/api/prompts` (`PromptService`, package `prompt`) edits the `research/prompts/*-prompt.txt` prompts from the Admin page. A new
   prompt needs a `PromptKey`. Prompt factories read `PromptTexts`, never a file directly.
 - A saved prompt lives in `ai_prompts.prompts` (the one table outside `public`; Hibernate creates the schema) and wins
   over the file. It is also written to the file when one is on disk (`research.prompt-source-directory`, or a `file:`
@@ -71,35 +79,35 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 
 - India fundamentals fall back to Upstox (`UpstoxFundamentalsService`, serialized so a limit error stops further
   calls); the Angular India page merges them over saved Tapetide values.
-- IPO page (`/api/ipo`, package `ipo`, clients `us/finnhub/FinnhubIpoClient` and `india/upstox/UpstoxIpoClient`): the US
+- IPO page (`/api/ipo`, package `ipo`, clients `marketdata/us/finnhub/FinnhubIpoClient` and `marketdata/india/upstox/UpstoxIpoClient`): the US
   calendar from Finnhub and the India lists and details from Upstox, with the keys already configured. `IpoService`
   reuses answers for `ipo.cache-minutes`, calls providers one at a time and never caches a failure; Upstox issue sizes
   (crores) are converted to rupees there, and only http(s) document links are passed on.
 - IPO analysis (`/api/ipo/{us|india}/{id}/analysis`, `IpoAnalysisService`): reuses the Gemini and Groq clients, limits and
   worker of the sector analyses and saves one analysis per market, IPO and provider in `ipo_analyses`. Its editable prompt
-  is `research/ipo-analysis-prompt.txt`, which is the owner's: never rewrite or "improve" it, and keep it under
+  is `research/prompts/ipo-analysis-prompt.txt`, which is the owner's: never rewrite or "improve" it, and keep it under
   `groq.max-prompt-characters`. The answer's format lives in `ipo-analysis-schema.json` (keep it in step with
   `IpoAnalysisContent` and `IpoAnalysisParser`) and the fixed rules in `IpoAnalysisPromptFactory`.
 - ETF type analysis (`/api/etf-types/{us|india}/analysis`, `etf/EtfTypeAnalysisService`): same machinery as the IPO analysis,
   saved per market, type name and provider in `etf_type_analyses`. Two requests per analysis (CORE by every provider, EXTRA by
   Gemini only), so Groq's free plan fits; keep `etf-type-analysis-schema.json` small and in step with `EtfTypeAnalysisContent`,
-  `EtfTypeAnalysisParser` and the limits in `EtfTypePart`. The editable prompt `research/etf-type-analysis-prompt.txt` is the
+  `EtfTypeAnalysisParser` and the limits in `EtfTypePart`. The editable prompt `research/prompts/etf-type-analysis-prompt.txt` is the
   owner's: never rewrite it.
 - Single ETF analysis (`/api/etfs/{us|india}/analysis`, `etf/EtfAnalysisService`): built like the crypto analysis (one
   request per provider), saved per market, upper-case ticker and provider in `etf_fund_analyses`. Keep
   `etf-analysis-schema.json` in step with `EtfAnalysisContent`, `EtfAnalysisParser` and the Angular `EtfAnalysisContent`.
-  The editable prompt `research/etf-analysis-prompt.txt` is the owner's once they replace the starter: never rewrite it.
+  The editable prompt `research/prompts/etf-analysis-prompt.txt` is the owner's once they replace the starter: never rewrite it.
 - Single stock analysis (`/api/stocks/{us|india}/analysis`, `stock/StockAnalysisService`, the watchlists' AI button):
   built like the single ETF analysis, saved per market, upper-case ticker and provider in `stock_ai_analyses`. Keep
   `stock-analysis-schema.json` in step with `StockAnalysisContent`, `StockAnalysisParser` and the Angular
-  `StockAnalysisContent`. The editable prompt `research/stock-analysis-prompt.txt` is the owner's once they replace the
+  `StockAnalysisContent`. The editable prompt `research/prompts/stock-analysis-prompt.txt` is the owner's once they replace the
   starter: never rewrite it.
-- Mutual funds (`/api/mutual-funds`, package `mutualfund`, Groww in `india/groww`): the read endpoints use only the `mf_*`
+- Mutual funds (`/api/mutual-funds`, package `mutualfund`, Groww in `marketdata/india/groww`): the read endpoints use only the `mf_*`
   tables; only `MutualFundSyncService` calls the source, through `MutualFundSource`. Never retry a Groww 429 and never start
   a sync while `pausedUntil` lies ahead (the owner asked for this, so the page can explain the pause instead). Keep the Groww
   fixtures in `src/test/resources/groww` real (trimmed) answers, and map new fields in `GrowwMutualFundMapper` from what they
   contain. Keep `mf-analysis-schema.json` in step with `MutualFundAnalysisDtos.Content`, `MutualFundAnalysisParser` and the
-  Angular `MfAnalysisContent`. The two `research/mf-*-analysis-prompt.txt` files are the owner's once they replace the
+  Angular `MfAnalysisContent`. The two `research/prompts/mf-*-analysis-prompt.txt` files are the owner's once they replace the
   starters: never rewrite them.
 - FMP, Finnhub, Yahoo and Alpha Vantage (US); Tapetide and Upstox (India). Reuse the `RestClient`
   from `RestClientConfig`. Durable daily quotas are counted from persisted calls.
@@ -110,11 +118,11 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   The Angular India page uses `GET /api/india/upstox/quotes` as its price fallback.
 - Every provider with a quota stops calling after its limit error and serves saved rows. Keep fetches serialized so
   concurrent requests cannot continue after the first limit answer, and cover that in a test.
-- NSE symbol lists (`india/nse`): keyless CSV downloads through `nseRestClient`
+- NSE symbol lists (`marketdata/india/nse`): keyless CSV downloads through `nseRestClient`
   (`nse.timeout-seconds`, browser-like `User-Agent`). `NseSymbolService` validates both files with
   `NseSymbolCsvParser` before atomically replacing the copies in `nse.storage-directory`; search
   reads the stored CSVs and caches parsed rows until a file's modification time changes.
-- US symbol lists (`us/nasdaq`): Nasdaq Trader `nasdaqlisted.txt` / `otherlisted.txt` through
+- US symbol lists (`marketdata/us/nasdaq`): Nasdaq Trader `nasdaqlisted.txt` / `otherlisted.txt` through
   `nasdaqRestClient`; `NasdaqSymbolFileParser` finds columns by header, skips test issues, maps
   `ETF` to `type` and rejects a file without the closing `File Creation Time` line.
   `NasdaqSymbolService` replaces both files only after both parse.
@@ -127,19 +135,19 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 
 ## Combined market data
 
-- `us/market`: `UsMarketDataService` answers from saved rows and never waits for a provider;
+- `marketdata/us/market`: `UsMarketDataService` answers from saved rows and never waits for a provider;
   `UsMarketRefreshService` refreshes stale symbols on one background thread; `UsMarketDataMerger` is the only place
   that chooses between providers. Change a merge rule there, with its test, not in the Angular app.
-- `india/market` is the same for NSE (`IndiaMarketDataMerger`, `TapetideProfileReader`). Both refresh services use
-  `market/BackgroundRefresher`; add a kind of work as a lane there.
+- `marketdata/india/market` is the same for NSE (`IndiaMarketDataMerger`, `TapetideProfileReader`). Both refresh services use
+  `marketdata/BackgroundRefresher`; add a kind of work as a lane there.
 
 ## Logging
 
-- `logging/RequestLoggingFilter` logs each request once (5xx with a stack trace redacted by `ExceptionLog`);
+- `common/logging/RequestLoggingFilter` logs each request once (5xx with a stack trace redacted by `ExceptionLog`);
   `RequestExceptionRecorder` hands it the exception without changing the response.
-- `logging/LoggingAspect` logs public controller, service and component methods; do not add per-method entry or
+- `common/logging/LoggingAspect` logs public controller, service and component methods; do not add per-method entry or
   exit logs. A new stereotype-annotated class is covered automatically.
-- Build every `RestClient` in `config/RestClientConfig` so `OutboundCallLoggingInterceptor` logs its calls. Add a
+- Build every `RestClient` in `common/config/RestClientConfig` so `OutboundCallLoggingInterceptor` logs its calls. Add a
   provider whose URL path holds a credential to the interceptor's redaction.
 - The ID in the log pattern is the `requestId` MDC value.
 
@@ -149,7 +157,7 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   (imported by `application.yml`, for host-run Maven/IDE) or the git-ignored `.env` (Compose).
   `application-secrets.yml` is developer-owned: never overwrite, regenerate or move its values.
   `src/main/resources/application-local.yml` is tracked and must stay free of credentials.
-- CORS for `/api/**` is in `config/WebConfig.java` (`cors.allowed-origins`, env
+- CORS for `/api/**` is in `common/config/WebConfig.java` (`cors.allowed-origins`, env
   `CORS_ALLOWED_ORIGINS`, default `http://localhost:4200`). Restart after config changes.
 
 ## Docs, API contract and deployment

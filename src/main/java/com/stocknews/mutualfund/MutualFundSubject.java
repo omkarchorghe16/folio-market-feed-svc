@@ -1,6 +1,6 @@
 package com.stocknews.mutualfund;
 
-import com.stocknews.dto.MutualFundAnalysisDtos.SubjectKind;
+import com.stocknews.mutualfund.MutualFundAnalysisDtos.SubjectKind;
 
 /**
  * What an analysis is about, with the facts the prompt shows.

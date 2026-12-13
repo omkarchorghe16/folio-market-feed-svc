@@ -1,10 +1,10 @@
 package com.stocknews.ipo;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.stocknews.ai.ResearchProperties;
 import com.stocknews.ai.SectorAnalysisPrompt;
-import com.stocknews.config.ResearchProperties;
-import com.stocknews.model.SectorMarket;
+import com.stocknews.common.model.SectorMarket;
 import com.stocknews.prompt.PromptFiles;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -28,7 +28,7 @@ class IpoAnalysisPromptFactoryTest {
 
     @Test
     void fillsThePlaceholdersOfTheBundledPromptFile() {
-        SectorAnalysisPrompt prompt = factory("classpath:research/ipo-analysis-prompt.txt")
+        SectorAnalysisPrompt prompt = factory("classpath:research/prompts/ipo-analysis-prompt.txt")
                 .createPrompt(SectorMarket.INDIA, "Acme Pumps", "ACME", "- Price high: 66");
 
         assertTrue(prompt.ownerPrompt().contains("Acme Pumps (ACME) in India"));

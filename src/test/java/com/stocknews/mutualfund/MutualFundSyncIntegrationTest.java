@@ -1,22 +1,14 @@
 package com.stocknews.mutualfund;
 
+import com.stocknews.common.exception.SyncRejectedException;
+import com.stocknews.marketdata.india.groww.GrowwMutualFundMapper;
+import com.stocknews.marketdata.india.groww.GrowwProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.stocknews.config.GrowwProperties;
-import com.stocknews.config.MutualFundProperties;
-import com.stocknews.dto.MutualFundCatalogDtos.FundDetail;
-import com.stocknews.dto.MutualFundCatalogDtos.Group;
-import com.stocknews.dto.MutualFundCatalogDtos.GroupsResponse;
-import com.stocknews.dto.MutualFundSyncStatus;
-import com.stocknews.india.groww.GrowwMutualFundMapper;
-import com.stocknews.model.MfSyncRun;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.FundDetail;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.Group;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.GroupsResponse;
 import com.stocknews.mutualfund.MutualFundCatalogService.SortKey;
 import com.stocknews.mutualfund.MutualFundListPage.Listing;
-import com.stocknews.repository.MfFundManagementRepository;
-import com.stocknews.repository.MfFundPlanRepository;
-import com.stocknews.repository.MfFundRawRepository;
-import com.stocknews.repository.MfFundRepository;
-import com.stocknews.repository.MfHoldingRepository;
-import com.stocknews.repository.MfSyncRunRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +17,6 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
-import com.stocknews.exception.SyncRejectedException;
 
 import java.io.IOException;
 import java.io.InputStream;

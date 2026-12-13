@@ -1,6 +1,6 @@
 package com.stocknews.prompt;
 
-import com.stocknews.config.ResearchProperties;
+import com.stocknews.ai.ResearchProperties;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.stereotype.Component;
@@ -20,7 +20,7 @@ import java.util.Optional;
  */
 @Component
 public class PromptFiles {
-    private static final String BUNDLED_PREFIX = "classpath:research/";
+    private static final String BUNDLED_PREFIX = "classpath:research/prompts/";
 
     private final ResourceLoader resourceLoader;
     private final ResearchProperties researchProperties;

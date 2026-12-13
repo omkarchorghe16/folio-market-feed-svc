@@ -1,8 +1,7 @@
 package com.stocknews.research;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stocknews.ai.AiProviderException;
-import com.stocknews.dto.SectorAnalysisContent;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

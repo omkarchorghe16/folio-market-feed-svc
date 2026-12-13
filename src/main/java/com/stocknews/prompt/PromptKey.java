@@ -1,7 +1,6 @@
 package com.stocknews.prompt;
 
-import com.stocknews.config.ResearchProperties;
-
+import com.stocknews.ai.ResearchProperties;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;

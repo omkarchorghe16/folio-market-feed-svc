@@ -1,11 +1,11 @@
 package com.stocknews.etf;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stocknews.ai.SectorAnalysisPrompt;
-import com.stocknews.model.SectorMarket;
+import com.stocknews.common.model.SectorMarket;
 import com.stocknews.prompt.PromptKey;
 import com.stocknews.prompt.PromptTexts;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
  */
 @Component
 public class EtfAnalysisPromptFactory {
-    private static final String SCHEMA_PATH = "research/etf-analysis-schema.json";
+    private static final String SCHEMA_PATH = "research/schemas/etf-analysis-schema.json";
     private static final Pattern PLACEHOLDER = Pattern.compile(
             "\\{\\{(symbol|subject|types|country|exchange|currency|date|details)}}");
     private static final String RULES = """

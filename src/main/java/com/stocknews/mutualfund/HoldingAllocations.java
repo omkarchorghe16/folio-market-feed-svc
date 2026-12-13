@@ -1,7 +1,6 @@
 package com.stocknews.mutualfund;
 
-import com.stocknews.dto.MutualFundCatalogDtos.Share;
-import com.stocknews.model.MfHolding;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.Share;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

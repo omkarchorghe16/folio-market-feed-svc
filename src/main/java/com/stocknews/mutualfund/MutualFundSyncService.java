@@ -1,14 +1,8 @@
 package com.stocknews.mutualfund;
 
-import com.stocknews.config.GrowwProperties;
-import com.stocknews.config.MutualFundProperties;
-import com.stocknews.dto.MutualFundSyncStatus;
-import com.stocknews.exception.SyncRejectedException;
-import com.stocknews.model.MfFund;
-import com.stocknews.model.MfSyncRun;
-import com.stocknews.model.MfSyncRun.Status;
-import com.stocknews.repository.MfFundRepository;
-import com.stocknews.repository.MfSyncRunRepository;
+import com.stocknews.common.exception.SyncRejectedException;
+import com.stocknews.marketdata.india.groww.GrowwProperties;
+import com.stocknews.mutualfund.MfSyncRun.Status;
 import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

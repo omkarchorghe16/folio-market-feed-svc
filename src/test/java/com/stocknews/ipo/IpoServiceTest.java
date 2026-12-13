@@ -1,13 +1,10 @@
 package com.stocknews.ipo;
 
+import com.stocknews.marketdata.india.upstox.UpstoxIpoClient;
+import com.stocknews.marketdata.india.upstox.UpstoxMarketDataClient;
+import com.stocknews.marketdata.us.finnhub.FinnhubIpoClient;
+import com.stocknews.marketdata.us.finnhub.FinnhubMarketDataClient;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.stocknews.config.IpoProperties;
-import com.stocknews.dto.IndiaIpoDetail;
-import com.stocknews.dto.IpoListing;
-import com.stocknews.india.upstox.UpstoxIpoClient;
-import com.stocknews.india.upstox.UpstoxMarketDataClient;
-import com.stocknews.us.finnhub.FinnhubIpoClient;
-import com.stocknews.us.finnhub.FinnhubMarketDataClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;

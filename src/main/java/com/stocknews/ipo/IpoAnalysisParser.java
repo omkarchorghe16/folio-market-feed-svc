@@ -1,18 +1,17 @@
 package com.stocknews.ipo;
 
+import com.stocknews.ai.AiProviderException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
-import com.stocknews.ai.AiProviderException;
-import com.stocknews.dto.IpoAnalysisContent;
-import com.stocknews.dto.IpoAnalysisContent.Highlight;
-import com.stocknews.dto.IpoAnalysisContent.Peer;
-import com.stocknews.dto.IpoAnalysisContent.Point;
-import com.stocknews.dto.IpoAnalysisContent.Proceeds;
-import com.stocknews.dto.IpoAnalysisContent.Risk;
-import com.stocknews.dto.IpoAnalysisContent.Valuation;
-import com.stocknews.dto.IpoAnalysisContent.Verdict;
+import com.stocknews.ipo.IpoAnalysisContent.Highlight;
+import com.stocknews.ipo.IpoAnalysisContent.Peer;
+import com.stocknews.ipo.IpoAnalysisContent.Point;
+import com.stocknews.ipo.IpoAnalysisContent.Proceeds;
+import com.stocknews.ipo.IpoAnalysisContent.Risk;
+import com.stocknews.ipo.IpoAnalysisContent.Valuation;
+import com.stocknews.ipo.IpoAnalysisContent.Verdict;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

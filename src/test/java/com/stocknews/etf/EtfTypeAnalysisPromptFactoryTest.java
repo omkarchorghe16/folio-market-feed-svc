@@ -1,10 +1,10 @@
 package com.stocknews.etf;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.stocknews.ai.ResearchProperties;
 import com.stocknews.ai.SectorAnalysisPrompt;
-import com.stocknews.config.ResearchProperties;
-import com.stocknews.model.SectorMarket;
+import com.stocknews.common.model.SectorMarket;
 import com.stocknews.prompt.PromptFiles;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -31,7 +31,7 @@ class EtfTypeAnalysisPromptFactoryTest {
 
     @Test
     void fillsThePlaceholdersOfTheBundledPromptFile() {
-        SectorAnalysisPrompt prompt = factory("classpath:research/etf-type-analysis-prompt.txt")
+        SectorAnalysisPrompt prompt = factory("classpath:research/prompts/etf-type-analysis-prompt.txt")
                 .createPrompt(SectorMarket.INDIA, "Nifty 50", List.of("NIFTYBEES", "BSLNIFTY"), EtfTypePart.CORE);
 
         assertTrue(prompt.ownerPrompt().contains("\"Nifty 50\" in India"));
@@ -48,7 +48,7 @@ class EtfTypeAnalysisPromptFactoryTest {
 
     @Test
     void usesASmallerSchemaForTheFirstPartThanTheSecond() {
-        EtfTypeAnalysisPromptFactory factory = factory("classpath:research/etf-type-analysis-prompt.txt");
+        EtfTypeAnalysisPromptFactory factory = factory("classpath:research/prompts/etf-type-analysis-prompt.txt");
 
         SectorAnalysisPrompt core = factory.createPrompt(SectorMarket.US, "Gold", List.of(), EtfTypePart.CORE);
         SectorAnalysisPrompt extra = factory.createPrompt(SectorMarket.US, "Gold", List.of(), EtfTypePart.EXTRA);
@@ -76,7 +76,7 @@ class EtfTypeAnalysisPromptFactoryTest {
     void showsAtMostTheFirstFortyTickersAndCountsTheRest() {
         List<String> symbols = IntStream.range(0, 45).mapToObj(index -> "T" + index).toList();
 
-        SectorAnalysisPrompt prompt = factory("classpath:research/etf-type-analysis-prompt.txt")
+        SectorAnalysisPrompt prompt = factory("classpath:research/prompts/etf-type-analysis-prompt.txt")
                 .createPrompt(SectorMarket.US, "Dividend", symbols, EtfTypePart.CORE);
 
         assertTrue(prompt.request().contains("T39 and 5 more"));

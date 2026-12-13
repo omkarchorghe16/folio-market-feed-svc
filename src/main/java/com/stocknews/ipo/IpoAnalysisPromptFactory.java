@@ -1,11 +1,11 @@
 package com.stocknews.ipo;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stocknews.ai.SectorAnalysisPrompt;
-import com.stocknews.model.SectorMarket;
+import com.stocknews.common.model.SectorMarket;
 import com.stocknews.prompt.PromptKey;
 import com.stocknews.prompt.PromptTexts;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
  */
 @Component
 public class IpoAnalysisPromptFactory {
-    private static final String SCHEMA_PATH = "research/ipo-analysis-schema.json";
+    private static final String SCHEMA_PATH = "research/schemas/ipo-analysis-schema.json";
     /** {{name}}; a value that looks like a placeholder stays as it is. */
     private static final Pattern PLACEHOLDER =
             Pattern.compile("\\{\\{(company|symbol|country|currency|date|details)}}");

@@ -1,6 +1,6 @@
 package com.stocknews.research;
 
-import com.stocknews.model.SectorMarket;
+import com.stocknews.common.model.SectorMarket;
 
 /** What an analysis is of: a sector, or with an industryId one industry inside it. */
 public record AnalysisTarget(SectorMarket market, Integer sectorId, Integer industryId) {

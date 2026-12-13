@@ -1,9 +1,8 @@
 package com.stocknews.research;
 
+import com.stocknews.common.model.SectorMarket;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.stocknews.model.ResearchSector;
-import com.stocknews.model.SectorMarket;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
@@ -35,15 +34,15 @@ public class ResearchSectorSeeder implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments arguments) throws IOException {
-        seed(SectorMarket.US, "research/us-sectors.json");
-        seed(SectorMarket.INDIA, "research/india-sectors.json");
-        seedIndustries(SectorMarket.US, "research/us-industries.json");
-        seedIndustries(SectorMarket.INDIA, "research/india-industries.json");
+        seed(SectorMarket.US, "research/catalog/us-sectors.json");
+        seed(SectorMarket.INDIA, "research/catalog/india-sectors.json");
+        seedIndustries(SectorMarket.US, "research/catalog/us-industries.json");
+        seedIndustries(SectorMarket.INDIA, "research/catalog/india-industries.json");
     }
 
     /** A market's own list of a sector replaces the common one. */
     private void seedIndustries(SectorMarket market, String marketPath) throws IOException {
-        Map<String, List<String>> industriesBySector = new HashMap<>(readIndustries("research/common-industries.json"));
+        Map<String, List<String>> industriesBySector = new HashMap<>(readIndustries("research/catalog/common-industries.json"));
         industriesBySector.putAll(readIndustries(marketPath));
         int added = 0;
         for (ResearchSector sector : researchStore.findSectors(market)) {

@@ -1,13 +1,10 @@
 package com.stocknews.ai;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stocknews.ai.gemini.GeminiSectorAnalysisClient;
 import com.stocknews.ai.groq.GroqSectorAnalysisClient;
-import com.stocknews.config.GeminiProperties;
-import com.stocknews.config.GroqProperties;
-import com.stocknews.config.ResearchProperties;
-import com.stocknews.model.SectorMarket;
+import com.stocknews.common.model.SectorMarket;
 import com.stocknews.prompt.PromptFiles;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;

@@ -48,6 +48,6 @@ docker compose up --build -d  # app container only; uses the host PostgreSQL via
   git-ignored `.env` (copy `.env.example`). Never commit real values or log them.
 - Hibernate `ddl-auto: update` manages this service's tables. Table names must not collide with the
   Flyway-managed tables of `folio-portfolio-api` in the same database.
-- CORS for `/api/**` is configured in `config/WebConfig.java` via `cors.allowed-origins`
+- CORS for `/api/**` is configured in `common/config/WebConfig.java` via `cors.allowed-origins`
   (`CORS_ALLOWED_ORIGINS`, default `http://localhost:4200`).
 - Config changes (CORS, properties) only take effect after restarting the service.

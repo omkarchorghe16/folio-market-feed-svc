@@ -1,8 +1,7 @@
 package com.stocknews.mutualfund;
 
-import com.stocknews.dto.MutualFundCatalogDtos.FundRow;
-import com.stocknews.dto.MutualFundCatalogDtos.Share;
-import com.stocknews.model.MfHolding;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.FundRow;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.Share;
 import com.stocknews.mutualfund.MutualFundCatalogService.SortKey;
 import org.junit.jupiter.api.Test;
 

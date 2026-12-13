@@ -1,26 +1,8 @@
 package com.stocknews.mutualfund;
 
-import com.stocknews.model.MfAmc;
-import com.stocknews.model.MfCategory;
-import com.stocknews.model.MfFund;
-import com.stocknews.model.MfFundManagement;
-import com.stocknews.model.MfFundManager;
-import com.stocknews.model.MfFundPlan;
-import com.stocknews.model.MfFundRaw;
-import com.stocknews.model.MfFundReturn;
-import com.stocknews.model.MfHolding;
 import com.stocknews.mutualfund.MutualFundDetail.Holding;
 import com.stocknews.mutualfund.MutualFundDetail.Manager;
 import com.stocknews.mutualfund.MutualFundListPage.Listing;
-import com.stocknews.repository.MfAmcRepository;
-import com.stocknews.repository.MfCategoryRepository;
-import com.stocknews.repository.MfFundManagementRepository;
-import com.stocknews.repository.MfFundManagerRepository;
-import com.stocknews.repository.MfFundPlanRepository;
-import com.stocknews.repository.MfFundRawRepository;
-import com.stocknews.repository.MfFundRepository;
-import com.stocknews.repository.MfFundReturnRepository;
-import com.stocknews.repository.MfHoldingRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;

@@ -1,9 +1,5 @@
 package com.stocknews.ipo;
 
-import com.stocknews.dto.IndiaIpoDetail;
-import com.stocknews.dto.IpoListing;
-import com.stocknews.dto.UsIpoDetail;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;

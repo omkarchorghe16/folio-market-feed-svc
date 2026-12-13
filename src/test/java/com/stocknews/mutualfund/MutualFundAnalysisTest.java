@@ -1,35 +1,33 @@
 package com.stocknews.mutualfund;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.stocknews.ai.AiApiCallRepository;
+import com.stocknews.ai.AiProvider;
+import com.stocknews.ai.AiProviderChoice;
 import com.stocknews.ai.AiProviderException;
-import com.stocknews.research.ResearchTaskRunner;
+import com.stocknews.ai.ResearchProperties;
+import com.stocknews.ai.ResearchTaskRunner;
 import com.stocknews.ai.SectorAnalysisAnswer;
 import com.stocknews.ai.SectorAnalysisClient;
 import com.stocknews.ai.SectorAnalysisPart;
 import com.stocknews.ai.SectorAnalysisPrompt;
-import com.stocknews.config.ResearchProperties;
-import com.stocknews.dto.AiProviderChoice;
-import com.stocknews.dto.MutualFundAnalysisDtos.AnalysesResponse;
-import com.stocknews.dto.MutualFundAnalysisDtos.Content;
-import com.stocknews.dto.MutualFundAnalysisDtos.SubjectKind;
-import com.stocknews.dto.MutualFundCatalogDtos.AmcInfo;
-import com.stocknews.dto.MutualFundCatalogDtos.CategoryInfo;
-import com.stocknews.dto.MutualFundCatalogDtos.CategoryRow;
-import com.stocknews.dto.MutualFundCatalogDtos.FundDetail;
-import com.stocknews.dto.MutualFundCatalogDtos.FundRow;
-import com.stocknews.dto.MutualFundCatalogDtos.Group;
-import com.stocknews.dto.MutualFundCatalogDtos.GroupsResponse;
-import com.stocknews.dto.MutualFundCatalogDtos.Holding;
-import com.stocknews.dto.MutualFundCatalogDtos.Manager;
-import com.stocknews.dto.MutualFundCatalogDtos.Returns;
-import com.stocknews.dto.MutualFundCatalogDtos.Share;
-import com.stocknews.exception.ResearchRejectedException;
-import com.stocknews.exception.ResourceNotFoundException;
-import com.stocknews.model.AiProvider;
-import com.stocknews.model.MfAnalysis;
-import com.stocknews.repository.AiApiCallRepository;
-import com.stocknews.repository.MfAnalysisRepository;
+import com.stocknews.common.exception.ResearchRejectedException;
+import com.stocknews.common.exception.ResourceNotFoundException;
 import com.stocknews.prompt.PromptFiles;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.stocknews.mutualfund.MutualFundAnalysisDtos.AnalysesResponse;
+import com.stocknews.mutualfund.MutualFundAnalysisDtos.Content;
+import com.stocknews.mutualfund.MutualFundAnalysisDtos.SubjectKind;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.AmcInfo;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.CategoryInfo;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.CategoryRow;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.FundDetail;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.FundRow;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.Group;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.GroupsResponse;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.Holding;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.Manager;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.Returns;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.Share;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -121,7 +119,7 @@ class MutualFundAnalysisTest {
                 new CategoryRow("equity-flexi-cap", "Equity", "Flexi Cap", "Any size", 2, new BigDecimal("150000"))))),
                 2, null));
         when(catalog.findFunds(any(), any(), any(), any(), any(), any(Boolean.class), any(Integer.class), any(Integer.class)))
-                .thenReturn(new com.stocknews.dto.MutualFundCatalogDtos.FundPage(List.of(row("Parag Parikh Flexi Cap",
+                .thenReturn(new com.stocknews.mutualfund.MutualFundCatalogDtos.FundPage(List.of(row("Parag Parikh Flexi Cap",
                         "1.0"), row("HDFC Flexi Cap", "3.0")), 0, 500, 2));
         gemini = new FakeClient(AiProvider.GEMINI);
     }

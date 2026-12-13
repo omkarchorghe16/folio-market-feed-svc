@@ -1,7 +1,5 @@
 package com.stocknews.ai;
 
-import com.stocknews.model.AiProvider;
-
 import java.util.List;
 
 /** One AI provider that can write a sector analysis. */

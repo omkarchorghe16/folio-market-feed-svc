@@ -1,15 +1,13 @@
 package com.stocknews.research;
 
+import com.stocknews.common.model.SectorMarket;
+import com.stocknews.marketdata.india.nse.NseSymbol;
+import com.stocknews.marketdata.india.nse.NseSymbolService;
+import com.stocknews.marketdata.india.nse.NseSymbolType;
+import com.stocknews.marketdata.us.nasdaq.NasdaqSymbol;
+import com.stocknews.marketdata.us.nasdaq.NasdaqSymbolService;
+import com.stocknews.marketdata.us.nasdaq.NasdaqSymbolType;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.stocknews.dto.SectorAnalysisContent;
-import com.stocknews.dto.TickerCheck;
-import com.stocknews.india.nse.NseSymbol;
-import com.stocknews.india.nse.NseSymbolService;
-import com.stocknews.india.nse.NseSymbolType;
-import com.stocknews.model.SectorMarket;
-import com.stocknews.us.nasdaq.NasdaqSymbol;
-import com.stocknews.us.nasdaq.NasdaqSymbolService;
-import com.stocknews.us.nasdaq.NasdaqSymbolType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;

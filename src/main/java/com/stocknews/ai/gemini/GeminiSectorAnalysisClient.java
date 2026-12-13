@@ -1,13 +1,13 @@
 package com.stocknews.ai.gemini;
 
 import com.stocknews.ai.AiHttpErrors;
+import com.stocknews.ai.AiProvider;
 import com.stocknews.ai.AiProviderException;
+import com.stocknews.ai.GeminiProperties;
 import com.stocknews.ai.SectorAnalysisAnswer;
 import com.stocknews.ai.SectorAnalysisClient;
 import com.stocknews.ai.SectorAnalysisPart;
 import com.stocknews.ai.SectorAnalysisPrompt;
-import com.stocknews.config.GeminiProperties;
-import com.stocknews.model.AiProvider;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;

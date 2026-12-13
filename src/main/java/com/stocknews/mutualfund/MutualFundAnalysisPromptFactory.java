@@ -1,11 +1,11 @@
 package com.stocknews.mutualfund;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stocknews.ai.SectorAnalysisPrompt;
-import com.stocknews.dto.MutualFundAnalysisDtos.SubjectKind;
 import com.stocknews.prompt.PromptKey;
 import com.stocknews.prompt.PromptTexts;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.stocknews.mutualfund.MutualFundAnalysisDtos.SubjectKind;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
  */
 @Component
 public class MutualFundAnalysisPromptFactory {
-    private static final String SCHEMA_PATH = "research/mf-analysis-schema.json";
+    private static final String SCHEMA_PATH = "research/schemas/mf-analysis-schema.json";
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{\\{(kind|subject|group|category|amc|date|facts)}}");
     private static final String RULES = """
             You are an Indian mutual fund research analyst. Answer only with JSON that matches the schema, in plain \

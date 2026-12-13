@@ -1,13 +1,13 @@
 package com.stocknews.mutualfund;
 
-import com.stocknews.dto.MutualFundAnalysisDtos.SubjectKind;
-import com.stocknews.dto.MutualFundCatalogDtos.CategoryRow;
-import com.stocknews.dto.MutualFundCatalogDtos.FundDetail;
-import com.stocknews.dto.MutualFundCatalogDtos.FundRow;
-import com.stocknews.dto.MutualFundCatalogDtos.Holding;
-import com.stocknews.dto.MutualFundCatalogDtos.Manager;
-import com.stocknews.dto.MutualFundCatalogDtos.Returns;
-import com.stocknews.dto.MutualFundCatalogDtos.Share;
+import com.stocknews.mutualfund.MutualFundAnalysisDtos.SubjectKind;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.CategoryRow;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.FundDetail;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.FundRow;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.Holding;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.Manager;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.Returns;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.Share;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

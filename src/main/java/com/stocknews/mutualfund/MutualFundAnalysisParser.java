@@ -1,17 +1,17 @@
 package com.stocknews.mutualfund;
 
+import com.stocknews.ai.AiProviderException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
-import com.stocknews.ai.AiProviderException;
-import com.stocknews.dto.MutualFundAnalysisDtos.Content;
-import com.stocknews.dto.MutualFundAnalysisDtos.Driver;
-import com.stocknews.dto.MutualFundAnalysisDtos.FundNote;
-import com.stocknews.dto.MutualFundAnalysisDtos.Metric;
-import com.stocknews.dto.MutualFundAnalysisDtos.Performance;
-import com.stocknews.dto.MutualFundAnalysisDtos.Risk;
-import com.stocknews.dto.MutualFundAnalysisDtos.Verdict;
+import com.stocknews.mutualfund.MutualFundAnalysisDtos.Content;
+import com.stocknews.mutualfund.MutualFundAnalysisDtos.Driver;
+import com.stocknews.mutualfund.MutualFundAnalysisDtos.FundNote;
+import com.stocknews.mutualfund.MutualFundAnalysisDtos.Metric;
+import com.stocknews.mutualfund.MutualFundAnalysisDtos.Performance;
+import com.stocknews.mutualfund.MutualFundAnalysisDtos.Risk;
+import com.stocknews.mutualfund.MutualFundAnalysisDtos.Verdict;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

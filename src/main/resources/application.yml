@@ -116,23 +116,23 @@ research:
   pause-minutes: ${RESEARCH_PAUSE_MINUTES:5}
   timeout-seconds: ${RESEARCH_TIMEOUT_SECONDS:120}
   # Prompts saved from the Admin page go to the database and also into these files when they are on disk.
-  prompt-source-directory: ${RESEARCH_PROMPT_SOURCE_DIRECTORY:src/main/resources/research}
+  prompt-source-directory: ${RESEARCH_PROMPT_SOURCE_DIRECTORY:src/main/resources/research/prompts}
   # Editable prompt for both providers: classpath:... (built into the jar) or file:/path/to/prompt.txt
-  prompt-location: ${RESEARCH_PROMPT_LOCATION:classpath:research/sector-analysis-prompt.txt}
+  prompt-location: ${RESEARCH_PROMPT_LOCATION:classpath:research/prompts/sector-analysis-prompt.txt}
   # Editable prompt for IPO analyses; keep it under groq.max-prompt-characters so Groq reads it too.
-  ipo-prompt-location: ${RESEARCH_IPO_PROMPT_LOCATION:classpath:research/ipo-analysis-prompt.txt}
+  ipo-prompt-location: ${RESEARCH_IPO_PROMPT_LOCATION:classpath:research/prompts/ipo-analysis-prompt.txt}
   # Editable prompt for ETF type analyses; keep it under groq.max-prompt-characters so Groq reads it too.
-  etf-type-prompt-location: ${RESEARCH_ETF_TYPE_PROMPT_LOCATION:classpath:research/etf-type-analysis-prompt.txt}
+  etf-type-prompt-location: ${RESEARCH_ETF_TYPE_PROMPT_LOCATION:classpath:research/prompts/etf-type-analysis-prompt.txt}
   # Editable prompt for crypto analyses (a coin or a group of coins); keep it under groq.max-prompt-characters.
-  crypto-prompt-location: ${RESEARCH_CRYPTO_PROMPT_LOCATION:classpath:research/crypto-analysis-prompt.txt}
+  crypto-prompt-location: ${RESEARCH_CRYPTO_PROMPT_LOCATION:classpath:research/prompts/crypto-analysis-prompt.txt}
   # Editable prompt for the analysis of a single ETF (US or India); keep it under groq.max-prompt-characters.
-  etf-prompt-location: ${RESEARCH_ETF_PROMPT_LOCATION:classpath:research/etf-analysis-prompt.txt}
+  etf-prompt-location: ${RESEARCH_ETF_PROMPT_LOCATION:classpath:research/prompts/etf-analysis-prompt.txt}
   # Editable prompt for the analysis of a single stock (US or India watchlist AI button); keep it under
   # groq.max-prompt-characters. Point it at a file outside the jar to change it without a rebuild.
-  stock-prompt-location: ${RESEARCH_STOCK_PROMPT_LOCATION:classpath:research/stock-analysis-prompt.txt}
+  stock-prompt-location: ${RESEARCH_STOCK_PROMPT_LOCATION:classpath:research/prompts/stock-analysis-prompt.txt}
   # Editable prompts for mutual fund category and fund analyses; keep each under groq.max-prompt-characters.
-  mf-category-prompt-location: ${RESEARCH_MF_CATEGORY_PROMPT_LOCATION:classpath:research/mf-category-analysis-prompt.txt}
-  mf-fund-prompt-location: ${RESEARCH_MF_FUND_PROMPT_LOCATION:classpath:research/mf-fund-analysis-prompt.txt}
+  mf-category-prompt-location: ${RESEARCH_MF_CATEGORY_PROMPT_LOCATION:classpath:research/prompts/mf-category-analysis-prompt.txt}
+  mf-fund-prompt-location: ${RESEARCH_MF_FUND_PROMPT_LOCATION:classpath:research/prompts/mf-fund-analysis-prompt.txt}
 
 nse:
   # Free, official NSE symbol lists (no API key). Downloaded weekly to storage-directory as CSV files

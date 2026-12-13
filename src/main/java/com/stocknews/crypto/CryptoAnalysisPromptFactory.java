@@ -1,11 +1,10 @@
 package com.stocknews.crypto;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stocknews.ai.SectorAnalysisPrompt;
-import com.stocknews.dto.CryptoSubjectKind;
 import com.stocknews.prompt.PromptKey;
 import com.stocknews.prompt.PromptTexts;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
@@ -26,7 +25,7 @@ import java.util.regex.Pattern;
  */
 @Component
 public class CryptoAnalysisPromptFactory {
-    private static final String SCHEMA_PATH = "research/crypto-analysis-schema.json";
+    private static final String SCHEMA_PATH = "research/schemas/crypto-analysis-schema.json";
     /** The tickers shown to the provider; more would not fit Groq's free plan. */
     static final int MAX_SYMBOLS = 40;
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{\\{(kind|subject|country|currency|date|symbols|details)}}");
