@@ -1,3 +1,16 @@
+# The downloaded NSE and NASDAQ symbol files, kept when a deploy replaces the pod. Declared here so that every way of
+# applying this file creates it.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: folio-market-feed-symbols
+  namespace: dev
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 256Mi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -39,7 +52,7 @@ spec:
             - name: LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB
               value: INFO
           volumeMounts:
-            # NSE and NASDAQ symbol files. Kept across container restarts; a new pod downloads them again.
+            # NSE and NASDAQ symbol files. Kept across restarts and deploys.
             - name: symbol-data
               mountPath: /app/data
             - name: app-secrets
@@ -68,7 +81,8 @@ spec:
             failureThreshold: 3
       volumes:
         - name: symbol-data
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: folio-market-feed-symbols
         - name: app-secrets
           secret:
             secretName: news-scheduler-secrets

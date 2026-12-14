@@ -357,8 +357,9 @@ scheduled digest job; increasing replicas can send duplicate digests.
    docker build -t "folio-market-feed-svc:$tag" .
    ```
 
-   The multi-stage `Dockerfile` runs the Maven build inside Docker. The pod keeps symbol files in an
-   `emptyDir` volume at `/app/data`: they survive container restarts and a new pod downloads them again.
+   The multi-stage `Dockerfile` runs the Maven build inside Docker. The pod keeps symbol files on a
+   persistent volume at `/app/data` (claim `folio-market-feed-symbols`), so restarts and deploys keep them. They are
+   downloaded at startup only when missing, and then on their daily (NASDAQ) and weekly (NSE) schedules.
 
 3. Add your actual PostgreSQL credentials and provider/notification keys to the ignored
    repository-root `application-secrets.yml`. The deploy helper uploads this file as the Kubernetes
