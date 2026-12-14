@@ -58,6 +58,8 @@ class EtfTypeAnalysisPromptFactoryTest {
         assertTrue(extra.schema().get("properties").has("costs"));
         assertTrue(core.schema().toString().length() < 3_200, "the first part must fit Groq's free plan");
         assertTrue(core.request().contains("none given"));
+        assertTrue(factory.createPrompt(SectorMarket.US, "Gold", List.of(), EtfTypePart.STOCKS)
+                .schema().get("properties").has("stocks"));
     }
 
     @Test

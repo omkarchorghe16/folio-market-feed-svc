@@ -42,6 +42,8 @@ class EtfTypeAnalysisServiceTest {
     private static final String CORE_ANSWER = """
             {"summary":"Gold ETFs hold bullion.","risks":[{"title":"Price swings","level":"HIGH","detail":""}],
              "etfs":[{"name":"Gold BeES","symbol":"GOLDBEES","issuer":"Nippon","expenseRatio":"0.8%","aum":"n/a","note":""}]}""";
+    private static final String STOCKS_ANSWER =
+            "{\"stocks\":[{\"name\":\"Gold Co\",\"symbol\":\"GOLDCO\",\"capSize\":\"LARGE\",\"weightPercent\":5}]}";
     private static final String EXTRA_ANSWER = """
             {"lifeCycle":{"stage":"MATURE","nature":"HEDGE","reasoning":"Old asset"},
              "costs":{"expenseRatio":"0.5-1%","tracking":"","liquidity":"","hiddenCosts":[]}}""";
@@ -55,7 +57,7 @@ class EtfTypeAnalysisServiceTest {
     private FakeClient groq;
     private EtfTypeAnalysisService service;
 
-    /** A provider that answers with what the test gives it; Gemini writes both parts, Groq the first only. */
+    /** A provider that answers with what the test gives it; Gemini writes all three parts, Groq the first only. */
     private static final class FakeClient implements SectorAnalysisClient {
         private final AiProvider provider;
         private final boolean configured;
@@ -66,7 +68,8 @@ class EtfTypeAnalysisServiceTest {
             this.provider = provider;
             this.configured = configured;
             this.behaviour = prompt -> new SectorAnalysisAnswer(provider + "-model",
-                    prompt.schema().get("properties").has("summary") ? CORE_ANSWER : EXTRA_ANSWER);
+                    prompt.schema().get("properties").has("summary") ? CORE_ANSWER
+                            : prompt.schema().get("properties").has("stocks") ? STOCKS_ANSWER : EXTRA_ANSWER);
         }
 
         @Override
@@ -121,12 +124,12 @@ class EtfTypeAnalysisServiceTest {
     }
 
     @Test
-    void geminiWritesBothPartsAndTheyAreSavedTogether() {
+    void geminiWritesAllPartsAndTheyAreSavedTogether() {
         EtfTypeAnalysesResponse response = service.requestAnalysis(SectorMarket.INDIA, "Gold", List.of("GOLDBEES"),
                 AiProviderChoice.AUTO);
 
         assertEquals(List.of(AiProvider.GEMINI), response.pending());
-        assertEquals(2, gemini.prompts.size());
+        assertEquals(3, gemini.prompts.size());
         assertEquals(0, groq.prompts.size());
         assertTrue(gemini.prompts.get(0).request().contains("- ETF type: Gold"));
         assertTrue(gemini.prompts.get(0).request().contains("GOLDBEES"));
@@ -136,9 +139,10 @@ class EtfTypeAnalysisServiceTest {
         assertEquals("Gold ETFs hold bullion.", after.analyses().get(0).content().summary());
         assertEquals("MATURE", after.analyses().get(0).content().lifeCycle().stage());
         assertEquals("GEMINI-model", after.analyses().get(0).model());
+        assertEquals("GOLDCO", after.analyses().get(0).content().stocks().get(0).symbol());
         assertEquals("gold", saved.get(0).getTypeKey());
         assertEquals("Gold", saved.get(0).getTypeName());
-        verify(callRepository, org.mockito.Mockito.times(2)).save(any());
+        verify(callRepository, org.mockito.Mockito.times(3)).save(any());
     }
 
     @Test
@@ -236,7 +240,7 @@ class EtfTypeAnalysisServiceTest {
                 () -> service.requestAnalysis(SectorMarket.US, "Gold", List.of(), AiProviderChoice.GEMINI));
 
         assertEquals(HttpStatus.TOO_MANY_REQUESTS, exception.getStatus());
-        assertEquals(2, gemini.prompts.size());
+        assertEquals(3, gemini.prompts.size());
     }
 
     @Test

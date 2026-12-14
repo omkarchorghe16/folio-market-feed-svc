@@ -250,6 +250,16 @@ Finish with a list of the sources used (with links and as-of dates) and the rese
 Reminder: This analysis is for research and education only. It is not investment advice or a recommendation to buy or sell any security.
 
 ==================================================
+21. ALL STOCKS HELD BY THESE ETFs — LARGE, MID & SMALL CAP (table)
+==================================================
+- List the stocks the ETFs of this type hold in three groups: Large cap, Mid cap and Small cap (use the cut-offs of this country's market).
+- For every stock show, in one table: Company | Ticker | Cap size | Sector | Weight in a typical ETF of this type % | Market cap | P/E | ROE | Revenue growth (yearly) | Dividend yield.
+- Sort each group from the largest weight to the smallest, so the broad picture of the ETF type is clear.
+- Leave out a group these ETFs do not hold; for a type that holds no companies (gold, bonds) say so instead of a table.
+- Mark figures you do not know as "Not available"; never invent a company or a ticker.
+Visual: one sortable-style table grouped by cap size.
+
+==================================================
 APPENDIX — ETF TYPE LIST (pick one for the ETF TYPE field)
 ==================================================
 BROAD MARKET & SIZE

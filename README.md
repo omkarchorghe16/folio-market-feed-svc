@@ -61,7 +61,7 @@ industries as in the list. Tables: `*_research_industries`, `*_industry_analyses
 landscape, Five Forces, competitors, typical profitability, costs) and outlook (life cycle, demand, regulation,
 opportunities, risk map, cycle position, verdict) and stocks (up to 10 large, mid and small cap stocks each, with
 their weight in the sector and fundamentals). The single ETF analysis has the same table in Gemini's one request, with
-weights in the ETF. All of it is estimated from training data. Without the core nothing is saved. If an extra request fails, a saved
+weights in the ETF, and Gemini's ETF type analysis in a third request. All of it is estimated from training data. Without the core nothing is saved. If an extra request fails, a saved
 analysis with extra sections is kept; otherwise the rest is saved and the gap reported. Groq asks once more, after
 `GROQ_RETRY_DELAY_SECONDS` (60), when its answer does not fit the format (`json_validate_failed`). ETF and fund
 holdings, returns and valuations are not asked for, as they need real data.
@@ -1317,12 +1317,13 @@ editable prompts are `research/prompts/mf-category-analysis-prompt.txt` and `res
 The ETF types themselves live in folio-portfolio-api; this service only needs the name, so the analysis is saved per
 market, type name (ignoring case and spacing) and provider in table `etf_type_analyses`, and a new analysis replaces the
 provider's saved one. It works like the sector analyses: the same Gemini and Groq clients, daily limit, cooldown, pause on a
-rate limit and single worker. The answer is written in two requests, each counted in `ai_api_calls`: the first (CORE:
+rate limit and single worker. The answer is written in three requests, each counted in `ai_api_calls`: the first (CORE:
 summary, what it is used for, figures, composition, top holdings, drivers, risks, ETFs of the type, best picks, verdict) is
 written by every provider; the second (EXTRA: life cycle, performance, valuation, costs, worst picks, issuers, tax,
-comparisons, fund alternatives, how it works, indices, countries, developments, calendar years, sources) only by Gemini. Groq
-writes the first only because of its free plan's 8000 tokens per minute. If the second fails, the first is saved and the page
-says so; a saved analysis that already has the second part is kept.
+comparisons, fund alternatives, how it works, indices, countries, developments, calendar years, sources) and the third
+(STOCKS: the stocks these ETFs hold, by large, mid and small cap) only by Gemini. Groq writes the first only because of its
+free plan's 8000 tokens per minute. If a later request fails, what was written is saved and the page says so; a saved
+analysis that already has extra sections is kept.
 
 **The editable prompt** is `src/main/resources/research/prompts/etf-type-analysis-prompt.txt`: paste the prompt there. Placeholders:
 `{{type}}`, `{{country}}`, `{{currency}}`, `{{date}}`, `{{symbols}}` and `{{details}}`; the brackets `[ETF TYPE]`,

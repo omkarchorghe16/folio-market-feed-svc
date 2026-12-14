@@ -1,5 +1,6 @@
 package com.stocknews.etf;
 
+import com.stocknews.ai.StockRow;
 import com.stocknews.ai.AiApiCall;
 import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
@@ -169,8 +170,8 @@ public class EtfTypeAnalysisService {
     }
 
     /**
-     * Writes the first part, and the second when the provider writes it. When the second is missing, a saved analysis
-     * that has its sections is kept; otherwise what was written is saved and the gap reported.
+     * Writes the first part, and the others when the provider writes them. When one of those is missing, a saved
+     * analysis that has extra sections is kept; otherwise what was written is saved and the gap reported.
      */
     private void callProvider(JobKey job, String name, List<String> symbols) {
         SectorAnalysisClient client = findClient(job.provider()).orElseThrow();
@@ -178,13 +179,14 @@ public class EtfTypeAnalysisService {
         Set<String> models = new LinkedHashSet<>();
         EtfTypeAnalysisContent content = null;
         EtfTypeAnalysisContent extra = null;
+        List<StockRow> stocks = List.of();
         String gap = null;
         for (EtfTypePart part : EtfTypePart.values()) {
-            if (part == EtfTypePart.EXTRA && !writesExtra) {
+            if (part != EtfTypePart.CORE && !writesExtra) {
                 break;
             }
             try {
-                if (part == EtfTypePart.EXTRA) {
+                if (part != EtfTypePart.CORE) {
                     Optional<String> limit = findQuotaLimit(job.provider());
                     if (limit.isPresent()) {
                         gap = limit.get();
@@ -194,10 +196,10 @@ public class EtfTypeAnalysisService {
                 aiApiCallRepository.save(new AiApiCall(job.provider(), clock.instant()));
                 SectorAnalysisAnswer answer = client.fetchAnalysis(
                         promptFactory.createPrompt(job.market(), name, symbols, part));
-                if (part == EtfTypePart.CORE) {
-                    content = parser.parse(answer.json());
-                } else {
-                    extra = parser.parseExtra(answer.json());
+                switch (part) {
+                    case CORE -> content = parser.parse(answer.json());
+                    case EXTRA -> extra = parser.parseExtra(answer.json());
+                    case STOCKS -> stocks = parser.parseStocks(answer.json());
                 }
                 models.add(answer.model());
             } catch (AiProviderException exception) {
@@ -220,6 +222,7 @@ public class EtfTypeAnalysisService {
             throw new AiProviderException("Some sections could not be written: " + gap);
         }
         EtfTypeAnalysisContent report = extra == null ? content : content.withExtraSections(extra);
+        report = report.withStocks(stocks);
         EtfTypeAnalysis saved = repository.findByMarketAndTypeKeyAndProvider(job.market(), job.key(), job.provider())
                 .orElseGet(EtfTypeAnalysis::new);
         saved.setMarket(job.market());
@@ -246,7 +249,7 @@ public class EtfTypeAnalysisService {
 
     private static boolean hasExtraSections(EtfTypeAnalysisContent content) {
         return content.costs() != null || content.lifeCycle() != null || content.performance() != null
-                || !content.indices().isEmpty() || !content.howItWorks().isEmpty();
+                || !content.indices().isEmpty() || !content.howItWorks().isEmpty() || !content.stocks().isEmpty();
     }
 
     private void fail(JobKey job, String reason) {

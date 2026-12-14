@@ -1,12 +1,15 @@
 package com.stocknews.etf;
 
+import com.stocknews.ai.StockRow;
+
 import java.util.List;
 
 /**
  * An AI analysis of one ETF type (such as Nifty 50 or Gold). Every figure is an estimate from the model's training
  * data. Lists are never null; lifeCycle, performance, costs, tax, valuation and verdict are null when not written.
- * The first part (summary to verdict, notes) is written by every provider; the rest only by a provider with enough
- * free quota, so it is empty or null in an analysis written without it.
+ * The first part (summary to verdict, notes) is written by every provider; the rest, including the stocks, only by a
+ * provider with enough free quota, so it is empty or null in an analysis written without it. A type that holds no
+ * companies has no stocks either.
  */
 public record EtfTypeAnalysisContent(
         String summary,
@@ -37,7 +40,8 @@ public record EtfTypeAnalysisContent(
         List<FundAlternative> fundAlternatives,
         Verdict verdict,
         List<String> sources,
-        String notes) {
+        String notes,
+        List<StockRow> stocks) {
 
     /** This analysis with the sections of the second part taken from another answer. */
     public EtfTypeAnalysisContent withExtraSections(EtfTypeAnalysisContent extra) {
@@ -45,7 +49,15 @@ public record EtfTypeAnalysisContent(
                 extra.howItWorks, extra.structure, extra.indices, extra.countries, extra.developments,
                 extra.calendarYears, extra.lifeCycle, drivers, extra.issuers, extra.performance, extra.costs,
                 extra.tax, extra.valuation, extra.comparisons, extra.portfolioRole, risks, etfs, bestEtfs,
-                extra.worstEtfs, extra.fundAlternatives, verdict, extra.sources, notes);
+                extra.worstEtfs, extra.fundAlternatives, verdict, extra.sources, notes, stocks);
+    }
+
+    /** This analysis with the stock table of the third part. */
+    public EtfTypeAnalysisContent withStocks(List<StockRow> newStocks) {
+        return new EtfTypeAnalysisContent(summary, usedFor, boundaries, categoryStats, composition, topHoldings,
+                howItWorks, structure, indices, countries, developments, calendarYears, lifeCycle, drivers, issuers,
+                performance, costs, tax, valuation, comparisons, portfolioRole, risks, etfs, bestEtfs, worstEtfs,
+                fundAlternatives, verdict, sources, notes, newStocks);
     }
 
     public record Metric(String label, String value, String note) {

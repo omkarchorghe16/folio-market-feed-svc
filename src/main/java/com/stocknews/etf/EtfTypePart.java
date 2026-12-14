@@ -2,7 +2,7 @@ package com.stocknews.etf;
 
 /**
  * One request's share of an ETF type analysis, with its answer's schema and size limits. CORE is written by every
- * provider; EXTRA only by one with enough free quota (Gemini), as with the sector analyses.
+ * provider; EXTRA and STOCKS only by one with enough free quota (Gemini), as with the sector analyses.
  */
 public enum EtfTypePart {
     CORE("research/schemas/etf-type-analysis-schema.json", """
@@ -27,7 +27,14 @@ public enum EtfTypePart {
             to 4 main indices. countries: up to 6 countries or regions of the exposure. developments: 3 to 5, newest \
             first. calendarYears: the last 6 calendar years in order. sources: up to 6 kinds of source the analyst \
             should check, never links. Use null for a figure you cannot estimate. Texts: at most 25 words each; \
-            reasoning: at most 60 words.""");
+            reasoning: at most 60 words."""),
+    STOCKS("research/schemas/sector-stocks-schema.json", """
+            This answer covers the stocks held by ETFs of this type only. stocks: companies these ETFs hold, up to 10 \
+            LARGE, 10 MID and 10 SMALL capitalisation ones as this market draws those lines, the largest weight first \
+            in each size; leave a size out when the type holds none of it, and give fewer rather than invent one. \
+            sector: the company's sector. weightPercent: the company's estimated weight in a typical ETF of this type. \
+            marketCap, peRatio, returnOnEquity, revenueGrowth (yearly) and dividendYield: short estimates with units, \
+            or "Not available". For a type that holds no companies, such as gold or bonds, give an empty list.""");
 
     private final String schemaPath;
     private final String limits;

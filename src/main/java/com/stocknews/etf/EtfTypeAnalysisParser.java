@@ -1,6 +1,7 @@
 package com.stocknews.etf;
 
 import com.stocknews.ai.AiProviderException;
+import com.stocknews.ai.StockRow;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -74,6 +75,15 @@ public class EtfTypeAnalysisParser {
         return clean(read(json));
     }
 
+    /**
+     * The third part's answer. It may name no stock: a gold or bond type holds no companies.
+     *
+     * @throws AiProviderException when the text is not valid analysis data
+     */
+    public List<StockRow> parseStocks(String json) {
+        return clean(read(json)).stocks();
+    }
+
     private EtfTypeAnalysisContent read(String json) {
         try {
             EtfTypeAnalysisContent raw = reader.forType(EtfTypeAnalysisContent.class).readValue(json);
@@ -125,7 +135,8 @@ public class EtfTypeAnalysisParser {
                 keep(raw.fundAlternatives(), (FundAlternative fund) -> !isBlank(fund.name())),
                 cleanVerdict(raw.verdict()),
                 texts(raw.sources()),
-                raw.notes());
+                raw.notes(),
+                StockRow.clean(raw.stocks()));
     }
 
     private static LifeCycle cleanLifeCycle(LifeCycle raw) {

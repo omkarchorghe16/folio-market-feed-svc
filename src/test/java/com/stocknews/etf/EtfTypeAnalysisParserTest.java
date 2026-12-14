@@ -1,5 +1,7 @@
 package com.stocknews.etf;
 
+import com.stocknews.ai.StockRow;
+import java.util.List;
 import com.stocknews.ai.AiProviderException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -74,6 +76,19 @@ class EtfTypeAnalysisParserTest {
         assertEquals(1, joined.indices().size());
         assertTrue(first.indices().isEmpty());
         assertNull(first.lifeCycle());
+    }
+
+    @Test
+    void readsTheStocksAndAcceptsATypeThatHoldsNone() {
+        List<StockRow> stocks = parser.parseStocks(
+                "{\"stocks\":[{\"name\":\"Big Co\",\"capSize\":\"large\",\"weightPercent\":8},{\"name\":\"\"}]}");
+
+        EtfTypeAnalysisContent joined = parser.parse("{\"summary\":\"Banks.\"}").withStocks(stocks);
+
+        assertEquals(1, joined.stocks().size());
+        assertEquals("LARGE", joined.stocks().get(0).capSize());
+        assertTrue(parser.parseStocks("{\"stocks\":[]}").isEmpty());
+        assertThrows(AiProviderException.class, () -> parser.parseStocks("not json"));
     }
 
     @Test
