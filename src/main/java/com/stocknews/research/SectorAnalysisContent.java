@@ -1,10 +1,13 @@
 package com.stocknews.research;
 
+import com.stocknews.ai.StockRow;
+
 import java.util.List;
 
 /**
  * A sector analysis as saved and returned: text plus the data the app draws as tiles, charts and diagrams. Lists are
- * never null; competition and outlook are null when the provider did not write them. All figures are AI estimates.
+ * never null; competition and outlook are null, and stocks is empty, when the provider did not write them. All figures
+ * are AI estimates.
  */
 public record SectorAnalysisContent(
         String summary,
@@ -20,17 +23,19 @@ public record SectorAnalysisContent(
         Swot swot,
         List<Development> developments,
         SectorCompetition competition,
-        SectorOutlook outlook) {
+        SectorOutlook outlook,
+        List<StockRow> stocks) {
 
     /** An industry report lists no industries of its own. */
     public SectorAnalysisContent withoutIndustries() {
         return new SectorAnalysisContent(summary, businessModel, keyMetrics, marketSize, segments, List.of(),
-                valueChain, companies, growthDrivers, risks, swot, developments, competition, outlook);
+                valueChain, companies, growthDrivers, risks, swot, developments, competition, outlook, stocks);
     }
 
-    public SectorAnalysisContent withExtraSections(SectorCompetition newCompetition, SectorOutlook newOutlook) {
+    public SectorAnalysisContent withExtraSections(SectorCompetition newCompetition, SectorOutlook newOutlook,
+            List<StockRow> newStocks) {
         return new SectorAnalysisContent(summary, businessModel, keyMetrics, marketSize, segments, industries,
-                valueChain, companies, growthDrivers, risks, swot, developments, newCompetition, newOutlook);
+                valueChain, companies, growthDrivers, risks, swot, developments, newCompetition, newOutlook, newStocks);
     }
 
     public record KeyMetric(String label, String value, String note) {

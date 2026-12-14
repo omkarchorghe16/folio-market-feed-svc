@@ -1,11 +1,14 @@
 package com.stocknews.etf;
 
+import com.stocknews.ai.SectorAnalysisPart;
 import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.common.model.SectorMarket;
 import com.stocknews.prompt.PromptKey;
 import com.stocknews.prompt.PromptTexts;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
@@ -46,16 +49,38 @@ public class EtfAnalysisPromptFactory {
             taxation: at most 50 words each. Use null for a percent you cannot estimate and the text "Not available" \
             for a figure you do not know. Texts: at most 25 words each; reasoning: at most 60 words.""";
 
+    /** Asked only of a provider with room for it; the table is the longest part of the answer. */
+    private static final String STOCK_RULES = """
+             stocks: the companies the ETF holds, up to 10 LARGE, 10 MID and 10 SMALL capitalisation ones as this \
+            market draws those lines, the largest weight first in each size; leave a size out when the ETF holds none \
+            of it, and give fewer rather than invent one. sector: the company's sector. weightPercent: the company's \
+            estimated weight in the ETF. marketCap, peRatio, returnOnEquity, revenueGrowth (yearly) and dividendYield: \
+            short estimates with units, or "Not available". For a fund that holds no companies, such as a gold or bond \
+            ETF, give an empty list.""";
+
     private final JsonNode schema;
+    private final JsonNode schemaWithStocks;
     private final PromptTexts promptTexts;
 
     public EtfAnalysisPromptFactory(ObjectMapper objectMapper, PromptTexts promptTexts) {
         try (InputStream stream = new ClassPathResource(SCHEMA_PATH).getInputStream()) {
             this.schema = objectMapper.readTree(stream);
+            this.schemaWithStocks = withStocks(objectMapper, schema);
         } catch (IOException exception) {
             throw new UncheckedIOException("Cannot read " + SCHEMA_PATH, exception);
         }
         this.promptTexts = promptTexts;
+    }
+
+    /** The analysis schema plus the stock table, described by the sector analysis's schema of the same table. */
+    private static JsonNode withStocks(ObjectMapper objectMapper, JsonNode schema) throws IOException {
+        try (InputStream stream = new ClassPathResource(SectorAnalysisPart.STOCKS.schemaPath()).getInputStream()) {
+            ObjectNode extended = schema.deepCopy();
+            ((ObjectNode) extended.get("properties"))
+                    .set("stocks", objectMapper.readTree(stream).at("/properties/stocks"));
+            ((ArrayNode) extended.get("required")).add("stocks");
+            return extended;
+        }
     }
 
     /**
@@ -63,7 +88,8 @@ public class EtfAnalysisPromptFactory {
      * @param name   the ETF's name as the user keeps it; may be empty
      * @param types  the user's ETF types the ETF is in, which the prompt file shows where it says {{types}}
      */
-    public SectorAnalysisPrompt createPrompt(SectorMarket market, String symbol, String name, List<String> types) {
+    public SectorAnalysisPrompt createPrompt(SectorMarket market, String symbol, String name, List<String> types,
+            boolean withStocks) {
         boolean isIndia = market == SectorMarket.INDIA;
         String country = isIndia ? "India" : "the United States";
         String exchange = isIndia ? "NSE" : "a US exchange";
@@ -79,7 +105,9 @@ public class EtfAnalysisPromptFactory {
         String editable = fillPlaceholders(promptTexts.text(PromptKey.ETF), Map.of(
                 "symbol", symbol, "subject", subject, "types", typeText, "country", country, "exchange", exchange,
                 "currency", currency, "date", date, "details", details));
-        return new SectorAnalysisPrompt(RULES, editable, request, schema);
+        return withStocks
+                ? new SectorAnalysisPrompt(RULES + STOCK_RULES, editable, request, schemaWithStocks)
+                : new SectorAnalysisPrompt(RULES, editable, request, schema);
     }
 
     /** One pass, so a value that looks like a placeholder stays as it is. */

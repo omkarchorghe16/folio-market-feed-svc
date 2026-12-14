@@ -210,4 +210,13 @@ Final assessment:
 - Competitive intensity: Low / Medium / High
 - Long-term opportunity: Low / Medium / High — with 3–5 lines of reasoning.
 
+==================================================
+19. ALL STOCKS OF THIS SECTOR — LARGE, MID & SMALL CAP (table)
+==================================================
+- List the stocks of this sector in three groups: Large cap, Mid cap and Small cap (use the cut-offs of this country's market).
+- For every stock show, in one table: Company | Ticker | Cap size | Industry | Weight in the sector % (its share of the sector's total market value) | Market cap | P/E | ROE | Revenue growth (yearly) | Dividend yield.
+- Sort each group from the largest weight to the smallest, so the broad picture of the sector is clear.
+- Mark figures you do not know as "Not available"; never invent a company or a ticker.
+Visual: one sortable-style table grouped by cap size.
+
 Finish with a list of the sources used and the research date.

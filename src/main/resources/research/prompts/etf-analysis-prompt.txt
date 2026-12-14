@@ -284,4 +284,14 @@ Final assessment:
 - Portfolio role: Core / Satellite / Income / Tactical / Hedge
 - Long-term suitability: Low / Medium / High — with 3–5 lines of reasoning.
 
+==================================================
+21. ALL STOCKS INSIDE THE ETF — LARGE, MID & SMALL CAP (table)
+==================================================
+- List the stocks the ETF holds in three groups: Large cap, Mid cap and Small cap (use the cut-offs of the ETF's market).
+- For every stock show, in one table: Company | Ticker | Cap size | Sector | Weight in the ETF % | Market cap | P/E | ROE | Revenue growth (yearly) | Dividend yield.
+- Sort each group from the largest weight to the smallest, so the broad picture of the ETF is clear.
+- Leave out a group the ETF does not hold; for a fund that holds no companies (gold, bonds) say so instead of a table.
+- Mark figures you do not know as "Not available"; never invent a company or a ticker.
+Visual: one sortable-style table grouped by cap size.
+
 Finish with a list of sources used (fact sheet, prospectus/SID, index methodology, exchange data, third-party data) and the research date.

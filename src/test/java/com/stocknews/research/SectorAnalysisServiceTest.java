@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -77,14 +78,19 @@ class SectorAnalysisServiceTest {
                 .thenReturn(new SectorAnalysisAnswer("test-model", "{\"summary\":\"" + summary + "\"}"));
     }
 
-    /** Gemini writes all three parts, answering them in order. */
+    private static final String STOCKS =
+            "{\"stocks\":[{\"name\":\"Big Co\",\"symbol\":\"BIG\",\"capSize\":\"large\",\"weightPercent\":12.5},"
+                    + "{\"name\":\"\",\"symbol\":\"\"},{\"name\":\"Odd Co\",\"capSize\":\"HUGE\",\"weightPercent\":140}]}";
+
+    /** Gemini writes all four parts, answering them in order. */
     private void answerParts(String summary, String competition, String outlook) {
         answer(geminiClient, AiProvider.GEMINI, summary);
         when(geminiClient.parts()).thenReturn(List.of(SectorAnalysisPart.values()));
         when(geminiClient.fetchAnalysis(any(SectorAnalysisPrompt.class))).thenReturn(
                 new SectorAnalysisAnswer("test-model", "{\"summary\":\"" + summary + "\"}"),
                 new SectorAnalysisAnswer("test-model", competition),
-                new SectorAnalysisAnswer("test-model", outlook));
+                new SectorAnalysisAnswer("test-model", outlook),
+                new SectorAnalysisAnswer("test-model", STOCKS));
     }
 
     private void runTasks() {
@@ -182,7 +188,13 @@ class SectorAnalysisServiceTest {
         SectorAnalysisContent content = read().analyses().get(0).content();
         assertEquals("RIVALRY", content.competition().fiveForces().get(0).force());
         assertEquals("Rates", content.outlook().riskMap().get(0).risk());
-        assertEquals(3, aiApiCallRepository.count());
+        // Rows without a company are dropped; an unknown size and an impossible weight are left empty.
+        assertEquals(2, content.stocks().size());
+        assertEquals("LARGE", content.stocks().get(0).capSize());
+        assertEquals(12.5, content.stocks().get(0).weightPercent());
+        assertEquals("", content.stocks().get(1).capSize());
+        assertNull(content.stocks().get(1).weightPercent());
+        assertEquals(4, aiApiCallRepository.count());
     }
 
     @Test
@@ -226,7 +238,8 @@ class SectorAnalysisServiceTest {
                 new SectorAnalysisAnswer("test-model",
                         "{\"summary\":\"Industry view\",\"industries\":[{\"name\":\"Sibling\"}]}"),
                 new SectorAnalysisAnswer("test-model",
-                        "{\"fiveForces\":[{\"force\":\"RIVALRY\",\"rating\":\"HIGH\"}]}"));
+                        "{\"fiveForces\":[{\"force\":\"RIVALRY\",\"rating\":\"HIGH\"}]}"),
+                new SectorAnalysisAnswer("test-model", STOCKS));
 
         sectorAnalysisService.requestIndustryAnalysis(sectorId, industryId, SectorMarket.US, AiProviderChoice.GEMINI);
         runTasks();
@@ -237,7 +250,7 @@ class SectorAnalysisServiceTest {
         assertEquals("Industry view", saved.analyses().get(0).content().summary());
         assertTrue(saved.analyses().get(0).content().industries().isEmpty());
         assertTrue(saved.failures().isEmpty());
-        assertEquals(2, aiApiCallRepository.count());
+        assertEquals(3, aiApiCallRepository.count());
         assertTrue(read().analyses().isEmpty());
         assertEquals(List.of(AiProvider.GEMINI), researchIndustryService
                 .listIndustries(sectorId, SectorMarket.US).get(0).savedProviders());

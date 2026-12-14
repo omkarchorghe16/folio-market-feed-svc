@@ -147,8 +147,8 @@ class EtfAnalysisTest {
                 new PromptFiles(new DefaultResourceLoader(), new ResearchProperties())::read);
 
         SectorAnalysisPrompt india = factory.createPrompt(SectorMarket.INDIA, "NIFTYBEES", "Nippon India Nifty 50 BeES",
-                List.of("Nifty 50", "Index"));
-        SectorAnalysisPrompt us = factory.createPrompt(SectorMarket.US, "GLD", "", List.of());
+                List.of("Nifty 50", "Index"), false);
+        SectorAnalysisPrompt us = factory.createPrompt(SectorMarket.US, "GLD", "", List.of(), false);
 
         assertTrue(india.request().contains("Ticker: NIFTYBEES on NSE"));
         assertTrue(india.request().contains("Nifty 50, Index"));
@@ -158,6 +158,19 @@ class EtfAnalysisTest {
         assertTrue(us.request().contains("Analyse the ETF GLD for an investor in the United States"));
         assertTrue(us.request().contains("none given"));
         assertTrue(us.schema().get("properties").has("holdings"));
+        assertFalse(us.schema().get("properties").has("stocks"));
+    }
+
+    @Test
+    void asksForTheStockTableOnlyWhenTheProviderHasRoomForIt() {
+        EtfAnalysisPromptFactory factory = new EtfAnalysisPromptFactory(objectMapper,
+                new PromptFiles(new DefaultResourceLoader(), new ResearchProperties())::read);
+
+        SectorAnalysisPrompt prompt = factory.createPrompt(SectorMarket.US, "SPY", "", List.of(), true);
+
+        assertTrue(prompt.rules().contains("up to 10 LARGE, 10 MID and 10 SMALL"));
+        assertTrue(prompt.schema().get("properties").has("stocks"));
+        assertTrue(prompt.schema().get("required").toString().contains("\"stocks\""));
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.stocknews.research;
 
+import com.stocknews.ai.StockRow;
 import com.stocknews.ai.AiApiCall;
 import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
@@ -201,6 +202,7 @@ public class SectorAnalysisService {
         SectorAnalysisContent content = null;
         SectorCompetition competition = null;
         SectorOutlook outlook = null;
+        List<StockRow> stocks = List.of();
         String gap = null;
         // An industry report is the shorter one: no outlook sections.
         List<SectorAnalysisPart> parts = client.parts().stream()
@@ -222,6 +224,7 @@ public class SectorAnalysisService {
                     case CORE -> content = sectorAnalysisParser.parse(answer.json());
                     case COMPETITION -> competition = sectorAnalysisParser.parseCompetition(answer.json());
                     case OUTLOOK -> outlook = sectorAnalysisParser.parseOutlook(answer.json());
+                    case STOCKS -> stocks = sectorAnalysisParser.parseStocks(answer.json());
                 }
                 models.add(answer.model());
             } catch (AiProviderException exception) {
@@ -243,7 +246,7 @@ public class SectorAnalysisService {
         if (gap != null && hasSavedExtraSections(job)) {
             throw new AiProviderException("Some sections could not be written: " + gap);
         }
-        SectorAnalysisContent report = content.withExtraSections(competition, outlook);
+        SectorAnalysisContent report = content.withExtraSections(competition, outlook, stocks);
         researchStore.saveAnalysis(job.target(), job.provider(), String.join(", ", models),
                 toJson(job.target().isIndustry() ? report.withoutIndustries() : report), clock.instant());
         if (gap != null) {
@@ -259,7 +262,8 @@ public class SectorAnalysisService {
                 .map(this::readAnalysis)
                 .flatMap(Optional::stream)
                 .anyMatch(analysis -> analysis.content().competition() != null
-                        || analysis.content().outlook() != null);
+                        || analysis.content().outlook() != null
+                        || !analysis.content().stocks().isEmpty());
     }
 
     private void fail(JobKey job, String reason) {

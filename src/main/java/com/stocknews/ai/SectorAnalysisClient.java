@@ -13,6 +13,11 @@ public interface SectorAnalysisClient {
     /** The parts this provider writes, CORE first. */
     List<SectorAnalysisPart> parts();
 
+    /** Whether the provider's quota has room for long extra content, such as a table of stocks. */
+    default boolean hasRoomForExtraSections() {
+        return parts().size() > 1;
+    }
+
     /**
      * @return the part, which the caller checks
      * @throws AiProviderException when the provider gives no complete answer

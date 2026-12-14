@@ -54,12 +54,14 @@ list there are no checks.
 `us-industries.json` / `india-industries.json`), added at startup when missing. `GET`/`POST
 /api/research/sectors/{id}/industries?market=` lists or adds them (no update or delete), and
 `…/industries/{industryId}/analyses` reads or requests an industry report like a sector's. An industry report has the
-core sections and, from Gemini, competition (two requests, no outlook). A sector analysis is asked to name its
+core sections and, from Gemini, competition and the stock table (three requests, no outlook). A sector analysis is asked to name its
 industries as in the list. Tables: `*_research_industries`, `*_industry_analyses`.
 
-**Sections.** Groq writes the core sections. Gemini makes three requests per analysis: core, competition (global
+**Sections.** Groq writes the core sections. Gemini makes four requests per analysis: core, competition (global
 landscape, Five Forces, competitors, typical profitability, costs) and outlook (life cycle, demand, regulation,
-opportunities, risk map, cycle position, verdict). Without the core nothing is saved. If an extra request fails, a saved
+opportunities, risk map, cycle position, verdict) and stocks (up to 10 large, mid and small cap stocks each, with
+their weight in the sector and fundamentals). The single ETF analysis has the same table in Gemini's one request, with
+weights in the ETF. All of it is estimated from training data. Without the core nothing is saved. If an extra request fails, a saved
 analysis with extra sections is kept; otherwise the rest is saved and the gap reported. Groq asks once more, after
 `GROQ_RETRY_DELAY_SECONDS` (60), when its answer does not fit the format (`json_validate_failed`). ETF and fund
 holdings, returns and valuations are not asked for, as they need real data.
@@ -68,7 +70,7 @@ holdings, returns and valuations are not asked for, as they need real data.
 `{{sector}}`, `{{description}}`, `{{country}}`, `{{currency}}` and `{{date}}` (also `[SECTOR]`, `[COUNTRY/REGION]` and
 `[today's date]`). It is added after fixed rules in `SectorAnalysisPromptFactory` (JSON only, section sizes, no advice,
 no claimed sources), which win in a conflict. The file chooses what to focus on; it cannot add sections, because the
-answer must match `sector-analysis-schema.json`. Gemini gets the whole file. Groq gets it only up to
+answer must match the schemas in `research/schemas`. Gemini gets the whole file. Groq gets it only up to
 `GROQ_MAX_PROMPT_CHARACTERS` (2,500), because its free plan counts the prompt in 8,000 tokens a minute; a longer file
 is left out for Groq, which then answers from the fixed rules. The file is built into the jar, so rebuild and restart
 after a change, or point `RESEARCH_PROMPT_LOCATION` at a `file:` path, which is read for every request. Saved analyses

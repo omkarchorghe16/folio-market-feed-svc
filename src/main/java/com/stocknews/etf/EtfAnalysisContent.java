@@ -1,10 +1,13 @@
 package com.stocknews.etf;
 
+import com.stocknews.ai.StockRow;
+
 import java.util.List;
 
 /**
  * An AI analysis of one ETF. Every figure is an estimate from the model's training data. Lists are never null;
- * performance and verdict are null when not written.
+ * performance and verdict are null when not written, and stocks is empty
+ * when the provider's quota has no room for it.
  */
 public record EtfAnalysisContent(
         String summary,
@@ -19,7 +22,8 @@ public record EtfAnalysisContent(
         String suitability,
         String taxation,
         Verdict verdict,
-        String notes) {
+        String notes,
+        List<StockRow> stocks) {
 
     public record Metric(String label, String value, String note) {
     }

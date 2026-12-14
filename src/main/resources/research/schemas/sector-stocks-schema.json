@@ -1,0 +1,68 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "stocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "capSize": {
+            "type": "string",
+            "enum": [
+              "LARGE",
+              "MID",
+              "SMALL"
+            ]
+          },
+          "sector": {
+            "type": "string"
+          },
+          "weightPercent": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "marketCap": {
+            "type": "string"
+          },
+          "peRatio": {
+            "type": "string"
+          },
+          "returnOnEquity": {
+            "type": "string"
+          },
+          "revenueGrowth": {
+            "type": "string"
+          },
+          "dividendYield": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "symbol",
+          "capSize",
+          "sector",
+          "weightPercent",
+          "marketCap",
+          "peRatio",
+          "returnOnEquity",
+          "revenueGrowth",
+          "dividendYield"
+        ]
+      }
+    }
+  },
+  "required": [
+    "stocks"
+  ]
+}

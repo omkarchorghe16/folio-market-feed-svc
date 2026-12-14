@@ -1,6 +1,7 @@
 package com.stocknews.research;
 
 import com.stocknews.ai.AiProviderException;
+import com.stocknews.ai.StockRow;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -69,7 +70,8 @@ public class SectorAnalysisParser {
                 cleanSwot(raw.swot()),
                 keep(raw.developments(), (Development development) -> !isBlank(development.title())),
                 cleanCompetition(raw.competition()),
-                cleanOutlook(raw.outlook()));
+                cleanOutlook(raw.outlook()),
+                StockRow.clean(raw.stocks()));
     }
 
     /** @throws AiProviderException when the text holds no usable competition section */
@@ -88,6 +90,18 @@ public class SectorAnalysisParser {
             throw new AiProviderException("The AI answer had no outlook data");
         }
         return outlook;
+    }
+
+    /** @throws AiProviderException when the text names no stock */
+    public List<StockRow> parseStocks(String json) {
+        List<StockRow> stocks = StockRow.clean(read(json, Stocks.class).stocks());
+        if (stocks.isEmpty()) {
+            throw new AiProviderException("The AI answer had no stocks");
+        }
+        return stocks;
+    }
+
+    private record Stocks(List<StockRow> stocks) {
     }
 
     private <T> T read(String json, Class<T> type) {

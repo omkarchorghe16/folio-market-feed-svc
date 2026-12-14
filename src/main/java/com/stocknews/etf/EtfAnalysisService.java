@@ -170,7 +170,8 @@ public class EtfAnalysisService {
         SectorAnalysisClient client = findClient(job.provider()).orElseThrow();
         aiApiCallRepository.save(new AiApiCall(job.provider(), clock.instant()));
         SectorAnalysisAnswer answer = client.fetchAnalysis(
-                promptFactory.createPrompt(job.market(), job.symbol(), name, types));
+                promptFactory.createPrompt(job.market(), job.symbol(), name, types,
+                        client.hasRoomForExtraSections()));
         EtfAnalysisContent content = parser.parse(answer.json());
         EtfAnalysis saved = repository.findByMarketAndSymbolAndProvider(job.market(), job.symbol(), job.provider())
                 .orElseGet(EtfAnalysis::new);

@@ -23,7 +23,14 @@ public enum SectorAnalysisPart {
             This answer covers the life cycle, demand, regulation, opportunities and risks only. demandDrivers: 6 to \
             8. regulation: 4 to 6. regulators: at most 6. opportunities: 6 to 9 across the three buckets. riskMap: 8 \
             to 10. verdict: an assessment of the sector, not of any investment. Texts: at most 25 words each; reason \
-            and reasoning: at most 60 words.""");
+            and reasoning: at most 60 words."""),
+    STOCKS("research/schemas/sector-stocks-schema.json", """
+            This answer covers the stocks of the sector only. stocks: listed companies of this market in the sector, \
+            up to 10 LARGE, 10 MID and 10 SMALL capitalisation ones as this market draws those lines, the largest \
+            first in each size. Give fewer rather than invent one. sector: the company's industry inside this sector. \
+            weightPercent: the company's estimated share of the sector's total listed market value in this market. \
+            marketCap, peRatio, returnOnEquity, revenueGrowth (yearly) and dividendYield: short estimates with units, \
+            or "Not available".""");
 
     private final String schemaPath;
     private final String limits;
@@ -33,7 +40,7 @@ public enum SectorAnalysisPart {
         this.limits = limits;
     }
 
-    String schemaPath() {
+    public String schemaPath() {
         return schemaPath;
     }
 
