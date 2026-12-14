@@ -66,6 +66,15 @@ analysis with extra sections is kept; otherwise the rest is saved and the gap re
 `GROQ_RETRY_DELAY_SECONDS` (60), when its answer does not fit the format (`json_validate_failed`). ETF and fund
 holdings, returns and valuations are not asked for, as they need real data.
 
+**Parallel, and shown while written.** Every analysis, of any kind, is written on its own thread, so one does not wait for
+another. Gemini gets at most 4 requests at once (`gemini.parallel-calls`) and Groq 1 (`groq.parallel-calls`, because of its
+free tokens a minute); more wait their turn. Gemini's answer is streamed, and `GET` returns what is complete so far in
+place of that provider's saved analysis, with model `still writing`, no `generatedAt` and the provider still in
+`pending`. Nothing is saved
+until the answer is whole; if it fails, the saved analysis is shown again. Groq cannot stream structured answers, so its
+analysis appears when complete. The free plans have per-minute limits: many analyses started together can be rate limited,
+and Gemini then uses its fallback model.
+
 **Prompt.** Edit `src/main/resources/research/prompts/sector-analysis-prompt.txt`; one file serves both markets. It can use
 `{{sector}}`, `{{description}}`, `{{country}}`, `{{currency}}` and `{{date}}` (also `[SECTOR]`, `[COUNTRY/REGION]` and
 `[today's date]`). It is added after fixed rules in `SectorAnalysisPromptFactory` (JSON only, section sizes, no advice,
@@ -1215,7 +1224,7 @@ alone. Saved analyses are not rewritten when the prompt changes; use Fetch new.
 The coins and groups live in folio-portfolio-api (the Crypto page, US only); this service only needs the subject, so the
 analysis is saved per subject (`coin:SOL` or `group:defi`) and provider in table `crypto_analyses`, and a new analysis
 replaces the provider's saved one. It works like the ETF type analyses (same Gemini and Groq clients, daily limit, cooldown,
-pause on a rate limit and single worker) but is written in one request per provider (summary, what it is, figures,
+pause on a rate limit) but is written in one request per provider (summary, what it is, figures,
 technology, tokenomics, price behaviour, drivers, risks, competitors, regulation, security, developments, verdict). The
 editable prompt is `research/prompts/crypto-analysis-prompt.txt` (placeholders `{{kind}}`, `{{subject}}`, `{{country}}`,
 `{{currency}}`, `{{date}}`, `{{symbols}}`, `{{details}}`; point `RESEARCH_CRYPTO_PROMPT_LOCATION` at a `file:` path to edit it
@@ -1234,7 +1243,7 @@ at most one Gemini and one Groq analysis whichever watchlists it is in; a new an
 reads the saved row first and asks a provider only when there is none (or on Fetch new). Content: summary, the business,
 key facts, revenue split, share price performance, strengths and weaknesses, drivers, risks, peers, valuation, outlook and a
 verdict (attractiveness, risk, valuation, opportunity), saved as checked JSON (`StockAnalysisContent`). It shares the Gemini
-and Groq clients, daily limit, cooldown, rate-limit pause and single worker with the other analyses.
+and Groq clients, daily limit, cooldown, rate-limit pause with the other analyses.
 
 **The editable prompt** is `src/main/resources/research/prompts/stock-analysis-prompt.txt` (a starter: paste your own there).
 Placeholders: `{{symbol}}`, `{{name}}`, `{{subject}}`, `{{country}}`, `{{exchange}}`, `{{currency}}`, `{{sector}}`,
@@ -1317,7 +1326,7 @@ editable prompts are `research/prompts/mf-category-analysis-prompt.txt` and `res
 The ETF types themselves live in folio-portfolio-api; this service only needs the name, so the analysis is saved per
 market, type name (ignoring case and spacing) and provider in table `etf_type_analyses`, and a new analysis replaces the
 provider's saved one. It works like the sector analyses: the same Gemini and Groq clients, daily limit, cooldown, pause on a
-rate limit and single worker. The answer is written in three requests, each counted in `ai_api_calls`: the first (CORE:
+rate limit. The answer is written in three requests, each counted in `ai_api_calls`: the first (CORE:
 summary, what it is used for, figures, composition, top holdings, drivers, risks, ETFs of the type, best picks, verdict) is
 written by every provider; the second (EXTRA: life cycle, performance, valuation, costs, worst picks, issuers, tax,
 comparisons, fund alternatives, how it works, indices, countries, developments, calendar years, sources) and the third

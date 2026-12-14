@@ -1,6 +1,7 @@
 package com.stocknews.ipo;
 
 import com.stocknews.ai.AiApiCall;
+import com.stocknews.ai.AnalysisDrafts;
 import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
 import com.stocknews.ai.AiProviderChoice;
@@ -57,6 +58,7 @@ public class IpoAnalysisService {
     private final List<SectorAnalysisClient> clients;
     private final Clock clock;
     private final Set<JobKey> pending = ConcurrentHashMap.newKeySet();
+    private final AnalysisDrafts<JobKey, Analysis> drafts = new AnalysisDrafts<>();
     private final Map<JobKey, String> failures = new ConcurrentHashMap<>();
     private final Map<AiProvider, Instant> pausedUntil = new ConcurrentHashMap<>();
 
@@ -163,6 +165,7 @@ public class IpoAnalysisService {
                 if (!isSaved && index + 1 < candidates.size()) {
                     pending.add(new JobKey(market, id, candidates.get(index + 1)));
                 }
+                drafts.remove(job);
                 pending.remove(job);
             }
         }
@@ -171,8 +174,9 @@ public class IpoAnalysisService {
     private void callProvider(JobKey job, IpoFacts facts) {
         SectorAnalysisClient client = findClient(job.provider()).orElseThrow();
         aiApiCallRepository.save(new AiApiCall(job.provider(), clock.instant()));
-        SectorAnalysisAnswer answer = client.fetchAnalysis(
-                promptFactory.createPrompt(job.market(), facts.name(), facts.symbol(), facts.text()));
+        SectorAnalysisAnswer answer = client.fetchAnalysis(promptFactory.createPrompt(job.market(), facts.name(), facts.symbol(), facts.text())
+                .watchedBy(drafts.listener(job, json ->
+                        new Analysis(job.provider(), AnalysisDrafts.WRITING, null, parser.parse(json)))));
         IpoAnalysisContent content = parser.parse(answer.json());
         IpoAnalysis saved = ipoAnalysisRepository
                 .findByMarketAndIpoKeyAndProvider(job.market(), job.id(), job.provider())
@@ -268,11 +272,12 @@ public class IpoAnalysisService {
         List<AiProvider> running = Arrays.stream(AiProvider.values())
                 .filter(provider -> pending.contains(new JobKey(market, id, provider)))
                 .toList();
-        List<Analysis> analyses = ipoAnalysisRepository.findByMarketAndIpoKey(market, id).stream()
+        List<Analysis> saved = ipoAnalysisRepository.findByMarketAndIpoKey(market, id).stream()
                 .sorted((first, second) -> first.getProvider().compareTo(second.getProvider()))
                 .map(this::readAnalysis)
                 .flatMap(Optional::stream)
                 .toList();
+        List<Analysis> analyses = drafts.over(saved, provider -> new JobKey(market, id, provider), Analysis::provider);
         List<Failure> failed = Arrays.stream(AiProvider.values())
                 .flatMap(provider -> Optional.ofNullable(failures.get(new JobKey(market, id, provider)))
                         .map(message -> new Failure(provider, message))

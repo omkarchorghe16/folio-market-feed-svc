@@ -2,6 +2,7 @@ package com.stocknews.etf;
 
 import com.stocknews.ai.StockRow;
 import com.stocknews.ai.AiApiCall;
+import com.stocknews.ai.AnalysisDrafts;
 import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
 import com.stocknews.ai.AiProviderChoice;
@@ -34,6 +35,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 /**
  * Saved AI analyses of ETF types, and requests for new ones. Reading never calls a provider. A request runs in the
@@ -57,6 +59,7 @@ public class EtfTypeAnalysisService {
     private final List<SectorAnalysisClient> clients;
     private final Clock clock;
     private final Set<JobKey> pending = ConcurrentHashMap.newKeySet();
+    private final AnalysisDrafts<JobKey, Analysis> drafts = new AnalysisDrafts<>();
     private final Map<JobKey, String> failures = new ConcurrentHashMap<>();
     private final Map<AiProvider, Instant> pausedUntil = new ConcurrentHashMap<>();
 
@@ -164,6 +167,7 @@ public class EtfTypeAnalysisService {
                 if (!isSaved && index + 1 < candidates.size()) {
                     pending.add(new JobKey(market, key, candidates.get(index + 1)));
                 }
+                drafts.remove(job);
                 pending.remove(job);
             }
         }
@@ -194,14 +198,26 @@ public class EtfTypeAnalysisService {
                     }
                 }
                 aiApiCallRepository.save(new AiApiCall(job.provider(), clock.instant()));
+                EtfTypeAnalysisContent sofar = content;
+                EtfTypeAnalysisContent writtenExtra = extra;
+                // The sections of earlier parts stay in view while this part is written.
+                Function<String, Analysis> draft = json -> draftOf(job, switch (part) {
+                    case CORE -> parser.parse(json);
+                    case EXTRA -> sofar.withExtraSections(parser.parseExtra(json));
+                    case STOCKS -> (writtenExtra == null ? sofar : sofar.withExtraSections(writtenExtra))
+                            .withStocks(parser.parseStocks(json));
+                });
                 SectorAnalysisAnswer answer = client.fetchAnalysis(
-                        promptFactory.createPrompt(job.market(), name, symbols, part));
+                        promptFactory.createPrompt(job.market(), name, symbols, part)
+                                .watchedBy(drafts.listener(job, draft)));
                 switch (part) {
                     case CORE -> content = parser.parse(answer.json());
                     case EXTRA -> extra = parser.parseExtra(answer.json());
                     case STOCKS -> stocks = parser.parseStocks(answer.json());
                 }
                 models.add(answer.model());
+                drafts.put(job, draftOf(job,
+                        (extra == null ? content : content.withExtraSections(extra)).withStocks(stocks)));
             } catch (AiProviderException exception) {
                 if (part == EtfTypePart.CORE) {
                     throw exception;
@@ -238,6 +254,10 @@ public class EtfTypeAnalysisService {
         }
         log.info("Saved ETF type analysis: provider={} models={} market={} type={} complete={}", job.provider(), models,
                 job.market(), job.key(), gap == null);
+    }
+
+    private static Analysis draftOf(JobKey job, EtfTypeAnalysisContent content) {
+        return new Analysis(job.provider(), AnalysisDrafts.WRITING, null, content);
     }
 
     private boolean hasSavedExtraSections(JobKey job) {
@@ -319,11 +339,12 @@ public class EtfTypeAnalysisService {
         List<AiProvider> running = Arrays.stream(AiProvider.values())
                 .filter(provider -> pending.contains(new JobKey(market, key, provider)))
                 .toList();
-        List<Analysis> analyses = repository.findByMarketAndTypeKey(market, key).stream()
+        List<Analysis> saved = repository.findByMarketAndTypeKey(market, key).stream()
                 .sorted((first, second) -> first.getProvider().compareTo(second.getProvider()))
                 .map(this::readAnalysis)
                 .flatMap(Optional::stream)
                 .toList();
+        List<Analysis> analyses = drafts.over(saved, provider -> new JobKey(market, key, provider), Analysis::provider);
         List<Failure> failed = Arrays.stream(AiProvider.values())
                 .flatMap(provider -> Optional.ofNullable(failures.get(new JobKey(market, key, provider)))
                         .map(message -> new Failure(provider, message))

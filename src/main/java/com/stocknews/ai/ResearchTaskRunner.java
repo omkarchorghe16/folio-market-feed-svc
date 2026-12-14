@@ -6,14 +6,14 @@ import org.springframework.stereotype.Component;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Writes analyses one at a time in the background, so a provider's limit answer stops the calls behind it. */
+/**
+ * Writes analyses in the background, each on its own thread, so one does not wait for another. Each provider's client
+ * limits how many requests it sends at once.
+ */
 @Component
 public class ResearchTaskRunner {
-    private final ExecutorService executor = Executors.newSingleThreadExecutor(task -> {
-        Thread thread = new Thread(task, "research-analysis");
-        thread.setDaemon(true);
-        return thread;
-    });
+    private final ExecutorService executor =
+            Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("research-analysis-", 0).factory());
 
     public void run(Runnable task) {
         executor.execute(task);

@@ -22,20 +22,23 @@ import java.net.URI;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Semaphore;
 
 /**
  * Groq chat completions with strict structured output. An editable prompt too long for the free plan is left out, and
- * Groq then answers from the fixed rules alone.
+ * Groq then answers from the fixed rules alone. Groq cannot stream structured output, so it gives no drafts.
  */
 @Component
 @Slf4j
 public class GroqSectorAnalysisClient implements SectorAnalysisClient {
     private final RestClient restClient;
     private final GroqProperties groqProperties;
+    private final Semaphore calls;
 
     public GroqSectorAnalysisClient(@Qualifier("aiRestClient") RestClient restClient, GroqProperties groqProperties) {
         this.restClient = restClient;
         this.groqProperties = groqProperties;
+        this.calls = new Semaphore(groqProperties.getParallelCalls(), true);
     }
 
     record ChatResponse(List<Choice> choices) {
@@ -70,6 +73,15 @@ public class GroqSectorAnalysisClient implements SectorAnalysisClient {
      */
     @Override
     public SectorAnalysisAnswer fetchAnalysis(SectorAnalysisPrompt prompt) {
+        calls.acquireUninterruptibly();
+        try {
+            return fetchRetryingOnce(prompt);
+        } finally {
+            calls.release();
+        }
+    }
+
+    private SectorAnalysisAnswer fetchRetryingOnce(SectorAnalysisPrompt prompt) {
         try {
             return requestAnalysis(prompt);
         } catch (AiProviderException exception) {

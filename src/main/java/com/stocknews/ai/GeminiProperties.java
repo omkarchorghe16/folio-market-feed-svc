@@ -18,4 +18,6 @@ public class GeminiProperties {
     private int busyMinutes = 5;
     /** Includes the model's thinking tokens. */
     private int maxOutputTokens = 16_384;
+    /** Requests sent at the same time; more wait their turn. */
+    private int parallelCalls = 4;
 }

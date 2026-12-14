@@ -4,23 +4,34 @@ import com.stocknews.ai.AiHttpErrors;
 import com.stocknews.ai.AiProvider;
 import com.stocknews.ai.AiProviderException;
 import com.stocknews.ai.GeminiProperties;
+import com.stocknews.ai.PartialJson;
 import com.stocknews.ai.SectorAnalysisAnswer;
 import com.stocknews.ai.SectorAnalysisClient;
 import com.stocknews.ai.SectorAnalysisPart;
 import com.stocknews.ai.SectorAnalysisPrompt;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.net.URI;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Semaphore;
+import java.util.function.Consumer;
 
 /**
  * Gemini generateContent with JSON output. When the model is busy, failing, too slow or at its rate limit (each model
@@ -31,15 +42,21 @@ import java.util.Map;
 @Slf4j
 public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
     private static final String API_KEY_HEADER = "x-goog-api-key";
+    /** Drafts are read by polling, so more often than this is wasted work. */
+    private static final Duration DRAFT_PAUSE = Duration.ofMillis(500);
 
     private final RestClient restClient;
     private final GeminiProperties geminiProperties;
+    private final ObjectMapper objectMapper;
+    private final Semaphore calls;
     private volatile Instant modelUnavailableUntil = Instant.MIN;
 
     public GeminiSectorAnalysisClient(@Qualifier("aiRestClient") RestClient restClient,
-            GeminiProperties geminiProperties) {
+            GeminiProperties geminiProperties, ObjectMapper objectMapper) {
         this.restClient = restClient;
         this.geminiProperties = geminiProperties;
+        this.objectMapper = objectMapper;
+        this.calls = new Semaphore(geminiProperties.getParallelCalls(), true);
     }
 
     record GenerateResponse(List<Candidate> candidates) {
@@ -73,6 +90,15 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
 
     @Override
     public SectorAnalysisAnswer fetchAnalysis(SectorAnalysisPrompt prompt) {
+        calls.acquireUninterruptibly();
+        try {
+            return fetchFromModels(prompt);
+        } finally {
+            calls.release();
+        }
+    }
+
+    private SectorAnalysisAnswer fetchFromModels(SectorAnalysisPrompt prompt) {
         String model = geminiProperties.getModel();
         String fallbackModel = geminiProperties.getFallbackModel();
         if (fallbackModel == null || fallbackModel.isBlank() || fallbackModel.equals(model)) {
@@ -97,11 +123,14 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
         }
     }
 
+    /** Streams the answer when somebody waits for its drafts, else asks for it in one piece. */
     private SectorAnalysisAnswer fetchAnalysisFrom(String model, SectorAnalysisPrompt prompt) {
-        URI uri = UriComponentsBuilder.fromUriString(geminiProperties.getBaseUrl())
-                .pathSegment("models", model + ":generateContent")
-                .build()
-                .toUri();
+        boolean streams = prompt.onDraft() != null;
+        UriComponentsBuilder uri = UriComponentsBuilder.fromUriString(geminiProperties.getBaseUrl())
+                .pathSegment("models", model + (streams ? ":streamGenerateContent" : ":generateContent"));
+        if (streams) {
+            uri.queryParam("alt", "sse");
+        }
         Map<String, Object> body = Map.of(
                 "systemInstruction", Map.of("parts", List.of(Map.of("text", prompt.instructions()))),
                 "contents", List.of(Map.of("role", "user", "parts", List.of(Map.of("text", prompt.request())))),
@@ -110,36 +139,95 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
                         "responseJsonSchema", prompt.schema(),
                         "maxOutputTokens", geminiProperties.getMaxOutputTokens()));
         try {
-            String json = readText(restClient.post()
-                    .uri(uri)
+            RestClient.RequestBodySpec request = restClient.post()
+                    .uri(uri.build().toUri())
                     .header(API_KEY_HEADER, geminiProperties.getApiKey())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(body)
-                    .retrieve()
-                    .body(GenerateResponse.class));
+                    .contentType(MediaType.APPLICATION_JSON);
+            request.body(body);
+            String json = streams
+                    ? request.exchange((sent, response) -> readStream(response, prompt.onDraft()))
+                    : readText(request.retrieve().body(GenerateResponse.class));
             return new SectorAnalysisAnswer(model, json);
         } catch (RestClientException exception) {
             throw AiHttpErrors.toException("Gemini", exception);
         }
     }
 
+    /** Server-sent events, each a piece of the answer; the last one says why the model stopped. */
+    private String readStream(ClientHttpResponse response, Consumer<String> onDraft) throws IOException {
+        if (response.getStatusCode().isError()) {
+            throw new RestClientResponseException("Gemini refused the request", response.getStatusCode(),
+                    response.getStatusText(), response.getHeaders(), response.getBody().readAllBytes(),
+                    StandardCharsets.UTF_8);
+        }
+        StringBuilder text = new StringBuilder();
+        String finishReason = null;
+        String lastDraft = "";
+        Instant nextDraft = Instant.MIN;
+        BufferedReader lines = new BufferedReader(new InputStreamReader(response.getBody(), StandardCharsets.UTF_8));
+        for (String line = lines.readLine(); line != null; line = lines.readLine()) {
+            if (!line.startsWith("data:")) {
+                continue;
+            }
+            Candidate candidate = firstCandidate(readEvent(line.substring(5)));
+            finishReason = candidate.finishReason();
+            appendText(text, candidate);
+            if (finishReason == null && !Instant.now().isBefore(nextDraft)) {
+                String draft = PartialJson.complete(text.toString()).orElse("");
+                if (!draft.equals(lastDraft)) {
+                    onDraft.accept(draft);
+                    lastDraft = draft;
+                    nextDraft = Instant.now().plus(DRAFT_PAUSE);
+                }
+            }
+        }
+        checkFinished(finishReason);
+        return text.toString();
+    }
+
+    private GenerateResponse readEvent(String data) {
+        try {
+            return objectMapper.readerFor(GenerateResponse.class)
+                    .without(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                    .readValue(data);
+        } catch (JsonProcessingException exception) {
+            // The cause is dropped: Jackson messages quote the answer.
+            throw new AiProviderException("Gemini sent an unreadable answer");
+        }
+    }
+
     private String readText(GenerateResponse response) {
-        if (response == null || response.candidates() == null || response.candidates().isEmpty()) {
-            throw new AiProviderException("Gemini returned no answer");
-        }
-        Candidate candidate = response.candidates().get(0);
-        if (!"STOP".equals(candidate.finishReason())) {
-            throw new AiProviderException("Gemini did not finish its answer");
-        }
+        Candidate candidate = firstCandidate(response);
+        checkFinished(candidate.finishReason());
         if (candidate.content() == null || candidate.content().parts() == null) {
             throw new AiProviderException("Gemini returned no answer");
         }
         StringBuilder text = new StringBuilder();
+        appendText(text, candidate);
+        return text.toString();
+    }
+
+    private static Candidate firstCandidate(GenerateResponse response) {
+        if (response == null || response.candidates() == null || response.candidates().isEmpty()) {
+            throw new AiProviderException("Gemini returned no answer");
+        }
+        return response.candidates().get(0);
+    }
+
+    private static void checkFinished(String finishReason) {
+        if (!"STOP".equals(finishReason)) {
+            throw new AiProviderException("Gemini did not finish its answer");
+        }
+    }
+
+    private static void appendText(StringBuilder text, Candidate candidate) {
+        if (candidate.content() == null || candidate.content().parts() == null) {
+            return;
+        }
         for (Part part : candidate.content().parts()) {
             if (part.text() != null && !Boolean.TRUE.equals(part.thought())) {
                 text.append(part.text());
             }
         }
-        return text.toString();
     }
 }

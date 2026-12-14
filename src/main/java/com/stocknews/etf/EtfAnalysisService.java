@@ -1,6 +1,7 @@
 package com.stocknews.etf;
 
 import com.stocknews.ai.AiApiCall;
+import com.stocknews.ai.AnalysisDrafts;
 import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
 import com.stocknews.ai.AiProviderChoice;
@@ -55,6 +56,7 @@ public class EtfAnalysisService {
     private final List<SectorAnalysisClient> clients;
     private final Clock clock;
     private final Set<JobKey> pending = ConcurrentHashMap.newKeySet();
+    private final AnalysisDrafts<JobKey, Analysis> drafts = new AnalysisDrafts<>();
     private final Map<JobKey, String> failures = new ConcurrentHashMap<>();
     private final Map<AiProvider, Instant> pausedUntil = new ConcurrentHashMap<>();
 
@@ -161,6 +163,7 @@ public class EtfAnalysisService {
                 if (!isSaved && index + 1 < candidates.size()) {
                     pending.add(new JobKey(market, symbol, candidates.get(index + 1)));
                 }
+                drafts.remove(job);
                 pending.remove(job);
             }
         }
@@ -169,9 +172,10 @@ public class EtfAnalysisService {
     private void callProvider(JobKey job, String name, List<String> types) {
         SectorAnalysisClient client = findClient(job.provider()).orElseThrow();
         aiApiCallRepository.save(new AiApiCall(job.provider(), clock.instant()));
-        SectorAnalysisAnswer answer = client.fetchAnalysis(
-                promptFactory.createPrompt(job.market(), job.symbol(), name, types,
-                        client.hasRoomForExtraSections()));
+        SectorAnalysisAnswer answer = client.fetchAnalysis(promptFactory.createPrompt(job.market(), job.symbol(), name, types,
+                        client.hasRoomForExtraSections())
+                .watchedBy(drafts.listener(job, json ->
+                        new Analysis(job.provider(), AnalysisDrafts.WRITING, null, parser.parse(json)))));
         EtfAnalysisContent content = parser.parse(answer.json());
         EtfAnalysis saved = repository.findByMarketAndSymbolAndProvider(job.market(), job.symbol(), job.provider())
                 .orElseGet(EtfAnalysis::new);
@@ -242,11 +246,12 @@ public class EtfAnalysisService {
         List<AiProvider> running = Arrays.stream(AiProvider.values())
                 .filter(provider -> pending.contains(new JobKey(market, symbol, provider)))
                 .toList();
-        List<Analysis> analyses = repository.findByMarketAndSymbol(market, symbol).stream()
+        List<Analysis> saved = repository.findByMarketAndSymbol(market, symbol).stream()
                 .sorted((first, second) -> first.getProvider().compareTo(second.getProvider()))
                 .map(this::readAnalysis)
                 .flatMap(Optional::stream)
                 .toList();
+        List<Analysis> analyses = drafts.over(saved, provider -> new JobKey(market, symbol, provider), Analysis::provider);
         List<Failure> failed = Arrays.stream(AiProvider.values())
                 .flatMap(provider -> Optional.ofNullable(failures.get(new JobKey(market, symbol, provider)))
                         .map(message -> new Failure(provider, message))

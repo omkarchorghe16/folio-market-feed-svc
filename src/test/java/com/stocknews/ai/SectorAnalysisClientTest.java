@@ -15,6 +15,7 @@ import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -54,7 +55,7 @@ class SectorAnalysisClientTest {
         GroqProperties groqProperties = new GroqProperties();
         groqProperties.setApiKey("groq-test-key");
         groqProperties.setRetryDelaySeconds(0);
-        geminiClient = new GeminiSectorAnalysisClient(restClient, geminiProperties);
+        geminiClient = new GeminiSectorAnalysisClient(restClient, geminiProperties, new ObjectMapper());
         groqClient = new GroqSectorAnalysisClient(restClient, groqProperties);
     }
 
@@ -79,6 +80,41 @@ class SectorAnalysisClientTest {
 
         assertEquals(new SectorAnalysisAnswer("gemini-3.6-flash", "{\"summary\":\"ok\"}"),
                 geminiClient.fetchAnalysis(prompt));
+    }
+
+    @Test
+    void geminiStreamsTheAnswerAndShowsWhatIsCompleteSoFar() {
+        server.expect(requestTo("https://generativelanguage.googleapis.com/v1beta/models/"
+                        + "gemini-3.6-flash:streamGenerateContent?alt=sse"))
+                .andRespond(withSuccess("""
+                        data: {"candidates":[{"content":{"parts":[{"text":"thinking","thought":true}]}}],"modelVersion":"x"}
+
+                        data: {"candidates":[{"content":{"parts":[{"text":"{\\"summary\\":\\"ok\\",\\"risks\\":[\\"ra"}]}}]}
+
+                        data: {"candidates":[{"finishReason":"STOP","content":{"parts":[{"text":"tes\\"]}"}]}}]}
+
+                        """, MediaType.TEXT_EVENT_STREAM));
+        List<String> drafts = new ArrayList<>();
+
+        SectorAnalysisAnswer answer = geminiClient.fetchAnalysis(prompt.watchedBy(drafts::add));
+
+        assertEquals("{\"summary\":\"ok\",\"risks\":[\"rates\"]}", answer.json());
+        assertEquals(List.of("{\"summary\":\"ok\"}"), drafts);
+    }
+
+    @Test
+    void geminiReportsARateLimitOfAStreamedRequestToo() {
+        server.expect(requestTo("https://generativelanguage.googleapis.com/v1beta/models/"
+                + "gemini-3.6-flash:streamGenerateContent?alt=sse"))
+                .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+        server.expect(requestTo("https://generativelanguage.googleapis.com/v1beta/models/"
+                + "gemini-3.5-flash-lite:streamGenerateContent?alt=sse"))
+                .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+
+        AiProviderException exception = assertThrows(AiProviderException.class,
+                () -> geminiClient.fetchAnalysis(prompt.watchedBy(draft -> { })));
+
+        assertTrue(exception.isRateLimited());
     }
 
     @Test

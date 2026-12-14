@@ -2,6 +2,7 @@ package com.stocknews.research;
 
 import com.stocknews.ai.StockRow;
 import com.stocknews.ai.AiApiCall;
+import com.stocknews.ai.AnalysisDrafts;
 import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
 import com.stocknews.ai.AiProviderChoice;
@@ -38,6 +39,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 /**
  * Saved analyses of sectors and their industries, and requests for new ones. Reading never calls a provider. A request runs in the background;
@@ -65,6 +67,7 @@ public class SectorAnalysisService {
     private final List<SectorAnalysisClient> clients;
     private final TickerChecker tickerChecker;
     private final Set<JobKey> pending = ConcurrentHashMap.newKeySet();
+    private final AnalysisDrafts<JobKey, Analysis> drafts = new AnalysisDrafts<>();
     private final Map<JobKey, String> failures = new ConcurrentHashMap<>();
     private final Map<AiProvider, Instant> pausedUntil = new ConcurrentHashMap<>();
 
@@ -186,6 +189,7 @@ public class SectorAnalysisService {
                 if (!isSaved && index + 1 < candidates.size()) {
                     pending.add(new JobKey(job.target(), candidates.get(index + 1)));
                 }
+                drafts.remove(job);
                 pending.remove(job);
             }
         }
@@ -218,8 +222,23 @@ public class SectorAnalysisService {
                     }
                 }
                 aiApiCallRepository.save(new AiApiCall(job.provider(), clock.instant()));
+                SectorAnalysisContent sofar = content;
+                SectorCompetition writtenCompetition = competition;
+                SectorOutlook writtenOutlook = outlook;
+                List<StockRow> writtenStocks = stocks;
+                // The sections of earlier parts stay in view while this part is written.
+                Function<String, Analysis> draft = json -> draftOf(job, switch (part) {
+                    case CORE -> sectorAnalysisParser.parse(json);
+                    case COMPETITION -> sofar.withExtraSections(sectorAnalysisParser.parseCompetition(json),
+                            writtenOutlook, writtenStocks);
+                    case OUTLOOK -> sofar.withExtraSections(writtenCompetition,
+                            sectorAnalysisParser.parseOutlook(json), writtenStocks);
+                    case STOCKS -> sofar.withExtraSections(writtenCompetition, writtenOutlook,
+                            sectorAnalysisParser.parseStocks(json));
+                });
                 SectorAnalysisAnswer answer = client.fetchAnalysis(
-                        sectorAnalysisPromptFactory.createPrompt(job.target().market(), subject, part));
+                        sectorAnalysisPromptFactory.createPrompt(job.target().market(), subject, part)
+                                .watchedBy(drafts.listener(job, draft)));
                 switch (part) {
                     case CORE -> content = sectorAnalysisParser.parse(answer.json());
                     case COMPETITION -> competition = sectorAnalysisParser.parseCompetition(answer.json());
@@ -227,6 +246,7 @@ public class SectorAnalysisService {
                     case STOCKS -> stocks = sectorAnalysisParser.parseStocks(answer.json());
                 }
                 models.add(answer.model());
+                drafts.put(job, draftOf(job, content.withExtraSections(competition, outlook, stocks)));
             } catch (AiProviderException exception) {
                 if (part == SectorAnalysisPart.CORE) {
                     throw exception;
@@ -254,6 +274,11 @@ public class SectorAnalysisService {
         }
         log.info("Saved sector analysis: provider={} models={} target={} complete={}", job.provider(), models,
                 job.target(), gap == null);
+    }
+
+    private Analysis draftOf(JobKey job, SectorAnalysisContent content) {
+        return new Analysis(job.provider(), AnalysisDrafts.WRITING, null,
+                job.target().isIndustry() ? content.withoutIndustries() : content, List.of());
     }
 
     private boolean hasSavedExtraSections(JobKey job) {
@@ -345,13 +370,14 @@ public class SectorAnalysisService {
         List<AiProvider> running = Arrays.stream(AiProvider.values())
                 .filter(provider -> pending.contains(new JobKey(target, provider)))
                 .toList();
-        List<Analysis> analyses = researchStore.findSavedAnalyses(target).stream()
+        List<Analysis> saved = researchStore.findSavedAnalyses(target).stream()
                 .sorted((first, second) -> first.getProvider().compareTo(second.getProvider()))
                 .map(this::readAnalysis)
                 .flatMap(Optional::stream)
                 .map(analysis -> new Analysis(analysis.provider(), analysis.model(), analysis.generatedAt(),
                         analysis.content(), tickerChecker.checkTickers(target.market(), analysis.content())))
                 .toList();
+        List<Analysis> analyses = drafts.over(saved, provider -> new JobKey(target, provider), Analysis::provider);
         List<Failure> failed = Arrays.stream(AiProvider.values())
                 .flatMap(provider -> Optional.ofNullable(failures.get(new JobKey(target, provider)))
                         .map(message -> new Failure(provider, message))

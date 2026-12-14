@@ -142,6 +142,26 @@ class EtfAnalysisTest {
     }
 
     @Test
+    void showsWhatIsWrittenSoFarBeforeTheAnswerIsSaved() {
+        List<EtfAnalysesResponse> meanwhile = new ArrayList<>();
+        EtfAnalysisService service = service(gemini, groq);
+        gemini.behaviour = prompt -> {
+            // Too little to read yet: the reader is shown nothing.
+            prompt.onDraft().accept("{}");
+            prompt.onDraft().accept("{\"summary\":\"Half written.\"}");
+            meanwhile.add(service.getAnalyses(SectorMarket.US, "SPY"));
+            return new SectorAnalysisAnswer("GEMINI-model", "{\"summary\":\"Whole.\"}");
+        };
+
+        service.requestAnalysis(SectorMarket.US, spy(), AiProviderChoice.GEMINI);
+
+        assertEquals("Half written.", meanwhile.get(0).analyses().get(0).content().summary());
+        assertEquals("still writing", meanwhile.get(0).analyses().get(0).model());
+        assertEquals(List.of(AiProvider.GEMINI), meanwhile.get(0).pending());
+        assertEquals("Whole.", service.getAnalyses(SectorMarket.US, "SPY").analyses().get(0).content().summary());
+    }
+
+    @Test
     void promptNamesTheEtfItsMarketAndTypesAsData() {
         EtfAnalysisPromptFactory factory = new EtfAnalysisPromptFactory(objectMapper,
                 new PromptFiles(new DefaultResourceLoader(), new ResearchProperties())::read);

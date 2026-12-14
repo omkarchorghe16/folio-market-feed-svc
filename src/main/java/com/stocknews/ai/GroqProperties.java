@@ -22,4 +22,6 @@ public class GroqProperties {
     private int maxPromptCharacters = 2_500;
     /** Wait before the one retry of an answer that did not fit the schema. */
     private int retryDelaySeconds = 60;
+    /** Requests sent at the same time; the free tokens a minute leave room for one. */
+    private int parallelCalls = 1;
 }
