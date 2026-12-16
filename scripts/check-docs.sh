@@ -15,7 +15,7 @@ problem() { printf 'docs check: %s\n' "$1" >&2; fail=1; }
 # 1. controllers
 while read -r file; do
   grep -qF "$(basename "$file" .java)" "$map" || problem "controller $file is not in $map"
-done < <(find src/main/java -name '*Controller.java' | sort)
+done < <(find src/main/java -name '*Controller.java' 2>/dev/null | sort)
 
 # 2. migrations
 if [[ -d src/main/resources/db/migration ]]; then
