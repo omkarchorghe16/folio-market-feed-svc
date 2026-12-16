@@ -41,7 +41,8 @@ docker compose up --build -d  # app container only; uses the host PostgreSQL via
 ## Things to know
 
 - Read `docs/INDEX.md` to find the one doc that answers a question (`docs/code-map.md` maps each controller to its
-  package, tables, schedulers and prompts); do not read the whole README. `bash scripts/check-docs.sh` checks the docs.
+  package, tables, schedulers and prompts); do not read the whole README. For an exact endpoint contract read `docs/api-reference.md`
+  (generated from the code), not the Java controllers. `bash scripts/check-docs.sh` checks the docs.
 - Dev environment: a push to `main` deploys to Docker Desktop Kubernetes (`dev`). Logs:
   http://localhost:3000/d/folio-logs; start everything from `../folio-pro-ui` (its README has the command table; `docs/INDEX.md` there says which doc to read).
 - Provider order: US prices and ratios from Finnhub, company details from FMP; India from Tapetide with Upstox as the

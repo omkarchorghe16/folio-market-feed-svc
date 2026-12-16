@@ -1,0 +1,6038 @@
+{
+  "components" : {
+    "schemas" : {
+      "AlphaVantageOverview" : {
+        "properties" : {
+          "bookValue" : {
+            "type" : "number"
+          },
+          "country" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "dividendPerShare" : {
+            "type" : "number"
+          },
+          "dividendYield" : {
+            "type" : "number"
+          },
+          "ebitda" : {
+            "type" : "number"
+          },
+          "eps" : {
+            "type" : "number"
+          },
+          "exchange" : {
+            "type" : "string"
+          },
+          "grossProfitTtm" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "industry" : {
+            "type" : "string"
+          },
+          "marketCapitalization" : {
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "operatingMarginTtm" : {
+            "type" : "number"
+          },
+          "peRatio" : {
+            "type" : "number"
+          },
+          "pegRatio" : {
+            "type" : "number"
+          },
+          "profitMargin" : {
+            "type" : "number"
+          },
+          "rawPayload" : {
+            "type" : "string"
+          },
+          "returnOnAssetsTtm" : {
+            "type" : "number"
+          },
+          "returnOnEquityTtm" : {
+            "type" : "number"
+          },
+          "revenueTtm" : {
+            "type" : "number"
+          },
+          "sector" : {
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AmcInfo" : {
+        "properties" : {
+          "aumCrore" : {
+            "type" : "number"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "fundCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "launchDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "rank" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "website" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AmcRow" : {
+        "properties" : {
+          "aumCrore" : {
+            "type" : "number"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "fundCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "rank" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "AnalysesResponse" : {
+        "properties" : {
+          "analyses" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Analysis"
+            },
+            "type" : "array"
+          },
+          "failures" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Failure"
+            },
+            "type" : "array"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "CATEGORY", "FUND" ],
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "pending" : {
+            "items" : {
+              "enum" : [ "GEMINI", "GROQ" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "providers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProviderStatus"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "Analysis" : {
+        "properties" : {
+          "content" : {
+            "$ref" : "#/components/schemas/StockAnalysisContent"
+          },
+          "generatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "provider" : {
+            "enum" : [ "GEMINI", "GROQ" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "BulkStockRequest" : {
+        "properties" : {
+          "sectorId" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tickers" : {
+            "items" : {
+              "maxLength" : 20,
+              "minLength" : 0,
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          }
+        },
+        "required" : [ "sectorId", "tickers" ],
+        "type" : "object"
+      },
+      "BulkStockResponse" : {
+        "properties" : {
+          "created" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StockResponse"
+            },
+            "type" : "array"
+          },
+          "skipped" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "CategoryInfo" : {
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "group" : {
+            "type" : "string"
+          },
+          "helperText" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "taxImpact" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CategoryRow" : {
+        "properties" : {
+          "aumCrore" : {
+            "type" : "number"
+          },
+          "fundCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "group" : {
+            "type" : "string"
+          },
+          "helperText" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CryptoAnalysesResponse" : {
+        "properties" : {
+          "analyses" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Analysis"
+            },
+            "type" : "array"
+          },
+          "failures" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Failure"
+            },
+            "type" : "array"
+          },
+          "kind" : {
+            "enum" : [ "COIN", "GROUP" ],
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "pending" : {
+            "items" : {
+              "enum" : [ "GEMINI", "GROQ" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "providers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProviderStatus"
+            },
+            "type" : "array"
+          },
+          "symbol" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CryptoAnalysisRequest" : {
+        "properties" : {
+          "kind" : {
+            "enum" : [ "COIN", "GROUP" ],
+            "type" : "string"
+          },
+          "name" : {
+            "minLength" : 1,
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{1,100}",
+            "type" : "string"
+          },
+          "symbol" : {
+            "pattern" : "[A-Za-z0-9]{1,30}",
+            "type" : "string"
+          },
+          "symbols" : {
+            "items" : {
+              "pattern" : "[A-Za-z0-9]{1,30}",
+              "type" : "string"
+            },
+            "maxItems" : 100,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "kind", "name", "symbols" ],
+        "type" : "object"
+      },
+      "Detail" : {
+        "properties" : {
+          "content" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "fileName" : {
+            "type" : "string"
+          },
+          "fileStatus" : {
+            "enum" : [ "IN_SYNC", "DIFFERENT", "UNAVAILABLE" ],
+            "type" : "string"
+          },
+          "groqCharacterLimit" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "placeholders" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "saved" : {
+            "type" : "boolean"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Driver" : {
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "effect" : {
+            "type" : "string"
+          },
+          "impact" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "EtfAnalysesResponse" : {
+        "properties" : {
+          "analyses" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Analysis"
+            },
+            "type" : "array"
+          },
+          "failures" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Failure"
+            },
+            "type" : "array"
+          },
+          "market" : {
+            "type" : "string"
+          },
+          "pending" : {
+            "items" : {
+              "enum" : [ "GEMINI", "GROQ" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "providers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProviderStatus"
+            },
+            "type" : "array"
+          },
+          "symbol" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "EtfAnalysisRequest" : {
+        "properties" : {
+          "name" : {
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{0,150}",
+            "type" : "string"
+          },
+          "symbol" : {
+            "minLength" : 1,
+            "pattern" : "[A-Za-z0-9.&$-]{1,30}",
+            "type" : "string"
+          },
+          "types" : {
+            "items" : {
+              "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{1,100}",
+              "type" : "string"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "symbol", "types" ],
+        "type" : "object"
+      },
+      "EtfTypeAnalysesResponse" : {
+        "properties" : {
+          "analyses" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Analysis"
+            },
+            "type" : "array"
+          },
+          "failures" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Failure"
+            },
+            "type" : "array"
+          },
+          "market" : {
+            "enum" : [ "US", "INDIA" ],
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "pending" : {
+            "items" : {
+              "enum" : [ "GEMINI", "GROQ" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "providers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProviderStatus"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "EtfTypeAnalysisRequest" : {
+        "properties" : {
+          "name" : {
+            "minLength" : 1,
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{1,100}",
+            "type" : "string"
+          },
+          "symbols" : {
+            "items" : {
+              "pattern" : "[A-Za-z0-9.&$-]{1,30}",
+              "type" : "string"
+            },
+            "maxItems" : 100,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "name", "symbols" ],
+        "type" : "object"
+      },
+      "Failure" : {
+        "properties" : {
+          "message" : {
+            "type" : "string"
+          },
+          "provider" : {
+            "enum" : [ "GEMINI", "GROQ" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "FinnhubMarketData" : {
+        "properties" : {
+          "beta" : {
+            "type" : "number"
+          },
+          "change" : {
+            "type" : "number"
+          },
+          "changePercentage" : {
+            "type" : "number"
+          },
+          "companyName" : {
+            "type" : "string"
+          },
+          "createdDate" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "dayHigh" : {
+            "type" : "number"
+          },
+          "dayLow" : {
+            "type" : "number"
+          },
+          "detailsUpdatedDate" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "eps" : {
+            "type" : "number"
+          },
+          "exchange" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "industry" : {
+            "type" : "string"
+          },
+          "marketCap" : {
+            "type" : "number"
+          },
+          "open" : {
+            "type" : "number"
+          },
+          "peRatio" : {
+            "type" : "number"
+          },
+          "previousClose" : {
+            "type" : "number"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "quoteTime" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "updatedDate" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "website" : {
+            "type" : "string"
+          },
+          "week52High" : {
+            "type" : "number"
+          },
+          "week52Low" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "FinnhubStockProfile" : {
+        "properties" : {
+          "country" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "exchange" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "industry" : {
+            "type" : "string"
+          },
+          "ipoDate" : {
+            "type" : "string"
+          },
+          "logo" : {
+            "type" : "string"
+          },
+          "marketCapitalization" : {
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "rawPayload" : {
+            "type" : "string"
+          },
+          "shareOutstanding" : {
+            "type" : "number"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "website" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "FmpStockProfile" : {
+        "properties" : {
+          "activelyTrading" : {
+            "type" : "boolean"
+          },
+          "address" : {
+            "type" : "string"
+          },
+          "adr" : {
+            "type" : "boolean"
+          },
+          "averageVolume" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "beta" : {
+            "type" : "number"
+          },
+          "ceo" : {
+            "type" : "string"
+          },
+          "change" : {
+            "type" : "number"
+          },
+          "changePercentage" : {
+            "type" : "number"
+          },
+          "cik" : {
+            "type" : "string"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "companyName" : {
+            "type" : "string"
+          },
+          "country" : {
+            "type" : "string"
+          },
+          "createdDate" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "cusip" : {
+            "type" : "string"
+          },
+          "delisted" : {
+            "type" : "boolean"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "eps" : {
+            "type" : "number"
+          },
+          "etf" : {
+            "type" : "boolean"
+          },
+          "exchange" : {
+            "type" : "string"
+          },
+          "exchangeShortName" : {
+            "type" : "string"
+          },
+          "fullTimeEmployees" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "fund" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "industry" : {
+            "type" : "string"
+          },
+          "ipoDate" : {
+            "type" : "string"
+          },
+          "isin" : {
+            "type" : "string"
+          },
+          "lastDividend" : {
+            "type" : "number"
+          },
+          "marketCap" : {
+            "type" : "number"
+          },
+          "peRatio" : {
+            "type" : "number"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "priceRange" : {
+            "type" : "string"
+          },
+          "rawPayload" : {
+            "type" : "string"
+          },
+          "sector" : {
+            "type" : "string"
+          },
+          "state" : {
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "updatedDate" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "volume" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "website" : {
+            "type" : "string"
+          },
+          "zip" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "FundDetail" : {
+        "properties" : {
+          "amc" : {
+            "$ref" : "#/components/schemas/AmcInfo"
+          },
+          "assetAllocation" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Share"
+            },
+            "type" : "array"
+          },
+          "aumCrore" : {
+            "type" : "number"
+          },
+          "availableForInvestment" : {
+            "type" : "boolean"
+          },
+          "benchmark" : {
+            "type" : "string"
+          },
+          "benchmarkName" : {
+            "type" : "string"
+          },
+          "category" : {
+            "$ref" : "#/components/schemas/CategoryInfo"
+          },
+          "closed" : {
+            "type" : "boolean"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "detailSyncedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "exitLoad" : {
+            "type" : "string"
+          },
+          "expenseRatio" : {
+            "type" : "number"
+          },
+          "fundName" : {
+            "type" : "string"
+          },
+          "holdings" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Holding"
+            },
+            "type" : "array"
+          },
+          "isin" : {
+            "type" : "string"
+          },
+          "launchDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "lockIn" : {
+            "type" : "string"
+          },
+          "managers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Manager"
+            },
+            "type" : "array"
+          },
+          "minLumpsum" : {
+            "type" : "number"
+          },
+          "minSip" : {
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nav" : {
+            "type" : "number"
+          },
+          "navDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "planType" : {
+            "type" : "string"
+          },
+          "plans" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Plan"
+            },
+            "type" : "array"
+          },
+          "portfolioDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "portfolioTurnover" : {
+            "type" : "number"
+          },
+          "rating" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "returns" : {
+            "$ref" : "#/components/schemas/Returns"
+          },
+          "risk" : {
+            "type" : "string"
+          },
+          "riskRating" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "schemeCode" : {
+            "type" : "string"
+          },
+          "schemeType" : {
+            "type" : "string"
+          },
+          "sectorAllocation" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Share"
+            },
+            "type" : "array"
+          },
+          "slug" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "FundPage" : {
+        "properties" : {
+          "funds" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FundRow"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "total" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "FundRow" : {
+        "properties" : {
+          "amcCode" : {
+            "type" : "string"
+          },
+          "amcName" : {
+            "type" : "string"
+          },
+          "aumCrore" : {
+            "type" : "number"
+          },
+          "categoryKey" : {
+            "type" : "string"
+          },
+          "categoryName" : {
+            "type" : "string"
+          },
+          "expenseRatio" : {
+            "type" : "number"
+          },
+          "fundName" : {
+            "type" : "string"
+          },
+          "groupName" : {
+            "type" : "string"
+          },
+          "logoUrl" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nav" : {
+            "type" : "number"
+          },
+          "navDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "rating" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "return1y" : {
+            "type" : "number"
+          },
+          "return3y" : {
+            "type" : "number"
+          },
+          "return5y" : {
+            "type" : "number"
+          },
+          "risk" : {
+            "type" : "string"
+          },
+          "riskRating" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "schemeCode" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Group" : {
+        "properties" : {
+          "categories" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CategoryRow"
+            },
+            "type" : "array"
+          },
+          "fundCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "GroupsResponse" : {
+        "properties" : {
+          "dataAsOf" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "fundCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "groups" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Group"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "Holding" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "weightPercent" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "IndiaCompanyProfile" : {
+        "properties" : {
+          "activelyTrading" : {
+            "type" : "boolean"
+          },
+          "analystBuyPercent" : {
+            "type" : "number"
+          },
+          "analystCount" : {
+            "type" : "number"
+          },
+          "analystRatings" : {
+            "type" : "string"
+          },
+          "basicIndustry" : {
+            "type" : "string"
+          },
+          "bookValue" : {
+            "type" : "number"
+          },
+          "bseCode" : {
+            "type" : "string"
+          },
+          "ceo" : {
+            "type" : "string"
+          },
+          "cons" : {
+            "type" : "string"
+          },
+          "debtToEquity" : {
+            "type" : "number"
+          },
+          "dividendYield" : {
+            "type" : "number"
+          },
+          "earningsGrowth" : {
+            "type" : "number"
+          },
+          "eps" : {
+            "type" : "number"
+          },
+          "exchange" : {
+            "type" : "string"
+          },
+          "faceValue" : {
+            "type" : "number"
+          },
+          "fnoListed" : {
+            "type" : "boolean"
+          },
+          "fullTimeEmployees" : {
+            "type" : "number"
+          },
+          "ipoDate" : {
+            "type" : "string"
+          },
+          "isin" : {
+            "type" : "string"
+          },
+          "latestQuarter" : {
+            "type" : "string"
+          },
+          "macroSector" : {
+            "type" : "string"
+          },
+          "marketCap" : {
+            "type" : "number"
+          },
+          "marketCapCategory" : {
+            "type" : "string"
+          },
+          "netProfitTtm" : {
+            "type" : "number"
+          },
+          "nseSymbol" : {
+            "type" : "string"
+          },
+          "peerMedianPE" : {
+            "type" : "number"
+          },
+          "priceCagr1y" : {
+            "type" : "number"
+          },
+          "priceCagr3y" : {
+            "type" : "number"
+          },
+          "priceCagr5y" : {
+            "type" : "number"
+          },
+          "profitCagr3y" : {
+            "type" : "number"
+          },
+          "profitCagr5y" : {
+            "type" : "number"
+          },
+          "profitGrowthQoQ" : {
+            "type" : "number"
+          },
+          "profitGrowthYoY" : {
+            "type" : "number"
+          },
+          "promoterHolding" : {
+            "type" : "number"
+          },
+          "pros" : {
+            "type" : "string"
+          },
+          "revenueGrowth" : {
+            "type" : "number"
+          },
+          "roe3y" : {
+            "type" : "number"
+          },
+          "rsi14" : {
+            "type" : "number"
+          },
+          "salesCagr3y" : {
+            "type" : "number"
+          },
+          "salesCagr5y" : {
+            "type" : "number"
+          },
+          "salesGrowthQoQ" : {
+            "type" : "number"
+          },
+          "salesGrowthYoY" : {
+            "type" : "number"
+          },
+          "salesTtm" : {
+            "type" : "number"
+          },
+          "sharesOutstanding" : {
+            "type" : "number"
+          },
+          "updatedAt" : {
+            "type" : "string"
+          },
+          "website" : {
+            "type" : "string"
+          },
+          "week52High" : {
+            "type" : "number"
+          },
+          "week52Low" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "IndiaIpoDetail" : {
+        "properties" : {
+          "currentPrice" : {
+            "description" : "Latest NSE price of a listed IPO; absent otherwise",
+            "type" : "number"
+          },
+          "cutOffPrice" : {
+            "type" : "number"
+          },
+          "dailyEndTime" : {
+            "type" : "string"
+          },
+          "dailyStartTime" : {
+            "type" : "string"
+          },
+          "drhpUrl" : {
+            "type" : "string"
+          },
+          "faceValue" : {
+            "type" : "number"
+          },
+          "investors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Investor"
+            },
+            "type" : "array"
+          },
+          "listing" : {
+            "$ref" : "#/components/schemas/IpoListing"
+          },
+          "listingExchange" : {
+            "type" : "string"
+          },
+          "listingPrice" : {
+            "type" : "number"
+          },
+          "lotSize" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "minimumQuantity" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "registrar" : {
+            "$ref" : "#/components/schemas/Registrar"
+          },
+          "rhpUrl" : {
+            "type" : "string"
+          },
+          "timeline" : {
+            "$ref" : "#/components/schemas/Timeline"
+          }
+        },
+        "type" : "object"
+      },
+      "IndiaMarketRequest" : {
+        "description" : "NSE symbols to return combined market data for",
+        "properties" : {
+          "details" : {
+            "description" : "Also refresh company profiles and ratios, not only prices",
+            "type" : "boolean"
+          },
+          "symbols" : {
+            "description" : "NSE symbols, with or without .NS, for example RELIANCE or M&M",
+            "items" : {
+              "minLength" : 1,
+              "pattern" : "(?i)[A-Z0-9][A-Z0-9&._-]{0,29}",
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          }
+        },
+        "required" : [ "symbols" ],
+        "type" : "object"
+      },
+      "IndiaMarketResponse" : {
+        "properties" : {
+          "refreshing" : {
+            "description" : "Symbols being refreshed in the background; ask again shortly for newer values",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "rows" : {
+            "description" : "Symbols with data, in request order",
+            "items" : {
+              "$ref" : "#/components/schemas/IndiaMarketRow"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "IndiaMarketRow" : {
+        "properties" : {
+          "assetType" : {
+            "$ref" : "#/components/schemas/MarketValueString"
+          },
+          "change" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "changePercentage" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "company" : {
+            "$ref" : "#/components/schemas/MarketValueIndiaCompanyProfile"
+          },
+          "companyName" : {
+            "$ref" : "#/components/schemas/MarketValueString"
+          },
+          "dayHigh" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "dayLow" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "description" : {
+            "$ref" : "#/components/schemas/MarketValueString"
+          },
+          "industry" : {
+            "$ref" : "#/components/schemas/MarketValueString"
+          },
+          "open" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "peRatio" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "previousClose" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "price" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "priceToBook" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "roa" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "roce" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "roe" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "sector" : {
+            "$ref" : "#/components/schemas/MarketValueString"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "volume" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          }
+        },
+        "type" : "object"
+      },
+      "Investor" : {
+        "properties" : {
+          "category" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "IpoAnalysesResponse" : {
+        "properties" : {
+          "analyses" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Analysis"
+            },
+            "type" : "array"
+          },
+          "failures" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Failure"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "market" : {
+            "enum" : [ "US", "INDIA" ],
+            "type" : "string"
+          },
+          "pending" : {
+            "items" : {
+              "enum" : [ "GEMINI", "GROQ" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "providers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProviderStatus"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "IpoListing" : {
+        "description" : "One IPO. offerSize is in full currency units (USD, or INR converted from crores).",
+        "properties" : {
+          "currency" : {
+            "type" : "string"
+          },
+          "date" : {
+            "description" : "US: the expected pricing date. India: the day bidding opens.",
+            "format" : "date",
+            "type" : "string"
+          },
+          "endDate" : {
+            "description" : "India only: the day bidding closes",
+            "format" : "date",
+            "type" : "string"
+          },
+          "exchange" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "industry" : {
+            "type" : "string"
+          },
+          "isin" : {
+            "type" : "string"
+          },
+          "issueType" : {
+            "description" : "India only: regular (mainboard) or sme",
+            "type" : "string"
+          },
+          "market" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "offerSize" : {
+            "type" : "number"
+          },
+          "priceHigh" : {
+            "type" : "number"
+          },
+          "priceLow" : {
+            "type" : "number"
+          },
+          "shares" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "status" : {
+            "description" : "US: expected, priced, filed or withdrawn. India: upcoming, open, closed or listed.",
+            "type" : "string"
+          },
+          "subscription" : {
+            "description" : "India only: how many times the issue is subscribed",
+            "type" : "number"
+          },
+          "symbol" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "JsonNode" : { },
+      "Manager" : {
+        "properties" : {
+          "education" : {
+            "type" : "string"
+          },
+          "experience" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "since" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MarketValueBigDecimal" : {
+        "description" : "One market data value with the provider it came from and when that provider's row was saved",
+        "properties" : {
+          "asOf" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "MarketValueBoolean" : {
+        "description" : "One market data value with the provider it came from and when that provider's row was saved",
+        "properties" : {
+          "asOf" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "MarketValueIndiaCompanyProfile" : {
+        "description" : "One market data value with the provider it came from and when that provider's row was saved",
+        "properties" : {
+          "asOf" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "value" : {
+            "$ref" : "#/components/schemas/IndiaCompanyProfile"
+          }
+        },
+        "type" : "object"
+      },
+      "MarketValueLong" : {
+        "description" : "One market data value with the provider it came from and when that provider's row was saved",
+        "properties" : {
+          "asOf" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "value" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "MarketValueString" : {
+        "description" : "One market data value with the provider it came from and when that provider's row was saved",
+        "properties" : {
+          "asOf" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MarketValueUsCompanyProfile" : {
+        "description" : "One market data value with the provider it came from and when that provider's row was saved",
+        "properties" : {
+          "asOf" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "value" : {
+            "$ref" : "#/components/schemas/UsCompanyProfile"
+          }
+        },
+        "type" : "object"
+      },
+      "Metric" : {
+        "properties" : {
+          "label" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MutualFundSyncStatus" : {
+        "properties" : {
+          "fundCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "fundsWithDetails" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lastRun" : {
+            "$ref" : "#/components/schemas/Run"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "pausedUntil" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "running" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "NasdaqSymbol" : {
+        "properties" : {
+          "exchange" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "EQUITY", "ETF" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "NseSymbol" : {
+        "properties" : {
+          "isin" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "series" : {
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "EQUITY", "ETF" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Peer" : {
+        "properties" : {
+          "comparison" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Performance" : {
+        "properties" : {
+          "asOf" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "returns" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Return"
+            },
+            "type" : "array"
+          },
+          "risk" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Metric"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "Plan" : {
+        "properties" : {
+          "availableForInvestment" : {
+            "type" : "boolean"
+          },
+          "expenseRatio" : {
+            "type" : "number"
+          },
+          "nav" : {
+            "type" : "number"
+          },
+          "navDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "planType" : {
+            "type" : "string"
+          },
+          "return1y" : {
+            "type" : "number"
+          },
+          "return3y" : {
+            "type" : "number"
+          },
+          "return5y" : {
+            "type" : "number"
+          },
+          "schemeCode" : {
+            "type" : "string"
+          },
+          "schemeType" : {
+            "type" : "string"
+          },
+          "sinceLaunch" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "ProviderStatus" : {
+        "properties" : {
+          "configured" : {
+            "type" : "boolean"
+          },
+          "provider" : {
+            "enum" : [ "GEMINI", "GROQ" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Registrar" : {
+        "properties" : {
+          "contactName" : {
+            "type" : "string"
+          },
+          "contactNumber" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "website" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ResearchIndustryRequest" : {
+        "properties" : {
+          "description" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}]*",
+            "type" : "string"
+          },
+          "market" : {
+            "enum" : [ "US", "INDIA" ],
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "pattern" : "[\\p{L}\\p{N} &/+.,'()-]*",
+            "type" : "string"
+          }
+        },
+        "required" : [ "market", "name" ],
+        "type" : "object"
+      },
+      "ResearchIndustryResponse" : {
+        "properties" : {
+          "builtIn" : {
+            "type" : "boolean"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lastGeneratedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "savedProviders" : {
+            "items" : {
+              "enum" : [ "GEMINI", "GROQ" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "ResearchSectorRequest" : {
+        "properties" : {
+          "description" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}]*",
+            "type" : "string"
+          },
+          "market" : {
+            "enum" : [ "US", "INDIA" ],
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "pattern" : "[\\p{L}\\p{N} &/+.,'()-]*",
+            "type" : "string"
+          }
+        },
+        "required" : [ "market", "name" ],
+        "type" : "object"
+      },
+      "ResearchSectorResponse" : {
+        "properties" : {
+          "builtIn" : {
+            "type" : "boolean"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lastGeneratedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "savedProviders" : {
+            "items" : {
+              "enum" : [ "GEMINI", "GROQ" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "Return" : {
+        "properties" : {
+          "percent" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "period" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Returns" : {
+        "properties" : {
+          "alpha" : {
+            "type" : "number"
+          },
+          "beta" : {
+            "type" : "number"
+          },
+          "categoryReturn1y" : {
+            "type" : "number"
+          },
+          "categoryReturn3y" : {
+            "type" : "number"
+          },
+          "categoryReturn5y" : {
+            "type" : "number"
+          },
+          "rank1y" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rank3y" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rank5y" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rankCount1y" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rankCount3y" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rankCount5y" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "return10y" : {
+            "type" : "number"
+          },
+          "return1d" : {
+            "type" : "number"
+          },
+          "return1m" : {
+            "type" : "number"
+          },
+          "return1w" : {
+            "type" : "number"
+          },
+          "return1y" : {
+            "type" : "number"
+          },
+          "return3m" : {
+            "type" : "number"
+          },
+          "return3y" : {
+            "type" : "number"
+          },
+          "return5y" : {
+            "type" : "number"
+          },
+          "return6m" : {
+            "type" : "number"
+          },
+          "sharpeRatio" : {
+            "type" : "number"
+          },
+          "sinceLaunch" : {
+            "type" : "number"
+          },
+          "sortinoRatio" : {
+            "type" : "number"
+          },
+          "standardDeviation" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "Risk" : {
+        "properties" : {
+          "detail" : {
+            "type" : "string"
+          },
+          "level" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Run" : {
+        "properties" : {
+          "detailsFailed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "detailsFetched" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "detailsSkipped" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "finishedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "forced" : {
+            "type" : "boolean"
+          },
+          "fundsListed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "startedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "withDetails" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "SaveRequest" : {
+        "properties" : {
+          "content" : {
+            "maxLength" : 100000,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "content" ],
+        "type" : "object"
+      },
+      "SectorAnalysesResponse" : {
+        "properties" : {
+          "analyses" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Analysis"
+            },
+            "type" : "array"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "failures" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Failure"
+            },
+            "type" : "array"
+          },
+          "industryId" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "industryName" : {
+            "type" : "string"
+          },
+          "market" : {
+            "enum" : [ "US", "INDIA" ],
+            "type" : "string"
+          },
+          "pending" : {
+            "items" : {
+              "enum" : [ "GEMINI", "GROQ" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "providers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProviderStatus"
+            },
+            "type" : "array"
+          },
+          "sectorId" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sectorName" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SectorRequest" : {
+        "properties" : {
+          "market" : {
+            "enum" : [ "US", "INDIA" ],
+            "type" : "string"
+          },
+          "sectorName" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "sectorName" ],
+        "type" : "object"
+      },
+      "SectorResponse" : {
+        "properties" : {
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "markets" : {
+            "items" : {
+              "enum" : [ "US", "INDIA" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "sectorName" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Share" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "sharePercent" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "StockAnalysesResponse" : {
+        "properties" : {
+          "analyses" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Analysis"
+            },
+            "type" : "array"
+          },
+          "failures" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Failure"
+            },
+            "type" : "array"
+          },
+          "market" : {
+            "type" : "string"
+          },
+          "pending" : {
+            "items" : {
+              "enum" : [ "GEMINI", "GROQ" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "providers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProviderStatus"
+            },
+            "type" : "array"
+          },
+          "symbol" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "StockAnalysisContent" : {
+        "properties" : {
+          "business" : {
+            "type" : "string"
+          },
+          "drivers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Driver"
+            },
+            "type" : "array"
+          },
+          "keyFacts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Metric"
+            },
+            "type" : "array"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "outlook" : {
+            "type" : "string"
+          },
+          "peers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Peer"
+            },
+            "type" : "array"
+          },
+          "performance" : {
+            "$ref" : "#/components/schemas/Performance"
+          },
+          "risks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Risk"
+            },
+            "type" : "array"
+          },
+          "segments" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Weight"
+            },
+            "type" : "array"
+          },
+          "strengths" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "summary" : {
+            "type" : "string"
+          },
+          "valuation" : {
+            "type" : "string"
+          },
+          "verdict" : {
+            "$ref" : "#/components/schemas/Verdict"
+          },
+          "weaknesses" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "StockAnalysisRequest" : {
+        "properties" : {
+          "industry" : {
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{0,150}",
+            "type" : "string"
+          },
+          "name" : {
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{0,150}",
+            "type" : "string"
+          },
+          "sector" : {
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{0,150}",
+            "type" : "string"
+          },
+          "symbol" : {
+            "minLength" : 1,
+            "pattern" : "[A-Za-z0-9.&$^-]{1,30}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "symbol" ],
+        "type" : "object"
+      },
+      "StockRequest" : {
+        "properties" : {
+          "sectorId" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "ticker" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "sectorId", "ticker" ],
+        "type" : "object"
+      },
+      "StockResponse" : {
+        "properties" : {
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sectorId" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sectorName" : {
+            "type" : "string"
+          },
+          "ticker" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "StockSymbolsRequest" : {
+        "description" : "Ticker symbols to fetch from the selected provider",
+        "properties" : {
+          "symbols" : {
+            "description" : "One or more symbols, for example AAPL or RELIANCE.NS",
+            "items" : {
+              "minLength" : 1,
+              "pattern" : "(?i)[A-Z0-9][A-Z0-9.-]{0,19}",
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          }
+        },
+        "required" : [ "symbols" ],
+        "type" : "object"
+      },
+      "Summary" : {
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "saved" : {
+            "type" : "boolean"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SyncResult" : {
+        "properties" : {
+          "equities" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "etfs" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "syncedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "TapetideStatusResponse" : {
+        "description" : "Whether folio-market-feed-svc is currently calling Tapetide",
+        "properties" : {
+          "available" : {
+            "description" : "False while calls are paused after a quota, plan-expired or rejected-token answer",
+            "type" : "boolean"
+          },
+          "pausedUntil" : {
+            "description" : "When calls resume (UTC); null when available",
+            "example" : "2026-11-23T06:30:00Z",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "reason" : {
+            "description" : "Why calls are paused, for example Tapetide's plan message; null when available",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "TapetideStockDataset" : {
+        "properties" : {
+          "createdDate" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "dataset" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "payload" : {
+            "type" : "string"
+          },
+          "requestParams" : {
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "updatedDate" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "TapetideStockQuote" : {
+        "properties" : {
+          "change" : {
+            "type" : "number"
+          },
+          "changePct" : {
+            "type" : "number"
+          },
+          "createdDate" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "high" : {
+            "type" : "number"
+          },
+          "high52w" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "lastTradeDate" : {
+            "type" : "string"
+          },
+          "low" : {
+            "type" : "number"
+          },
+          "low52w" : {
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "open" : {
+            "type" : "number"
+          },
+          "pb" : {
+            "type" : "number"
+          },
+          "peTtm" : {
+            "type" : "number"
+          },
+          "prevClose" : {
+            "type" : "number"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "priceBasis" : {
+            "type" : "string"
+          },
+          "providerUpdatedAt" : {
+            "type" : "string"
+          },
+          "rawPayload" : {
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "updatedDate" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "volume" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "Timeline" : {
+        "properties" : {
+          "allotmentDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "allotmentStartDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "applicationEndDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "applicationStartDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "listingDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "preApplyStartDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "refundInitiationDate" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "UpstoxStockCandle" : {
+        "properties" : {
+          "candleTime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "close" : {
+            "type" : "number"
+          },
+          "createdDate" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "exchange" : {
+            "type" : "string"
+          },
+          "high" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "interval" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "low" : {
+            "type" : "number"
+          },
+          "open" : {
+            "type" : "number"
+          },
+          "openInterest" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "unit" : {
+            "type" : "string"
+          },
+          "updatedDate" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "volume" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "UpstoxStockFundamentals" : {
+        "properties" : {
+          "companyProfile" : {
+            "type" : "string"
+          },
+          "createdDate" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "evToEbitda" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "isin" : {
+            "type" : "string"
+          },
+          "peRatio" : {
+            "type" : "number"
+          },
+          "priceToBook" : {
+            "type" : "number"
+          },
+          "quickRatio" : {
+            "type" : "number"
+          },
+          "roa" : {
+            "type" : "number"
+          },
+          "roce" : {
+            "type" : "number"
+          },
+          "roe" : {
+            "type" : "number"
+          },
+          "sector" : {
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "updatedDate" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "UpstoxStockQuote" : {
+        "properties" : {
+          "averagePrice" : {
+            "type" : "number"
+          },
+          "close" : {
+            "type" : "number"
+          },
+          "createdDate" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "exchange" : {
+            "type" : "string"
+          },
+          "high" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "instrumentKey" : {
+            "type" : "string"
+          },
+          "isin" : {
+            "type" : "string"
+          },
+          "lastPrice" : {
+            "type" : "number"
+          },
+          "low" : {
+            "type" : "number"
+          },
+          "lowerCircuitLimit" : {
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "netChange" : {
+            "type" : "number"
+          },
+          "open" : {
+            "type" : "number"
+          },
+          "quoteTimestamp" : {
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "updatedDate" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "upperCircuitLimit" : {
+            "type" : "number"
+          },
+          "volume" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "UsCompanyProfile" : {
+        "properties" : {
+          "activelyTrading" : {
+            "type" : "boolean"
+          },
+          "address" : {
+            "type" : "string"
+          },
+          "adr" : {
+            "type" : "boolean"
+          },
+          "averageVolume" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "ceo" : {
+            "type" : "string"
+          },
+          "cik" : {
+            "type" : "string"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "cusip" : {
+            "type" : "string"
+          },
+          "delisted" : {
+            "type" : "boolean"
+          },
+          "exchangeFullName" : {
+            "type" : "string"
+          },
+          "exchangeShortName" : {
+            "type" : "string"
+          },
+          "fullTimeEmployees" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "fund" : {
+            "type" : "boolean"
+          },
+          "image" : {
+            "type" : "string"
+          },
+          "ipoDate" : {
+            "type" : "string"
+          },
+          "isin" : {
+            "type" : "string"
+          },
+          "lastDividend" : {
+            "type" : "number"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "priceRange" : {
+            "type" : "string"
+          },
+          "profileId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "state" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "zip" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "UsIpoDetail" : {
+        "properties" : {
+          "change" : {
+            "type" : "number"
+          },
+          "changePercentage" : {
+            "type" : "number"
+          },
+          "country" : {
+            "type" : "string"
+          },
+          "currentPrice" : {
+            "type" : "number"
+          },
+          "industry" : {
+            "type" : "string"
+          },
+          "ipoDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "logo" : {
+            "type" : "string"
+          },
+          "marketCapitalization" : {
+            "description" : "Millions of USD",
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "previousClose" : {
+            "type" : "number"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "website" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "UsMarketRequest" : {
+        "description" : "US symbols to return combined market data for",
+        "properties" : {
+          "details" : {
+            "description" : "Also refresh company details and ratios, not only prices",
+            "type" : "boolean"
+          },
+          "symbols" : {
+            "description" : "US ticker symbols, for example AAPL or BRK-B",
+            "items" : {
+              "minLength" : 1,
+              "pattern" : "(?i)[A-Z0-9][A-Z0-9.-]{0,19}",
+              "type" : "string"
+            },
+            "maxItems" : 500,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "symbols" ],
+        "type" : "object"
+      },
+      "UsMarketResponse" : {
+        "properties" : {
+          "refreshing" : {
+            "description" : "Symbols being refreshed in the background; ask again shortly for newer values",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "rows" : {
+            "description" : "Symbols with data, in request order",
+            "items" : {
+              "$ref" : "#/components/schemas/UsMarketRow"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "UsMarketRow" : {
+        "properties" : {
+          "beta" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "change" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "changePercentage" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "company" : {
+            "$ref" : "#/components/schemas/MarketValueUsCompanyProfile"
+          },
+          "companyName" : {
+            "$ref" : "#/components/schemas/MarketValueString"
+          },
+          "country" : {
+            "$ref" : "#/components/schemas/MarketValueString"
+          },
+          "dayHigh" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "dayLow" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "description" : {
+            "$ref" : "#/components/schemas/MarketValueString"
+          },
+          "eps" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "etf" : {
+            "$ref" : "#/components/schemas/MarketValueBoolean"
+          },
+          "exchange" : {
+            "$ref" : "#/components/schemas/MarketValueString"
+          },
+          "industry" : {
+            "$ref" : "#/components/schemas/MarketValueString"
+          },
+          "marketCap" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "open" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "peRatio" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "previousClose" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "price" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "sector" : {
+            "$ref" : "#/components/schemas/MarketValueString"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "volume" : {
+            "$ref" : "#/components/schemas/MarketValueLong"
+          },
+          "website" : {
+            "$ref" : "#/components/schemas/MarketValueString"
+          },
+          "week52High" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          },
+          "week52Low" : {
+            "$ref" : "#/components/schemas/MarketValueBigDecimal"
+          }
+        },
+        "type" : "object"
+      },
+      "Verdict" : {
+        "properties" : {
+          "attractiveness" : {
+            "type" : "string"
+          },
+          "opportunity" : {
+            "type" : "string"
+          },
+          "reasoning" : {
+            "type" : "string"
+          },
+          "researchFurther" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "riskLevel" : {
+            "type" : "string"
+          },
+          "valuation" : {
+            "type" : "string"
+          },
+          "watch" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "Weight" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "percent" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "YahooStockProfile" : {
+        "properties" : {
+          "address" : {
+            "type" : "string"
+          },
+          "businessSummary" : {
+            "type" : "string"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "country" : {
+            "type" : "string"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "fullTimeEmployees" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "industry" : {
+            "type" : "string"
+          },
+          "marketCapitalization" : {
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "postalCode" : {
+            "type" : "string"
+          },
+          "rawPayload" : {
+            "type" : "string"
+          },
+          "sector" : {
+            "type" : "string"
+          },
+          "state" : {
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "website" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      }
+    }
+  },
+  "info" : {
+    "description" : "Stock news digest and multi-provider stock profile API",
+    "title" : "Stock News Scheduler API",
+    "version" : "1.0.0"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/api/crypto/analysis" : {
+      "get" : {
+        "description" : "Never calls an AI provider. kind is COIN (give its symbol) or GROUP (found by name).",
+        "operationId" : "getAnalyses_6",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "kind",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "COIN", "GROUP" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "name",
+          "required" : true,
+          "schema" : {
+            "minLength" : 1,
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{1,100}",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "symbol",
+          "required" : false,
+          "schema" : {
+            "pattern" : "[A-Za-z0-9]{1,30}",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CryptoAnalysesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get a coin's or group's saved analyses",
+        "tags" : [ "Crypto" ]
+      },
+      "post" : {
+        "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces that provider's saved analysis. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. The body gives the kind, the name, the coin's symbol, or for a group the symbols of the coins kept in it. 429 for a limit, 503 without an API key.",
+        "operationId" : "requestAnalysis_6",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "provider",
+          "required" : false,
+          "schema" : {
+            "default" : "AUTO",
+            "enum" : [ "AUTO", "GEMINI", "GROQ" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CryptoAnalysisRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CryptoAnalysesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ask an AI provider for a new crypto analysis",
+        "tags" : [ "Crypto" ]
+      }
+    },
+    "/api/digest/health" : {
+      "get" : {
+        "operationId" : "health",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Check the digest service",
+        "tags" : [ "Digest" ]
+      }
+    },
+    "/api/digest/run" : {
+      "post" : {
+        "operationId" : "sendDailyDigest",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Run the daily digest",
+        "tags" : [ "Digest" ]
+      }
+    },
+    "/api/etf-types/{market}/analysis" : {
+      "get" : {
+        "description" : "Never calls an AI provider.",
+        "operationId" : "getAnalyses_5",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "pattern" : "(?i)us|india",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "name",
+          "required" : true,
+          "schema" : {
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{1,100}",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtfTypeAnalysesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get an ETF type's saved analyses",
+        "tags" : [ "ETF types" ]
+      },
+      "post" : {
+        "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces that provider's saved analysis. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. The body gives the type's name and the tickers of the ETFs kept in it. 429 for a limit, 503 without an API key.",
+        "operationId" : "requestAnalysis_5",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "pattern" : "(?i)us|india",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "provider",
+          "required" : false,
+          "schema" : {
+            "default" : "AUTO",
+            "enum" : [ "AUTO", "GEMINI", "GROQ" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EtfTypeAnalysisRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtfTypeAnalysesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ask an AI provider for a new ETF type analysis",
+        "tags" : [ "ETF types" ]
+      }
+    },
+    "/api/etfs/{market}/analysis" : {
+      "get" : {
+        "description" : "Never calls an AI provider.",
+        "operationId" : "getAnalyses_4",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "pattern" : "(?i)us|india",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "symbol",
+          "required" : true,
+          "schema" : {
+            "minLength" : 1,
+            "pattern" : "[A-Za-z0-9.&$-]{1,30}",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtfAnalysesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get an ETF's saved analyses",
+        "tags" : [ "ETFs" ]
+      },
+      "post" : {
+        "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces that provider's saved analysis. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. The body gives the ticker, the name and the names of the user's ETF types it is in. 429 for a limit, 503 without an API key.",
+        "operationId" : "requestAnalysis_4",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "pattern" : "(?i)us|india",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "provider",
+          "required" : false,
+          "schema" : {
+            "default" : "AUTO",
+            "enum" : [ "AUTO", "GEMINI", "GROQ" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EtfAnalysisRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtfAnalysesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ask an AI provider for a new ETF analysis",
+        "tags" : [ "ETFs" ]
+      }
+    },
+    "/api/fmp/profiles" : {
+      "get" : {
+        "description" : "Returns one profile per symbol in request order. Profiles younger than fmp.profile-refresh-days are read from PostgreSQL; others (or unsaved) are fetched from FMP for that symbol only, upserted, and returned. If the daily quota cannot cover every such symbol, the rest are returned from their saved rows.",
+        "operationId" : "getProfiles",
+        "parameters" : [ {
+          "description" : "Ticker symbols, repeated or comma-separated",
+          "example" : "AAPL,MSFT",
+          "in" : "query",
+          "name" : "symbols",
+          "required" : true,
+          "schema" : {
+            "items" : {
+              "pattern" : "(?i)[A-Z0-9][A-Z0-9.-]{0,19}",
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FmpStockProfile"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "FMP stock profiles"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FmpStockProfile"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Missing or invalid symbol list, or non-US symbol on the Basic plan"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FmpStockProfile"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "FMP returned no profile for a symbol"
+          },
+          "502" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FmpStockProfile"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "FMP request failed"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FmpStockProfile"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "FMP API key is not configured"
+          }
+        },
+        "summary" : "Get FMP stock profiles",
+        "tags" : [ "FMP Profiles" ]
+      },
+      "post" : {
+        "description" : "Same as GET with a JSON body: profiles younger than fmp.profile-refresh-days are read from PostgreSQL; others are fetched from FMP, upserted by symbol, and returned. If the daily quota cannot cover every such symbol, the rest are returned from their saved rows.",
+        "operationId" : "getProfiles_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StockSymbolsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FmpStockProfile"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "FMP stock profiles"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FmpStockProfile"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Invalid symbol list or non-US symbol on the Basic plan"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FmpStockProfile"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "FMP returned no profile for a symbol"
+          },
+          "502" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FmpStockProfile"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "FMP request failed"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FmpStockProfile"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "FMP API key is not configured"
+          }
+        },
+        "summary" : "Get FMP stock profiles (symbols in a JSON body)",
+        "tags" : [ "FMP Profiles" ]
+      }
+    },
+    "/api/india/nse/symbols" : {
+      "get" : {
+        "description" : "Matches the ticker or name (case-insensitive). Best matches come first: exact ticker, ticker prefix, name prefix, word prefix, then any other match. Omit query for the full list.",
+        "operationId" : "searchSymbols_2",
+        "parameters" : [ {
+          "description" : "Ticker or name text",
+          "example" : "reli",
+          "in" : "query",
+          "name" : "query",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }, {
+          "description" : "EQUITY or ETF; omit for both",
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "EQUITY", "ETF" ],
+            "type" : "string"
+          }
+        }, {
+          "description" : "Maximum results (1-5000); omit for all matches",
+          "example" : 20,
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "maximum" : 5000,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/NseSymbol"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Matching symbols"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/NseSymbol"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Invalid type, limit or query"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/NseSymbol"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Lists not downloaded yet; call POST /api/india/nse/sync"
+          }
+        },
+        "summary" : "List or search NSE stock and ETF symbols",
+        "tags" : [ "India NSE Symbols" ]
+      }
+    },
+    "/api/india/nse/sync" : {
+      "post" : {
+        "operationId" : "refreshSymbolLists_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SyncResult"
+                }
+              }
+            },
+            "description" : "Lists downloaded and stored"
+          },
+          "502" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SyncResult"
+                }
+              }
+            },
+            "description" : "NSE download failed; the previous lists were kept"
+          }
+        },
+        "summary" : "Download the NSE equity and ETF lists now (the scheduler does this weekly)",
+        "tags" : [ "India NSE Symbols" ]
+      }
+    },
+    "/api/india/tapetide/financials/{symbol}" : {
+      "get" : {
+        "description" : "section: quarterly, profit_loss, balance_sheet, cash_flow or ratios (omit for all); periods: 1-40",
+        "operationId" : "getFinancials",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "symbol",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "section",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "periods",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TapetideStockDataset"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Quarterly P&L and annual P&L, balance sheet, cash flow, ratios",
+        "tags" : [ "India Stocks (Tapetide)" ]
+      }
+    },
+    "/api/india/tapetide/forecasts/{symbol}" : {
+      "get" : {
+        "operationId" : "getForecasts",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "symbol",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TapetideStockDataset"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Analyst estimates vs actuals: EPS, revenue, EBITDA, net income, ROA, ROE and price target",
+        "tags" : [ "India Stocks (Tapetide)" ]
+      }
+    },
+    "/api/india/tapetide/history/{symbol}" : {
+      "get" : {
+        "operationId" : "getPriceHistory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "symbol",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "days",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "interval",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TapetideStockDataset"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Daily or weekly OHLCV with delivery % (days up to 2000; interval daily or weekly)",
+        "tags" : [ "India Stocks (Tapetide)" ]
+      }
+    },
+    "/api/india/tapetide/profile/{symbol}" : {
+      "get" : {
+        "description" : "include: technicals, ratings, peers. Served from PostgreSQL when refreshed within tapetide.data-refresh-minutes.",
+        "operationId" : "getProfile",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "symbol",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "include",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TapetideStockDataset"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Company overview with fundamentals, growth, pros/cons",
+        "tags" : [ "India Stocks (Tapetide)" ]
+      }
+    },
+    "/api/india/tapetide/quote/{symbol}" : {
+      "get" : {
+        "description" : "Served from PostgreSQL when refreshed within tapetide.quote-refresh-minutes; otherwise 1 Tapetide call.",
+        "operationId" : "getQuote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "symbol",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TapetideStockQuote"
+                }
+              }
+            },
+            "description" : "Saved quote"
+          },
+          "204" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TapetideStockQuote"
+                }
+              }
+            },
+            "description" : "Symbol invalid/not found and nothing saved (see logs)"
+          }
+        },
+        "summary" : "Tapetide quote: price, P/E (TTM), P/B, 52-week high/low",
+        "tags" : [ "India Stocks (Tapetide)" ]
+      }
+    },
+    "/api/india/tapetide/quotes" : {
+      "get" : {
+        "operationId" : "getQuotes_1",
+        "parameters" : [ {
+          "description" : "Symbols, repeated or comma-separated",
+          "example" : "RELIANCE,TCS,HDFCBANK",
+          "in" : "query",
+          "name" : "symbols",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 200,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TapetideStockQuote"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Tapetide quotes for many symbols (1 call per 20 symbols to refresh); bad symbols are skipped",
+        "tags" : [ "India Stocks (Tapetide)" ]
+      }
+    },
+    "/api/india/tapetide/search" : {
+      "get" : {
+        "operationId" : "searchSymbols_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/JsonNode"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Find an NSE/BSE symbol by company name, symbol, BSE code or ISIN (1 Tapetide call; not saved)",
+        "tags" : [ "India Stocks (Tapetide)" ]
+      }
+    },
+    "/api/india/tapetide/shareholding/{symbol}" : {
+      "get" : {
+        "operationId" : "getShareholding",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "symbol",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TapetideStockDataset"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Promoter, FII, DII and public holdings by period (type: quarterly or annual)",
+        "tags" : [ "India Stocks (Tapetide)" ]
+      }
+    },
+    "/api/india/tapetide/status" : {
+      "get" : {
+        "description" : "available=false while calls are paused after a quota, plan-expired or rejected-token answer; saved rows are served meanwhile. No Tapetide call is made.",
+        "operationId" : "getStatus",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TapetideStatusResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Whether Tapetide calls are being made",
+        "tags" : [ "India Stocks (Tapetide)" ]
+      }
+    },
+    "/api/india/upstox/candles/{symbol}" : {
+      "get" : {
+        "description" : "unit: minutes (interval 1-300, from Jan 2022), hours (1-5), days, weeks, months (interval 1, from Jan 2000). from/to: yyyy-MM-dd (default: last month). Upstox caps one call at 1 month for 1-15 minute candles, 1 quarter for larger minute/hour candles, and 1 decade for daily candles.",
+        "operationId" : "getCandles",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "symbol",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "exchange",
+          "required" : false,
+          "schema" : {
+            "default" : "NSE",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "unit",
+          "required" : false,
+          "schema" : {
+            "default" : "days",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "interval",
+          "required" : false,
+          "schema" : {
+            "default" : "1",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/UpstoxStockCandle"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Upstox historical candles, saved to PostgreSQL",
+        "tags" : [ "India Stocks (Upstox)" ]
+      }
+    },
+    "/api/india/upstox/fundamentals/{symbol}" : {
+      "get" : {
+        "description" : "Served from PostgreSQL when refreshed within upstox.fundamentals-refresh-minutes. Percentages are numbers without %. After a rate limit or a refused token, saved rows are served and no call is made for upstox.fundamentals-pause-minutes.",
+        "operationId" : "getFundamentals",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "symbol",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UpstoxStockFundamentals"
+                }
+              }
+            },
+            "description" : "Saved fundamentals"
+          },
+          "204" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UpstoxStockFundamentals"
+                }
+              }
+            },
+            "description" : "Not an NSE company share, or nothing saved (see logs)"
+          }
+        },
+        "summary" : "Upstox company profile and key ratios, saved to PostgreSQL",
+        "tags" : [ "India Stocks (Upstox)" ]
+      }
+    },
+    "/api/india/upstox/quotes" : {
+      "get" : {
+        "operationId" : "getQuotes",
+        "parameters" : [ {
+          "description" : "Trading symbols, repeated or comma-separated",
+          "example" : "RELIANCE,TCS",
+          "in" : "query",
+          "name" : "symbols",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 500,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "exchange",
+          "required" : false,
+          "schema" : {
+            "default" : "NSE",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/UpstoxStockQuote"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Upstox live quotes, saved to PostgreSQL; unknown symbols are logged and skipped",
+        "tags" : [ "India Stocks (Upstox)" ]
+      }
+    },
+    "/api/ipo/india" : {
+      "get" : {
+        "description" : "status is upcoming, open, closed or listed (default upcoming); issueType is regular (mainboard) or sme, and both when omitted. Up to 90 IPOs, 30 per Upstox page.",
+        "operationId" : "listIndiaIpos",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "default" : "upcoming",
+            "pattern" : "(?i)upcoming|open|closed|listed",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "issueType",
+          "required" : false,
+          "schema" : {
+            "pattern" : "(?i)regular|sme",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/IpoListing"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "India IPOs of one status from Upstox",
+        "tags" : [ "IPOs" ]
+      }
+    },
+    "/api/ipo/india/{id}" : {
+      "get" : {
+        "description" : "id is the id of a list entry. A listed IPO also has its latest NSE price when Upstox gives one.",
+        "operationId" : "getIndiaIpoDetail",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "pattern" : "[a-z0-9-]{1,120}",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IndiaIpoDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One India IPO with its timeline, lot size, documents and registrar",
+        "tags" : [ "IPOs" ]
+      }
+    },
+    "/api/ipo/us" : {
+      "get" : {
+        "description" : "Expected, priced, filed and withdrawn IPOs from `from` to `to` (default: 45 days back to 120 days ahead; at most 366 days). Answers are reused for 15 minutes. Errors from Finnhub (429, 502, 503) are passed on.",
+        "operationId" : "listUsIpos",
+        "parameters" : [ {
+          "example" : "2026-11-01",
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "example" : "2027-01-31",
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/IpoListing"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "US IPO calendar from Finnhub",
+        "tags" : [ "IPOs" ]
+      }
+    },
+    "/api/ipo/us/{symbol}" : {
+      "get" : {
+        "operationId" : "getUsIpoDetail",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "symbol",
+          "required" : true,
+          "schema" : {
+            "pattern" : "(?i)[A-Z0-9][A-Z0-9.-]{0,19}",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsIpoDetail"
+                }
+              }
+            },
+            "description" : "Profile and/or quote"
+          },
+          "204" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsIpoDetail"
+                }
+              }
+            },
+            "description" : "Finnhub has neither for this symbol"
+          }
+        },
+        "summary" : "Company profile and latest quote of a US IPO's symbol (Finnhub)",
+        "tags" : [ "IPOs" ]
+      }
+    },
+    "/api/ipo/{market}/{id}/analysis" : {
+      "get" : {
+        "description" : "Never calls an AI provider or a data provider.",
+        "operationId" : "getAnalyses_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "pattern" : "(?i)us|india",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "pattern" : "[A-Za-z0-9._-]{1,150}",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IpoAnalysesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get an IPO's saved analyses",
+        "tags" : [ "IPOs" ]
+      },
+      "post" : {
+        "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces that provider's saved analysis. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. 404 when the IPO is not in the provider's list, 429 for a limit, 503 without an API key.",
+        "operationId" : "requestAnalysis_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "pattern" : "(?i)us|india",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "pattern" : "[A-Za-z0-9._-]{1,150}",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "provider",
+          "required" : false,
+          "schema" : {
+            "default" : "AUTO",
+            "enum" : [ "AUTO", "GEMINI", "GROQ" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IpoAnalysesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ask an AI provider for a new IPO analysis",
+        "tags" : [ "IPOs" ]
+      }
+    },
+    "/api/market/india" : {
+      "post" : {
+        "description" : "Answers at once with saved Upstox and Tapetide data merged into one row per symbol. Stale quotes (and with details=true, profiles and ratios) are refreshed in the background; 'refreshing' lists the symbols still in progress, so ask again shortly. Symbols with no data yet are left out; .NS and .BO suffixes are removed.",
+        "operationId" : "getIndiaMarketData",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/IndiaMarketRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/IndiaMarketResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Combined India (NSE) market data",
+        "tags" : [ "Market data" ]
+      }
+    },
+    "/api/market/us" : {
+      "post" : {
+        "description" : "Answers at once with saved Finnhub and FMP data merged into one row per symbol. Stale prices (and with details=true, ratios and profiles) are refreshed in the background; 'refreshing' lists the symbols still in progress, so ask again shortly. Symbols with no data yet are left out; .NS and .BO tickers are ignored.",
+        "operationId" : "getUsMarketData",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UsMarketRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UsMarketResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Combined US market data",
+        "tags" : [ "Market data" ]
+      }
+    },
+    "/api/mutual-funds/amcs" : {
+      "get" : {
+        "description" : "limit 10 gives the top fund houses.",
+        "operationId" : "getAmcs",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 100,
+            "format" : "int32",
+            "maximum" : 200,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AmcRow"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Fund houses, the largest first",
+        "tags" : [ "Mutual funds" ]
+      }
+    },
+    "/api/mutual-funds/analysis" : {
+      "get" : {
+        "description" : "Never calls an AI provider. kind is CATEGORY (key: a category key from /api/mutual-funds/groups) or FUND (key: the scheme code).",
+        "operationId" : "getAnalyses_2",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "kind",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "CATEGORY", "FUND" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "key",
+          "required" : true,
+          "schema" : {
+            "pattern" : "[a-z0-9-]{1,120}|[0-9A-Za-z]{1,20}",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnalysesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get a category's or fund's saved analyses",
+        "tags" : [ "Mutual funds" ]
+      },
+      "post" : {
+        "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. 404 for an unknown subject, 429 for a limit, 503 without an API key.",
+        "operationId" : "requestAnalysis_2",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "kind",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "CATEGORY", "FUND" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "key",
+          "required" : true,
+          "schema" : {
+            "pattern" : "[a-z0-9-]{1,120}|[0-9A-Za-z]{1,20}",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "provider",
+          "required" : false,
+          "schema" : {
+            "default" : "AUTO",
+            "enum" : [ "AUTO", "GEMINI", "GROQ" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AnalysesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ask an AI provider for a new analysis",
+        "tags" : [ "Mutual funds" ]
+      }
+    },
+    "/api/mutual-funds/funds" : {
+      "get" : {
+        "description" : "category: a category key from /groups. q: part of the name or fund house. amc: a fund house code. codes: scheme codes to keep (for favorites). sort: AUM (default), RETURN_1Y, RETURN_3Y, RETURN_5Y, EXPENSE_RATIO or NAME; missing values last.",
+        "operationId" : "findFunds",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "category",
+          "required" : false,
+          "schema" : {
+            "pattern" : "[a-z0-9-]{1,120}",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "amc",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "codes",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "pattern" : "[0-9A-Za-z]{1,20}",
+              "type" : "string"
+            },
+            "maxItems" : 200,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "default" : "AUM",
+            "enum" : [ "AUM", "RETURN_1Y", "RETURN_3Y", "RETURN_5Y", "EXPENSE_RATIO", "NAME" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ascending",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "maximum" : 500,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FundPage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Funds, filtered, sorted and in pages",
+        "tags" : [ "Mutual funds" ]
+      }
+    },
+    "/api/mutual-funds/funds/{schemeCode}" : {
+      "get" : {
+        "description" : "Fund house, managers, returns, risk, plans, holdings and sector and asset allocation added up from the holdings. 404 for an unknown scheme code.",
+        "operationId" : "getFund",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schemeCode",
+          "required" : true,
+          "schema" : {
+            "pattern" : "[0-9A-Za-z]{1,20}",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FundDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A fund's details",
+        "tags" : [ "Mutual funds" ]
+      }
+    },
+    "/api/mutual-funds/groups" : {
+      "get" : {
+        "operationId" : "getGroups",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GroupsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Fund groups and their categories, with fund counts",
+        "tags" : [ "Mutual funds" ]
+      }
+    },
+    "/api/mutual-funds/sync" : {
+      "get" : {
+        "operationId" : "getSyncStatus",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MutualFundSyncStatus"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Whether the sync is running or paused, and how the latest run went",
+        "tags" : [ "Mutual funds" ]
+      },
+      "post" : {
+        "description" : "Answers 202 and runs in the background (about an hour with details). details=false reads only the list. force=true fetches every fund's details, however recent. 409 while one runs; 429 while Groww's limit pause lasts (Groww answered 429 earlier; it is never retried).",
+        "operationId" : "startSync",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "details",
+          "required" : false,
+          "schema" : {
+            "default" : true,
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "force",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MutualFundSyncStatus"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Start a sync from Groww",
+        "tags" : [ "Mutual funds" ]
+      }
+    },
+    "/api/mutual-funds/top-funds" : {
+      "get" : {
+        "operationId" : "getTopFunds",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 10,
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FundRow"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The largest funds by assets",
+        "tags" : [ "Mutual funds" ]
+      }
+    },
+    "/api/prompts" : {
+      "get" : {
+        "operationId" : "findAll_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Summary"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List the editable prompts",
+        "tags" : [ "AI prompts" ]
+      }
+    },
+    "/api/prompts/{key}" : {
+      "delete" : {
+        "operationId" : "delete_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Detail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Delete the saved prompt and go back to the text before the first save",
+        "tags" : [ "AI prompts" ]
+      },
+      "get" : {
+        "operationId" : "find",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Detail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get the prompt in use",
+        "tags" : [ "AI prompts" ]
+      },
+      "put" : {
+        "operationId" : "save",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Detail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Create or replace the saved prompt, in the database and in its text file",
+        "tags" : [ "AI prompts" ]
+      }
+    },
+    "/api/research/sectors" : {
+      "get" : {
+        "operationId" : "listSectors",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "US", "INDIA" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ResearchSectorResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List the research sectors of one market, A to Z",
+        "tags" : [ "Sector research" ]
+      },
+      "post" : {
+        "description" : "Sectors are shared by all users and cannot be changed or removed. 409 when the name exists.",
+        "operationId" : "createSector",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ResearchSectorRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResearchSectorResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Add a missing sector to one market",
+        "tags" : [ "Sector research" ]
+      }
+    },
+    "/api/research/sectors/{sectorId}/analyses" : {
+      "get" : {
+        "description" : "Never calls an AI provider.",
+        "operationId" : "getAnalyses_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sectorId",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "US", "INDIA" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SectorAnalysesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get a sector's saved analyses",
+        "tags" : [ "Sector research" ]
+      },
+      "post" : {
+        "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces that provider's saved analysis. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. 429 for a limit, 503 without an API key.",
+        "operationId" : "requestAnalysis_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sectorId",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "US", "INDIA" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "provider",
+          "required" : false,
+          "schema" : {
+            "default" : "AUTO",
+            "enum" : [ "AUTO", "GEMINI", "GROQ" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SectorAnalysesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ask an AI provider for a new analysis",
+        "tags" : [ "Sector research" ]
+      }
+    },
+    "/api/research/sectors/{sectorId}/industries" : {
+      "get" : {
+        "operationId" : "listIndustries",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sectorId",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "US", "INDIA" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ResearchIndustryResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List the industries of a sector, A to Z",
+        "tags" : [ "Sector research" ]
+      },
+      "post" : {
+        "description" : "Industries are shared by all users and cannot be changed or removed. 409 when it exists.",
+        "operationId" : "createIndustry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sectorId",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ResearchIndustryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResearchIndustryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Add a missing industry to a sector",
+        "tags" : [ "Sector research" ]
+      }
+    },
+    "/api/research/sectors/{sectorId}/industries/{industryId}/analyses" : {
+      "get" : {
+        "description" : "Never calls an AI provider.",
+        "operationId" : "getIndustryAnalyses",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sectorId",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "industryId",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "US", "INDIA" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SectorAnalysesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get an industry's saved analyses",
+        "tags" : [ "Sector research" ]
+      },
+      "post" : {
+        "description" : "Like the sector request; Gemini makes two requests (no outlook sections).",
+        "operationId" : "requestIndustryAnalysis",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sectorId",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "path",
+          "name" : "industryId",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "US", "INDIA" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "provider",
+          "required" : false,
+          "schema" : {
+            "default" : "AUTO",
+            "enum" : [ "AUTO", "GEMINI", "GROQ" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SectorAnalysesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ask an AI provider for a new industry analysis",
+        "tags" : [ "Sector research" ]
+      }
+    },
+    "/api/sectors" : {
+      "get" : {
+        "operationId" : "findAll",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "US", "INDIA" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SectorResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List the sectors of one market, A to Z",
+        "tags" : [ "Sectors" ]
+      },
+      "post" : {
+        "description" : "market: US (default) or INDIA. A name of the other market is then offered for both.",
+        "operationId" : "create_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SectorRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SectorResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Create a sector",
+        "tags" : [ "Sectors" ]
+      }
+    },
+    "/api/sectors/{id}" : {
+      "delete" : {
+        "operationId" : "delete_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Delete a sector",
+        "tags" : [ "Sectors" ]
+      },
+      "get" : {
+        "operationId" : "findById_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SectorResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get a sector by ID",
+        "tags" : [ "Sectors" ]
+      },
+      "put" : {
+        "operationId" : "update_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SectorRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SectorResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Update a sector",
+        "tags" : [ "Sectors" ]
+      }
+    },
+    "/api/stock-symbols" : {
+      "post" : {
+        "description" : "Creates stock records for the supplied ticker symbols. Existing tickers in the sector are returned as skipped.",
+        "operationId" : "createBulk_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BulkStockRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BulkStockResponse"
+                }
+              }
+            },
+            "description" : "Stock symbols processed"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BulkStockResponse"
+                }
+              }
+            },
+            "description" : "Invalid sector ID or ticker list"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BulkStockResponse"
+                }
+              }
+            },
+            "description" : "Sector not found"
+          }
+        },
+        "summary" : "Add multiple stock symbols to a sector",
+        "tags" : [ "Stock Symbols" ]
+      }
+    },
+    "/api/stocks" : {
+      "get" : {
+        "operationId" : "find_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "sectorId",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ticker",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/StockResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List stocks, optionally filtered by sector or ticker",
+        "tags" : [ "Stocks" ]
+      },
+      "post" : {
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StockRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StockResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Create a stock",
+        "tags" : [ "Stocks" ]
+      }
+    },
+    "/api/stocks/alphavantage/overview" : {
+      "post" : {
+        "description" : "Calls the Alpha Vantage OVERVIEW function for each symbol and stores the results in PostgreSQL. Provider limits apply: 25 calls per day and 5 calls per minute.",
+        "operationId" : "refreshAlphaVantageOverviews",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StockSymbolsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AlphaVantageOverview"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Overviews fetched and stored"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AlphaVantageOverview"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Invalid symbol list"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AlphaVantageOverview"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Provider request quota exceeded"
+          },
+          "502" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AlphaVantageOverview"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Alpha Vantage request failed"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AlphaVantageOverview"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Alpha Vantage API key is not configured"
+          }
+        },
+        "summary" : "Fetch Alpha Vantage company overviews",
+        "tags" : [ "Stock Profiles" ]
+      }
+    },
+    "/api/stocks/bulk" : {
+      "post" : {
+        "operationId" : "createBulk",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BulkStockRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BulkStockResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Create stocks in bulk",
+        "tags" : [ "Stocks" ]
+      }
+    },
+    "/api/stocks/finnhub/profiles" : {
+      "post" : {
+        "description" : "Fetches company profiles and stores them in PostgreSQL.",
+        "operationId" : "refreshFinnhubProfiles",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StockSymbolsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FinnhubStockProfile"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Profiles fetched and stored"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FinnhubStockProfile"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Invalid symbol list"
+          },
+          "502" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FinnhubStockProfile"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Finnhub request failed"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/FinnhubStockProfile"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Finnhub API key is not configured"
+          }
+        },
+        "summary" : "Fetch Finnhub company profiles",
+        "tags" : [ "Stock Profiles" ]
+      }
+    },
+    "/api/stocks/yahoo/profiles" : {
+      "post" : {
+        "description" : "Fetches business summaries and profile details and stores them in PostgreSQL.",
+        "operationId" : "refreshYahooProfiles",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StockSymbolsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/YahooStockProfile"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Fetch Yahoo Finance company profiles",
+        "tags" : [ "Stock Profiles" ]
+      }
+    },
+    "/api/stocks/{id}" : {
+      "delete" : {
+        "operationId" : "delete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Delete a stock",
+        "tags" : [ "Stocks" ]
+      },
+      "get" : {
+        "operationId" : "findById",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StockResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get a stock by ID",
+        "tags" : [ "Stocks" ]
+      },
+      "put" : {
+        "operationId" : "update",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StockRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StockResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Update a stock",
+        "tags" : [ "Stocks" ]
+      }
+    },
+    "/api/stocks/{market}/analysis" : {
+      "get" : {
+        "description" : "Never calls an AI provider.",
+        "operationId" : "getAnalyses",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "pattern" : "(?i)us|india",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "symbol",
+          "required" : true,
+          "schema" : {
+            "minLength" : 1,
+            "pattern" : "[A-Za-z0-9.&$^-]{1,30}",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StockAnalysesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get a stock's saved analyses",
+        "tags" : [ "Stocks" ]
+      },
+      "post" : {
+        "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces that provider's saved analysis. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. The body gives the ticker, the company name, sector and industry. 429 for a limit, 503 without an API key.",
+        "operationId" : "requestAnalysis",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "pattern" : "(?i)us|india",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "provider",
+          "required" : false,
+          "schema" : {
+            "default" : "AUTO",
+            "enum" : [ "AUTO", "GEMINI", "GROQ" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StockAnalysisRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StockAnalysesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ask an AI provider for a new stock analysis",
+        "tags" : [ "Stocks" ]
+      }
+    },
+    "/api/us/finnhub/market-data/{symbol}" : {
+      "get" : {
+        "description" : "Prices are reused for 15 minutes, details (details=true) for a day. Calls are spaced a second apart; after a rate limit none is made for a minute and saved rows are returned.",
+        "operationId" : "getMarketData",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "symbol",
+          "required" : true,
+          "schema" : {
+            "pattern" : "(?i)[A-Z0-9][A-Z0-9.-]{0,19}",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "details",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinnhubMarketData"
+                }
+              }
+            },
+            "description" : "Saved market data"
+          },
+          "204" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FinnhubMarketData"
+                }
+              }
+            },
+            "description" : "No price available and nothing saved"
+          }
+        },
+        "summary" : "Finnhub price of one US symbol, optionally with company details and ratios",
+        "tags" : [ "US Stocks (Finnhub)" ]
+      }
+    },
+    "/api/us/nasdaq/symbols" : {
+      "get" : {
+        "description" : "Matches the ticker or name (case-insensitive). Best matches come first: exact ticker, ticker prefix, name prefix, word prefix, then any other match. Omit query for the full list.",
+        "operationId" : "searchSymbols",
+        "parameters" : [ {
+          "description" : "Ticker or name text",
+          "example" : "appl",
+          "in" : "query",
+          "name" : "query",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }, {
+          "description" : "EQUITY or ETF; omit for both",
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "EQUITY", "ETF" ],
+            "type" : "string"
+          }
+        }, {
+          "description" : "Maximum results (1-20000); omit for all matches",
+          "example" : 20,
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "maximum" : 20000,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/NasdaqSymbol"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Matching symbols"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/NasdaqSymbol"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Invalid type, limit or query"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/NasdaqSymbol"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Lists not downloaded yet; call POST /api/us/nasdaq/sync"
+          }
+        },
+        "summary" : "List or search US stock and ETF symbols",
+        "tags" : [ "US Symbols (Nasdaq Trader)" ]
+      }
+    },
+    "/api/us/nasdaq/sync" : {
+      "post" : {
+        "operationId" : "refreshSymbolLists",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SyncResult"
+                }
+              }
+            },
+            "description" : "Lists downloaded and stored"
+          },
+          "502" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SyncResult"
+                }
+              }
+            },
+            "description" : "Nasdaq Trader download failed; the previous lists were kept"
+          }
+        },
+        "summary" : "Download the Nasdaq Trader US symbol lists now (the scheduler does this daily)",
+        "tags" : [ "US Symbols (Nasdaq Trader)" ]
+      }
+    }
+  },
+  "tags" : [ {
+    "description" : "Manage stock sectors",
+    "name" : "Sectors"
+  }, {
+    "description" : "Fetch and store Financial Modeling Prep company profiles",
+    "name" : "FMP Profiles"
+  }, {
+    "description" : "AI analyses of single ETFs, saved in table etf_fund_analyses",
+    "name" : "ETFs"
+  }, {
+    "description" : "US IPO calendar (Finnhub), India IPO lists and details (Upstox), AI IPO analyses",
+    "name" : "IPOs"
+  }, {
+    "description" : "US IPO calendar (Finnhub) and India IPO lists and details (Upstox)",
+    "name" : "IPOs"
+  }, {
+    "description" : "Manage stocks within sectors",
+    "name" : "Stocks"
+  }, {
+    "description" : "India's mutual fund catalog (synced from Groww into the mf_* tables)",
+    "name" : "Mutual funds"
+  }, {
+    "description" : "Add stock symbols to a sector",
+    "name" : "Stock Symbols"
+  }, {
+    "description" : "AI analyses of ETF types, saved in table etf_type_analyses",
+    "name" : "ETF types"
+  }, {
+    "description" : "AI analyses of mutual fund categories and funds, saved in table mf_analyses",
+    "name" : "Mutual funds"
+  }, {
+    "description" : "AI analyses of single stocks, saved in table stock_ai_analyses",
+    "name" : "Stocks"
+  }, {
+    "description" : "Combined market data from all providers, with source and age per value",
+    "name" : "Market data"
+  }, {
+    "description" : "AI analyses of coins and groups of coins, saved in table crypto_analyses",
+    "name" : "Crypto"
+  }, {
+    "description" : "All NSE stock and ETF ticker symbols and names, synced weekly from NSE's CSV files",
+    "name" : "India NSE Symbols"
+  }, {
+    "description" : "Trigger scheduled news digests",
+    "name" : "Digest"
+  }, {
+    "description" : "NSE/BSE fundamentals from Tapetide, saved to PostgreSQL",
+    "name" : "India Stocks (Tapetide)"
+  }, {
+    "description" : "Fallback US prices and ratios from Finnhub, saved to PostgreSQL",
+    "name" : "US Stocks (Finnhub)"
+  }, {
+    "description" : "View and edit the prompts of the AI analyses",
+    "name" : "AI prompts"
+  }, {
+    "description" : "Fetch and store provider company profiles",
+    "name" : "Stock Profiles"
+  }, {
+    "description" : "NSE/BSE live quotes and candles from Upstox, saved to PostgreSQL",
+    "name" : "India Stocks (Upstox)"
+  }, {
+    "description" : "All US-listed stock and ETF ticker symbols and names, synced daily from Nasdaq Trader",
+    "name" : "US Symbols (Nasdaq Trader)"
+  }, {
+    "description" : "Sector lists and AI sector analyses",
+    "name" : "Sector research"
+  } ]
+}

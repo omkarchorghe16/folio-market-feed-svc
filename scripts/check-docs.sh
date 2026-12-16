@@ -3,7 +3,8 @@
 #   1. every *Controller.java is listed in docs/code-map.md
 #   2. every Flyway migration (none here yet; checked if the directory appears) is listed in docs/code-map.md
 #   3. every relative link in README.md and docs/*.md points at a file that exists
-#   4. with a base ref (pull requests, e.g. origin/main): a changed controller or migration needs a changed
+#   4. docs/api-reference.md matches docs/openapi.json (when scripts/openapi-to-md.py exists)
+#   5. with a base ref (pull requests, e.g. origin/main): a changed controller or migration needs a changed
 #      docs/code-map.md
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -33,7 +34,12 @@ for doc in README.md docs/*.md; do
   done < <(grep -oE '\]\([^)#:]+(#[^)]*)?\)' "$doc" | sed -E 's/^\]\(//; s/\)$//')
 done
 
-# 4. changed code needs a changed map
+# 4. generated API reference
+if [[ -f scripts/openapi-to-md.py && -f docs/openapi.json ]]; then
+  python3 scripts/openapi-to-md.py --check || fail=1
+fi
+
+# 5. changed code needs a changed map
 if [[ -n "${1:-}" ]]; then
   changed=$(git diff --name-only "$1"...HEAD 2>/dev/null) || { problem "cannot compare with $1"; changed=''; }
   if grep -qE '(Controller\.java|db/migration/.*\.sql)$' <<<"$changed" && ! grep -qxF "$map" <<<"$changed"; then

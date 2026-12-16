@@ -5,6 +5,7 @@ Open the one file that answers your question; do not read the whole README.
 | Question | File |
 |---|---|
 | Which class serves an endpoint, which tables does it use, where is a scheduler or prompt? | `docs/code-map.md` |
+| What are the exact paths, parameters, bodies and status codes? (generated, one table per tag) | `docs/api-reference.md` (from `docs/openapi.json`) |
 | What are the market data, symbol search and digest endpoints? | `docs/endpoints.md` |
 | How do the AI analyses (IPO, crypto, stock, ETF, mutual funds) and the editable prompts work? | `docs/ai-analyses.md` |
 | How do sectors and industries get researched? | `docs/sector-research.md` |
@@ -18,11 +19,15 @@ Open the one file that answers your question; do not read the whole README.
 
 | Change | Update |
 |---|---|
-| Controller, endpoint, DTO | `docs/code-map.md`, `docs/endpoints.md` or `docs/ai-analyses.md`, the Postman collection, and `../folio-pro-ui` (its `proxy.conf.json` and `docs/code-map.md`) if the contract changed |
+| Controller, endpoint, DTO | `docs/openapi.json` and `docs/api-reference.md` (regenerate), `docs/code-map.md`, `docs/endpoints.md` or `docs/ai-analyses.md`, the Postman collection, and `../folio-pro-ui` (its `proxy.conf.json` and `docs/code-map.md`) if the contract changed |
 | New or changed AI prompt | `docs/ai-analyses.md`, `prompt/PromptKey`, and the UI's Admin page groups (`admin-prompts.component.ts`) |
 | Table or entity | `docs/code-map.md` |
 | Setting, key or schedule | `docs/configuration.md`, `application-secrets.example.yml` |
 | Run, Docker, Kubernetes or CI step | `docs/setup-and-run.md` |
+
+After changing an endpoint run `mvn test -Dtest=OpenApiSnapshotTest -Dopenapi.update=true` and
+`python3 scripts/openapi-to-md.py`, and commit `docs/openapi.json` and `docs/api-reference.md`; the unit test and the docs
+check fail when they are stale.
 
 `bash scripts/check-docs.sh` (also run by the pipeline) fails when a controller is missing from `docs/code-map.md`, when a
 docs link is broken, and, on a pull request, when a controller changed without `docs/code-map.md`.
