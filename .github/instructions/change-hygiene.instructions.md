@@ -30,8 +30,9 @@ For every new or changed behavior:
 1. Review every skill in `.github/skills/`, not only the one used for the task. Update each skill
    whose instructions, examples or workflow the change affects. Do not make wording-only edits to
    unaffected skills.
-2. Update `README.md` when features, setup, configuration, API usage, architecture or contributor
-   workflows change.
+2. Update the documentation the change touches: `docs/INDEX.md` says which file, `docs/code-map.md` lists every
+   route, service, controller, table and migration, and `README.md` holds the quick start (see the
+   documentation-layout rules). Run `scripts/check-docs.sh` where the repository has it.
 3. Update directly related documentation (API docs, OpenAPI annotations, Postman collections,
    configuration examples, deployment notes) when their behavior or contract changes.
 4. In the final handoff, name any relevant documentation you deliberately left unchanged and why.

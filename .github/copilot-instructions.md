@@ -17,6 +17,8 @@ For every code change, follow:
   - `.github/instructions/architecture.instructions.md`
   - `.github/instructions/spring-boot.instructions.md`
   - `.github/instructions/logging.instructions.md`
+  - `.github/instructions/documentation-layout.instructions.md`
+  - `.github/instructions/ai-llm.instructions.md` (prompts, providers, cost, output; skills `ai-analysis-feature`, `ai-prompt-and-evaluation`)
 
 ## Skills
 
