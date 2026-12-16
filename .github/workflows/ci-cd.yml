@@ -63,8 +63,8 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
 
-      - name: Run unit and integration tests
-        run: mvn --batch-mode package
+      - name: Run unit and integration tests and the coverage gate (JaCoCo, see pom.xml)
+        run: mvn --batch-mode verify
 
       - name: Build Docker image
         run: docker build --tag "folio-market-feed-svc:${GITHUB_SHA}" .
@@ -73,8 +73,10 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: test-reports
-          path: target/surefire-reports/
+          name: test-and-coverage-reports
+          path: |
+            target/surefire-reports/
+            target/site/jacoco/
           if-no-files-found: ignore
           retention-days: 7
 

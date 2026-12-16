@@ -414,6 +414,9 @@ mvn test
 
 ## Test Coverage
 
+`mvn verify` runs the tests and a JaCoCo line-coverage gate (minimum in `pom.xml`, `coverage-gate`; the report is
+`target/site/jacoco/index.html`). The pipeline runs it. Raise the minimum when coverage rises; never lower it to pass.
+
 - **Unit Tests**:
   - `DigestFormatterTest`: Message formatting for each channel
   - `DigestServiceTest`: Deduplication logic
