@@ -14,4 +14,7 @@ applyTo: "**/pom.xml,angular.json,package.json,playwright.config.ts,e2e/**,.gith
 - Every user-facing application has a smoke test that opens each screen in a real browser with every backend call
   answered by the test, and fails on a script error or a console error. A new screen is added to the list in the same
   commit. Stub answers have the shape of the real ones, so a broken page is not hidden by an empty list.
+- Besides opening each screen, a few flows click through the main paths (navigation, the main list or search, a save that
+  closes a dialog) with the same stubs, and fail on any script or console error. A new main path gets a flow in the
+  same commit.
 - Smoke tests never need a database, a provider key or a running backend, so they run on every pull request.
