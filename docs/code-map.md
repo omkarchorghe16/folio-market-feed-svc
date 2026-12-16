@@ -1,0 +1,60 @@
+# Code map
+
+Where to look for each endpoint. Java paths are under `src/main/java/com/stocknews/`. The UI that calls these is
+`../folio-pro-ui` (`docs/code-map.md` there lists the screens); the watchlist and favorites tables belong to
+`../folio-portfolio-api`. Keep this file in step with the code: when a controller, scheduler or table is added, moved or
+removed, change it here in the same commit (`scripts/check-docs.sh` checks the controllers).
+
+## Controllers
+
+| Controller | Base path | Purpose | Tables |
+|---|---|---|---|
+| `crypto/CryptoAnalysisController` | `/api/crypto/analysis` | AI analysis of a coin or group | crypto_analyses |
+| `digest/DigestController` | `/api/digest` | daily news digest on demand | sent_articles |
+| `etf/EtfAnalysisController` | `/api/etfs/{market}/analysis` | AI analysis of one ETF | etf_fund_analyses |
+| `etf/EtfTypeAnalysisController` | `/api/etf-types/{market}/analysis` | AI analysis of an ETF type | etf_type_analyses |
+| `ipo/IpoController` | `/api/ipo` | US (Finnhub) and India (Upstox) IPO lists and details | none |
+| `ipo/IpoAnalysisController` | `/api/ipo/{market}/{id}/analysis` | AI analysis of an IPO | ipo_analyses |
+| `marketdata/india/market/IndiaMarketDataController` | `/api/market/india` | merged India market data | tapetide_*, upstox_* |
+| `marketdata/india/nse/NseSymbolController` | `/api/india/nse` | NSE symbol search (synced by NseSymbolSyncScheduler) | none (cached list) |
+| `marketdata/india/tapetide/TapetideStockController` | `/api/india/tapetide` | Tapetide profiles and status | tapetide_stock_datasets, tapetide_stock_quotes |
+| `marketdata/india/upstox/UpstoxMarketDataController` | `/api/india/upstox` | Upstox quotes, candles, fundamentals | upstox_stock_* |
+| `marketdata/us/UsStockProfileController` | `/api/stocks (profiles)` | US profiles from Finnhub, Yahoo, Alpha Vantage | finnhub_stock_profiles, yahoo_stock_profiles, alpha_vantage_* |
+| `marketdata/us/finnhub/FinnhubMarketDataController` | `/api/us/finnhub` | Finnhub quotes | finnhub_market_data |
+| `marketdata/us/fmp/FmpProfileController` | `/api/fmp` | FMP profiles | fmp_stock_profiles, fmp_api_calls |
+| `marketdata/us/market/UsMarketDataController` | `/api/market/us` | merged US market data | finnhub_*, fmp_* |
+| `marketdata/us/nasdaq/NasdaqSymbolController` | `/api/us/nasdaq` | US symbol search (synced by NasdaqSymbolSyncScheduler) | none (cached list) |
+| `mutualfund/MutualFundController` | `/api/mutual-funds` | catalog copied from Groww, sync status | mf_* |
+| `mutualfund/MutualFundAnalysisController` | `/api/mutual-funds/analysis` | AI analysis of a category or fund | mf_analyses |
+| `prompt/PromptController` | `/api/prompts` | list, save and delete the editable AI prompts (Admin page) | ai_prompts |
+| `research/ResearchSectorController` | `/api/research/sectors` | research sectors | us_/india_research_sectors |
+| `research/ResearchIndustryController` | `/api/research/sectors/{sectorId}/industries` | research industries | us_/india_research_industries |
+| `research/SectorAnalysisController` | `/api/research/sectors/{sectorId}/analyses` | AI analysis of a sector | us_/india_sector_analyses |
+| `research/IndustryAnalysisController` | `/api/research/sectors/{sectorId}/industries/{industryId}/analyses` | AI analysis of an industry | us_/india_industry_analyses |
+| `sector/SectorController` | `/api/sectors` | sector records | sectors |
+| `sector/StockController` | `/api/stocks` | stock records | stocks |
+| `sector/StockSymbolController` | `/api/stock-symbols` | stock symbols | stocks |
+| `stock/StockAnalysisController` | `/api/stocks/{market}/analysis` | AI analysis of one stock (watchlist AI button, stock page) | stock_ai_analyses |
+
+Each package also holds its services, entities, repositories and DTOs. Errors go through
+`common/exception/GlobalExceptionHandler`; request logging, CORS and the `X-Request-ID` filter are in `common/`.
+
+## Other entry points
+
+| What | Where |
+|---|---|
+| Daily digest schedule | `digest/DigestScheduler` |
+| Mutual fund sync (two schedules) | `mutualfund/MutualFundSyncScheduler` |
+| NSE and Nasdaq symbol lists | `marketdata/india/nse/NseSymbolSyncScheduler`, `marketdata/us/nasdaq/NasdaqSymbolSyncScheduler` |
+| Gemini and Groq clients, call log (`ai_api_calls`) | `ai/` (`gemini/`, `groq/`) |
+| Prompt factories (fill a prompt's placeholders) | `*AnalysisPromptFactory` in `stock/`, `etf/`, `crypto/`, `ipo/`, `mutualfund/`, `ai/` (sector) |
+| Editable prompt keys and files | `prompt/PromptKey`; files in `src/main/resources/research/prompts/`, schemas in `research/schemas/` |
+| Provider settings and keys | `application.yml`; secrets in `application-secrets.yml` (git-ignored) |
+
+## Common tasks
+
+| Task | Start here |
+|---|---|
+| New endpoint | the feature's controller, service and DTOs; then `docs/endpoints.md` or `docs/ai-analyses.md`, the Postman collection and this file |
+| New AI analysis | copy `etf/` (controller, service, prompt factory), add a `PromptKey`, a prompt file and a schema; the UI shows it on the Admin page |
+| New provider | `marketdata/<market>/<provider>/` client, entity and service; see `.github/skills/spring-boot-provider-integration` |

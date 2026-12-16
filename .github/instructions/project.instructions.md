@@ -162,6 +162,9 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 
 ## Docs, API contract and deployment
 
+- Start from `docs/INDEX.md`: it says which file answers which question and which to update for which change.
+  `docs/code-map.md` lists every controller; `bash scripts/check-docs.sh` checks it. The README is a short entry
+  point; put detail in the matching `docs/` file.
 - Postman: `postman/stock-news-scheduler.postman_collection.json` with `{{url}}` and the local
   environment; requests can have real side effects (digests, provider calls).
 - `.github/workflows/ci-cd.yml` tests, packages and builds a Docker image on every push and pull request,

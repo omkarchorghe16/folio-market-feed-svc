@@ -4,7 +4,7 @@ name: Java CI, Docker Build, and Kubernetes Deploy
 # Pushes to main and manual runs: also publish the image to GHCR (<commit sha> and latest).
 # Pushes to main and manual runs on main: also deploy to the dev environment, Docker Desktop Kubernetes
 # (namespace dev) on the developer Mac, through a self-hosted runner there with the label folio-dev. The job
-# runs only when the repository variable KUBE_DEPLOY_ENABLED is "true". Setup: folio-pro-ui README, section
+# runs only when the repository variable KUBE_DEPLOY_ENABLED is "true". Setup: folio-pro-ui docs/running-and-deploy.md, section
 # "Deploy from GitHub to Docker Desktop (dev)". Local deploys (scripts/deploy-local-k8s.sh) work as before.
 
 on:
@@ -30,6 +30,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Documentation matches the code
+        run: bash scripts/check-docs.sh "${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}"
 
       - name: Set up Java
         uses: actions/setup-java@v6
