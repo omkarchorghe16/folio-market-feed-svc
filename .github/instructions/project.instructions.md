@@ -184,3 +184,9 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 - [ ] If an endpoint used by the Angular app (`/api/market/*`, `/api/fmp/*`, `/api/india/*`, `/api/us/*`, `/api/digest/*`,
       `/api/sectors`, `/api/stocks`, `/api/research/*`) changed,
       `../folio-pro-ui/src/app/core/services/` is checked and updated.
+
+## Observability
+
+Micrometer metrics are served at `/actuator/prometheus`; `MeterRegistry` adds your own. Build a new `RestClient` in `RestClientConfig`, so its calls are measured; its metrics
+never carry the URL. The dashboards are in
+`../folio-pro-ui/k8s/logging/` (see its `docs/monitoring.md`): add or change the panel there for a new signal.

@@ -57,5 +57,6 @@ classes in `project.instructions.md`) and match them.
 - [ ] README, OpenAPI, Postman and config examples updated when the API or behavior changed.
 - [ ] Every affected `.github/skills/*` file updated.
 - [ ] The project-specific checks in `project.instructions.md` are done.
+- [ ] Metrics and dashboard panels added or updated (`observability.instructions.md`), or the reason none were needed stated.
 - [ ] Shared files (marked `Managed by dev-standards`) were not edited here; shared rule changes go
       to the `dev-standards` repository.
