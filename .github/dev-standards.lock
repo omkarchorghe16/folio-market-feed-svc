@@ -1,6 +1,6 @@
 # Written by dev-standards/sync.sh. Do not edit; run sync.sh instead.
 source https://github.com/omkarchorghe16/dev-standards
-commit ade4305
+commit 3a3df78
 stacks common java-spring ai-llm
 file .claude/skills/java-coding-standards/SKILL.md
 file .github/instructions/ai-llm.instructions.md
@@ -10,6 +10,7 @@ file .github/instructions/coding-standards.instructions.md
 file .github/instructions/documentation-layout.instructions.md
 file .github/instructions/logging.instructions.md
 file .github/instructions/naming-and-readability.instructions.md
+file .github/instructions/observability.instructions.md
 file .github/instructions/quality-gates.instructions.md
 file .github/instructions/spring-boot.instructions.md
 file .github/skills/ai-analysis-feature/SKILL.md

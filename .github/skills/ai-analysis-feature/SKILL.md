@@ -39,3 +39,8 @@ file.
 - [ ] Prompt, schema and answer stay under every provider's limit; a test proves it.
 - [ ] Provider calls are recorded; a failure shows a message and a retry.
 - [ ] The owner's prompt text was not rewritten.
+
+## Observability
+
+Follow `observability.instructions.md`: decide how this would fail, and add or update the metric and dashboard panel that
+shows it, or state why none is needed.

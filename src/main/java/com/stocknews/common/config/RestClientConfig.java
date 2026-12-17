@@ -6,6 +6,11 @@ import com.stocknews.marketdata.india.groww.GrowwProperties;
 import com.stocknews.marketdata.india.nse.NseProperties;
 import com.stocknews.marketdata.india.tapetide.TapetideProperties;
 import com.stocknews.marketdata.us.nasdaq.NasdaqProperties;
+import io.micrometer.core.instrument.Meter;
+import io.micrometer.core.instrument.Tag;
+import io.micrometer.core.instrument.Tags;
+import io.micrometer.core.instrument.config.MeterFilter;
+import io.micrometer.observation.ObservationRegistry;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.web.client.RestClientCustomizer;
 import org.springframework.context.annotation.Bean;
@@ -33,6 +38,31 @@ public class RestClientConfig {
     private final ResearchProperties researchProperties;
 
     private final GrowwProperties growwProperties;
+
+    private final ObservationRegistry observationRegistry;
+
+    /**
+     * Provider metrics are told apart by host ({@code client_name}) only. A request URL can hold a secret
+     * (Slack webhook, Telegram bot token, API key in the query), so it must never become a metric tag.
+     */
+    @Bean
+    static MeterFilter clientUriTagFilter() {
+        return new MeterFilter() {
+            @Override
+            public Meter.Id map(Meter.Id id) {
+                if (!id.getName().startsWith("http.client.requests")) {
+                    return id;
+                }
+                Tags tags = Tags.empty();
+                for (Tag tag : id.getTagsAsIterable()) {
+                    if (!"uri".equals(tag.getKey())) {
+                        tags = tags.and(tag);
+                    }
+                }
+                return id.replaceTags(tags);
+            }
+        };
+    }
 
     @Bean
     @Primary
@@ -70,12 +100,13 @@ public class RestClientConfig {
         return withTimeout(growwProperties.getTimeoutSeconds());
     }
 
-    private static RestClient withTimeout(int timeoutSeconds) {
+    private RestClient withTimeout(int timeoutSeconds) {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(Duration.ofSeconds(timeoutSeconds));
         requestFactory.setReadTimeout(Duration.ofSeconds(timeoutSeconds));
         return RestClient.builder()
                 .requestFactory(requestFactory)
+                .observationRegistry(observationRegistry)
                 .requestInterceptor(new OutboundCallLoggingInterceptor())
                 .build();
     }

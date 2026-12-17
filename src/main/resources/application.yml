@@ -224,6 +224,12 @@ management:
     metrics:
       export:
         enabled: true
+  metrics:
+    distribution:
+      # Histogram buckets for the latency panels of the Grafana dashboards.
+      slo:
+        http.server.requests: 100ms,250ms,500ms,1s,2500ms,5s,10s
+        http.client.requests: 250ms,500ms,1s,2500ms,5s,10s,30s,60s
 
 springdoc:
   swagger-ui:

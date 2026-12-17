@@ -52,3 +52,11 @@ For every new or changed behavior:
 - Run the smallest relevant build or test command after a change.
 - Do not claim that tests or builds passed unless they were actually run. Report failures with
   their output.
+
+## Pull requests and branches
+
+- Once a pull request is merged, its branch is deleted. A branch that is not merged is never deleted this way.
+- Each repository does this with `.github/workflows/delete-merged-branches.yml`; keep that file when changing the
+  pipeline, and add it to a new repository.
+- Delete the local copy too (`git switch main && git pull && git branch -d <branch>`), and start the next change from
+  an up-to-date `main`, not from a merged branch.

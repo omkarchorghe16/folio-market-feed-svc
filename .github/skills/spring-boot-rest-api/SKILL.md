@@ -50,3 +50,8 @@ collection path are listed in `.github/instructions/project.instructions.md`.
 - OpenAPI, Postman and README describe the actual DTO fields and constraints.
 - Tests do not call live databases or external providers.
 - No credentials or sensitive values are added to logs or fixtures.
+
+## Observability
+
+Follow `observability.instructions.md`: decide how this would fail, and add or update the metric and dashboard panel that
+shows it, or state why none is needed.
