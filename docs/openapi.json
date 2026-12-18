@@ -2063,6 +2063,96 @@
         "required" : [ "content" ],
         "type" : "object"
       },
+      "ScreenerContent" : {
+        "properties" : {
+          "notes" : {
+            "type" : "string"
+          },
+          "stocks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Stock"
+            },
+            "type" : "array"
+          },
+          "summary" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ScreenerRequest" : {
+        "properties" : {
+          "debtToEquity" : {
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:-]{0,60}",
+            "type" : "string"
+          },
+          "dividendYield" : {
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:-]{0,60}",
+            "type" : "string"
+          },
+          "idea" : {
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:;-]{0,150}",
+            "type" : "string"
+          },
+          "industry" : {
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:-]{0,60}",
+            "type" : "string"
+          },
+          "market" : {
+            "enum" : [ "US", "INDIA" ],
+            "type" : "string"
+          },
+          "marketCap" : {
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:-]{0,60}",
+            "type" : "string"
+          },
+          "peRatio" : {
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:-]{0,60}",
+            "type" : "string"
+          },
+          "profitMargin" : {
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:-]{0,60}",
+            "type" : "string"
+          },
+          "revenueGrowth" : {
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:-]{0,60}",
+            "type" : "string"
+          },
+          "roe" : {
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:-]{0,60}",
+            "type" : "string"
+          },
+          "sector" : {
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:-]{0,60}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "market" ],
+        "type" : "object"
+      },
+      "ScreenerResultResponse" : {
+        "properties" : {
+          "content" : {
+            "$ref" : "#/components/schemas/ScreenerContent"
+          },
+          "generatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "market" : {
+            "enum" : [ "US", "INDIA" ],
+            "type" : "string"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "provider" : {
+            "enum" : [ "GEMINI", "GROQ" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "SectorAnalysesResponse" : {
         "properties" : {
           "analyses" : {
@@ -2163,6 +2253,45 @@
           "sharePercent" : {
             "format" : "double",
             "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "Stock" : {
+        "properties" : {
+          "debtToEquity" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "dividendYield" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "industry" : {
+            "type" : "string"
+          },
+          "marketCap" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "peRatio" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "roePercent" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "sector" : {
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -5166,6 +5295,79 @@
         "tags" : [ "Sector research" ]
       }
     },
+    "/api/screener" : {
+      "post" : {
+        "description" : "Uses the provider's quota and waits for the answer (up to about two minutes). The result replaces that provider's saved screen for the same filters. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. 429 for a limit, 502 for an unusable answer, 503 without an API key.",
+        "operationId" : "screen",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "provider",
+          "required" : false,
+          "schema" : {
+            "default" : "AUTO",
+            "enum" : [ "AUTO", "GEMINI", "GROQ" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ScreenerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ScreenerResultResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ask an AI provider for stocks that fit the filters",
+        "tags" : [ "Screener" ]
+      }
+    },
+    "/api/screener/saved" : {
+      "post" : {
+        "description" : "Never calls an AI provider; one screen per provider, empty when none is saved. POST because the filters are many.",
+        "operationId" : "getSaved",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ScreenerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ScreenerResultResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get the saved screens of these filters",
+        "tags" : [ "Screener" ]
+      }
+    },
     "/api/sectors" : {
       "get" : {
         "operationId" : "findAll",
@@ -5983,6 +6185,9 @@
   }, {
     "description" : "US IPO calendar (Finnhub) and India IPO lists and details (Upstox)",
     "name" : "IPOs"
+  }, {
+    "description" : "AI stock screens, saved in table screener_results",
+    "name" : "Screener"
   }, {
     "description" : "Manage stocks within sectors",
     "name" : "Stocks"

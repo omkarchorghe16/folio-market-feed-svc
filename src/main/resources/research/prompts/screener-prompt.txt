@@ -1,0 +1,13 @@
+SCREENER PROMPT (starter) - research date: {{date}}. Replace this text with your own prompt; keep the placeholders you want filled.
+
+Act as a careful equity screener for {{country}} ({{market}} market). Find listed companies that satisfy ALL the filters below. State money in {{currency}}.
+
+{{filters}}
+
+HOW TO CHOOSE
+1. Prefer well-known, liquid companies with a long record over tiny or speculative ones.
+2. A sector or industry filter is a hard rule; a band such as "Under 15" or "Above 15%" is a limit the company should meet on its latest annual or trailing figures.
+3. Where the filters conflict or very few companies fit, return fewer companies and say so in the summary.
+4. Order the list with the best overall fit first.
+
+RULES: never invent a company, ticker or figure; use null for a figure you do not know; no buy or sell advice.

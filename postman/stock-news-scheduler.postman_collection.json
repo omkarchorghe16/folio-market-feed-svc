@@ -1990,6 +1990,38 @@
           }
         }
       ]
+    },
+    {
+      "name": "Stock screener",
+      "item": [
+        {
+          "name": "Saved screens of the filters",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{url}}/api/screener/saved",
+              "host": ["{{url}}"],
+              "path": ["api", "screener", "saved"]
+            },
+            "body": { "mode": "raw", "raw": "{\n  \"market\": \"US\",\n  \"sector\": \"Technology\",\n  \"industry\": \"Software\",\n  \"peRatio\": \"Under 25\",\n  \"roe\": \"Above 15%\",\n  \"idea\": \"cash rich\"\n}" }
+          }
+        },
+        {
+          "name": "Screen with AI (uses quota)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{url}}/api/screener?provider=AUTO",
+              "host": ["{{url}}"],
+              "path": ["api", "screener"],
+              "query": [{ "key": "provider", "value": "AUTO" }]
+            },
+            "body": { "mode": "raw", "raw": "{\n  \"market\": \"US\",\n  \"sector\": \"Technology\",\n  \"industry\": \"Software\",\n  \"peRatio\": \"Under 25\",\n  \"roe\": \"Above 15%\",\n  \"idea\": \"cash rich\"\n}" }
+          }
+        }
+      ]
     }
   ]
 }

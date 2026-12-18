@@ -24,6 +24,8 @@ public class ResearchProperties {
     private String etfTypePromptLocation = "classpath:research/prompts/etf-type-analysis-prompt.txt";
     /** The editable crypto analysis prompt, like promptLocation. */
     private String cryptoPromptLocation = "classpath:research/prompts/crypto-analysis-prompt.txt";
+    /** The editable stock screener prompt, like promptLocation. */
+    private String screenerPromptLocation = "classpath:research/prompts/screener-prompt.txt";
     /** The editable analysis prompt of a single ETF, like promptLocation. */
     private String etfPromptLocation = "classpath:research/prompts/etf-analysis-prompt.txt";
 

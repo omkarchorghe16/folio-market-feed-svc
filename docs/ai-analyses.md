@@ -49,6 +49,24 @@ editable prompt is `research/prompts/crypto-analysis-prompt.txt` (placeholders `
 without rebuilding, and keep it under `GROQ_MAX_PROMPT_CHARACTERS`); the fixed rules and the answer's format
 (`crypto-analysis-schema.json`) are not in it. Figures are the model's estimates from its training data.
 
+## AI stock screener (`/api/screener`)
+
+| Request | What it does |
+|---|---|
+| `POST /api/screener/saved` | Body is the filters (below). The saved lists of these filters, one per provider; never calls a provider. |
+| `POST /api/screener?provider=AUTO` | Same body. Asks Gemini, then Groq if Gemini gives nothing, and waits for the answer (up to about two minutes). 429 for a limit or the cooldown, 502 for an unusable answer, 503 without a key. |
+
+Body: `{"market": "US" or "INDIA", "sector", "industry", "marketCap", "peRatio", "roe", "debtToEquity", "dividendYield",
+"revenueGrowth", "profitMargin", "idea"}`; every text is optional (blank means any), at most 60 characters (`idea`: 150)
+and is shown to the prompt as data. The answer is up to 15 stocks (ticker, name, sector, industry, market cap, P/E, ROE,
+debt to equity, dividend yield, why it fits), best fit first, with a short summary of how the filters were read and a
+note that the figures are estimates. It is saved per market and chosen filters (`screenKey`, lower case) and provider in
+table `screener_results`; a new request replaces the provider's saved list. Limits, cooldown and the pause after a 429 are
+shared with the other analyses. The editable prompt is `research/prompts/screener-prompt.txt` (placeholders `{{market}}`,
+`{{country}}`, `{{currency}}`, `{{date}}`, `{{filters}}`; `RESEARCH_SCREENER_PROMPT_LOCATION` points at a `file:` path);
+the fixed rules and the format (`screener-schema.json`) are not in it. The model has no live data, so tickers and
+figures are its estimates: the UI shows them with a notice.
+
 ## AI analysis of a single stock (watchlist AI button)
 
 | Endpoint | Data |
@@ -173,7 +191,7 @@ The Admin page of folio-pro-ui edits the eight analysis prompts through this API
 | `DELETE /api/prompts/{key}` | Deletes the saved prompt. 404 when none is saved. |
 
 Keys: `sector-analysis`, `ipo-analysis`, `etf-analysis`, `etf-type-analysis`, `stock-analysis`, `crypto-analysis`,
-`mf-category-analysis`, `mf-fund-analysis`. A saved prompt is stored in `ai_prompts.prompts` and also written to its file
+`screener`, `mf-category-analysis`, `mf-fund-analysis`. A saved prompt is stored in `ai_prompts.prompts` and also written to its file
 under `src/main/resources/research` (`RESEARCH_PROMPT_SOURCE_DIRECTORY`) or to its `file:` location; inside a container
 there is no file, so only the database is written. The database wins over the file, so after a save, edit the prompt
 in the UI, not in the file. The database user needs `CREATE` on the database for the first start. The API has no login.

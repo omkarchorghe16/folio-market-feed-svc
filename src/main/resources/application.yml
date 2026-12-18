@@ -125,6 +125,8 @@ research:
   etf-type-prompt-location: ${RESEARCH_ETF_TYPE_PROMPT_LOCATION:classpath:research/prompts/etf-type-analysis-prompt.txt}
   # Editable prompt for crypto analyses (a coin or a group of coins); keep it under groq.max-prompt-characters.
   crypto-prompt-location: ${RESEARCH_CRYPTO_PROMPT_LOCATION:classpath:research/prompts/crypto-analysis-prompt.txt}
+  # Editable prompt for the stock screener (the list of stocks for chosen filters); keep it under groq.max-prompt-characters.
+  screener-prompt-location: ${RESEARCH_SCREENER_PROMPT_LOCATION:classpath:research/prompts/screener-prompt.txt}
   # Editable prompt for the analysis of a single ETF (US or India); keep it under groq.max-prompt-characters.
   etf-prompt-location: ${RESEARCH_ETF_PROMPT_LOCATION:classpath:research/prompts/etf-analysis-prompt.txt}
   # Editable prompt for the analysis of a single stock (US or India watchlist AI button); keep it under

@@ -10,6 +10,7 @@ removed, change it here in the same commit (`scripts/check-docs.sh` checks the c
 | Controller | Base path | Purpose | Tables |
 |---|---|---|---|
 | `crypto/CryptoAnalysisController` | `/api/crypto/analysis` | AI analysis of a coin or group | crypto_analyses |
+| `screener/ScreenerController` | `/api/screener` | AI stock screen: stocks that fit chosen filters | screener_results |
 | `digest/DigestController` | `/api/digest` | daily news digest on demand | sent_articles |
 | `etf/EtfAnalysisController` | `/api/etfs/{market}/analysis` | AI analysis of one ETF | etf_fund_analyses |
 | `etf/EtfTypeAnalysisController` | `/api/etf-types/{market}/analysis` | AI analysis of an ETF type | etf_type_analyses |
@@ -47,7 +48,7 @@ Each package also holds its services, entities, repositories and DTOs. Errors go
 | Mutual fund sync (two schedules) | `mutualfund/MutualFundSyncScheduler` |
 | NSE and Nasdaq symbol lists | `marketdata/india/nse/NseSymbolSyncScheduler`, `marketdata/us/nasdaq/NasdaqSymbolSyncScheduler` |
 | Gemini and Groq clients, call log (`ai_api_calls`) | `ai/` (`gemini/`, `groq/`) |
-| Prompt factories (fill a prompt's placeholders) | `*AnalysisPromptFactory` in `stock/`, `etf/`, `crypto/`, `ipo/`, `mutualfund/`, `ai/` (sector) |
+| Prompt factories (fill a prompt's placeholders) | `*AnalysisPromptFactory` in `stock/`, `etf/`, `crypto/`, `ipo/`, `mutualfund/`, `ai/` (sector), `ScreenerPromptFactory` in `screener/` |
 | Editable prompt keys and files | `prompt/PromptKey`; files in `src/main/resources/research/prompts/`, schemas in `research/schemas/` |
 | Provider settings and keys | `application.yml`; secrets in `application-secrets.yml` (git-ignored) |
 

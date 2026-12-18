@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Stock News Scheduler API** (1.0.0). 73 endpoints. `*` marks a required parameter.
+**Stock News Scheduler API** (1.0.0). 75 endpoints. `*` marks a required parameter.
 
 ## AI prompts
 
@@ -108,6 +108,13 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | GET | `/api/mutual-funds/sync` | Whether the sync is running or paused, and how the latest run went |  |  | 200 |
 | POST | `/api/mutual-funds/sync` | Start a sync from Groww | details (query), force (query) |  | 200 |
 | GET | `/api/mutual-funds/top-funds` | The largest funds by assets | limit (query) |  | 200 |
+
+## Screener
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| POST | `/api/screener` | Ask an AI provider for stocks that fit the filters | provider (query) | ScreenerRequest | 200 |
+| POST | `/api/screener/saved` | Get the saved screens of these filters |  | ScreenerRequest | 200 |
 
 ## Sector research
 

@@ -1,0 +1,29 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "summary": { "type": "string" },
+    "stocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "symbol": { "type": "string" },
+          "name": { "type": "string" },
+          "sector": { "type": "string" },
+          "industry": { "type": "string" },
+          "marketCap": { "type": "string" },
+          "peRatio": { "type": ["number", "null"] },
+          "roePercent": { "type": ["number", "null"] },
+          "debtToEquity": { "type": ["number", "null"] },
+          "dividendYield": { "type": ["number", "null"] },
+          "reason": { "type": "string" }
+        },
+        "required": ["symbol", "name", "sector", "industry", "marketCap", "peRatio", "roePercent", "debtToEquity", "dividendYield", "reason"]
+      }
+    },
+    "notes": { "type": "string" }
+  },
+  "required": ["summary", "stocks", "notes"]
+}
