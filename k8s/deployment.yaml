@@ -47,6 +47,9 @@ spec:
               value: "5"
             # Keep the dev logs readable: no SQL statements and no Spring MVC request detail. com.stocknews
             # stays at DEBUG; each request is logged once by RequestLoggingFilter.
+            # Checks the access token of an admin when a sector or industry is added.
+            - name: ACCOUNTS_JWKS_URL
+              value: http://folio-accounts-api.dev.svc.cluster.local/api/v1/auth/jwks
             - name: SPRING_JPA_SHOW_SQL
               value: "false"
             - name: LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB

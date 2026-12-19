@@ -5056,7 +5056,7 @@
         "tags" : [ "Sector research" ]
       },
       "post" : {
-        "description" : "Sectors are shared by all users and cannot be changed or removed. 409 when the name exists.",
+        "description" : "Admin only: needs the access token of an admin (401 without a valid one, 403 for anyone else). Sectors are shared by all users and cannot be changed or removed. 409 when the name exists.",
         "operationId" : "createSector",
         "requestBody" : {
           "content" : {
@@ -5204,7 +5204,7 @@
         "tags" : [ "Sector research" ]
       },
       "post" : {
-        "description" : "Industries are shared by all users and cannot be changed or removed. 409 when it exists.",
+        "description" : "Admin only: needs the access token of an admin (401 without a valid one, 403 for anyone else). Industries are shared by all users and cannot be changed or removed. 409 when it exists.",
         "operationId" : "createIndustry",
         "parameters" : [ {
           "in" : "path",

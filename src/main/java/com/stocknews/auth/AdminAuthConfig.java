@@ -1,0 +1,47 @@
+package com.stocknews.auth;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.time.Clock;
+
+/** Wires the admin check for adding sectors and industries. Tests replace the {@link JwksSource} and the clock. */
+@Configuration
+public class AdminAuthConfig {
+
+    @Bean
+    AuthSettings authSettings(@Value("${auth.jwks-url:http://localhost:8083/api/v1/auth/jwks}") String jwksUrl,
+                              @Value("${auth.issuer:folio-accounts-api}") String issuer,
+                              @Value("${auth.refresh-seconds:30}") int refreshSeconds) {
+        return new AuthSettings(jwksUrl, issuer, refreshSeconds);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    JwksSource jwksSource(AuthSettings settings) {
+        return new HttpJwksSource(settings.jwksUrl());
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    Clock authClock() {
+        return Clock.systemUTC();
+    }
+
+    @Bean
+    AccessTokenVerifier accessTokenVerifier(JwksSource source, AuthSettings settings, Clock authClock) {
+        return new AccessTokenVerifier(source, settings, authClock);
+    }
+
+    @Bean
+    FilterRegistrationBean<AdminOnlyFilter> adminOnlyFilter(AccessTokenVerifier verifier, ObjectMapper objectMapper) {
+        FilterRegistrationBean<AdminOnlyFilter> registration = new FilterRegistrationBean<>(new AdminOnlyFilter(verifier, objectMapper));
+        registration.addUrlPatterns("/api/research/sectors", "/api/research/sectors/*");
+        registration.setOrder(0);
+        return registration;
+    }
+}

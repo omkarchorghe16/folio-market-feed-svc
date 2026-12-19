@@ -5,7 +5,7 @@ Used by the Folio Pro **Sectors** page. US and India are separate: their own sec
 | Method | Path | Does |
 |---|---|---|
 | GET | `/api/research/sectors?market=US\|INDIA` | Sectors A to Z, with the providers that have a saved analysis and when the newest one was written (`lastGeneratedAt`) |
-| POST | `/api/research/sectors` | Add a missing sector: `{"market":"US","name":"…","description":"…"}`. 201; 409 if the name exists. No update or delete |
+| POST | `/api/research/sectors` | Add a missing sector: `{"market":"US","name":"…","description":"…"}`. **Admin only** (`Authorization: Bearer` token of an admin: 401 without a valid one, 403 for anyone else). 201; 409 if the name exists. No update or delete |
 | GET | `/api/research/sectors/{id}/analyses?market=` | Saved analyses, running requests and failures. Never calls AI |
 | POST | `/api/research/sectors/{id}/analyses?market=&provider=AUTO\|GEMINI\|GROQ` | 202; writes in the background. `AUTO` tries Gemini, then Groq |
 
@@ -26,7 +26,7 @@ list there are no checks.
 
 **Industries.** Each built-in sector has a starter list of industries (`common-industries.json`, replaced per sector by
 `us-industries.json` / `india-industries.json`), added at startup when missing. `GET`/`POST
-/api/research/sectors/{id}/industries?market=` lists or adds them (no update or delete), and
+/api/research/sectors/{id}/industries?market=` lists or adds them (no update or delete; adding is admin only, like adding a sector), and
 `…/industries/{industryId}/analyses` reads or requests an industry report like a sector's. An industry report has the
 core sections and, from Gemini, competition and the stock table (three requests, no outlook). A sector analysis is asked to name its
 industries as in the list. Tables: `*_research_industries`, `*_industry_analyses`.

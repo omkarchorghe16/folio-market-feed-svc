@@ -32,6 +32,12 @@ spring:
 server:
   port: ${SERVER_PORT:8082}
 
+auth:
+  # Adding a sector or an industry needs the access token of an admin, checked with the public keys of folio-accounts-api.
+  jwks-url: ${ACCOUNTS_JWKS_URL:http://localhost:8083/api/v1/auth/jwks}
+  issuer: ${ACCOUNTS_ISSUER:folio-accounts-api}
+  refresh-seconds: 30
+
 cors:
   # Browser origins allowed to call /api/** (comma-separated). The Angular dev server runs on 4200.
   allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}

@@ -6,6 +6,16 @@ All configuration is managed through `application.yml` and environment variables
 
 CORS for browser clients (the Folio Pro Angular dev server):
 
+Adding a sector or an industry (`POST /api/research/sectors` and `…/{id}/industries`) needs the access token of an admin. It is
+checked in `auth/AdminOnlyFilter` with the public keys of folio-accounts-api; nothing else in this service checks a token.
+
+```yaml
+auth:
+  jwks-url: ${ACCOUNTS_JWKS_URL:http://localhost:8083/api/v1/auth/jwks}   # k8s: http://folio-accounts-api.dev.svc.cluster.local/api/v1/auth/jwks
+  issuer: ${ACCOUNTS_ISSUER:folio-accounts-api}
+  refresh-seconds: 30
+```
+
 ```yaml
 cors:
   # Comma-separated origins allowed to call /api/** (configured in common/config/WebConfig.java).
