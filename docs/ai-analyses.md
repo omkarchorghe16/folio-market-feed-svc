@@ -77,11 +77,15 @@ figures are its estimates: the UI shows them with a notice.
 Saved in table `stock_ai_analyses` (created by Hibernate): one row per market, upper-case ticker and provider, so a stock has
 at most one Gemini and one Groq analysis whichever watchlists it is in; a new analysis replaces that provider's row. The UI
 reads the saved row first and asks a provider only when there is none (or on Fetch new). Content: summary, the business,
-key facts, revenue split, share price performance, strengths and weaknesses, drivers, risks, peers, valuation, outlook and a
-verdict (attractiveness, risk, valuation, opportunity), saved as checked JSON (`StockAnalysisContent`). It shares the Gemini
+key facts, **fundamentals** (the numbers in five groups: Growth, Profitability, Balance sheet, Cash flow and Valuation, each rated
+STRONG, AVERAGE or WEAK against peers and the company's own history, with an overall assessment), revenue split, share price
+performance, strengths and weaknesses, drivers, risks, **peers** (6 to 8, each marked LARGE, MID or SMALL with its market value;
+a small company gets mostly small and mid peers, a large one at most two large peers, and the small and mid ones come first so the
+reader sees ideas beyond the giants), valuation, outlook and a verdict (attractiveness, risk, valuation, opportunity), saved as
+checked JSON (`StockAnalysisContent`). An analysis saved before fundamentals existed has none and shows without that section. It shares the Gemini
 and Groq clients, daily limit, cooldown, rate-limit pause with the other analyses.
 
-**The editable prompt** is `src/main/resources/research/prompts/stock-analysis-prompt.txt` (a starter: paste your own there).
+**The editable prompt** is `src/main/resources/research/prompts/stock-analysis-prompt.txt` (the full research prompt, kept in step with the one saved in the database from the Admin page: a saved prompt replaces the file, so a change must be made in both; section 9A is the fundamental scorecard and PEER SELECTION in section 12 sets the size mix).
 Placeholders: `{{symbol}}`, `{{name}}`, `{{subject}}`, `{{country}}`, `{{exchange}}`, `{{currency}}`, `{{sector}}`,
 `{{industry}}`, `{{date}}` and `{{details}}`. Point `RESEARCH_STOCK_PROMPT_LOCATION` at a `file:` path to edit it without
 rebuilding, and keep it under `GROQ_MAX_PROMPT_CHARACTERS`. The fixed rules and the answer's format
@@ -98,9 +102,9 @@ The ETFs live in folio-portfolio-api (the ETF page); the analysis is saved per m
 `etf_fund_analyses` (not `etf_*`, which belongs to folio-portfolio-api), and a new analysis replaces the provider's saved one.
 It works like the crypto analyses: the same Gemini and Groq clients, daily limit, cooldown, pause on a rate limit and single
 worker, one request per provider (summary, what it tracks, key facts, largest holdings, sector split, performance, drivers,
-risks, similar ETFs, who it suits, tax, verdict).
+risks, similar ETFs, who it suits, tax, verdict). It also has **fundamentals** (the weighted-average numbers of what the fund holds in up to four groups: Valuation, Growth, Quality and Income, each rated STRONG, AVERAGE or WEAK, with an assessment; bond and commodity funds give their own equivalents or leave it empty) and the similar ETFs (**alternatives**, 5 to 6) are marked LARGE, MID or SMALL by assets under management with their size, small and mid ones first, so the reader sees ideas beyond the biggest funds.
 
-**The editable prompt** is `src/main/resources/research/prompts/etf-analysis-prompt.txt` (a starter: paste your own there).
+**The editable prompt** is `src/main/resources/research/prompts/etf-analysis-prompt.txt` (the full research prompt, kept in step with the one saved in the database; section 12 is the fundamentals scorecard and section 15 the size-mixed alternatives).
 Placeholders: `{{symbol}}`, `{{subject}}`, `{{types}}`, `{{country}}`, `{{exchange}}`, `{{currency}}`, `{{date}}` and
 `{{details}}`. The answer's format (`etf-analysis-schema.json`) and the fixed rules in `EtfAnalysisPromptFactory` are not in
 it. Point `RESEARCH_ETF_PROMPT_LOCATION` at a `file:` path to edit it without rebuilding, and keep it under

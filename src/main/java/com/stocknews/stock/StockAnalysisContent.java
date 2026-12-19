@@ -4,12 +4,14 @@ import java.util.List;
 
 /**
  * An AI analysis of one company's stock. Every figure is an estimate from the model's training data. Lists are never
- * null; performance and verdict are null when not written.
+ * null; performance, fundamentals and verdict are null when not written (an analysis saved before fundamentals existed
+ * has none).
  */
 public record StockAnalysisContent(
         String summary,
         String business,
         List<Metric> keyFacts,
+        Fundamentals fundamentals,
         List<Weight> segments,
         Performance performance,
         List<String> strengths,
@@ -23,6 +25,16 @@ public record StockAnalysisContent(
         String notes) {
 
     public record Metric(String label, String value, String note) {
+    }
+
+    /**
+     * The numbers behind the analysis, in groups such as Growth or Valuation. asOf is the fiscal period they come from;
+     * a group's rating is STRONG, AVERAGE or WEAK, or empty when the model gave none.
+     */
+    public record Fundamentals(String asOf, List<FundamentalGroup> groups, String assessment) {
+    }
+
+    public record FundamentalGroup(String name, String rating, List<Metric> metrics) {
     }
 
     /** A share of revenue, such as a business segment or a region; percent is null when unknown. */
@@ -44,7 +56,8 @@ public record StockAnalysisContent(
     public record Risk(String title, String level, String detail) {
     }
 
-    public record Peer(String name, String symbol, String comparison) {
+    /** scale is LARGE, MID or SMALL by market value as the market draws those lines, or empty; marketCap is a rough size. */
+    public record Peer(String name, String symbol, String scale, String marketCap, String comparison) {
     }
 
     /**

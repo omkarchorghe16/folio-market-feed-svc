@@ -42,10 +42,21 @@ public class EtfAnalysisPromptFactory {
             verdict assesses the ETF only. Be concise.
             summary: at most 80 words. objective: at most 60 words, what the fund tracks or holds and how. keyFacts: \
             5 to 8 figures such as issuer, index tracked, expense ratio, assets under management, inception, number \
-            of holdings, dividend yield and tracking error, each with its as-of date in the note. holdings: up to 10 \
+            of holdings, dividend yield and tracking error, each with its as-of date in the note. fundamentals: the \
+            numbers of what the fund holds, with asOf the date they come from; up to 4 groups named Valuation, \
+            Growth, Quality and Income, each with a rating STRONG, AVERAGE or WEAK against its benchmark and its own \
+            history and 3 to 5 weighted-average figures such as P/E, forward P/E, price to book, earnings growth, \
+            return on equity, net margin, debt to equity and dividend yield; in value put the number with its unit, \
+            in note how it compares with the benchmark or the fund's five-year average; for a fund of bonds or \
+            commodities give the equivalents (yield to maturity, duration, credit quality) or leave the list empty; \
+            assessment: at most 60 words on what the numbers say together. holdings: up to 10 \
             of the largest, with weight as a percent. sectors: up to 8 sector weights as a percent. performance: 4 to \
             6 periods as a percent, 3 to 4 risk figures such as volatility, largest fall and beta, and the as-of date. \
-            drivers: 3 to 5. risks: 4 to 6. alternatives: up to 4 similar ETFs in the same market. suitability and \
+            drivers: 3 to 5. risks: 4 to 6. alternatives: 5 to 6 similar ETFs in the same market, chosen by size so the investor sees ideas beyond \
+            the biggest funds: scale is LARGE, MID or SMALL by assets under management among ETFs of the same kind, \
+            and aum a rough size with its unit. For a SMALL ETF give mostly SMALL and MID alternatives; for a MID one \
+            a mix of SMALL, MID and at most 2 LARGE; for a LARGE one at most 2 LARGE and the rest MID and SMALL. List \
+            the SMALL and MID ones first. suitability and \
             taxation: at most 50 words each. Use null for a percent you cannot estimate and the text "Not available" \
             for a figure you do not know. Texts: at most 25 words each; reasoning: at most 60 words.""";
 

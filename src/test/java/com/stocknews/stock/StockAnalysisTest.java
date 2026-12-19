@@ -40,10 +40,16 @@ class StockAnalysisTest {
     private static final String ANSWER = """
             {"summary":"Apple sells iPhones and services.","business":"Phones, Macs and services.",
              "keyFacts":[{"label":"P/E","value":"30","note":"FY2025"},{"label":"","value":"x","note":""}],
+             "fundamentals":{"asOf":"FY2025","assessment":"Profitable and cash rich.","groups":[
+               {"name":"Profitability","rating":"strong","metrics":[{"label":"ROE","value":"150%","note":"vs peers 20%"},{"label":"","value":"x","note":""}]},
+               {"name":"Valuation","rating":"cheap-ish","metrics":[{"label":"P/E","value":"30","note":"5y avg 25"}]},
+               {"name":"Empty group","rating":"WEAK","metrics":[]}]},
              "segments":[{"name":"iPhone","percent":51},{"name":" ","percent":2}],
              "strengths":["Brand"," "],"weaknesses":[],
              "risks":[{"title":"China","level":"extreme","detail":""},{"title":"","level":"LOW","detail":""}],
-             "peers":[{"name":"Samsung","symbol":"005930","comparison":""},{"name":"","symbol":"X","comparison":""}],
+             "peers":[{"name":"Samsung","symbol":"005930","scale":"large","marketCap":"$300B","comparison":""},
+                      {"name":"Small Co","symbol":"SMC","scale":"tiny","marketCap":"$1B","comparison":""},
+                      {"name":"","symbol":"X","scale":"MID","marketCap":"","comparison":""}],
              "performance":{"asOf":"2025","returns":[{"period":"1y","percent":null},{"period":"","percent":3}],"risk":[],"notes":""},
              "verdict":{"attractiveness":"high","riskLevel":"nonsense","valuation":"expensive","opportunity":"MEDIUM",
                         "researchFurther":["Margins"],"watch":[" "],"reasoning":"ok"}}""";
@@ -127,7 +133,9 @@ class StockAnalysisTest {
         assertEquals(List.of("Brand"), content.strengths());
         assertEquals("MEDIUM", content.risks().get(0).level());
         assertEquals(1, content.risks().size());
-        assertEquals(1, content.peers().size());
+        assertEquals(2, content.peers().size());
+        assertEquals("LARGE", content.peers().get(0).scale());
+        assertEquals("", content.peers().get(1).scale());
         assertEquals(1, content.performance().returns().size());
         assertNull(content.performance().returns().get(0).percent());
         assertEquals("HIGH", content.verdict().attractiveness());
@@ -135,6 +143,41 @@ class StockAnalysisTest {
         assertEquals("EXPENSIVE", content.verdict().valuation());
         assertEquals(List.of(), content.verdict().watch());
         assertEquals(List.of(), content.drivers());
+    }
+
+    @Test
+    void parserKeepsFundamentalGroupsWithFiguresAndDropsEmptyOnes() {
+        StockAnalysisContent.Fundamentals fundamentals = parser.parse(ANSWER).fundamentals();
+
+        assertEquals("FY2025", fundamentals.asOf());
+        assertEquals("Profitable and cash rich.", fundamentals.assessment());
+        assertEquals(2, fundamentals.groups().size());
+        assertEquals("STRONG", fundamentals.groups().get(0).rating());
+        assertEquals(1, fundamentals.groups().get(0).metrics().size());
+        assertEquals("", fundamentals.groups().get(1).rating());
+    }
+
+    @Test
+    void anAnalysisSavedBeforeFundamentalsExistedStillReads() {
+        StockAnalysisContent old = parser.parse("{\"summary\":\"Old\",\"peers\":[{\"name\":\"A\",\"symbol\":\"A\",\"comparison\":\"c\"}]}");
+
+        assertNull(old.fundamentals());
+        assertEquals("", old.peers().get(0).scale());
+    }
+
+    @Test
+    void theRulesAskForFundamentalsAndPeersOfEverySize() {
+        StockAnalysisPromptFactory factory = new StockAnalysisPromptFactory(objectMapper,
+                new PromptFiles(new DefaultResourceLoader(), new ResearchProperties())::read);
+        SectorAnalysisPrompt prompt = factory.createPrompt(SectorMarket.US, new StockAnalysisRequest("AAPL", "Apple", "", ""));
+
+        assertTrue(prompt.rules().contains("fundamentals:"));
+        assertTrue(prompt.rules().contains("Balance sheet"));
+        assertTrue(prompt.rules().contains("For a SMALL company give mostly SMALL and MID peers"));
+        assertTrue(prompt.rules().contains("for a LARGE company at most 2 LARGE peers"));
+        assertTrue(prompt.schema().get("properties").has("fundamentals"));
+        assertTrue(prompt.schema().at("/properties/peers/items/properties").has("scale"));
+        assertTrue(prompt.schema().at("/required").toString().contains("fundamentals"));
     }
 
     @Test

@@ -6,13 +6,14 @@ import java.util.List;
 
 /**
  * An AI analysis of one ETF. Every figure is an estimate from the model's training data. Lists are never null;
- * performance and verdict are null when not written, and stocks is empty
+ * performance, fundamentals and verdict are null when not written, and stocks is empty
  * when the provider's quota has no room for it.
  */
 public record EtfAnalysisContent(
         String summary,
         String objective,
         List<Metric> keyFacts,
+        Fundamentals fundamentals,
         List<Holding> holdings,
         List<Weight> sectors,
         Performance performance,
@@ -26,6 +27,16 @@ public record EtfAnalysisContent(
         List<StockRow> stocks) {
 
     public record Metric(String label, String value, String note) {
+    }
+
+    /**
+     * The numbers behind the analysis, in groups such as Valuation or Quality (of the holdings). asOf is the fiscal period they come from;
+     * a group's rating is STRONG, AVERAGE or WEAK, or empty when the model gave none.
+     */
+    public record Fundamentals(String asOf, List<FundamentalGroup> groups, String assessment) {
+    }
+
+    public record FundamentalGroup(String name, String rating, List<Metric> metrics) {
     }
 
     /** weightPercent is null when the model cannot estimate it. */
@@ -50,7 +61,8 @@ public record EtfAnalysisContent(
     public record Risk(String title, String level, String detail) {
     }
 
-    public record Alternative(String name, String symbol, String comparison) {
+    /** scale is LARGE, MID or SMALL by assets under management among ETFs of the same kind, or empty; aum is a rough size. */
+    public record Alternative(String name, String symbol, String scale, String aum, String comparison) {
     }
 
     /**

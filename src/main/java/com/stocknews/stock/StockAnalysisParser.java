@@ -6,6 +6,8 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
 import com.stocknews.stock.StockAnalysisContent.Driver;
+import com.stocknews.stock.StockAnalysisContent.FundamentalGroup;
+import com.stocknews.stock.StockAnalysisContent.Fundamentals;
 import com.stocknews.stock.StockAnalysisContent.Metric;
 import com.stocknews.stock.StockAnalysisContent.Peer;
 import com.stocknews.stock.StockAnalysisContent.Performance;
@@ -25,6 +27,8 @@ import java.util.function.Predicate;
 @Component
 public class StockAnalysisParser {
     private static final Set<String> EFFECTS = Set.of("TAILWIND", "HEADWIND", "NEUTRAL");
+    private static final Set<String> RATINGS = Set.of("STRONG", "AVERAGE", "WEAK");
+    private static final Set<String> SCALES = Set.of("LARGE", "MID", "SMALL");
     private static final Set<String> LEVELS = Set.of("LOW", "MEDIUM", "HIGH");
     private static final Set<String> RISK_LEVELS = Set.of("LOW", "MEDIUM", "HIGH", "VERY_HIGH");
     private static final Set<String> VALUATIONS = Set.of("CHEAP", "FAIR", "EXPENSIVE");
@@ -66,6 +70,7 @@ public class StockAnalysisParser {
                 raw.summary(),
                 raw.business(),
                 metrics(raw.keyFacts()),
+                cleanFundamentals(raw.fundamentals()),
                 keep(raw.segments(), (Weight weight) -> !isBlank(weight.name())),
                 cleanPerformance(raw.performance()),
                 texts(raw.strengths()),
@@ -77,11 +82,26 @@ public class StockAnalysisParser {
                 keep(raw.risks(), (Risk risk) -> !isBlank(risk.title())).stream()
                         .map(risk -> new Risk(risk.title(), orElse(risk.level(), LEVELS, "MEDIUM"), risk.detail()))
                         .toList(),
-                keep(raw.peers(), (Peer peer) -> !isBlank(peer.name())),
+                keep(raw.peers(), (Peer peer) -> !isBlank(peer.name())).stream()
+                        .map(peer -> new Peer(peer.name(), peer.symbol(), orElse(peer.scale(), SCALES, ""), peer.marketCap(),
+                                peer.comparison()))
+                        .toList(),
                 raw.valuation(),
                 raw.outlook(),
                 cleanVerdict(raw.verdict()),
                 raw.notes());
+    }
+
+    private static Fundamentals cleanFundamentals(Fundamentals raw) {
+        if (raw == null) {
+            return null;
+        }
+        List<FundamentalGroup> groups = keep(raw.groups(), (FundamentalGroup group) -> !isBlank(group.name())).stream()
+                .map(group -> new FundamentalGroup(group.name(), orElse(group.rating(), RATINGS, ""),
+                        metrics(group.metrics())))
+                .filter(group -> !group.metrics().isEmpty())
+                .toList();
+        return groups.isEmpty() && isBlank(raw.assessment()) ? null : new Fundamentals(raw.asOf(), groups, raw.assessment());
     }
 
     private static Performance cleanPerformance(Performance raw) {

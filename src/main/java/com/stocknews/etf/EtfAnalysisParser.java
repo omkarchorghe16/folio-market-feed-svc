@@ -8,6 +8,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
 import com.stocknews.etf.EtfAnalysisContent.Alternative;
 import com.stocknews.etf.EtfAnalysisContent.Driver;
+import com.stocknews.etf.EtfAnalysisContent.FundamentalGroup;
+import com.stocknews.etf.EtfAnalysisContent.Fundamentals;
 import com.stocknews.etf.EtfAnalysisContent.Holding;
 import com.stocknews.etf.EtfAnalysisContent.Metric;
 import com.stocknews.etf.EtfAnalysisContent.Performance;
@@ -27,6 +29,8 @@ import java.util.function.Predicate;
 @Component
 public class EtfAnalysisParser {
     private static final Set<String> EFFECTS = Set.of("TAILWIND", "HEADWIND", "NEUTRAL");
+    private static final Set<String> RATINGS = Set.of("STRONG", "AVERAGE", "WEAK");
+    private static final Set<String> SCALES = Set.of("LARGE", "MID", "SMALL");
     private static final Set<String> LEVELS = Set.of("LOW", "MEDIUM", "HIGH");
     private static final Set<String> RISK_LEVELS = Set.of("LOW", "MEDIUM", "HIGH", "VERY_HIGH");
 
@@ -67,6 +71,7 @@ public class EtfAnalysisParser {
                 raw.summary(),
                 raw.objective(),
                 metrics(raw.keyFacts()),
+                cleanFundamentals(raw.fundamentals()),
                 keep(raw.holdings(), (Holding holding) -> !isBlank(holding.name()) || !isBlank(holding.symbol())),
                 keep(raw.sectors(), (Weight weight) -> !isBlank(weight.name())),
                 cleanPerformance(raw.performance()),
@@ -77,12 +82,27 @@ public class EtfAnalysisParser {
                 keep(raw.risks(), (Risk risk) -> !isBlank(risk.title())).stream()
                         .map(risk -> new Risk(risk.title(), orElse(risk.level(), LEVELS, "MEDIUM"), risk.detail()))
                         .toList(),
-                keep(raw.alternatives(), (Alternative alternative) -> !isBlank(alternative.name())),
+                keep(raw.alternatives(), (Alternative alternative) -> !isBlank(alternative.name())).stream()
+                        .map(alternative -> new Alternative(alternative.name(), alternative.symbol(),
+                                orElse(alternative.scale(), SCALES, ""), alternative.aum(), alternative.comparison()))
+                        .toList(),
                 raw.suitability(),
                 raw.taxation(),
                 cleanVerdict(raw.verdict()),
                 raw.notes(),
                 StockRow.clean(raw.stocks()));
+    }
+
+    private static Fundamentals cleanFundamentals(Fundamentals raw) {
+        if (raw == null) {
+            return null;
+        }
+        List<FundamentalGroup> groups = keep(raw.groups(), (FundamentalGroup group) -> !isBlank(group.name())).stream()
+                .map(group -> new FundamentalGroup(group.name(), orElse(group.rating(), RATINGS, ""),
+                        metrics(group.metrics())))
+                .filter(group -> !group.metrics().isEmpty())
+                .toList();
+        return groups.isEmpty() && isBlank(raw.assessment()) ? null : new Fundamentals(raw.asOf(), groups, raw.assessment());
     }
 
     private static Performance cleanPerformance(Performance raw) {

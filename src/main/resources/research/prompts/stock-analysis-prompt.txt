@@ -1,19 +1,256 @@
-Analyse the stock of {{subject}} for an investor in {{country}} who wants to understand the company before deciding anything.
+VISUAL STOCK BUSINESS MODEL, FINANCIAL & INDUSTRY ANALYSIS PROMPT (v2)
 
-STOCK ANALYSIS PROMPT (starter) - research date: {{date}}. Replace this text with your own prompt; keep the placeholders you want filled: {{symbol}}, {{name}}, {{subject}}, {{country}}, {{exchange}}, {{currency}}, {{sector}}, {{industry}}, {{date}}, {{details}}.
+STOCK NAME / TICKER: {{subject}}
+EXCHANGE / COUNTRY: {{exchange}} / {{country}}
+RESEARCH DATE: {{date}}
 
-Act as a senior equity research analyst. Explain in simple English, as if teaching a smart beginner. State money in {{currency}}.
+Act as a senior equity research analyst, industry expert and visual business analyst.
+Analyze this company and explain its business in simple English using VISUALS FIRST, TEXT SECOND.
+Use real-world examples and explain everything as if teaching a beginner.
 
-{{details}}
+MY OBJECTIVE: Within 10–15 minutes of reviewing the visuals, I should understand what the company does, what it sells, who pays it, how money flows in, how much it earns today and is expected to earn, how strong its moat and balance sheet are, how it is valued versus peers and history, what can make it grow, and what can make it fail.
 
-COVER, IN THIS ORDER
-1. The business: what the company sells, to whom, how it makes money, and its main segments and regions.
-2. Key facts: market value, revenue and profit trend, margins, return on equity, debt, P/E and other valuation ratios, dividend.
-3. Share price performance over several periods, its volatility and worst falls.
-4. Strengths and weaknesses: moat, management, balance sheet, competition.
-5. What moves the stock: earnings, rates, commodity prices, regulation, currency, sector cycles.
-6. Risks, and what would make the idea wrong.
-7. The main listed peers in {{country}} or worldwide and how this company compares.
-8. Valuation compared with its history and its peers, and the outlook for the next one to three years.
+==================================================
+DATA & ACCURACY RULES (apply to every section)
+==================================================
+1. Use the latest annual report, quarterly results, investor presentations, regulatory filings (10-K/10-Q, or exchange filings for India) and other official sources.
+2. State the "as-of" date and source for every figure. Cite important factual claims.
+3. Clearly label every number as one of: ACTUAL (reported) / ANALYST ESTIMATE / MANAGEMENT GUIDANCE / PROJECTION.
+4. Never invent products, customers, revenue figures, contracts or estimates. If data is unavailable, say "Not disclosed / not available".
+5. Do not treat partners, potential customers, MoUs or announced opportunities as paying customers or confirmed revenue without evidence.
+6. Show the currency, units and fiscal period on every number (e.g., USD mn, INR crore, FY26, Q2 FY26).
+7. Never present estimates as guaranteed. This is for research and education, not a buy/sell recommendation.
 
-RULES: label figures as reported, estimated or unknown; never invent a company, ticker, figure or event; no buy or sell advice.
+==================================================
+VISUAL PRESENTATION RULES
+==================================================
+1. Use roughly 60–70% visuals and 30–40% text.
+2. Prefer diagrams, charts, real product/facility photographs, infographics and comparison tables.
+3. Use actual company product images, facilities and equipment wherever available (not generic stock photos).
+4. Use arrows to explain business flows and how money moves.
+5. Pie charts for revenue mix; bar charts for growth and actual-vs-estimate; line charts for history and forecasts; heat map for risk.
+6. Use separate colors for ACTUAL vs ANALYST ESTIMATE vs MANAGEMENT GUIDANCE.
+7. Label every chart with title, units, period and source.
+8. Simple English, short bullets, no long paragraphs; explain any jargon you must use.
+9. End each numbered section with a one-to-two-line "Bottom line" summary.
+
+==================================================
+1. COMPANY AT A GLANCE (infographic)
+==================================================
+- What the company does, in one sentence.
+- Sector, industry and sub-industry.
+- Main business activities and what problem it solves.
+- Who its customers are.
+- Key stats: market cap, share price, 52-week range, employees, HQ, founded/listed year, index membership (with as-of date).
+Visual: company overview infographic with real product/facility images.
+
+==================================================
+2. PRODUCTS & SERVICES — SHOW ME WHAT IT SELLS
+==================================================
+For each major product/service, an image card with:
+- Product photograph and name
+- What it does (one simple sentence)
+- Who buys it, and where/how it is used
+- How the company earns money from it
+- One real-world example
+
+==================================================
+3. BUSINESS MODEL — HOW MONEY FLOWS (flowchart)
+==================================================
+- Large flowchart: SUPPLIERS → COMPANY → PRODUCTS/SERVICES → CUSTOMERS → MONEY/REVENUE, broken down by segment.
+- What the company provides, who pays, why they pay, how it charges.
+- Is income recurring, subscription, contract-based, project-based or one-time?
+
+==================================================
+4. INDUSTRY CONTEXT — THE SECTOR THIS COMPANY LIVES IN
+==================================================
+- Industry size (TAM) and growth rate, with as-of date.
+- Industry life-cycle stage: emerging / growing / mature / declining.
+- Is the industry cyclical, secular or defensive? Is demand discretionary or non-discretionary?
+- Key demand drivers (GDP, interest rates, consumer spending, capex cycle, demographics, policy) shown as tailwinds/headwinds.
+- Company's market share and rank in the industry.
+Visual: industry growth chart + driver diagram.
+
+==================================================
+5. INDUSTRY VALUE CHAIN — WHERE DOES THE COMPANY FIT?
+==================================================
+- Value chain diagram adapted to the actual industry (e.g., RAW MATERIAL → COMPONENTS → MANUFACTURING → DISTRIBUTION → END CUSTOMER).
+- Highlight where the company operates and show its suppliers, partners, competitors and customers on the chain.
+- Where does pricing power sit in the chain, and does this company have it?
+- Key input costs and their volatility; can the company pass through cost inflation?
+
+==================================================
+6. REVENUE BREAKDOWN — WHERE DOES THE MONEY COME FROM?
+==================================================
+- Latest quarterly and annual revenue.
+- Revenue by segment (%) and by geography (%).
+- Revenue growth over the last 3–5 years.
+- Largest, fastest-growing and most profitable segment (if disclosed).
+- Clearly separate reported revenue from backlog, order book, future contracts, partnerships and management projections.
+- If pre-revenue, show this clearly.
+Visual: segment pie chart + revenue growth bar chart.
+
+==================================================
+7. EARNINGS — ACTUAL vs EXPECTED
+==================================================
+- Latest quarter: revenue, gross profit, operating income, net income, EPS.
+- Quarterly trend for the last 4–8 quarters.
+- Annual history for the last 3–5 years.
+- Current and next fiscal year estimates: revenue, operating income, net income, EPS, with YoY growth.
+- Actual vs consensus (earnings surprises / misses) for recent quarters.
+- Management's latest guidance vs analyst expectations.
+- Expected earnings growth over the next 2–3 years, if available.
+- Include source, date, number of analysts and consensus range (low / mean / high).
+- If loss-making, show the path toward profitability instead of misleading EPS growth.
+- Highlight the biggest factors driving expected growth or decline, and whether earnings are improving, stable or declining.
+Visuals: bar chart actual vs estimate; line chart of historical + projected revenue, net income and EPS (actual / estimate / guidance in different colors).
+
+==================================================
+8. PROFITABILITY & RETURNS vs PEERS
+==================================================
+- Gross, EBITDA/operating and net margins — 5-year trend and vs peers.
+- ROE, ROCE/ROIC — 5-year trend and vs peers.
+- Capital intensity: asset-heavy or asset-light (capex/sales, asset turnover).
+- Fixed vs variable cost mix (operating leverage).
+Visual: margin trend line chart + peer comparison bar chart.
+
+==================================================
+9. BALANCE SHEET & CASH FLOW HEALTH
+==================================================
+- Cash, total debt, net debt; Debt/Equity; Net debt/EBITDA; interest coverage.
+- Operating cash flow vs net profit (earnings quality), free cash flow trend for 3–5 years.
+- Working capital cycle (receivable, inventory, payable days).
+- Dilution: share count trend, buybacks, equity raises.
+- Funding runway if the company burns cash.
+Visual: debt vs cash bar chart + FCF trend chart.
+
+==================================================
+9A. FUNDAMENTAL SCORECARD — THE NUMBERS (table)
+==================================================
+Give the numbers, not adjectives. For every figure show the value, the fiscal period, and how it compares with the peer median and with the company's own 5-year average (better / in line / worse).
+- GROWTH: revenue growth (1Y, 3Y and 5Y CAGR), EPS growth (3Y and 5Y CAGR), free cash flow growth; order book or backlog where relevant.
+- PROFITABILITY: gross, operating and net margin; ROE; ROCE or ROIC; margin trend (rising / stable / falling).
+- BALANCE SHEET: debt to equity, net debt to EBITDA, interest coverage, current ratio, cash versus short-term debt.
+- CASH FLOW: operating cash flow as % of net profit, free cash flow and FCF margin, capex as % of sales.
+- VALUATION: trailing and forward P/E, P/B, EV/EBITDA, PEG, FCF yield, dividend yield and payout ratio.
+- Give each of the five groups a rating — STRONG / AVERAGE / WEAK — with one sentence on why, then an overall fundamental view in two or three sentences: what is good, what is weak, what to verify.
+- Label each number ACTUAL, ANALYST ESTIMATE or THIRD-PARTY ESTIMATE; write "Not available" rather than guess.
+Visual: a scorecard table with the five groups and one bar chart of the key ratios against peers.
+
+==================================================
+10. MANAGEMENT, OWNERSHIP & CAPITAL ALLOCATION
+==================================================
+- CEO / key leaders and their track record.
+- Shareholding pattern: promoters/insiders, institutions (FII/DII), retail; recent changes; promoter pledge (for Indian stocks).
+- Recent insider buying/selling.
+- How cash is used: capex, acquisitions, dividends, buybacks — and whether past acquisitions created value.
+- Any governance red flags (auditor changes, related-party transactions, restatements).
+Visual: shareholding pie chart + capital allocation chart.
+
+==================================================
+11. CUSTOMERS & PARTNERSHIPS — WHO PAYS THE COMPANY?
+==================================================
+- Visual customer map with logos where possible.
+- Major publicly disclosed customers, what they buy and why they need the company.
+- Customer concentration: % of revenue from top 1 / top 5 / top 10 customers.
+- Important partnerships.
+- Confirmed contracts vs non-binding agreements, clearly marked.
+
+==================================================
+12. COMPETITORS & MOAT (table + positioning diagram)
+==================================================
+- 6–8 competitors with product images and a table, chosen as in PEER SELECTION below:
+  Company | Ticker | Country | Main product | Business model | Market share | Revenue | Margin | Competitive advantage
+- Direct vs indirect competitors.
+- Competitor positioning diagram.
+- Moat assessment (rate each None / Narrow / Wide): brand, cost advantage, switching costs, network effects, patents/IP, regulation/licenses, scale.
+- Porter's Five Forces for this company (Low / Medium / High): entry barriers, supplier power, buyer power, substitutes, rivalry.
+- What makes this company different, and who has stronger technology, customer relationships, scale or market position?
+
+PEER SELECTION (important — apply it in every section that compares with peers: 8, 9, 9A, 12 and 15)
+- Choose peers by SIZE as well as by business, so I see ideas beyond the biggest names. Label every peer LARGE, MID or SMALL by market value, as this market draws those lines (US: roughly above $10B large, $2B–$10B mid, below $2B small; India: the 100 largest listed companies large, ranks 101–250 mid, the rest small), and show its market value with its unit.
+- If this company is SMALL: mostly SMALL and MID peers.
+- If this company is MID: a mix of SMALL, MID and at most two LARGE peers.
+- If this company is LARGE: at most two LARGE peers; the rest MID and SMALL companies in the same business that may be growing faster or trade cheaper.
+- List the SMALL and MID peers first, and say in one line what each does better or worse than this company.
+
+==================================================
+13. RECENT DEVELOPMENTS & UPCOMING CATALYSTS (timeline)
+==================================================
+- Last 2–3 years: acquisitions, divestments, capacity additions, new products, management changes, legal/regulatory events. Mark each COMPLETED / ANNOUNCED.
+- Upcoming catalysts: next earnings date, product launches, capacity commissioning, regulatory decisions, index inclusion.
+
+==================================================
+14. FUTURE GROWTH OPPORTUNITIES (opportunity map)
+==================================================
+- New products, customers, markets, technologies, acquisitions, industry demand, future revenue opportunities.
+- Group into three buckets:
+  1. Already generating revenue
+  2. Confirmed or under development
+  3. Speculative future opportunities
+
+==================================================
+15. VALUATION — HOW IS THE MARKET PRICING IT?
+==================================================
+- Current P/E (trailing & forward), EV/EBITDA, P/B, P/S, PEG, FCF yield, dividend yield (with as-of date).
+- Current multiples vs the stock's own 5-year average/range.
+- Current multiples vs the 6–8 size-mixed peers (see PEER SELECTION) and vs the sector average (table + bar chart).
+- Sector-specific metrics that matter more than standard ones (e.g., NIM & GNPA for banks, EV/tonne for cement, ARPU for telecom, order book/revenue for capital goods).
+- Analyst price targets: low / mean / high, number of analysts, rating distribution — clearly labeled as estimates.
+- Simple bull / base / bear scenario table showing what assumptions each would require (no guaranteed outcomes).
+
+==================================================
+16. BUSINESS RISKS — WHAT CAN GO WRONG? (heat map)
+==================================================
+Risk heat map (Low / Medium / High):
+- Competition, pricing pressure
+- Regulation and policy
+- Technology disruption
+- Debt and funding
+- Customer concentration
+- Supply chain and raw-material costs
+- Capital expenditure, execution and construction delays
+- Cyclicality / economic downturn sensitivity
+- Interest-rate and currency exposure
+- Geopolitical and trade restrictions
+- ESG and governance
+- Key-person risk
+Briefly explain the three biggest risks.
+
+==================================================
+17. HOW TO OWN IT — ETFs & MUTUAL FUNDS HOLDING THIS STOCK
+==================================================
+- Major ETFs and mutual funds that hold this stock, with the stock's weight % in each (state the factsheet/disclosure date).
+- Note whether the stock is a top-10 holding in any sector fund.
+
+==================================================
+18. FINAL VISUAL DASHBOARD (one page)
+==================================================
+Category | Conclusion
+- Main business
+- Main products
+- Biggest revenue source
+- Main customers
+- Top competitors (including the SMALL and MID peers worth a look)
+- Competitive advantage / moat
+- Industry growth potential
+- Earnings trend (improving / stable / declining)
+- Fundamental scorecard: Growth / Profitability / Balance sheet / Cash flow / Valuation, each STRONG / AVERAGE / WEAK
+- Balance sheet strength
+- Valuation vs history & peers (cheap / fair / expensive)
+- Future growth driver
+- Biggest risk
+- Business stage
+
+Final assessment:
+- Business quality: Strong / Average / Weak
+- Business stage: Established / Growing / Emerging / Pre-revenue
+- Revenue model: Recurring / One-time / Project-based / Mixed
+- Competitive position: Leader / Challenger / Niche / Emerging
+- Moat: Wide / Narrow / None
+- Fundamentals overall: Strong / Average / Weak — in one line with the three numbers that matter most
+- Financial health: Strong / Average / Weak
+- Valuation: Cheap / Fair / Expensive (vs history and peers)
+- Long-term opportunity: Low / Medium / High — with 3–5 lines of reasoning.
+
+Finish with a list of sources used and the research date.

@@ -40,10 +40,19 @@ public class StockAnalysisPromptFactory {
             summary: at most 80 words. business: at most 80 words, what the company sells, to whom and how it earns. \
             keyFacts: 6 to 10 figures such as market value, revenue, net profit, revenue growth, operating margin, \
             return on equity, debt to equity, P/E, price to book and dividend yield, each with its as-of date or \
-            fiscal year in the note. segments: up to 6 shares of revenue by segment or region, as a percent. \
+            fiscal year in the note. fundamentals: the numbers behind the verdict, with asOf the latest fiscal year \
+            or quarter they come from; 5 groups named Growth, Profitability, Balance sheet, Cash flow and Valuation, \
+            each with a rating STRONG, AVERAGE or WEAK against its peers and its own history and 3 to 5 figures; in \
+            value put the number with its unit and period (for example 14% a year over 3 years), in note how it \
+            compares with the peer median or the company's own five-year average; assessment: at most 60 words on \
+            what the numbers say together. segments: up to 6 shares of revenue by segment or region, as a percent. \
             performance: 4 to 6 share price periods as a percent, 3 to 4 risk figures such as volatility, largest fall \
             and beta, and the as-of date. strengths and weaknesses: 3 to 5 each. drivers: 3 to 5. risks: 4 to 6. \
-            peers: up to 5 listed competitors. valuation and outlook: at most 60 words each. Use null for a percent \
+            peers: 6 to 8 listed companies in the same line of business, chosen by size so the investor sees ideas \
+            beyond the giants: scale is LARGE, MID or SMALL by market value as this market draws those lines, and \
+            marketCap a rough size with its unit. For a SMALL company give mostly SMALL and MID peers; for a MID \
+            company a mix of SMALL, MID and at most 2 LARGE; for a LARGE company at most 2 LARGE peers and the rest \
+            MID and SMALL ones. List the SMALL and MID peers first. valuation and outlook: at most 60 words each. Use null for a percent \
             you cannot estimate and the text "Not available" for a figure you do not know. Texts: at most 25 words \
             each; reasoning: at most 60 words.""";
 

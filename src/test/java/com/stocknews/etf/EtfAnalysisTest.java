@@ -40,6 +40,11 @@ class EtfAnalysisTest {
     private static final String ANSWER = """
             {"summary":"SPY tracks the S&P 500.","objective":"Holds the 500 stocks.",
              "keyFacts":[{"label":"Expense ratio","value":"0.09%","note":"as of 2025"},{"label":"","value":"x","note":""}],
+             "fundamentals":{"asOf":"Dec 2026","assessment":"Fairly valued.","groups":[
+               {"name":"Valuation","rating":"average","metrics":[{"label":"P/E","value":"22","note":"5y avg 19"},{"label":"","value":"","note":""}]},
+               {"name":"Quality","rating":"?","metrics":[]}]},
+             "alternatives":[{"name":"Small Fund","symbol":"SMF","scale":"small","aum":"$200M","comparison":"cheaper"},
+                             {"name":"Odd Fund","symbol":"ODD","scale":"huge","aum":"","comparison":""},{"name":"","symbol":"","scale":"MID","aum":"","comparison":""}],
              "holdings":[{"name":"Apple","symbol":"AAPL","weightPercent":7.1},{"name":"","symbol":"","weightPercent":1}],
              "sectors":[{"name":"Technology","percent":31},{"name":" ","percent":2}],
              "risks":[{"title":"Concentration","level":"extreme","detail":""},{"title":"","level":"LOW","detail":""}],
@@ -132,7 +137,32 @@ class EtfAnalysisTest {
         assertEquals("MEDIUM", content.verdict().riskLevel());
         assertEquals("LOW", content.verdict().cost());
         assertEquals(List.of(), content.verdict().avoid());
-        assertEquals(List.of(), content.alternatives());
+        assertEquals(2, content.alternatives().size());
+        assertEquals("SMALL", content.alternatives().get(0).scale());
+        assertEquals("", content.alternatives().get(1).scale());
+    }
+
+    @Test
+    void parserKeepsFundamentalGroupsWithFiguresAndDropsEmptyOnes() {
+        EtfAnalysisContent.Fundamentals fundamentals = parser.parse(ANSWER).fundamentals();
+
+        assertEquals("Fairly valued.", fundamentals.assessment());
+        assertEquals(1, fundamentals.groups().size());
+        assertEquals("AVERAGE", fundamentals.groups().get(0).rating());
+        assertEquals(1, fundamentals.groups().get(0).metrics().size());
+        assertNull(parser.parse("{\"summary\":\"Old\"}").fundamentals());
+    }
+
+    @Test
+    void theRulesAskForFundamentalsAndAlternativesOfEverySize() {
+        EtfAnalysisPromptFactory factory = new EtfAnalysisPromptFactory(objectMapper,
+                new PromptFiles(new DefaultResourceLoader(), new ResearchProperties())::read);
+        SectorAnalysisPrompt prompt = factory.createPrompt(SectorMarket.US, "SPY", "SPDR S&P 500", List.of(), false);
+
+        assertTrue(prompt.rules().contains("fundamentals:"));
+        assertTrue(prompt.rules().contains("For a SMALL ETF give mostly SMALL and MID alternatives"));
+        assertTrue(prompt.rules().contains("at most 2 LARGE and the rest MID and SMALL"));
+        assertTrue(prompt.schema().at("/properties/alternatives/items/properties").has("aum"));
     }
 
     @Test

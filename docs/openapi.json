@@ -1021,6 +1021,40 @@
         },
         "type" : "object"
       },
+      "FundamentalGroup" : {
+        "properties" : {
+          "metrics" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Metric"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "rating" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Fundamentals" : {
+        "properties" : {
+          "asOf" : {
+            "type" : "string"
+          },
+          "assessment" : {
+            "type" : "string"
+          },
+          "groups" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FundamentalGroup"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "Group" : {
         "properties" : {
           "categories" : {
@@ -1696,7 +1730,13 @@
           "comparison" : {
             "type" : "string"
           },
+          "marketCap" : {
+            "type" : "string"
+          },
           "name" : {
+            "type" : "string"
+          },
+          "scale" : {
             "type" : "string"
           },
           "symbol" : {
@@ -2342,6 +2382,9 @@
               "$ref" : "#/components/schemas/Driver"
             },
             "type" : "array"
+          },
+          "fundamentals" : {
+            "$ref" : "#/components/schemas/Fundamentals"
           },
           "keyFacts" : {
             "items" : {

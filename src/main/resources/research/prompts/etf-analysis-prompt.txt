@@ -1,8 +1,8 @@
 VISUAL ETF ANALYSIS PROMPT — INDIA & US (v1)
 
-ETF NAME / TICKER:
-EXCHANGE / COUNTRY: (e.g., NSE/BSE – India, NYSE Arca/Nasdaq/Cboe – US)
-RESEARCH DATE: [today's date]
+ETF NAME / TICKER: {{subject}}
+EXCHANGE / COUNTRY: {{exchange}} / {{country}}
+RESEARCH DATE: {{date}}
 MY CONTEXT (optional): country of residence / tax status (e.g., US resident, NRI, Indian resident), investing goal (core / satellite / income / hedge), time horizon
 
 Act as a senior ETF and fund research analyst, index methodology expert and visual financial educator.
@@ -164,15 +164,18 @@ Visual: AUM and flows bar chart + volume trend line.
 Visual: drawdown chart + risk/return scatter vs peers.
 
 ==================================================
-12. VALUATION & FUNDAMENTALS OF THE HOLDINGS
+12. VALUATION & FUNDAMENTALS OF THE HOLDINGS (scorecard)
 ==================================================
-- Weighted-average P/E (trailing & forward), P/B, P/S, EV/EBITDA, dividend yield, with as-of date.
-- Weighted-average earnings growth (historical ACTUAL and forward ANALYST ESTIMATE), ROE, net margin, debt/equity.
-- Current valuation vs its own index's 5–10-year average and range.
-- Valuation vs main benchmark and vs peer ETFs.
-- Bond ETFs: yield to maturity vs history, credit spreads vs history.
-- Is the ETF currently cheap / fair / expensive relative to its history? What earnings growth is priced in?
-Visual: P/E history line chart with average and ±1 standard deviation bands + peer valuation bar chart.
+Give the numbers, not adjectives. For every figure show the value, its as-of date, and how it compares with the benchmark index and with the ETF's own 5-year average (better / in line / worse).
+- VALUATION: weighted-average P/E (trailing and forward), P/B, P/S, EV/EBITDA.
+- GROWTH: weighted-average earnings growth (historical ACTUAL and forward ANALYST ESTIMATE) and revenue growth.
+- QUALITY: weighted-average ROE, net margin, debt/equity; share of holdings that are profitable.
+- INCOME: dividend yield, payout ratio, and for bond ETFs the yield to maturity, duration and credit quality.
+- Current valuation vs its own index's 5–10-year average and range; vs main benchmark and vs peer ETFs.
+- Bond ETFs: yield to maturity vs history, credit spreads vs history. Commodity or gold ETFs: say plainly that there are no company fundamentals, and give what matters instead (cost, storage, tracking).
+- Give each group a rating — STRONG / AVERAGE / WEAK — with one sentence on why, then an overall view in two or three sentences: is the ETF cheap / fair / expensive relative to its history, and what earnings growth is priced in?
+- Label each number ACTUAL, INDEX DATA or THIRD-PARTY ESTIMATE; write "Not available" rather than guess.
+Visual: scorecard table with the four groups + P/E history line chart with average and ±1 standard deviation bands + peer valuation bar chart.
 
 ==================================================
 13. INCOME & DISTRIBUTIONS
@@ -197,8 +200,13 @@ Visual: distribution history bar chart.
 ==================================================
 15. PEER COMPARISON — BETTER ALTERNATIVES? (table + bar chart)
 ==================================================
-- 5–8 ETFs tracking the same or similar index/theme, in the same market and (if relevant) cross-market alternatives:
-  ETF | Ticker | Issuer | Index | Expense ratio | AUM | Avg daily value traded | Spread | Tracking difference | 1Y / 3Y / 5Y return | Holdings | Top-10 %
+- 5–8 ETFs tracking the same or similar index/theme, in the same market and (if relevant) cross-market alternatives, chosen by SIZE as well as by theme so I see ideas beyond the biggest funds:
+  - Label every ETF LARGE, MID or SMALL by assets under management, relative to ETFs of the same kind in this market, and show its AUM with its unit.
+  - If this ETF is SMALL: mostly SMALL and MID alternatives.
+  - If this ETF is MID: a mix of SMALL, MID and at most two LARGE.
+  - If this ETF is LARGE: at most two LARGE alternatives; the rest MID and SMALL ETFs on the same index or theme that may be cheaper, newer or more focused.
+  - List the SMALL and MID alternatives first, and say in one line what each does better or worse (cost, tracking, holdings, liquidity), including any risk of a small fund closing.
+  ETF | Ticker | Size (LARGE/MID/SMALL) | Issuer | Index | Expense ratio | AUM | Avg daily value traded | Spread | Tracking difference | 1Y / 3Y / 5Y return | Holdings | Top-10 %
 - Index funds or mutual funds tracking the same index (fees, minimums, SIP availability).
 - Holdings overlap % with popular core ETFs (e.g., Nifty 50 / Nifty Next 50 ETF in India; S&P 500 / total market / Nasdaq-100 ETF in US).
 - Which one wins on cost, liquidity, tracking and size — and why.
@@ -267,9 +275,10 @@ Category | Conclusion
 - Liquidity & size
 - Performance vs index & peers
 - Risk level
+- Fundamentals of the holdings: Valuation / Growth / Quality / Income, each STRONG / AVERAGE / WEAK
 - Valuation of holdings vs history & peers (cheap / fair / expensive)
 - Tax efficiency for my situation
-- Best alternative ETF
+- Best alternative ETF, and the small or mid-sized alternatives worth a look
 - Main growth driver
 - Biggest risk
 

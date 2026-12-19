@@ -31,6 +31,66 @@
         ]
       }
     },
+    "fundamentals": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "asOf": {
+          "type": "string"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "rating": {
+                "type": "string"
+              },
+              "metrics": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "value",
+                    "note"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "name",
+              "rating",
+              "metrics"
+            ]
+          }
+        },
+        "assessment": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "asOf",
+        "groups",
+        "assessment"
+      ]
+    },
     "holdings": {
       "type": "array",
       "items": {
@@ -219,6 +279,12 @@
           "symbol": {
             "type": "string"
           },
+          "scale": {
+            "type": "string"
+          },
+          "aum": {
+            "type": "string"
+          },
           "comparison": {
             "type": "string"
           }
@@ -226,6 +292,8 @@
         "required": [
           "name",
           "symbol",
+          "scale",
+          "aum",
           "comparison"
         ]
       }
@@ -307,6 +375,7 @@
     "summary",
     "objective",
     "keyFacts",
+    "fundamentals",
     "holdings",
     "sectors",
     "performance",
