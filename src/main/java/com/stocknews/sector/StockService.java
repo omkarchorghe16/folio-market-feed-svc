@@ -1,7 +1,10 @@
 package com.stocknews.sector;
 
+import com.stocknews.common.config.CacheConfig;
 import com.stocknews.common.exception.DuplicateResourceException;
 import com.stocknews.common.exception.ResourceNotFoundException;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +25,7 @@ public class StockService {
         this.sectorRepository = sectorRepository;
     }
 
+    @CacheEvict(value = CacheConfig.STOCK_SYMBOLS, allEntries = true)
     @Transactional
     public StockResponse create(StockRequest request) {
         Sector sector = getSectorOrThrow(request.sectorId());
@@ -37,6 +41,7 @@ public class StockService {
     }
 
     /** Adds many tickers to one sector; tickers already in that sector are skipped. */
+    @CacheEvict(value = CacheConfig.STOCK_SYMBOLS, allEntries = true)
     @Transactional
     public BulkStockResponse createBulk(BulkStockRequest request) {
         Sector sector = getSectorOrThrow(request.sectorId());
@@ -58,6 +63,9 @@ public class StockService {
         return new BulkStockResponse(created, skipped);
     }
 
+    /** The list of all stocks and of one sector is cached; a search by ticker is not (its keys are unbounded). */
+    @Cacheable(value = CacheConfig.STOCK_SYMBOLS, key = "#sectorId == null ? 'all' : #sectorId",
+            condition = "#ticker == null || #ticker.isBlank()")
     @Transactional(readOnly = true)
     public List<StockResponse> find(Integer sectorId, String ticker) {
         List<Stock> stocks;
@@ -78,6 +86,7 @@ public class StockService {
         return StockResponse.from(getOrThrow(id));
     }
 
+    @CacheEvict(value = CacheConfig.STOCK_SYMBOLS, allEntries = true)
     @Transactional
     public StockResponse update(Integer id, StockRequest request) {
         Stock stock = getOrThrow(id);
@@ -95,6 +104,7 @@ public class StockService {
         return StockResponse.from(stockRepository.save(stock));
     }
 
+    @CacheEvict(value = CacheConfig.STOCK_SYMBOLS, allEntries = true)
     @Transactional
     public void delete(Integer id) {
         stockRepository.delete(getOrThrow(id));

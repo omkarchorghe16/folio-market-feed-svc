@@ -32,8 +32,8 @@ removed, change it here in the same commit (`scripts/check-docs.sh` checks the c
 | `research/ResearchIndustryController` | `/api/research/sectors/{sectorId}/industries` | research industries | us_/india_research_industries |
 | `research/SectorAnalysisController` | `/api/research/sectors/{sectorId}/analyses` | AI analysis of a sector | us_/india_sector_analyses |
 | `research/IndustryAnalysisController` | `/api/research/sectors/{sectorId}/industries/{industryId}/analyses` | AI analysis of an industry | us_/india_industry_analyses |
-| `sector/SectorController` | `/api/sectors` | sector records | sectors |
-| `sector/StockController` | `/api/stocks` | stock records | stocks |
+| `sector/SectorController` | `/api/sectors` | sector records (lists cached in Caffeine, `sectors`, 10 minutes, dropped by every write) | sectors |
+| `sector/StockController` | `/api/stocks` | stock records (lists of all stocks and of one sector cached, `stockSymbols`, 10 minutes, dropped by every write) | stocks |
 | `sector/StockSymbolController` | `/api/stock-symbols` | stock symbols | stocks |
 | `stock/StockAnalysisController` | `/api/stocks/{market}/analysis` | AI analysis of one stock (watchlist AI button, stock page) | stock_ai_analyses |
 

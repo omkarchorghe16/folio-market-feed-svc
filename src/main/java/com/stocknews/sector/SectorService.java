@@ -1,8 +1,11 @@
 package com.stocknews.sector;
 
+import com.stocknews.common.config.CacheConfig;
 import com.stocknews.common.exception.DuplicateResourceException;
 import com.stocknews.common.exception.ResourceNotFoundException;
 import com.stocknews.common.model.SectorMarket;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +23,7 @@ public class SectorService {
     }
 
     /** A name that exists for the other market only is from now on offered for both. */
+    @CacheEvict(value = CacheConfig.SECTORS, allEntries = true)
     @Transactional
     public SectorResponse create(SectorRequest request) {
         String name = request.sectorName().trim();
@@ -32,12 +36,14 @@ public class SectorService {
         return SectorResponse.from(sectorRepository.save(sector));
     }
 
+    @Cacheable(value = CacheConfig.SECTORS, key = "'all'")
     @Transactional(readOnly = true)
     public List<SectorResponse> findAll() {
         return sectorRepository.findAll().stream().map(SectorResponse::from).toList();
     }
 
     /** A to Z. */
+    @Cacheable(value = CacheConfig.SECTORS, key = "#market.name()")
     @Transactional(readOnly = true)
     public List<SectorResponse> findByMarket(SectorMarket market) {
         List<Sector> sectors = market == SectorMarket.INDIA
@@ -51,6 +57,7 @@ public class SectorService {
         return SectorResponse.from(getOrThrow(id));
     }
 
+    @CacheEvict(value = CacheConfig.SECTORS, allEntries = true)
     @Transactional
     public SectorResponse update(Integer id, SectorRequest request) {
         Sector sector = getOrThrow(id);
@@ -64,6 +71,7 @@ public class SectorService {
         return SectorResponse.from(sectorRepository.save(sector));
     }
 
+    @CacheEvict(value = CacheConfig.SECTORS, allEntries = true)
     @Transactional
     public void delete(Integer id) {
         Sector sector = getOrThrow(id);

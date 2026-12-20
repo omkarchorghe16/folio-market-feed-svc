@@ -1,0 +1,40 @@
+package com.stocknews.common.config;
+
+import com.github.benmanes.caffeine.cache.Caffeine;
+import java.time.Duration;
+import org.springframework.cache.CacheManager;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.cache.caffeine.CaffeineCacheManager;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
+
+/**
+ * In-memory caches (Caffeine) for reads that every page asks for and that change rarely. A cache holds plain records,
+ * never JPA entities. Each entry also expires after its time to live, so a change made by another instance, or straight
+ * in the database, shows up within that time even when no eviction reached this instance. Hit and miss counts are
+ * reported as {@code cache.gets} (Prometheus {@code cache_gets_total}, tag {@code cache}) because statistics are recorded.
+ */
+@Configuration
+// Outside the transaction proxy (the default order is the same as the transaction advice's, which is a tie): a
+// @CacheEvict then runs after the commit, so no request can load the old rows between the eviction and the commit.
+@EnableCaching(order = Ordered.LOWEST_PRECEDENCE - 1)
+public class CacheConfig {
+    /** The sector lists, {@code SectorService.findAll} and {@code findByMarket}. */
+    public static final String SECTORS = "sectors";
+    /** The stock symbol lists of all sectors and of one sector, {@code StockService.find}. */
+    public static final String STOCK_SYMBOLS = "stockSymbols";
+
+    @Bean
+    public CacheManager cacheManager() {
+        CaffeineCacheManager manager = new CaffeineCacheManager();
+        manager.registerCustomCache(SECTORS, build(Duration.ofMinutes(10), 10));
+        manager.registerCustomCache(STOCK_SYMBOLS, build(Duration.ofMinutes(10), 200));
+        manager.setAllowNullValues(false);
+        return manager;
+    }
+
+    private static com.github.benmanes.caffeine.cache.Cache<Object, Object> build(Duration timeToLive, long maximumSize) {
+        return Caffeine.newBuilder().expireAfterWrite(timeToLive).maximumSize(maximumSize).recordStats().build();
+    }
+}

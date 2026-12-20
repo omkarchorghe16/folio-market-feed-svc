@@ -67,6 +67,20 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   delegates to `StockService.createBulk`: symbols are normalized, existing tickers in the same
   sector are skipped, and new records are returned.
 
+## Caching
+
+Caffeine caches (`common/config/CacheConfig`, one place for names, time to live and size) hold plain records, never JPA
+entities and never anything that differs per user. A `@Cacheable` read needs a `@CacheEvict` on every method that writes
+the same tables, and a time to live as the safety net for writes that bypass the service. Calls inside one bean are not
+cached, so a cached method that another method of the same class calls needs its own bean. The eviction runs after the
+commit (`@EnableCaching` has a higher precedence than the transaction advice). Caches live in one instance's memory: with
+several replicas a change reaches the others when their entries expire. `sectors` (`SectorService.findAll` and
+`findByMarket`) and `stockSymbols` (`StockService.find` for all stocks or one sector; a ticker search is not cached because
+its keys are unbounded) are dropped by every write of `SectorService` and `StockService`, which are the only writers of
+`sectors` and `stocks`. The hit ratio is the panel "Cache hit ratio" of the overview dashboard. Not cached on purpose: the
+saved AI analyses, which the Angular app polls while a job runs, and the provider answers, which have their own pauses and
+quotas.
+
 ## Editable prompts
 
 - `/api/prompts` (`PromptService`, package `prompt`) edits the `research/prompts/*-prompt.txt` prompts from the Admin page. A new
