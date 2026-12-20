@@ -103,6 +103,7 @@ Visual: driver diagram showing each driver as tailwind (green) or headwind (red)
 8. COMPETITIVE STRUCTURE (tables + positioning diagram)
 ==================================================
 - How concentrated is the industry — oligopoly vs fragmented? (show top-5 share / HHI if available)
+- HOME MARKET ONLY: the players, market shares, margins, valuation and ROE/ROCE comparisons in this section and in sections 9, 10 and 15 must be companies listed in {{country}} only. For India list Indian listed companies; for the US list US listed companies. Companies of other countries belong only in section 4 (Global landscape), where they are labelled as global context, never in the competitor table, positioning diagram or peer charts. If fewer than 5 are listed in {{country}}, show those and say so instead of adding foreign companies.
 - Top 5–8 listed players, in a table:
   Company | Ticker & Exchange | Country | Market share % | Revenue | Main products | Business model | Competitive advantage | Positives | Negatives
 - Competitor positioning diagram (e.g., scale vs growth, or cost vs differentiation).

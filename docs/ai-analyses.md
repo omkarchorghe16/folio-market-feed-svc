@@ -85,6 +85,8 @@ reader sees ideas beyond the giants), valuation, outlook and a verdict (attracti
 checked JSON (`StockAnalysisContent`). An analysis saved before fundamentals existed has none and shows without that section. It shares the Gemini
 and Groq clients, daily limit, cooldown, rate-limit pause with the other analyses.
 
+**Peers are from the home market only.** The stock, sector, ETF type, ETF and IPO prompts each carry a "HOME MARKET ONLY" rule: every peer, competitor and valuation comparison must be listed in the same country as the subject ({{country}}); companies of other countries appear only in the labelled global-context sections. A prompt saved in the database replaces its file, so after this change paste the new rule into the saved prompts from the Admin page too.
+
 **The editable prompt** is `src/main/resources/research/prompts/stock-analysis-prompt.txt` (the full research prompt, kept in step with the one saved in the database from the Admin page: a saved prompt replaces the file, so a change must be made in both; section 9A is the fundamental scorecard and PEER SELECTION in section 12 sets the size mix).
 Placeholders: `{{symbol}}`, `{{name}}`, `{{subject}}`, `{{country}}`, `{{exchange}}`, `{{currency}}`, `{{sector}}`,
 `{{industry}}`, `{{date}}` and `{{details}}`. Point `RESEARCH_STOCK_PROMPT_LOCATION` at a `file:` path to edit it without

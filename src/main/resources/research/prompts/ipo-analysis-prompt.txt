@@ -139,6 +139,7 @@ Visual: before/after shareholding pies + lock-up expiry timeline.
 ==================================================
 10. COMPETITORS & LISTED PEERS (table + positioning diagram)
 ==================================================
+- HOME MARKET ONLY: peers and competitors in the table, the positioning diagram and the valuation comparison in section 11 must be listed in the same country as this IPO ({{country}}): Indian IPOs are compared with Indian listed companies only, US IPOs with US listed companies only. A foreign company may appear only in a separate line labelled "Global context (not a peer)", never in a table or chart that is used to judge the price. If fewer than 4 listed peers exist in {{country}}, show those and say so.
 - Listed peers named in the offer document, plus other relevant listed and unlisted competitors.
 - Table: Company | Ticker | Country | Main product | Revenue | Revenue growth | EBITDA margin | ROE/ROCE | Market cap
 - Competitor positioning diagram.

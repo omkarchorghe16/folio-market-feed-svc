@@ -118,6 +118,7 @@ Visual: driver diagram showing each driver as tailwind (green) or headwind (red)
 ==================================================
 (For equity ETF types; adapt or skip for bonds/commodities.)
 - How concentrated is the underlying industry — oligopoly or fragmented? (top-5 share / HHI if available)
+- HOME MARKET ONLY: the companies, competitors, positioning diagram and peer comparisons in this section (and in any peer or valuation comparison elsewhere) must be listed in [COUNTRY/REGION] ({{country}}) only, so a US ETF type shows US listed companies and an India ETF type shows Indian listed companies. Companies and ETFs of other countries belong only in section 5 (Global landscape), labelled as global context. If fewer than 5 are listed in {{country}}, show those and say so instead of adding foreign companies.
 - Top 5–8 underlying companies that dominate these ETFs, in a table:
   Company | Ticker & Exchange | Country | Market share % | Revenue | Main products | Typical weight in ETFs | Competitive advantage | Positives | Negatives
 - Leader / Challenger / Niche / Emerging label for each.

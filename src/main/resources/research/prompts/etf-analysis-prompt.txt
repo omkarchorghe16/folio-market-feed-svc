@@ -200,7 +200,8 @@ Visual: distribution history bar chart.
 ==================================================
 15. PEER COMPARISON — BETTER ALTERNATIVES? (table + bar chart)
 ==================================================
-- 5–8 ETFs tracking the same or similar index/theme, in the same market and (if relevant) cross-market alternatives, chosen by SIZE as well as by theme so I see ideas beyond the biggest funds:
+- HOME MARKET ONLY: the 5–8 peer ETFs in the table, the peer bar charts and every peer comparison in other sections must be listed in the same country as this ETF ({{country}}): an India ETF is compared with India-listed ETFs only, and a US ETF with US-listed ETFs only. Put an ETF of another country only in a separate line labelled "Cross-market alternative (not a peer)", never in the peer table, charts or the winner verdict. The same applies to the stocks it holds when they are compared with peers: compare each with companies of its own country.
+- 5–8 ETFs tracking the same or similar index/theme, in the same market, chosen by SIZE as well as by theme so I see ideas beyond the biggest funds:
   - Label every ETF LARGE, MID or SMALL by assets under management, relative to ETFs of the same kind in this market, and show its AUM with its unit.
   - If this ETF is SMALL: mostly SMALL and MID alternatives.
   - If this ETF is MID: a mix of SMALL, MID and at most two LARGE.

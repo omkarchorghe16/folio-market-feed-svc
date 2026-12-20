@@ -168,6 +168,8 @@ Visual: shareholding pie chart + capital allocation chart.
 - What makes this company different, and who has stronger technology, customer relationships, scale or market position?
 
 PEER SELECTION (important — apply it in every section that compares with peers: 8, 9, 9A, 12 and 15)
+- HOME MARKET ONLY: every peer and competitor must be listed in the same country as this company ({{country}}, on {{exchange}} or another exchange of that country). An Indian company is compared with Indian listed companies only, and a US company with US listed companies only. Do not put companies of another country in the peer tables, peer bar charts, the competitor table, the positioning diagram or the valuation comparison, even if they are the global leaders. Show a foreign company only in a separate, clearly labelled "Global context (not a peer)" line, never in a table that is used to rate this company. Use the Country column to prove every row is {{country}}.
+- If fewer than 6 genuine peers are listed in {{country}}, show only those and say so; never fill the gap with companies of another country.
 - Choose peers by SIZE as well as by business, so I see ideas beyond the biggest names. Label every peer LARGE, MID or SMALL by market value, as this market draws those lines (US: roughly above $10B large, $2B–$10B mid, below $2B small; India: the 100 largest listed companies large, ranks 101–250 mid, the rest small), and show its market value with its unit.
 - If this company is SMALL: mostly SMALL and MID peers.
 - If this company is MID: a mix of SMALL, MID and at most two LARGE peers.
