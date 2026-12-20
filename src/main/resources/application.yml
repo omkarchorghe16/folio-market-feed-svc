@@ -53,6 +53,15 @@ fmp:
   # Calendar days are counted in this zone.
   profile-refresh-time-zone: ${FMP_PROFILE_REFRESH_TIME_ZONE:America/Chicago}
 
+ratelimit:
+  # Each AI call (POST .../analysis, .../analyses, /api/screener) spends a free-tier quota, so it is limited per person
+  # (the account in a valid access token) and per client address (the one nginx saw), per minute. Past the limit the answer
+  # is 429 with Retry-After. 0 turns a limit off. Locally every browser shares one address, so keep the address limit above
+  # the person limit.
+  enabled: ${RATELIMIT_ENABLED:true}
+  ai-per-user-per-minute: ${RATELIMIT_AI_PER_USER_PER_MINUTE:6}
+  ai-per-address-per-minute: ${RATELIMIT_AI_PER_ADDRESS_PER_MINUTE:20}
+
 resilience:
   # Every call to a provider (Finnhub, FMP, Tapetide, Upstox, Gemini, Groq, ...) goes through one circuit breaker per host:
   # when half of the last window-size calls failed (network error, timeout or HTTP 5xx; never 4xx or 429, which the quota

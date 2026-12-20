@@ -30,6 +30,7 @@
         <!-- 1.21.4 or later: older releases announce a Docker API version that current Docker Desktop refuses (HTTP 400). -->
         <testcontainers.version>1.21.4</testcontainers.version>
         <resilience4j.version>2.3.0</resilience4j.version>
+        <bucket4j.version>8.14.0</bucket4j.version>
     </properties>
 
     <dependencies>
@@ -55,6 +56,13 @@
 
         <!-- Circuit breaker per provider host and a rate limiter, with Micrometer metrics (no Spring AOP starter: the
              calls are wrapped in one RestClient interceptor, see common/resilience). -->
+        <!-- Token buckets for the rate limit of the AI endpoints (common/ratelimit). -->
+        <dependency>
+            <groupId>com.bucket4j</groupId>
+            <artifactId>bucket4j_jdk17-core</artifactId>
+            <version>${bucket4j.version}</version>
+        </dependency>
+
         <dependency>
             <groupId>io.github.resilience4j</groupId>
             <artifactId>resilience4j-circuitbreaker</artifactId>

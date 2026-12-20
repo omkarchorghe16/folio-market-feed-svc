@@ -74,6 +74,19 @@ Always `Problems.of(status, message[, fields])`: an RFC 9457 `application/proble
 filter (`AdminOnlyFilter` writes the same body). A new handler goes in `GlobalExceptionHandler`; `ErrorContractTest` shows the
 shape. Spring's own request errors and `ResponseStatusException` keep their status; only an unknown exception is a 500.
 
+## Rate limit (AI calls)
+
+`common/ratelimit/AiRateLimitFilter` (Bucket4j token buckets, registered by `RateLimitConfig` after the admin check) limits every
+POST that starts an AI analysis or screen (the list is the `AI_POST` pattern: add a new AI endpoint there and to
+`AiRateLimitFilterTest`): per person when a valid access token names one (`ratelimit.ai-per-user-per-minute`, 6) and always per
+client address (`ratelimit.ai-per-address-per-minute`, 20). Past a limit: 429, `Retry-After` and the standard problem with the
+wait in the text. A missing or wrong token is not an error, the caller then counts by address only; reading saved analyses is
+never limited. The address is the LAST `X-Forwarded-For` entry, which is what nginx appended (earlier entries can be forged); a
+call that reaches the service without nginx and with a forged header can pick its own address, so keep the service ports
+closed to the outside. Buckets are in memory (at most 50,000, forgotten after 10 idle minutes), so a restart or a second
+replica starts fresh. Metric `ratelimit_requests_total{group,scope,result}`; panel "Calls refused by a rate limit" on the
+overview dashboard. The address is never logged.
+
 ## Resilience (provider calls)
 
 Every `RestClient` built in `RestClientConfig` ends with `ProviderResilienceInterceptor` (`common/resilience`): one
