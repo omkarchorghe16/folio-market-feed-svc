@@ -24,6 +24,7 @@ public class ResearchStore {
     private final IndiaResearchIndustryRepository indiaResearchIndustryRepository;
     private final UsIndustryAnalysisRepository usIndustryAnalysisRepository;
     private final IndiaIndustryAnalysisRepository indiaIndustryAnalysisRepository;
+    private final RemovedResearchSectorRepository removedSectorRepository;
 
     /** A to Z. */
     public List<? extends ResearchSector> findSectors(SectorMarket market) {
@@ -143,5 +144,49 @@ public class ResearchStore {
         analysis.setModel(model);
         analysis.setContent(content);
         analysis.setGeneratedAt(generatedAt);
+    }
+
+    /**
+     * Removes the sector with its industries and every saved analysis of the sector and of its industries. A built-in sector
+     * is also recorded as removed, so the start-up seeder does not add it again.
+     */
+    @Transactional
+    public void deleteSector(SectorMarket market, ResearchSector sector) {
+        Integer sectorId = sector.getId();
+        List<Integer> industryIds = findIndustries(market, sectorId).stream().map(ResearchIndustry::getId).toList();
+        if (market == SectorMarket.INDIA) {
+            if (!industryIds.isEmpty()) {
+                indiaIndustryAnalysisRepository.deleteAll(indiaIndustryAnalysisRepository.findByIndustryIdIn(industryIds));
+                indiaResearchIndustryRepository.deleteAll(indiaResearchIndustryRepository.findBySectorIdOrderByNameAsc(sectorId));
+            }
+            indiaSectorAnalysisRepository.deleteAll(indiaSectorAnalysisRepository.findBySectorId(sectorId));
+            indiaResearchSectorRepository.deleteById(sectorId);
+        } else {
+            if (!industryIds.isEmpty()) {
+                usIndustryAnalysisRepository.deleteAll(usIndustryAnalysisRepository.findByIndustryIdIn(industryIds));
+                usResearchIndustryRepository.deleteAll(usResearchIndustryRepository.findBySectorIdOrderByNameAsc(sectorId));
+            }
+            usSectorAnalysisRepository.deleteAll(usSectorAnalysisRepository.findBySectorId(sectorId));
+            usResearchSectorRepository.deleteById(sectorId);
+        }
+        if (sector.isBuiltIn() && !removedSectorRepository.existsByMarketAndKey(market, removedKey(sector.getName()))) {
+            removedSectorRepository.save(new RemovedResearchSector(market, removedKey(sector.getName())));
+        }
+    }
+
+    /** True for a built-in sector an admin removed. */
+    @Transactional(readOnly = true)
+    public boolean wasRemoved(SectorMarket market, String name) {
+        return removedSectorRepository.existsByMarketAndKey(market, removedKey(name));
+    }
+
+    /** An admin adding a removed sector again takes it off the removed list. */
+    @Transactional
+    public void forgetRemoved(SectorMarket market, String name) {
+        removedSectorRepository.deleteByMarketAndKey(market, removedKey(name));
+    }
+
+    private static String removedKey(String name) {
+        return name.trim().toLowerCase(java.util.Locale.ROOT);
     }
 }

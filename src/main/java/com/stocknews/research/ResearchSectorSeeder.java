@@ -20,7 +20,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Adds the missing sectors and industries of the starter lists at startup. It never changes or removes a saved one.
+ * Adds the missing sectors and industries of the starter lists at startup. It never changes or removes a saved one, and skips a built-in sector an admin removed.
  */
 @Component
 @RequiredArgsConstructor
@@ -76,7 +76,7 @@ public class ResearchSectorSeeder implements ApplicationRunner {
         }
         int added = 0;
         for (SeedSector sector : sectors) {
-            if (!researchStore.sectorExists(market, sector.name())) {
+            if (!researchStore.sectorExists(market, sector.name()) && !researchStore.wasRemoved(market, sector.name())) {
                 researchStore.addSector(market, sector.name(), sector.description(), true);
                 added++;
             }

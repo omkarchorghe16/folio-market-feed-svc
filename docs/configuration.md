@@ -6,7 +6,7 @@ All configuration is managed through `application.yml` and environment variables
 
 CORS for browser clients (the Folio Pro Angular dev server):
 
-Adding a sector or an industry (`POST /api/research/sectors` and `…/{id}/industries`) needs the access token of an admin. It is
+Adding or removing a sector or adding an industry (`POST /api/research/sectors`, `DELETE /api/research/sectors/{id}` and `POST …/{id}/industries`) needs the access token of an admin. It is
 checked in `auth/AdminOnlyFilter` with the public keys of folio-accounts-api; nothing else in this service checks a token.
 
 ```yaml

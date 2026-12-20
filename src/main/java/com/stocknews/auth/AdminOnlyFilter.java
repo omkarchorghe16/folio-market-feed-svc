@@ -16,14 +16,15 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Lets only an admin add a sector or an industry: {@code POST /api/research/sectors} and
- * {@code POST /api/research/sectors/{id}/industries} need a valid access token of an admin (401 without a valid token,
- * 403 for anyone else). Every other call is left as it is, so the iOS app and the AI analysis calls are not affected.
+ * Lets only an admin add or remove a sector, or add an industry: {@code POST /api/research/sectors},
+ * {@code POST /api/research/sectors/{id}/industries} and {@code DELETE /api/research/sectors/{id}} need a valid access token
+ * of an admin (401 without a valid token, 403 for anyone else). Every other call is left as it is, so the iOS app and the AI analysis calls are not affected.
  */
 public class AdminOnlyFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(AdminOnlyFilter.class);
     private static final String BEARER = "Bearer ";
     private static final Pattern ADMIN_ONLY = Pattern.compile("^/api/research/sectors(/\\d+/industries)?/?$");
+    private static final Pattern ADMIN_ONLY_DELETE = Pattern.compile("^/api/research/sectors/\\d+/?$");
 
     private final AccessTokenVerifier verifier;
     private final ObjectMapper objectMapper;
@@ -35,7 +36,10 @@ public class AdminOnlyFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !"POST".equals(request.getMethod()) || !ADMIN_ONLY.matcher(request.getRequestURI()).matches();
+        String path = request.getRequestURI();
+        boolean adminCall = ("POST".equals(request.getMethod()) && ADMIN_ONLY.matcher(path).matches())
+                || ("DELETE".equals(request.getMethod()) && ADMIN_ONLY_DELETE.matcher(path).matches());
+        return !adminCall;
     }
 
     @Override
@@ -43,7 +47,7 @@ public class AdminOnlyFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String header = request.getHeader("Authorization");
         if (header == null || !header.startsWith(BEARER)) {
-            reject(response, HttpStatus.UNAUTHORIZED, "Sign in as an admin to add a sector or an industry");
+            reject(response, HttpStatus.UNAUTHORIZED, "Sign in as an admin to add or remove a sector or add an industry");
             return;
         }
         AuthenticatedUser user;
@@ -54,7 +58,7 @@ public class AdminOnlyFilter extends OncePerRequestFilter {
             return;
         }
         if (!user.isAdmin()) {
-            reject(response, HttpStatus.FORBIDDEN, "Only an admin can add a sector or an industry");
+            reject(response, HttpStatus.FORBIDDEN, "Only an admin can add or remove a sector or add an industry");
             return;
         }
         chain.doFilter(request, response);

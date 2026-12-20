@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Stock News Scheduler API** (1.0.0). 75 endpoints. `*` marks a required parameter.
+**Stock News Scheduler API** (1.0.0). 76 endpoints. `*` marks a required parameter.
 
 ## AI prompts
 
@@ -122,6 +122,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 |---|---|---|---|---|---|
 | GET | `/api/research/sectors` | List the research sectors of one market, A to Z | market* (query) |  | 200 |
 | POST | `/api/research/sectors` | Add a missing sector to one market |  | ResearchSectorRequest | 200 |
+| DELETE | `/api/research/sectors/{sectorId}` | Remove a sector of one market | sectorId* (path), market* (query) |  | 200 |
 | GET | `/api/research/sectors/{sectorId}/analyses` | Get a sector's saved analyses | sectorId* (path), market* (query) |  | 200 |
 | POST | `/api/research/sectors/{sectorId}/analyses` | Ask an AI provider for a new analysis | sectorId* (path), market* (query), provider (query) |  | 200 |
 | GET | `/api/research/sectors/{sectorId}/industries` | List the industries of a sector, A to Z | sectorId* (path), market* (query) |  | 200 |

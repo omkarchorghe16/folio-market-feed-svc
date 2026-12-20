@@ -28,7 +28,7 @@ removed, change it here in the same commit (`scripts/check-docs.sh` checks the c
 | `mutualfund/MutualFundController` | `/api/mutual-funds` | catalog copied from Groww, sync status | mf_* |
 | `mutualfund/MutualFundAnalysisController` | `/api/mutual-funds/analysis` | AI analysis of a category or fund | mf_analyses |
 | `prompt/PromptController` | `/api/prompts` | list, save and delete the editable AI prompts (Admin page) | ai_prompts |
-| `research/ResearchSectorController` | `/api/research/sectors` (POST is admin only: `auth/AdminOnlyFilter`, `auth/AccessTokenVerifier`) | research sectors | us_/india_research_sectors |
+| `research/ResearchSectorController` | `/api/research/sectors` (POST and `DELETE /{id}` are admin only: `auth/AdminOnlyFilter`, `auth/AccessTokenVerifier`; a removed built-in sector is kept in `removed_research_sectors` so the seeder skips it) | research sectors | us_/india_research_sectors, removed_research_sectors |
 | `research/ResearchIndustryController` | `/api/research/sectors/{sectorId}/industries` | research industries | us_/india_research_industries |
 | `research/SectorAnalysisController` | `/api/research/sectors/{sectorId}/analyses` | AI analysis of a sector | us_/india_sector_analyses |
 | `research/IndustryAnalysisController` | `/api/research/sectors/{sectorId}/industries/{industryId}/analyses` | AI analysis of an industry | us_/india_industry_analyses |

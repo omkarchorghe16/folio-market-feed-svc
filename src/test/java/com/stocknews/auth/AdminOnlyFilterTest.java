@@ -32,8 +32,10 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -112,6 +114,18 @@ class AdminOnlyFilterTest {
                 .contentType(MediaType.APPLICATION_JSON).content(SECTOR)).andExpect(status().isCreated());
         mvc.perform(post("/api/research/sectors/3/industries").header("Authorization", admin())
                 .contentType(MediaType.APPLICATION_JSON).content(INDUSTRY)).andExpect(status().isCreated());
+    }
+
+    @Test
+    void removingASectorNeedsAnAdminToken() throws Exception {
+        String path = "/api/research/sectors/3";
+        mvc.perform(delete(path).param("market", "US")).andExpect(status().isUnauthorized());
+        mvc.perform(delete(path).param("market", "US").header("Authorization", "Bearer not-a-token")).andExpect(status().isUnauthorized());
+        mvc.perform(delete(path).param("market", "US")
+                .header("Authorization", token("USER", "folio-accounts-api", Instant.now().plusSeconds(600)))).andExpect(status().isForbidden());
+        verifyNoInteractions(sectors, industries);
+        mvc.perform(delete(path).param("market", "US").header("Authorization", admin())).andExpect(status().isNoContent());
+        verify(sectors).deleteSector(SectorMarket.US, 3);
     }
 
     @Test

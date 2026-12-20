@@ -2,6 +2,7 @@ package com.stocknews.research;
 
 import com.stocknews.ai.AiProviderChoice;
 import com.stocknews.common.exception.ResearchRejectedException;
+import com.stocknews.common.exception.ResourceNotFoundException;
 import com.stocknews.common.model.SectorMarket;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,8 +14,11 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -77,6 +81,19 @@ class ResearchSectorControllerTest {
                         .content("{\"market\":\"US\",\"name\":\"Space Mining\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(9));
+    }
+
+    @Test
+    void removesASectorOfAMarket() throws Exception {
+        mockMvc.perform(delete("/api/research/sectors/9").param("market", "INDIA")).andExpect(status().isNoContent());
+        verify(researchSectorService).deleteSector(SectorMarket.INDIA, 9);
+        mockMvc.perform(delete("/api/research/sectors/9")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void answers404ForASectorThatIsNotThere() throws Exception {
+        doThrow(new ResourceNotFoundException("Sector not found: 9")).when(researchSectorService).deleteSector(SectorMarket.US, 9);
+        mockMvc.perform(delete("/api/research/sectors/9").param("market", "US")).andExpect(status().isNotFound());
     }
 
     @Test
