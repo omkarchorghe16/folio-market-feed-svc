@@ -33,7 +33,7 @@ public class ResearchIndustryController {
 
     @PostMapping
     @Operation(summary = "Add a missing industry to a sector",
-            description = "Admin only: needs the access token of an admin (401 without a valid one, 403 for anyone else). Industries are shared by all users and cannot be changed or removed. 409 when it exists.")
+            description = "Admin only: needs the access token of an admin (401 without a valid one, 403 for anyone else). Industries are shared by all users and cannot be changed or removed. 409 when it exists; 422 when an AI check says the name is not a real industry; 503 when it could not be checked now.")
     public ResponseEntity<ResearchIndustryResponse> createIndustry(@PathVariable Integer sectorId,
             @Valid @RequestBody ResearchIndustryRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)

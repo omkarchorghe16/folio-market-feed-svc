@@ -18,6 +18,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Import({ResearchStore.class, ResearchSectorService.class})
 class ResearchSectorDeleteTest {
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private ResearchNameChecker nameChecker;
     @Autowired
     private ResearchStore store;
     @Autowired

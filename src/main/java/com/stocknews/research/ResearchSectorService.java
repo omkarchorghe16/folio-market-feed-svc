@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ResearchSectorService {
     private final ResearchStore researchStore;
+    private final ResearchNameChecker nameChecker;
 
     /** A to Z. */
     @Transactional(readOnly = true)
@@ -34,6 +35,7 @@ public class ResearchSectorService {
         if (researchStore.sectorExists(request.market(), name)) {
             throw new DuplicateResourceException("Sector already exists: " + name);
         }
+        nameChecker.requireRealName(request.market(), name, null);
         researchStore.forgetRemoved(request.market(), name);
         String description = request.description() == null || request.description().isBlank()
                 ? null : request.description().trim();

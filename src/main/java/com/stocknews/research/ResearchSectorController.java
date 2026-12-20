@@ -33,7 +33,7 @@ public class ResearchSectorController {
 
     @PostMapping
     @Operation(summary = "Add a missing sector to one market",
-            description = "Admin only: needs the access token of an admin (401 without a valid one, 403 for anyone else). Sectors are shared by all users and cannot be renamed. 409 when the name exists.")
+            description = "Admin only: needs the access token of an admin (401 without a valid one, 403 for anyone else). Sectors are shared by all users and cannot be renamed. 409 when the name exists; 422 when an AI check says the name is not a real sector or industry; 503 when the name could not be checked now.")
     public ResponseEntity<ResearchSectorResponse> createSector(@Valid @RequestBody ResearchSectorRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(researchSectorService.createSector(request));
     }

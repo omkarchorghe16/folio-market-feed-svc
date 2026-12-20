@@ -38,6 +38,9 @@ import static org.mockito.Mockito.when;
 @SpringBootTest(properties = {"research.cooldown-seconds=0", "research.daily-call-limit=1000"})
 class SectorAnalysisServiceTest {
 
+    /** These tests add sectors and industries to analyse them; the real check asks an AI provider. */
+    @MockitoBean
+    private ResearchNameChecker researchNameChecker;
     @Autowired
     private SectorAnalysisService sectorAnalysisService;
     @Autowired
