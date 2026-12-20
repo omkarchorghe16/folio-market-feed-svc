@@ -69,6 +69,21 @@ class IpoServiceTest {
     }
 
     @Test
+    void keepsAtMostFiveHundredAnswersSoManyDetailsCannotGrowTheCacheWithoutEnd() throws Exception {
+        when(upstoxIpoClient.fetchIpos(any(), any(), anyInt())).thenReturn(List.of(listing("A")));
+        for (int i = 0; i < 700; i++) {
+            service.listIndiaIpos("open", "type" + i);
+        }
+        // Caffeine trims in the background shortly after a write.
+        java.lang.reflect.Field field = IpoService.class.getDeclaredField("cache");
+        field.setAccessible(true);
+        com.github.benmanes.caffeine.cache.Cache<?, ?> cache = (com.github.benmanes.caffeine.cache.Cache<?, ?>) field.get(service);
+        cache.cleanUp();
+
+        assertTrue(cache.estimatedSize() <= 500, "kept " + cache.estimatedSize());
+    }
+
+    @Test
     void doesNotCacheAFailure() {
         when(upstoxIpoClient.fetchIpos(eq("open"), any(), anyInt()))
                 .thenThrow(new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS))

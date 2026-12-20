@@ -39,14 +39,14 @@ public class UpstoxMarketDataController {
 
     @GetMapping("/quotes")
     @Operation(summary = "Upstox live quotes, saved to PostgreSQL; unknown symbols are logged and skipped")
-    public List<UpstoxStockQuote> getQuotes(
+    public List<UpstoxStockQuoteResponse> getQuotes(
             @Parameter(description = "Trading symbols, repeated or comma-separated", example = "RELIANCE,TCS")
             @RequestParam(required = false) @Size(max = 500) List<String> symbols,
             @RequestParam(defaultValue = "NSE") String exchange) {
         List<UpstoxStockQuote> quotes = upstoxMarketDataService.getQuotes(symbols, exchange);
         log.info("GET /api/india/upstox/quotes returning {} of {} requested symbols",
                 quotes.size(), symbols == null ? 0 : symbols.size());
-        return quotes;
+        return quotes.stream().map(UpstoxStockQuoteResponse::from).toList();
     }
 
     @GetMapping("/fundamentals/{symbol}")
@@ -56,8 +56,9 @@ public class UpstoxMarketDataController {
                     + "and no call is made for upstox.fundamentals-pause-minutes.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "Saved fundamentals"),
             @ApiResponse(responseCode = "204", description = "Not an NSE company share, or nothing saved (see logs)")})
-    public ResponseEntity<UpstoxStockFundamentals> getFundamentals(@PathVariable String symbol) {
+    public ResponseEntity<UpstoxStockFundamentalsResponse> getFundamentals(@PathVariable String symbol) {
         return upstoxFundamentalsService.getFundamentals(symbol)
+                .map(UpstoxStockFundamentalsResponse::from)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
@@ -68,7 +69,7 @@ public class UpstoxMarketDataController {
                     + "(interval 1, from Jan 2000). from/to: yyyy-MM-dd (default: last month). Upstox caps one call "
                     + "at 1 month for 1-15 minute candles, 1 quarter for larger minute/hour candles, and 1 decade "
                     + "for daily candles.")
-    public List<UpstoxStockCandle> getCandles(
+    public List<UpstoxStockCandleResponse> getCandles(
             @PathVariable String symbol,
             @RequestParam(defaultValue = "NSE") String exchange,
             @RequestParam(defaultValue = "days") String unit,
@@ -81,6 +82,7 @@ public class UpstoxMarketDataController {
                     symbol, interval);
             return List.of();
         }
-        return upstoxMarketDataService.getCandles(symbol, exchange, unit, intervalSize, from, to);
+        return upstoxMarketDataService.getCandles(symbol, exchange, unit, intervalSize, from, to).stream()
+                .map(UpstoxStockCandleResponse::from).toList();
     }
 }

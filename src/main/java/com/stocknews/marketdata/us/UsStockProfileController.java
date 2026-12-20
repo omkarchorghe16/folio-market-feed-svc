@@ -1,10 +1,13 @@
 package com.stocknews.marketdata.us;
 
 import com.stocknews.marketdata.us.alphavantage.AlphaVantageOverview;
+import com.stocknews.marketdata.us.alphavantage.AlphaVantageOverviewResponse;
 import com.stocknews.marketdata.us.alphavantage.AlphaVantageOverviewService;
 import com.stocknews.marketdata.us.finnhub.FinnhubStockProfile;
+import com.stocknews.marketdata.us.finnhub.FinnhubStockProfileResponse;
 import com.stocknews.marketdata.us.finnhub.FinnhubStockProfileService;
 import com.stocknews.marketdata.us.yahoo.YahooStockProfile;
+import com.stocknews.marketdata.us.yahoo.YahooStockProfileResponse;
 import com.stocknews.marketdata.us.yahoo.YahooStockProfileService;
 import com.stocknews.sector.StockSymbolsRequest;
 import jakarta.validation.Valid;
@@ -39,20 +42,20 @@ public class UsStockProfileController {
             @ApiResponse(responseCode = "503", description = "Finnhub API key is not configured"),
             @ApiResponse(responseCode = "502", description = "Finnhub request failed")
     })
-    public List<FinnhubStockProfile> refreshFinnhubProfiles(@Valid @RequestBody StockSymbolsRequest request) {
+    public List<FinnhubStockProfileResponse> refreshFinnhubProfiles(@Valid @RequestBody StockSymbolsRequest request) {
         log.info("Received Finnhub stock profile request for {} symbols", request.symbols().size());
         List<FinnhubStockProfile> profiles = finnhubStockProfileService.refreshProfiles(request.symbols());
         log.info("Returned {} Finnhub stock profiles", profiles.size());
-        return profiles;
+        return profiles.stream().map(FinnhubStockProfileResponse::from).toList();
     }
 
     @PostMapping("/yahoo/profiles")
     @Operation(summary = "Fetch Yahoo Finance company profiles", description = "Fetches business summaries and profile details and stores them in PostgreSQL.")
-    public List<YahooStockProfile> refreshYahooProfiles(@Valid @RequestBody StockSymbolsRequest request) {
+    public List<YahooStockProfileResponse> refreshYahooProfiles(@Valid @RequestBody StockSymbolsRequest request) {
         log.info("Received Yahoo Finance stock profile request for {} symbols", request.symbols().size());
         List<YahooStockProfile> profiles = yahooStockProfileService.refreshProfiles(request.symbols());
         log.info("Returned {} Yahoo Finance stock profiles", profiles.size());
-        return profiles;
+        return profiles.stream().map(YahooStockProfileResponse::from).toList();
     }
 
     //TODO this endpoint only working for 1 symbol at a time, due to API Limits.
@@ -66,11 +69,11 @@ public class UsStockProfileController {
             @ApiResponse(responseCode = "503", description = "Alpha Vantage API key is not configured"),
             @ApiResponse(responseCode = "502", description = "Alpha Vantage request failed")
     })
-    public List<AlphaVantageOverview> refreshAlphaVantageOverviews(@Valid @RequestBody StockSymbolsRequest request) {
+    public List<AlphaVantageOverviewResponse> refreshAlphaVantageOverviews(@Valid @RequestBody StockSymbolsRequest request) {
         log.info("Received Alpha Vantage overview request for {} symbols", request.symbols().size());
         List<AlphaVantageOverview> overviews = alphaVantageOverviewService.refreshOverviews(request.symbols());
         log.info("Returned {} Alpha Vantage overviews", overviews.size());
-        return overviews;
+        return overviews.stream().map(AlphaVantageOverviewResponse::from).toList();
     }
 
 }

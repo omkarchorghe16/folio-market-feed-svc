@@ -43,30 +43,25 @@ public class MutualFundCatalogService {
     /** What a fund list can be sorted by. */
     public enum SortKey { AUM, RETURN_1Y, RETURN_3Y, RETURN_5Y, EXPENSE_RATIO, NAME }
 
-    private record Snapshot(List<FundRow> rows, List<MfCategory> categories, List<MfAmc> amcs) {
-    }
-
     private final MfFundRepository fundRepository;
     private final MfFundReturnRepository returnRepository;
-    private final MfAmcRepository amcRepository;
+    private final MutualFundCatalogSnapshot catalogSnapshot;
     private final MfFundPlanRepository planRepository;
     private final MfFundManagementRepository managementRepository;
     private final MfHoldingRepository holdingRepository;
-    private volatile Snapshot snapshot;
-
     public void clearCache() {
-        snapshot = null;
+        catalogSnapshot.clear();
     }
 
     public GroupsResponse getGroups() {
-        Snapshot data = snapshot();
+        MutualFundCatalogSnapshot.Data data = snapshot();
         Map<String, List<FundRow>> byCategory = data.rows().stream().collect(Collectors.groupingBy(FundRow::categoryKey));
         Map<String, List<CategoryRow>> byGroup = data.categories().stream()
-                .filter(category -> byCategory.containsKey(category.getCategoryKey()))
+                .filter(category -> byCategory.containsKey(category.key()))
                 .map(category -> {
-                    List<FundRow> funds = byCategory.get(category.getCategoryKey());
-                    return new CategoryRow(category.getCategoryKey(), category.getGroupName(), category.getName(),
-                            category.getHelperText(), funds.size(), sum(funds.stream().map(FundRow::aumCrore).toList()));
+                    List<FundRow> funds = byCategory.get(category.key());
+                    return new CategoryRow(category.key(), category.group(), category.name(),
+                            category.helperText(), funds.size(), sum(funds.stream().map(FundRow::aumCrore).toList()));
                 })
                 .collect(Collectors.groupingBy(CategoryRow::group));
         List<Group> groups = byGroup.entrySet().stream()
@@ -106,12 +101,12 @@ public class MutualFundCatalogService {
 
     /** Fund houses with at least one fund, the largest first. */
     public List<AmcRow> getAmcs(int limit) {
-        Snapshot data = snapshot();
+        MutualFundCatalogSnapshot.Data data = snapshot();
         Map<String, Long> counts = data.rows().stream().collect(Collectors.groupingBy(FundRow::amcCode, Collectors.counting()));
         return data.amcs().stream()
-                .filter(amc -> counts.containsKey(amc.getCode()))
-                .map(amc -> new AmcRow(amc.getCode(), amc.getName(), amc.getAumCrore(), amc.getRank(),
-                        counts.get(amc.getCode()).intValue()))
+                .filter(amc -> counts.containsKey(amc.code()))
+                .map(amc -> new AmcRow(amc.code(), amc.name(), amc.aumCrore(), amc.rank(),
+                        counts.get(amc.code()).intValue()))
                 .sorted(Comparator.comparing(AmcRow::aumCrore, Comparator.nullsLast(Comparator.reverseOrder()))
                         .thenComparing(AmcRow::name))
                 .limit(limit)
@@ -163,34 +158,8 @@ public class MutualFundCatalogService {
                 fund.getDetailSyncedAt());
     }
 
-    // ---- Cache ----
-
-    private Snapshot snapshot() {
-        Snapshot current = snapshot;
-        if (current == null) {
-            current = load();
-            snapshot = current;
-        }
-        return current;
-    }
-
-    /** Funds come with their fund house and category (one query), so no session is needed afterwards. */
-    private Snapshot load() {
-        Map<Integer, MfFundReturn> returns = returnRepository.findAll().stream()
-                .collect(Collectors.toMap(MfFundReturn::getFundId, Function.identity()));
-        List<MfFund> funds = fundRepository.findByListedTrue();
-        List<FundRow> rows = funds.stream().map(fund -> toRow(fund, returns.get(fund.getId()))).toList();
-        List<MfCategory> categories = funds.stream().map(MfFund::getCategory).distinct().toList();
-        return new Snapshot(rows, categories, amcRepository.findAll());
-    }
-
-    private static FundRow toRow(MfFund fund, MfFundReturn returns) {
-        MfFundReturn values = returns == null ? new MfFundReturn() : returns;
-        return new FundRow(fund.getSchemeCode(), fund.getSchemeName(), fund.getFundName(), fund.getAmc().getCode(),
-                fund.getAmc().getName(), fund.getCategory().getCategoryKey(), fund.getCategory().getName(),
-                fund.getCategory().getGroupName(), fund.getAumCrore(), fund.getExpenseRatio(), values.getReturn1y(),
-                values.getReturn3y(), values.getReturn5y(), fund.getRisk(), fund.getRiskRating(), fund.getRating(),
-                fund.getNav(), fund.getNavDate(), fund.getLogoUrl());
+    private MutualFundCatalogSnapshot.Data snapshot() {
+        return catalogSnapshot.get();
     }
 
     private static Returns toReturns(MfFundReturn r) {

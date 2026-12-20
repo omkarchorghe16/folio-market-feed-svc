@@ -28,6 +28,10 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
 ## Naming exceptions
 
 - JPA entities are the domain noun without a suffix: `Stock`, `FmpStockProfile`.
+- Controllers never return an entity: the market data controllers (`marketdata/**`) answer with a `*Response` record per saved
+  row (`FmpStockProfileResponse.from(entity)`), so a new column reaches the web and iOS apps only when it is added to the record
+  on purpose. `MarketDataResponseContractTest` fails when an entity and its Response stop serialising to the same JSON; add a
+  new pair to it.
 - Single-resource services (`StockService`) keep their short verbs: `create`, `find`, `findById`,
   `update`, `delete`, `createBulk`. Provider services, India controllers and schedulers use
   verb + noun (`fetchProfiles`, `getQuote`, `sendDigest`).
@@ -113,9 +117,12 @@ commit (`@EnableCaching` has a higher precedence than the transaction advice). C
 several replicas a change reaches the others when their entries expire. `sectors` (`SectorService.findAll` and
 `findByMarket`) and `stockSymbols` (`StockService.find` for all stocks or one sector; a ticker search is not cached because
 its keys are unbounded) are dropped by every write of `SectorService` and `StockService`, which are the only writers of
-`sectors` and `stocks`. The hit ratio is the panel "Cache hit ratio" of the overview dashboard. Not cached on purpose: the
-saved AI analyses, which the Angular app polls while a job runs, and the provider answers, which have their own pauses and
-quotas.
+`sectors` and `stocks`. `mutualFundCatalog` (`MutualFundCatalogSnapshot.get`, the list of every listed fund as plain records)
+is cleared by `MutualFundSyncService` when a sync changes the funds and expires after an hour. `IpoService` keeps the provider
+answers of the IPO page in its own Caffeine cache (`ipo.cache-minutes`, at most 500 answers, one provider call at a time, bound
+to the same hit ratio panel as `ipo`). The hit ratio is the panel "Cache hit ratio" of the overview dashboard. Not cached on
+purpose: the saved AI analyses, which the Angular app polls while a job runs, and the other provider answers, which have their
+own pauses and quotas.
 
 ## Editable prompts
 

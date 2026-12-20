@@ -42,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The whole sync against H2, with a fake provider that answers from the saved Groww fixtures. */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({MutualFundStore.class, MutualFundCatalogService.class})
+@Import({MutualFundStore.class, MutualFundCatalogService.class, MutualFundCatalogSnapshot.class})
 class MutualFundSyncIntegrationTest {
     private static final Instant NOW = Instant.parse("2026-12-13T05:00:00Z");
     private static final String DIRECT_SLUG = "parag-parikh-long-term-value-fund-direct-growth";

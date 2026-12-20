@@ -61,12 +61,4 @@
         <Class name="com.stocknews.marketdata.us.nasdaq.NasdaqSymbolService"/>
         <Bug pattern="PATH_TRAVERSAL_IN"/>
     </Match>
-
-    <!-- ENTITY_LEAK: these controllers return the saved market data rows (quotes, profiles, candles) as they are. The rows
-         are copies of what a provider published, have no lazy relations and hold nothing private. Moving them to DTOs is on
-         the to-do list (docs/long-term-todo.md, "DTOs for market data controllers"). -->
-    <Match>
-        <Class name="~com\.stocknews\.marketdata\..*Controller"/>
-        <Bug pattern="ENTITY_LEAK"/>
-    </Match>
 </FindBugsFilter>

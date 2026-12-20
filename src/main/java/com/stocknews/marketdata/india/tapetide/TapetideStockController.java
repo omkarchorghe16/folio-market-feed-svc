@@ -60,67 +60,67 @@ public class TapetideStockController {
                     + "otherwise 1 Tapetide call.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "Saved quote"),
             @ApiResponse(responseCode = "204", description = "Symbol invalid/not found and nothing saved (see logs)")})
-    public ResponseEntity<TapetideStockQuote> getQuote(@PathVariable String symbol) {
-        return okOrNoContent(tapetideStockService.getQuote(symbol), "Tapetide quote", symbol);
+    public ResponseEntity<TapetideStockQuoteResponse> getQuote(@PathVariable String symbol) {
+        return okOrNoContent(tapetideStockService.getQuote(symbol).map(TapetideStockQuoteResponse::from), "Tapetide quote", symbol);
     }
 
     @GetMapping("/quotes")
     @Operation(summary = "Tapetide quotes for many symbols (1 call per 20 symbols to refresh); bad symbols are skipped")
-    public List<TapetideStockQuote> getQuotes(
+    public List<TapetideStockQuoteResponse> getQuotes(
             @Parameter(description = "Symbols, repeated or comma-separated", example = "RELIANCE,TCS,HDFCBANK")
             @RequestParam(required = false) @Size(max = 200) List<String> symbols) {
         List<TapetideStockQuote> quotes = tapetideStockService.getQuotes(symbols);
         log.info("GET /api/india/tapetide/quotes returning {} of {} requested symbols",
                 quotes.size(), symbols == null ? 0 : symbols.size());
-        return quotes;
+        return quotes.stream().map(TapetideStockQuoteResponse::from).toList();
     }
 
     @GetMapping("/profile/{symbol}")
     @Operation(summary = "Company overview with fundamentals, growth, pros/cons",
             description = "include: technicals, ratings, peers. Served from PostgreSQL when refreshed within "
                     + "tapetide.data-refresh-minutes.")
-    public ResponseEntity<TapetideStockDataset> getProfile(
+    public ResponseEntity<TapetideStockDatasetResponse> getProfile(
             @PathVariable String symbol,
             @RequestParam(required = false) List<String> include) {
-        return okOrNoContent(tapetideStockService.getProfile(symbol, include), "Tapetide profile", symbol);
+        return okOrNoContent(tapetideStockService.getProfile(symbol, include).map(TapetideStockDatasetResponse::from), "Tapetide profile", symbol);
     }
 
     @GetMapping("/financials/{symbol}")
     @Operation(summary = "Quarterly P&L and annual P&L, balance sheet, cash flow, ratios",
             description = "section: quarterly, profit_loss, balance_sheet, cash_flow or ratios (omit for all); "
                     + "periods: 1-40")
-    public ResponseEntity<TapetideStockDataset> getFinancials(
+    public ResponseEntity<TapetideStockDatasetResponse> getFinancials(
             @PathVariable String symbol,
             @RequestParam(required = false) String section,
             @RequestParam(required = false) String periods) {
         Optional<TapetideStockDataset> financials =
                 tapetideStockService.getFinancials(symbol, section, LenientIntegerParam.parse(periods));
-        return okOrNoContent(financials, "Tapetide financials", symbol);
+        return okOrNoContent(financials.map(TapetideStockDatasetResponse::from), "Tapetide financials", symbol);
     }
 
     @GetMapping("/shareholding/{symbol}")
     @Operation(summary = "Promoter, FII, DII and public holdings by period (type: quarterly or annual)")
-    public ResponseEntity<TapetideStockDataset> getShareholding(
+    public ResponseEntity<TapetideStockDatasetResponse> getShareholding(
             @PathVariable String symbol,
             @RequestParam(required = false) String type) {
-        return okOrNoContent(tapetideStockService.getShareholding(symbol, type), "Tapetide shareholding", symbol);
+        return okOrNoContent(tapetideStockService.getShareholding(symbol, type).map(TapetideStockDatasetResponse::from), "Tapetide shareholding", symbol);
     }
 
     @GetMapping("/forecasts/{symbol}")
     @Operation(summary = "Analyst estimates vs actuals: EPS, revenue, EBITDA, net income, ROA, ROE and price target")
-    public ResponseEntity<TapetideStockDataset> getForecasts(@PathVariable String symbol) {
-        return okOrNoContent(tapetideStockService.getForecasts(symbol), "Tapetide forecasts", symbol);
+    public ResponseEntity<TapetideStockDatasetResponse> getForecasts(@PathVariable String symbol) {
+        return okOrNoContent(tapetideStockService.getForecasts(symbol).map(TapetideStockDatasetResponse::from), "Tapetide forecasts", symbol);
     }
 
     @GetMapping("/history/{symbol}")
     @Operation(summary = "Daily or weekly OHLCV with delivery % (days up to 2000; interval daily or weekly)")
-    public ResponseEntity<TapetideStockDataset> getPriceHistory(
+    public ResponseEntity<TapetideStockDatasetResponse> getPriceHistory(
             @PathVariable String symbol,
             @RequestParam(required = false) String days,
             @RequestParam(required = false) String interval) {
         Optional<TapetideStockDataset> history =
                 tapetideStockService.getPriceHistory(symbol, LenientIntegerParam.parse(days), interval);
-        return okOrNoContent(history, "Tapetide history", symbol);
+        return okOrNoContent(history.map(TapetideStockDatasetResponse::from), "Tapetide history", symbol);
     }
 
     private static <T> ResponseEntity<T> okOrNoContent(Optional<T> result, String dataName, String symbol) {

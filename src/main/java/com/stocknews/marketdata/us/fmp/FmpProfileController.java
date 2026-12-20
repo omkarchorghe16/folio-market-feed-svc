@@ -45,13 +45,13 @@ public class FmpProfileController {
             @ApiResponse(responseCode = "503", description = "FMP API key is not configured"),
             @ApiResponse(responseCode = "502", description = "FMP request failed")
     })
-    public List<FmpStockProfile> getProfiles(
+    public List<FmpStockProfileResponse> getProfiles(
             @Parameter(description = "Ticker symbols, repeated or comma-separated", example = "AAPL,MSFT")
             @RequestParam("symbols")
             @NotEmpty List<@NotBlank @Pattern(regexp = "(?i)[A-Z0-9][A-Z0-9.-]{0,19}") String> symbols) {
         List<FmpStockProfile> profiles = fmpProfileService.getProfiles(symbols);
         logReturnedProfiles("GET", profiles);
-        return profiles;
+        return profiles.stream().map(FmpStockProfileResponse::from).toList();
     }
 
     @PostMapping("/profiles")
@@ -67,11 +67,11 @@ public class FmpProfileController {
             @ApiResponse(responseCode = "503", description = "FMP API key is not configured"),
             @ApiResponse(responseCode = "502", description = "FMP request failed")
     })
-    public List<FmpStockProfile> getProfiles(@Valid @RequestBody StockSymbolsRequest request) {
+    public List<FmpStockProfileResponse> getProfiles(@Valid @RequestBody StockSymbolsRequest request) {
         log.info("Received FMP stock profile request for {} symbols", request.symbols().size());
         List<FmpStockProfile> profiles = fmpProfileService.getProfiles(request.symbols());
         logReturnedProfiles("POST", profiles);
-        return profiles;
+        return profiles.stream().map(FmpStockProfileResponse::from).toList();
     }
 
     private void logReturnedProfiles(String method, List<FmpStockProfile> profiles) {

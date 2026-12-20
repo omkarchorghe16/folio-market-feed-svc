@@ -24,12 +24,16 @@ public class CacheConfig {
     public static final String SECTORS = "sectors";
     /** The stock symbol lists of all sectors and of one sector, {@code StockService.find}. */
     public static final String STOCK_SYMBOLS = "stockSymbols";
+    /** The list of every listed mutual fund with its categories and fund houses, {@code MutualFundCatalogSnapshot.get}. */
+    public static final String MUTUAL_FUND_CATALOG = "mutualFundCatalog";
 
     @Bean
     public CacheManager cacheManager() {
         CaffeineCacheManager manager = new CaffeineCacheManager();
         manager.registerCustomCache(SECTORS, build(Duration.ofMinutes(10), 10));
         manager.registerCustomCache(STOCK_SYMBOLS, build(Duration.ofMinutes(10), 200));
+        // Changes only when a sync finishes, which clears it; the hour is the safety net.
+        manager.registerCustomCache(MUTUAL_FUND_CATALOG, build(Duration.ofHours(1), 1));
         manager.setAllowNullValues(false);
         return manager;
     }

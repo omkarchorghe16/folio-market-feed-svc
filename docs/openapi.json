@@ -1,7 +1,7 @@
 {
   "components" : {
     "schemas" : {
-      "AlphaVantageOverview" : {
+      "AlphaVantageOverviewResponse" : {
         "properties" : {
           "bookValue" : {
             "type" : "number"
@@ -534,7 +534,7 @@
         },
         "type" : "object"
       },
-      "FinnhubMarketData" : {
+      "FinnhubMarketDataResponse" : {
         "properties" : {
           "beta" : {
             "type" : "number"
@@ -616,7 +616,7 @@
         },
         "type" : "object"
       },
-      "FinnhubStockProfile" : {
+      "FinnhubStockProfileResponse" : {
         "properties" : {
           "country" : {
             "type" : "string"
@@ -668,7 +668,7 @@
         },
         "type" : "object"
       },
-      "FmpStockProfile" : {
+      "FmpStockProfileResponse" : {
         "properties" : {
           "activelyTrading" : {
             "type" : "boolean"
@@ -2579,7 +2579,7 @@
         },
         "type" : "object"
       },
-      "TapetideStockDataset" : {
+      "TapetideStockDatasetResponse" : {
         "properties" : {
           "createdDate" : {
             "format" : "date-time",
@@ -2608,7 +2608,7 @@
         },
         "type" : "object"
       },
-      "TapetideStockQuote" : {
+      "TapetideStockQuoteResponse" : {
         "properties" : {
           "change" : {
             "type" : "number"
@@ -2713,7 +2713,7 @@
         },
         "type" : "object"
       },
-      "UpstoxStockCandle" : {
+      "UpstoxStockCandleResponse" : {
         "properties" : {
           "candleTime" : {
             "format" : "date-time",
@@ -2767,7 +2767,7 @@
         },
         "type" : "object"
       },
-      "UpstoxStockFundamentals" : {
+      "UpstoxStockFundamentalsResponse" : {
         "properties" : {
           "companyProfile" : {
             "type" : "string"
@@ -2817,7 +2817,7 @@
         },
         "type" : "object"
       },
-      "UpstoxStockQuote" : {
+      "UpstoxStockQuoteResponse" : {
         "properties" : {
           "averagePrice" : {
             "type" : "number"
@@ -3169,7 +3169,7 @@
         },
         "type" : "object"
       },
-      "YahooStockProfile" : {
+      "YahooStockProfileResponse" : {
         "properties" : {
           "address" : {
             "type" : "string"
@@ -3553,7 +3553,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/FmpStockProfile"
+                    "$ref" : "#/components/schemas/FmpStockProfileResponse"
                   },
                   "type" : "array"
                 }
@@ -3566,7 +3566,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/FmpStockProfile"
+                    "$ref" : "#/components/schemas/FmpStockProfileResponse"
                   },
                   "type" : "array"
                 }
@@ -3579,7 +3579,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/FmpStockProfile"
+                    "$ref" : "#/components/schemas/FmpStockProfileResponse"
                   },
                   "type" : "array"
                 }
@@ -3592,7 +3592,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/FmpStockProfile"
+                    "$ref" : "#/components/schemas/FmpStockProfileResponse"
                   },
                   "type" : "array"
                 }
@@ -3605,7 +3605,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/FmpStockProfile"
+                    "$ref" : "#/components/schemas/FmpStockProfileResponse"
                   },
                   "type" : "array"
                 }
@@ -3636,7 +3636,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/FmpStockProfile"
+                    "$ref" : "#/components/schemas/FmpStockProfileResponse"
                   },
                   "type" : "array"
                 }
@@ -3649,7 +3649,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/FmpStockProfile"
+                    "$ref" : "#/components/schemas/FmpStockProfileResponse"
                   },
                   "type" : "array"
                 }
@@ -3662,7 +3662,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/FmpStockProfile"
+                    "$ref" : "#/components/schemas/FmpStockProfileResponse"
                   },
                   "type" : "array"
                 }
@@ -3675,7 +3675,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/FmpStockProfile"
+                    "$ref" : "#/components/schemas/FmpStockProfileResponse"
                   },
                   "type" : "array"
                 }
@@ -3688,7 +3688,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/FmpStockProfile"
+                    "$ref" : "#/components/schemas/FmpStockProfileResponse"
                   },
                   "type" : "array"
                 }
@@ -3843,7 +3843,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/TapetideStockDataset"
+                  "$ref" : "#/components/schemas/TapetideStockDatasetResponse"
                 }
               }
             },
@@ -3870,7 +3870,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/TapetideStockDataset"
+                  "$ref" : "#/components/schemas/TapetideStockDatasetResponse"
                 }
               }
             },
@@ -3911,7 +3911,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/TapetideStockDataset"
+                  "$ref" : "#/components/schemas/TapetideStockDatasetResponse"
                 }
               }
             },
@@ -3949,7 +3949,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/TapetideStockDataset"
+                  "$ref" : "#/components/schemas/TapetideStockDatasetResponse"
                 }
               }
             },
@@ -3977,7 +3977,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/TapetideStockQuote"
+                  "$ref" : "#/components/schemas/TapetideStockQuoteResponse"
                 }
               }
             },
@@ -3987,7 +3987,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/TapetideStockQuote"
+                  "$ref" : "#/components/schemas/TapetideStockQuoteResponse"
                 }
               }
             },
@@ -4022,7 +4022,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/TapetideStockQuote"
+                    "$ref" : "#/components/schemas/TapetideStockQuoteResponse"
                   },
                   "type" : "array"
                 }
@@ -4092,7 +4092,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/TapetideStockDataset"
+                  "$ref" : "#/components/schemas/TapetideStockDatasetResponse"
                 }
               }
             },
@@ -4179,7 +4179,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/UpstoxStockCandle"
+                    "$ref" : "#/components/schemas/UpstoxStockCandleResponse"
                   },
                   "type" : "array"
                 }
@@ -4209,7 +4209,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/UpstoxStockFundamentals"
+                  "$ref" : "#/components/schemas/UpstoxStockFundamentalsResponse"
                 }
               }
             },
@@ -4219,7 +4219,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/UpstoxStockFundamentals"
+                  "$ref" : "#/components/schemas/UpstoxStockFundamentalsResponse"
                 }
               }
             },
@@ -4262,7 +4262,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/UpstoxStockQuote"
+                    "$ref" : "#/components/schemas/UpstoxStockQuoteResponse"
                   },
                   "type" : "array"
                 }
@@ -5718,7 +5718,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/AlphaVantageOverview"
+                    "$ref" : "#/components/schemas/AlphaVantageOverviewResponse"
                   },
                   "type" : "array"
                 }
@@ -5731,7 +5731,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/AlphaVantageOverview"
+                    "$ref" : "#/components/schemas/AlphaVantageOverviewResponse"
                   },
                   "type" : "array"
                 }
@@ -5744,7 +5744,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/AlphaVantageOverview"
+                    "$ref" : "#/components/schemas/AlphaVantageOverviewResponse"
                   },
                   "type" : "array"
                 }
@@ -5757,7 +5757,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/AlphaVantageOverview"
+                    "$ref" : "#/components/schemas/AlphaVantageOverviewResponse"
                   },
                   "type" : "array"
                 }
@@ -5770,7 +5770,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/AlphaVantageOverview"
+                    "$ref" : "#/components/schemas/AlphaVantageOverviewResponse"
                   },
                   "type" : "array"
                 }
@@ -5832,7 +5832,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/FinnhubStockProfile"
+                    "$ref" : "#/components/schemas/FinnhubStockProfileResponse"
                   },
                   "type" : "array"
                 }
@@ -5845,7 +5845,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/FinnhubStockProfile"
+                    "$ref" : "#/components/schemas/FinnhubStockProfileResponse"
                   },
                   "type" : "array"
                 }
@@ -5858,7 +5858,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/FinnhubStockProfile"
+                    "$ref" : "#/components/schemas/FinnhubStockProfileResponse"
                   },
                   "type" : "array"
                 }
@@ -5871,7 +5871,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/FinnhubStockProfile"
+                    "$ref" : "#/components/schemas/FinnhubStockProfileResponse"
                   },
                   "type" : "array"
                 }
@@ -5904,7 +5904,7 @@
               "*/*" : {
                 "schema" : {
                   "items" : {
-                    "$ref" : "#/components/schemas/YahooStockProfile"
+                    "$ref" : "#/components/schemas/YahooStockProfileResponse"
                   },
                   "type" : "array"
                 }
@@ -6110,7 +6110,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/FinnhubMarketData"
+                  "$ref" : "#/components/schemas/FinnhubMarketDataResponse"
                 }
               }
             },
@@ -6120,7 +6120,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/FinnhubMarketData"
+                  "$ref" : "#/components/schemas/FinnhubMarketDataResponse"
                 }
               }
             },

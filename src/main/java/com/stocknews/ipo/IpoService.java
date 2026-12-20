@@ -5,6 +5,10 @@ import com.stocknews.marketdata.india.upstox.UpstoxMarketDataClient;
 import com.stocknews.marketdata.us.finnhub.FinnhubIpoClient;
 import com.stocknews.marketdata.us.finnhub.FinnhubMarketDataClient;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.binder.cache.CaffeineCacheMetrics;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -17,7 +21,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,8 +37,8 @@ public class IpoService {
     /** The longest US calendar range one request may ask for. */
     static final int MAX_US_RANGE_DAYS = 366;
 
-    private record Entry(Instant expires, Object value) {
-    }
+    /** Most answers kept at once: the lists are few, the details one per IPO opened. */
+    private static final int MAX_CACHED_ANSWERS = 500;
 
     private final FinnhubIpoClient finnhubIpoClient;
     private final FinnhubMarketDataClient finnhubMarketDataClient;
@@ -43,25 +46,40 @@ public class IpoService {
     private final UpstoxMarketDataClient upstoxMarketDataClient;
     private final IpoProperties properties;
     private final Clock clock;
-    private final Map<String, Entry> cache = new HashMap<>();
+    private final Cache<String, Object> cache;
 
     @Autowired
     public IpoService(FinnhubIpoClient finnhubIpoClient, FinnhubMarketDataClient finnhubMarketDataClient,
                       UpstoxIpoClient upstoxIpoClient, UpstoxMarketDataClient upstoxMarketDataClient,
-                      IpoProperties properties) {
+                      IpoProperties properties, MeterRegistry meters) {
         this(finnhubIpoClient, finnhubMarketDataClient, upstoxIpoClient, upstoxMarketDataClient, properties,
-                Clock.systemUTC());
+                Clock.systemUTC(), meters);
     }
 
     IpoService(FinnhubIpoClient finnhubIpoClient, FinnhubMarketDataClient finnhubMarketDataClient,
                UpstoxIpoClient upstoxIpoClient, UpstoxMarketDataClient upstoxMarketDataClient,
                IpoProperties properties, Clock clock) {
+        this(finnhubIpoClient, finnhubMarketDataClient, upstoxIpoClient, upstoxMarketDataClient, properties, clock, null);
+    }
+
+    private IpoService(FinnhubIpoClient finnhubIpoClient, FinnhubMarketDataClient finnhubMarketDataClient,
+                       UpstoxIpoClient upstoxIpoClient, UpstoxMarketDataClient upstoxMarketDataClient,
+                       IpoProperties properties, Clock clock, MeterRegistry meters) {
         this.finnhubIpoClient = finnhubIpoClient;
         this.finnhubMarketDataClient = finnhubMarketDataClient;
         this.upstoxIpoClient = upstoxIpoClient;
         this.upstoxMarketDataClient = upstoxMarketDataClient;
         this.properties = properties;
         this.clock = clock;
+        // Entries leave after ipo.cache-minutes and the cache never holds more than MAX_CACHED_ANSWERS, so the details of
+        // many IPOs cannot grow it without end. The clock is the ticker, so a test can move time.
+        this.cache = Caffeine.newBuilder().expireAfterWrite(Duration.ofMinutes(properties.getCacheMinutes()))
+                .maximumSize(MAX_CACHED_ANSWERS)
+                .ticker(() -> Duration.between(Instant.EPOCH, clock.instant()).toNanos())
+                .recordStats().build();
+        if (meters != null) {
+            CaffeineCacheMetrics.monitor(meters, cache, "ipo");
+        }
     }
 
     /** The US calendar from {@code from} to {@code to}; a missing date falls back to the configured window. */
@@ -130,13 +148,12 @@ public class IpoService {
     /** Calls are serialized, and a value younger than the cache time is returned without a provider call. */
     @SuppressWarnings("unchecked")
     private synchronized <T> T cached(String key, Supplier<T> loader) {
-        Instant now = clock.instant();
-        Entry entry = cache.get(key);
-        if (entry != null && entry.expires().isAfter(now)) {
-            return (T) entry.value();
+        Object cached = cache.getIfPresent(key);
+        if (cached != null) {
+            return (T) cached;
         }
         T value = loader.get();
-        cache.put(key, new Entry(now.plus(Duration.ofMinutes(properties.getCacheMinutes())), value));
+        cache.put(key, value);
         return value;
     }
 

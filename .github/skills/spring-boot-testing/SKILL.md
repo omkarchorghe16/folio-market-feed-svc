@@ -20,7 +20,13 @@ provider or database workflow. Reference test classes for this repository are li
 - Provider client tests isolate HTTP with `MockRestServiceServer` or WireMock. Tests never need live
   credentials or internet access.
 - Persistence tests use the `test` profile and H2; they never need a developer's PostgreSQL. Cover
-  constraints, relationships and transaction behavior where relevant.
+  constraints, relationships and transaction behavior where relevant. H2 is not PostgreSQL: where a repository
+  has a native query, `nulls first`, a Flyway migration or a PostgreSQL-only type, add a Testcontainers test
+  tagged `postgres` (real PostgreSQL 16; it skips when Docker is not running and `-DexcludedGroups=postgres`
+  leaves it out). Keep the H2 test schema in step with the migrations.
+- Structure rules are tests too: `ArchitectureTest` (ArchUnit) holds the layering, naming and no-cycle rules.
+  Cycles that exist today go into a frozen store; only new ones fail. SpotBugs runs in `mvn verify`; accept a
+  finding only in `spotbugs-exclude.xml` with the reason written next to it.
 - When changing a central logging aspect, test that results and exceptions pass through unchanged.
 - When a route moves to another controller, move its tests and remove the old route from docs.
 - Fixtures are synthetic: no real tokens, API keys, personal data or full live provider payloads.

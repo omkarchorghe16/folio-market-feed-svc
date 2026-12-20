@@ -29,10 +29,11 @@ public class FinnhubMarketDataController {
                     + "second apart; after a rate limit none is made for a minute and saved rows are returned.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "Saved market data"),
             @ApiResponse(responseCode = "204", description = "No price available and nothing saved")})
-    public ResponseEntity<FinnhubMarketData> getMarketData(
+    public ResponseEntity<FinnhubMarketDataResponse> getMarketData(
             @PathVariable @Pattern(regexp = "(?i)[A-Z0-9][A-Z0-9.-]{0,19}") String symbol,
             @RequestParam(defaultValue = "false") boolean details) {
         return finnhubMarketDataService.getMarketData(symbol, details)
+                .map(FinnhubMarketDataResponse::from)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
