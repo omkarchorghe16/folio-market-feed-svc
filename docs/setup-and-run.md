@@ -364,7 +364,7 @@ Stock News Scheduler Service is running
 
 The application reads and writes data through Spring Data JPA repositories in
 each feature package, using the PostgreSQL datasource. Hibernate creates or updates
-the PostgreSQL tables from the JPA entities at startup. H2 is used only for automated tests.
+the PostgreSQL tables from the JPA entities at startup. Automated tests use H2, and `PostgresSchemaIntegrationTest` lets Hibernate create every table on a throwaway PostgreSQL 16 in Docker (Testcontainers; skipped when Docker is not running, left out with `mvn verify -DexcludedGroups=postgres`, or by setting the `excludedGroups` property in `pom.xml` to `postgres`).
 
 The `folio_pro` database and `folio_pro` role are created by folio-portfolio-api's setup; this
 service needs no database of its own. If you are setting up from scratch:

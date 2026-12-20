@@ -1,0 +1,67 @@
+package com.stocknews;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.stocknews.mutualfund.MfFundRepository;
+import jakarta.persistence.EntityManager;
+import java.time.Instant;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.TestPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+/**
+ * This service has no migrations: Hibernate creates its tables from the entities (`ddl-auto: update`). This test lets it
+ * do that on a throwaway PostgreSQL 16 in Docker, which fails when an entity maps to a table or column that PostgreSQL
+ * refuses (H2 accepts more), and then runs the queries that use PostgreSQL-specific ordering. Skipped when Docker is not
+ * running. Tagged `postgres`: `mvn verify -DexcludedGroups=postgres` leaves it out (see the excludedGroups property in pom.xml).
+ */
+@Tag("postgres")
+@Testcontainers(disabledWithoutDocker = true)
+@DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@TestPropertySource(properties = {
+        "spring.jpa.hibernate.ddl-auto=update",
+        "spring.jpa.properties.hibernate.hbm2ddl.create_namespaces=true",
+        "spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect"
+})
+class PostgresSchemaIntegrationTest {
+
+    @Container
+    @ServiceConnection
+    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine");
+
+    @Autowired
+    private EntityManager entityManager;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Autowired
+    private MfFundRepository funds;
+
+    @Test
+    void hibernateCreatesATableForEveryEntityOnPostgres() {
+        int entities = entityManager.getMetamodel().getEntities().size();
+        Integer tables = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM information_schema.tables WHERE table_type = 'BASE TABLE' "
+                        + "AND table_schema NOT IN ('pg_catalog', 'information_schema')",
+                Integer.class);
+        assertTrue(entities > 0);
+        assertTrue(tables >= entities, "PostgreSQL has " + tables + " tables for " + entities + " entities");
+    }
+
+    @Test
+    void theQueriesThatOrderNullsFirstRunOnPostgres() {
+        assertEquals(0, funds.findListedIds().size());
+        assertEquals(0, funds.findIdsNeedingDetails(Instant.parse("2026-12-13T05:00:00Z")).size());
+    }
+}

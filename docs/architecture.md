@@ -15,7 +15,7 @@
 - **Sector and Stock Management**: CRUD endpoints for sectors and sector-associated stock tickers, including bulk stock creation
 - **Sector Research**: US and India sector lists with AI-written analyses (Gemini or Groq, free tiers) under `/api/research/sectors`
 - **API Documentation**: Interactive Swagger UI and generated OpenAPI specification
-- **Database**: PostgreSQL for application data; H2 is used only by tests
+- **Database**: PostgreSQL for application data; the tests use H2, plus `PostgresSchemaIntegrationTest` on a throwaway PostgreSQL 16 in Docker (Testcontainers)
 - **Local Development**: Docker Compose starts the Spring Boot service with local PostgreSQL
 - **Development Standards**: Repository-specific Copilot instructions and reusable backend skills for architecture, REST APIs, JPA, provider integrations, scheduling/notifications, and testing
 - **Configurable Everything**: @ConfigurationProperties binds all settings from environment variables

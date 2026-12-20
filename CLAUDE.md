@@ -33,7 +33,7 @@ It loads the project rules, which live in `.github/` and apply to Claude Code as
 ## Commands
 
 ```bash
-mvn test                      # unit + web-layer tests; never call live providers
+mvn test                      # unit + web-layer tests; never call live providers (the Postgres Testcontainers test needs Docker, is skipped without it, and -DexcludedGroups=postgres leaves it out)
 mvn spring-boot:run           # default profile "local"; reads optional ./application-secrets.yml
 docker compose up --build -d  # app container only; uses the host PostgreSQL via .env
 ```

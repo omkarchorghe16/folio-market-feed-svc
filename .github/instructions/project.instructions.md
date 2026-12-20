@@ -42,7 +42,7 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   tables of both services live in the `public` schema. Never alter or map the Flyway-managed tables
   of `../folio-portfolio-api` (`portfolios`, `holdings`, `watchlists_*`, `watchlist_items_*`,
   `user_preferences`), keep table names unique, and never suggest `flyway clean` on this database.
-- H2 for tests via `src/test/resources/application.yml`.
+- H2 for tests via `src/test/resources/application.yml`; `PostgresSchemaIntegrationTest` (Testcontainers, tag `postgres`) lets Hibernate create the tables on PostgreSQL 16 in Docker, and `-DexcludedGroups=postgres` leaves it out.
 - ETFs and funds get no `ratios-ttm` call, and a refresh without ratios keeps the saved P/E and EPS (the free plan
   gives ratios for some symbols only).
 - FMP profiles are upserted by unique symbol, keeping `id` and `created_date`; `updated_date` changes

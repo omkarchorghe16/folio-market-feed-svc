@@ -24,7 +24,7 @@ Each topic has its own file; `docs/INDEX.md` says which one answers which questi
 - **Java 21**
 - **Spring Boot 3.5.16**
 - **Maven**
-- **Spring Data JPA + PostgreSQL** (H2 for tests)
+- **Spring Data JPA + PostgreSQL** (H2 for tests, and a PostgreSQL container through Testcontainers for one schema test)
 - **Spring RestClient (6.1+)**
 - **Lombok**
 - **SLF4J Logging**
