@@ -67,6 +67,13 @@ dev-standards) also apply; where this file is more specific, it wins. Edit this 
   delegates to `StockService.createBulk`: symbols are normalized, existing tickers in the same
   sector are skipped, and new records are returned.
 
+## Errors
+
+Always `Problems.of(status, message[, fields])`: an RFC 9457 `application/problem+json` body plus `message`, `details`,
+`errors` (the same field map; the sector research page reads `errors`) and `timestamp`. Never a hand-built map, also in a
+filter (`AdminOnlyFilter` writes the same body). A new handler goes in `GlobalExceptionHandler`; `ErrorContractTest` shows the
+shape. Spring's own request errors and `ResponseStatusException` keep their status; only an unknown exception is a 500.
+
 ## Caching
 
 Caffeine caches (`common/config/CacheConfig`, one place for names, time to live and size) hold plain records, never JPA

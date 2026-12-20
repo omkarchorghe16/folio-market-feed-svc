@@ -38,6 +38,8 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Only an admin adds a sector or an industry; reading and every other call is untouched. */
@@ -93,7 +95,15 @@ class AdminOnlyFilterTest {
     void addingASectorOrIndustryNeedsAnAdminToken() throws Exception {
         for (String path : new String[] {"/api/research/sectors", "/api/research/sectors/3/industries"}) {
             String body = path.endsWith("industries") ? INDUSTRY : SECTOR;
-            mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isUnauthorized());
+            // The filter refuses with the same RFC 9457 problem as the controllers.
+            mvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isUnauthorized())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                    .andExpect(jsonPath("$.title").value("Unauthorized"))
+                    .andExpect(jsonPath("$.status").value(401))
+                    .andExpect(jsonPath("$.detail").value("Sign in as an admin to add or remove a sector or add an industry"))
+                    .andExpect(jsonPath("$.instance").value(path))
+                    .andExpect(jsonPath("$.message").value("Sign in as an admin to add or remove a sector or add an industry"))
+                    .andExpect(jsonPath("$.details").isMap());
             mvc.perform(post(path).header("Authorization", "Bearer not-a-token").contentType(MediaType.APPLICATION_JSON)
                     .content(body)).andExpect(status().isUnauthorized());
             mvc.perform(post(path).header("Authorization", token("ADMIN", "someone-else", Instant.now().plusSeconds(600)))
