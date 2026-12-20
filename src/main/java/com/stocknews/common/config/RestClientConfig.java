@@ -6,7 +6,10 @@ import com.stocknews.marketdata.india.groww.GrowwProperties;
 import com.stocknews.marketdata.india.nse.NseProperties;
 import com.stocknews.marketdata.india.tapetide.TapetideProperties;
 import com.stocknews.marketdata.us.nasdaq.NasdaqProperties;
+import com.stocknews.common.resilience.ProviderResilience;
+import com.stocknews.common.resilience.ProviderResilienceInterceptor;
 import io.micrometer.core.instrument.Meter;
+import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Tag;
 import io.micrometer.core.instrument.Tags;
 import io.micrometer.core.instrument.config.MeterFilter;
@@ -22,7 +25,7 @@ import org.springframework.web.client.RestClient;
 import java.time.Duration;
 
 /**
- * Configuration for Spring 6.1+ RestClient with timeout and retry settings.
+ * Configuration for Spring 6.1+ RestClient with timeout, circuit breaker per provider host and retry of a GET.
  */
 @Configuration
 @RequiredArgsConstructor
@@ -40,6 +43,10 @@ public class RestClientConfig {
     private final GrowwProperties growwProperties;
 
     private final ObservationRegistry observationRegistry;
+
+    private final ProviderResilience providerResilience;
+
+    private final MeterRegistry meterRegistry;
 
     /**
      * Provider metrics are told apart by host ({@code client_name}) only. A request URL can hold a secret
@@ -108,6 +115,8 @@ public class RestClientConfig {
                 .requestFactory(requestFactory)
                 .observationRegistry(observationRegistry)
                 .requestInterceptor(new OutboundCallLoggingInterceptor())
+                // Last: a retry runs only what follows it, which is the request itself.
+                .requestInterceptor(new ProviderResilienceInterceptor(providerResilience, meterRegistry))
                 .build();
     }
 }

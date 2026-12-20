@@ -74,6 +74,22 @@ Always `Problems.of(status, message[, fields])`: an RFC 9457 `application/proble
 filter (`AdminOnlyFilter` writes the same body). A new handler goes in `GlobalExceptionHandler`; `ErrorContractTest` shows the
 shape. Spring's own request errors and `ResponseStatusException` keep their status; only an unknown exception is a 500.
 
+## Resilience (provider calls)
+
+Every `RestClient` built in `RestClientConfig` ends with `ProviderResilienceInterceptor` (`common/resilience`): one
+Resilience4j circuit breaker per provider host (name = host, never a URL), settings under `resilience:` in `application.yml`.
+A call counts as failed for the circuit on a network error, a timeout or HTTP 5xx, never on 4xx or 429. When the circuit is
+open the call throws `ProviderUnavailableException` (an `IOException`, so RestClient reports it like any network failure and
+the caller's existing handling, saved rows or a 502/503, applies). A GET is tried again once, after a failed connection or
+502/503/504 only (never after a 429 or a read timeout, so no quota is spent twice; never a POST), with a jittered wait.
+Keep new clients on `withTimeout` so they get this; never build a `RestClient` by hand.
+
+What stays hand-written on purpose: the quota pauses (Tapetide `pausedUntil` with its reason and the status endpoint, Gemini
+and Groq `pausedUntil`, FMP's one-hour stop after a 429, Groww's "never retry a 429"), because a person sees why and until
+when; the durable daily counts (FMP, Alpha Vantage); and the serialized fetches. `FinnhubRateLimiter` is a Resilience4j
+`RateLimiter` (one call per 1.1 s). Metrics: `resilience4j_circuitbreaker_*` (state, not-permitted calls, failure rate),
+`resilience4j_ratelimiter_*` and `provider_call_retries_total`; panels are on the "Data and AI providers" dashboard.
+
 ## Caching
 
 Caffeine caches (`common/config/CacheConfig`, one place for names, time to live and size) hold plain records, never JPA

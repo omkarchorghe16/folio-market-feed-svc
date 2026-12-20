@@ -11,6 +11,7 @@
 - **India Stocks**: Tapetide (NSE/BSE fundamentals, profiles, financials, shareholding, forecasts, history) and Upstox (live quotes, candles) under `/api/india/*`, cached in PostgreSQL to save provider quota
 - **IPOs**: the US IPO calendar from Finnhub and the India IPO lists and details from Upstox under `/api/ipo/*`, reused for 15 minutes (`ipo.cache-minutes`) so the page cannot use up the providers' limits; they use the Finnhub key and Upstox token you already set
 - **Mutual funds (India)**: every fund Groww lists, copied from Groww's internal API into this service's `mf_*` tables by a background sync (no retry on 429) and served under `/api/mutual-funds`, with AI analyses of a category or a fund
+- **Provider resilience**: every outbound call passes one circuit breaker per provider host (Resilience4j; a provider that keeps failing is refused at once for 30 seconds instead of making each request wait for its timeout) and a GET is tried once more after a failed connection or HTTP 502/503/504; 429s are never retried and keep their own pauses (see the project rules, "Resilience")
 - **Browser access (CORS)**: `/api/**` accepts calls from the Folio Pro Angular app (`http://localhost:4200` by default)
 - **Sector and Stock Management**: CRUD endpoints for sectors and sector-associated stock tickers, including bulk stock creation
 - **Sector Research**: US and India sector lists with AI-written analyses (Gemini or Groq, free tiers) under `/api/research/sectors`

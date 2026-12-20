@@ -29,6 +29,7 @@
         <excludedGroups></excludedGroups>
         <!-- 1.21.4 or later: older releases announce a Docker API version that current Docker Desktop refuses (HTTP 400). -->
         <testcontainers.version>1.21.4</testcontainers.version>
+        <resilience4j.version>2.3.0</resilience4j.version>
     </properties>
 
     <dependencies>
@@ -50,6 +51,26 @@
         <dependency>
             <groupId>com.github.ben-manes.caffeine</groupId>
             <artifactId>caffeine</artifactId>
+        </dependency>
+
+        <!-- Circuit breaker per provider host and a rate limiter, with Micrometer metrics (no Spring AOP starter: the
+             calls are wrapped in one RestClient interceptor, see common/resilience). -->
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-circuitbreaker</artifactId>
+            <version>${resilience4j.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-ratelimiter</artifactId>
+            <version>${resilience4j.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>io.github.resilience4j</groupId>
+            <artifactId>resilience4j-micrometer</artifactId>
+            <version>${resilience4j.version}</version>
         </dependency>
 
         <dependency>

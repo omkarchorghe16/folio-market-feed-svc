@@ -53,6 +53,19 @@ fmp:
   # Calendar days are counted in this zone.
   profile-refresh-time-zone: ${FMP_PROFILE_REFRESH_TIME_ZONE:America/Chicago}
 
+resilience:
+  # Every call to a provider (Finnhub, FMP, Tapetide, Upstox, Gemini, Groq, ...) goes through one circuit breaker per host:
+  # when half of the last window-size calls failed (network error, timeout or HTTP 5xx; never 4xx or 429, which the quota
+  # pauses handle), calls fail at once for open-seconds instead of each waiting for its timeout.
+  failure-rate-percent: ${RESILIENCE_FAILURE_RATE_PERCENT:50}
+  window-size: ${RESILIENCE_WINDOW_SIZE:10}
+  minimum-calls: ${RESILIENCE_MINIMUM_CALLS:5}
+  open-seconds: ${RESILIENCE_OPEN_SECONDS:30}
+  # A GET is tried again after a connection failure or HTTP 502, 503 or 504 (never after 429 or a read timeout, so no
+  # quota is spent twice): total attempts, and the first wait, which then doubles with jitter. 1 attempt turns retries off.
+  retry-attempts: ${RESILIENCE_RETRY_ATTEMPTS:2}
+  retry-wait-millis: ${RESILIENCE_RETRY_WAIT_MILLIS:400}
+
 tapetide:
   # NSE/BSE fundamentals. Free plan: 100 calls/day for the first 7 days after signup, then a paid plan.
   # Token from https://tapetide.com/settings/tokens
