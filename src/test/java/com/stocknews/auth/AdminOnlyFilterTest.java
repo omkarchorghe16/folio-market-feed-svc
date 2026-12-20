@@ -72,6 +72,19 @@ class AdminOnlyFilterTest {
         }
     }
 
+    /** Signed by the right key, right issuer, not expired, but without the sub claim that names the account. */
+    private static String tokenWithoutSubject() {
+        try {
+            JWTClaimsSet claims = new JWTClaimsSet.Builder().issuer("folio-accounts-api").claim("role", "ADMIN")
+                    .expirationTime(Date.from(Instant.now().plusSeconds(600))).build();
+            SignedJWT jwt = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.RS256).keyID("test-key").build(), claims);
+            jwt.sign(new RSASSASigner(SIGNER));
+            return "Bearer " + jwt.serialize();
+        } catch (Exception exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
     private static String token(String role, String issuer, Instant expires) {
         try {
             JWTClaimsSet claims = new JWTClaimsSet.Builder().issuer(issuer).subject("7").claim("role", role)
@@ -109,6 +122,8 @@ class AdminOnlyFilterTest {
             mvc.perform(post(path).header("Authorization", token("ADMIN", "someone-else", Instant.now().plusSeconds(600)))
                     .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isUnauthorized());
             mvc.perform(post(path).header("Authorization", token("ADMIN", "folio-accounts-api", Instant.now().minusSeconds(5)))
+                    .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isUnauthorized());
+            mvc.perform(post(path).header("Authorization", tokenWithoutSubject())
                     .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isUnauthorized());
             mvc.perform(post(path).header("Authorization", token("USER", "folio-accounts-api", Instant.now().plusSeconds(600)))
                     .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isForbidden());

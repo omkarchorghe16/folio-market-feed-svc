@@ -106,7 +106,8 @@ public class YahooStockProfileClient {
                         .uri(source)
                         .header(HttpHeaders.USER_AGENT, USER_AGENT)
                         .exchange((request, response) -> response.getHeaders().getOrEmpty(HttpHeaders.SET_COOKIE));
-                String cookie = setCookies.stream()
+                String cookie = com.stocknews.common.model.Nullables.required(setCookies, "cookie list")
+                        .stream()
                         .map(value -> value.split(";", 2)[0].trim())
                         .filter(value -> !value.isEmpty())
                         .collect(Collectors.joining("; "));

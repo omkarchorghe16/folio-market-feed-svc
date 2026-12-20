@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Findings SpotBugs reports that are accepted. Each entry says why; keep them as narrow as possible (a bug pattern, and a
+     class where you can), never a whole package. -->
+<FindBugsFilter>
+    <!-- EI_EXPOSE_REP and EI_EXPOSE_REP2 say a class "stores" or "returns" a mutable object. Here that means (a) a Spring bean
+         that keeps the service, repository or mapper handed to its constructor, which is how dependency injection works, and
+         (b) a record or Lombok DTO that carries a List the controller built and serialises at once. Neither is shared with
+         code that could change it. Real exposure (a getter handing out an internal collection that is then changed) shows up
+         in review and in tests. -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+
+    <!-- CT_CONSTRUCTOR_THROW: Spring singletons (the prompt factories read their text files, the token and key classes check
+         their settings) stop the service at start on purpose when something is wrong. Nobody can subclass a half-built
+         instance of a bean that is created once by the container. -->
+    <Match>
+        <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+    </Match>
+
+    <!-- CRLF_INJECTION_LOGS: many log lines carry a symbol or parameter the caller chose. ControlCharacterFilter answers 400 to
+         any request whose path or parameters contain a line break (ControlCharacterFilterTest), so such a value cannot reach
+         a log line from the web. JSON bodies are not covered by it. A global replace in the log pattern is not used because
+         multi-line stack traces are logged on purpose (ExceptionLog). -->
+    <Match>
+        <Bug pattern="CRLF_INJECTION_LOGS"/>
+    </Match>
+
+    <!-- INFORMATION_EXPOSURE_THROUGH_AN_ERROR_MESSAGE: ExceptionLog is the helper that removes URLs with query strings, bot
+         tokens, webhooks, authorization headers and api keys from a stack trace before it is logged. -->
+    <Match>
+        <Class name="com.stocknews.common.logging.ExceptionLog"/>
+        <Bug pattern="INFORMATION_EXPOSURE_THROUGH_AN_ERROR_MESSAGE"/>
+    </Match>
+
+    <!-- VA_FORMAT_STRING_USES_NEWLINE: the digest text goes to Slack, Telegram and WhatsApp, which expect \n, not the
+         platform line separator that %n would write. -->
+    <Match>
+        <Class name="com.stocknews.digest.DigestFormatter"/>
+        <Bug pattern="VA_FORMAT_STRING_USES_NEWLINE"/>
+    </Match>
+
+    <!-- NP_BOOLEAN_RETURN_NULL: the Tapetide profile has three answers for a flag (yes, no, not given) and callers keep
+         "not given" apart from "no". -->
+    <Match>
+        <Class name="com.stocknews.marketdata.india.market.TapetideProfileReader"/>
+        <Bug pattern="NP_BOOLEAN_RETURN_NULL"/>
+    </Match>
+
+    <!-- SWL_SLEEP_WITH_LOCK_HELD: the Alpha Vantage limiter counts calls in the database and waits for the oldest one to age
+         out; holding the lock while it waits is what makes the other callers queue behind it instead of all passing the
+         count at once. -->
+    <Match>
+        <Class name="com.stocknews.marketdata.us.alphavantage.AlphaVantageRateLimiter"/>
+        <Bug pattern="SWL_SLEEP_WITH_LOCK_HELD"/>
+    </Match>
+
+    <!-- PATH_TRAVERSAL_IN: the file name is one of the fixed names of the downloaded lists (NasdaqSymbolFile.storedFileName),
+         never taken from a request. -->
+    <Match>
+        <Class name="com.stocknews.marketdata.us.nasdaq.NasdaqSymbolService"/>
+        <Bug pattern="PATH_TRAVERSAL_IN"/>
+    </Match>
+
+    <!-- ENTITY_LEAK: these controllers return the saved market data rows (quotes, profiles, candles) as they are. The rows
+         are copies of what a provider published, have no lazy relations and hold nothing private. Moving them to DTOs is on
+         the to-do list (docs/long-term-todo.md, "DTOs for market data controllers"). -->
+    <Match>
+        <Class name="~com\.stocknews\.marketdata\..*Controller"/>
+        <Bug pattern="ENTITY_LEAK"/>
+    </Match>
+</FindBugsFilter>

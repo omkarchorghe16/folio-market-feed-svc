@@ -199,6 +199,7 @@ public class TapetideClient {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
                     "Tapetide token refresh failed: " + exception.getMessage(), exception);
         }
+        response = com.stocknews.common.model.Nullables.required(response, "Tapetide token response");
         if (response.status() >= 400) {
             log.error("Tapetide token refresh failed with HTTP {}: {}", response.status(), abbreviate(response.body()));
             pause(defaultPause(), "Tapetide rejected the token (HTTP " + response.status() + ")");

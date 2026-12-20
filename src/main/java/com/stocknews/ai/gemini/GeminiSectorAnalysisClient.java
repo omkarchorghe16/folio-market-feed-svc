@@ -164,20 +164,21 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
         String finishReason = null;
         String lastDraft = "";
         Instant nextDraft = Instant.MIN;
-        BufferedReader lines = new BufferedReader(new InputStreamReader(response.getBody(), StandardCharsets.UTF_8));
-        for (String line = lines.readLine(); line != null; line = lines.readLine()) {
-            if (!line.startsWith("data:")) {
-                continue;
-            }
-            Candidate candidate = firstCandidate(readEvent(line.substring(5)));
-            finishReason = candidate.finishReason();
-            appendText(text, candidate);
-            if (finishReason == null && !Instant.now().isBefore(nextDraft)) {
-                String draft = PartialJson.complete(text.toString()).orElse("");
-                if (!draft.equals(lastDraft)) {
-                    onDraft.accept(draft);
-                    lastDraft = draft;
-                    nextDraft = Instant.now().plus(DRAFT_PAUSE);
+        try (BufferedReader lines = new BufferedReader(new InputStreamReader(response.getBody(), StandardCharsets.UTF_8))) {
+            for (String line = lines.readLine(); line != null; line = lines.readLine()) {
+                if (!line.startsWith("data:")) {
+                    continue;
+                }
+                Candidate candidate = firstCandidate(readEvent(line.substring(5)));
+                finishReason = candidate.finishReason();
+                appendText(text, candidate);
+                if (finishReason == null && !Instant.now().isBefore(nextDraft)) {
+                    String draft = PartialJson.complete(text.toString()).orElse("");
+                    if (!draft.equals(lastDraft)) {
+                        onDraft.accept(draft);
+                        lastDraft = draft;
+                        nextDraft = Instant.now().plus(DRAFT_PAUSE);
+                    }
                 }
             }
         }

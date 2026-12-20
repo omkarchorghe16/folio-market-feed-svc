@@ -228,6 +228,25 @@ quotas.
   script (Service `folio-market-feed-svc` in namespace `dev`). Keep those names, or update the UI repository's
   nginx routing (`docker/nginx.conf.template`, `k8s/deployment.yaml`) with them.
 
+## Static checks (SpotBugs and ArchUnit)
+
+Both run in `mvn verify` (and so in CI) and fail the build.
+
+- **SpotBugs** (with FindSecBugs, medium confidence and above) scans the compiled main code. Run it alone with
+  `mvn compile spotbugs:check`. Fix a finding first. Only when it is not a bug here, accept it in `spotbugs-exclude.xml` with the
+  reason written above the entry, as narrow as possible (a bug pattern and a class), never a package.
+- **ArchUnit** `ArchitectureTest` holds the structure rules of these instructions: controllers do not use repositories, services
+  and repositories do not know controllers, no `@Transactional` on controllers or repositories, names, and no application-wide
+  `controller`, `service`, `dto` or `model` package. Only `common/config/RestClientConfig` builds a `RestClient` (so every call has the logging and resilience interceptors).
+- The cycles between feature packages that exist today are recorded in `src/test/resources/archunit_store` (a frozen rule): only a
+  NEW cycle fails. When you remove a cycle its entry leaves the file at the next run; commit that change. To record a new frozen
+  rule, set `freeze.store.default.allowStoreCreation=true` in `src/test/resources/archunit.properties` for one run, commit the
+  store, and set it back to `false`. `common` is left out of the cycle rule.
+  A new rule goes into `ArchitectureTest`; fix the code before you add an exception.
+
+`common/logging/ControlCharacterFilter` answers 400 to a request with a line break in its path or parameters, which is why the
+SpotBugs `CRLF_INJECTION_LOGS` finding is accepted; JSON bodies are not checked.
+
 ## Before finishing
 
 - [ ] `mvn test` passes; no live provider or notification calls in tests.

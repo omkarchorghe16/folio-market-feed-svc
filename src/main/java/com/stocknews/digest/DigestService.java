@@ -97,7 +97,6 @@ public class DigestService {
      * Deduplicate news items: filter out articles sent in the last DEDUP_DAYS.
      */
     private List<NewsItem> deduplicateNews(List<NewsItem> items) {
-        LocalDateTime cutoff = LocalDateTime.now().minusDays(DEDUP_DAYS);
         int originalSize = items.size();
 
         List<NewsItem> deduped = items.stream()

@@ -149,8 +149,9 @@ public class UpstoxMarketDataService {
         for (UpstoxCandle candle : fetched) {
             OffsetDateTime time;
             try {
-                time = OffsetDateTime.parse(candle.timestamp());
-            } catch (DateTimeParseException | NullPointerException exception) {
+                // A missing timestamp is skipped like an unreadable one.
+                time = OffsetDateTime.parse(candle.timestamp() == null ? "" : candle.timestamp());
+            } catch (DateTimeParseException exception) {
                 log.error("Skipping Upstox candle for {} with unreadable timestamp '{}'", symbol.get(), candle.timestamp());
                 continue;
             }

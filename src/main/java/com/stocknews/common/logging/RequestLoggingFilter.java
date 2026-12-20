@@ -95,8 +95,11 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
             return "none";
         }
         String type = exception.getClass().getSimpleName();
-        if (exception instanceof ResponseStatusException statusException && statusException.getReason() != null) {
-            return type + " (" + sanitize(statusException.getReason()) + ")";
+        if (exception instanceof ResponseStatusException statusException) {
+            String reason = statusException.getReason();
+            if (reason != null) {
+                return type + " (" + sanitize(reason) + ")";
+            }
         }
         return type;
     }

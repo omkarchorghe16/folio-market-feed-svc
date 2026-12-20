@@ -76,6 +76,6 @@ public class WhatsAppNotifier implements Notifier {
 
     private String basicAuthHeader(String sid, String token) {
         String credentials = sid + ":" + token;
-        return "Basic " + Base64.getEncoder().encodeToString(credentials.getBytes());
+        return "Basic " + Base64.getEncoder().encodeToString(credentials.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 }

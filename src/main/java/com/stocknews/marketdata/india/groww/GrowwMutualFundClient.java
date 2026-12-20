@@ -151,6 +151,7 @@ public class GrowwMutualFundClient implements MutualFundSource {
         } catch (RestClientException exception) {
             throw new MutualFundSourceException("Groww could not be reached", exception);
         }
+        answer = com.stocknews.common.model.Nullables.required(answer, "Groww answer");
         if (answer.status() == 429) {
             throw MutualFundSourceException.rateLimit("Groww answered 429 Too Many Requests",
                     retryAfter(answer.retryAfter()));

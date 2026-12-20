@@ -49,13 +49,14 @@ public class AccessTokenVerifier {
             }
             JWTClaimsSet claims = parsed.getJWTClaimsSet();
             Date expires = claims.getExpirationTime();
-            if (!properties.issuer().equals(claims.getIssuer()) || expires == null
+            String subject = claims.getSubject();
+            if (!properties.issuer().equals(claims.getIssuer()) || expires == null || subject == null
                     || !expires.toInstant().isAfter(clock.instant())) {
                 throw new InvalidTokenException("Invalid token");
             }
-            return new AuthenticatedUser(Long.parseLong(claims.getSubject()),
+            return new AuthenticatedUser(Long.parseLong(subject),
                     ADMIN_ROLE.equals(claims.getStringClaim(ROLE_CLAIM)));
-        } catch (ParseException | JOSEException | NumberFormatException | NullPointerException exception) {
+        } catch (ParseException | JOSEException | NumberFormatException exception) {
             throw new InvalidTokenException("Invalid token");
         }
     }
