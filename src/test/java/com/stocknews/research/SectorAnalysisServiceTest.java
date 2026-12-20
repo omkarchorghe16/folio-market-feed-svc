@@ -85,7 +85,12 @@ class SectorAnalysisServiceTest {
             "{\"stocks\":[{\"name\":\"Big Co\",\"symbol\":\"BIG\",\"capSize\":\"large\",\"weightPercent\":12.5},"
                     + "{\"name\":\"\",\"symbol\":\"\"},{\"name\":\"Odd Co\",\"capSize\":\"HUGE\",\"weightPercent\":140}]}";
 
-    /** Gemini writes all four parts, answering them in order. */
+    private static final String SECTIONS =
+            "{\"sections\":[{\"title\":\"Raw materials\",\"text\":\"Silicon wafers.\",\"bullets\":[],"
+                    + "\"columns\":[\"Material\",\"Share\"],\"rows\":[{\"cells\":[\"Silicon\",\"40%\"]}]},"
+                    + "{\"title\":\"\",\"text\":\"dropped\",\"bullets\":[],\"columns\":[],\"rows\":[]}]}";
+
+    /** Gemini writes all five parts, answering them in order. */
     private void answerParts(String summary, String competition, String outlook) {
         answer(geminiClient, AiProvider.GEMINI, summary);
         when(geminiClient.parts()).thenReturn(List.of(SectorAnalysisPart.values()));
@@ -93,7 +98,8 @@ class SectorAnalysisServiceTest {
                 new SectorAnalysisAnswer("test-model", "{\"summary\":\"" + summary + "\"}"),
                 new SectorAnalysisAnswer("test-model", competition),
                 new SectorAnalysisAnswer("test-model", outlook),
-                new SectorAnalysisAnswer("test-model", STOCKS));
+                new SectorAnalysisAnswer("test-model", STOCKS),
+                new SectorAnalysisAnswer("test-model", SECTIONS));
     }
 
     private void runTasks() {
@@ -197,7 +203,11 @@ class SectorAnalysisServiceTest {
         assertEquals(12.5, content.stocks().get(0).weightPercent());
         assertEquals("", content.stocks().get(1).capSize());
         assertNull(content.stocks().get(1).weightPercent());
-        assertEquals(4, aiApiCallRepository.count());
+        // The parts the prompt asked for are kept without the one that has no title.
+        assertEquals(1, content.sections().size());
+        assertEquals("Raw materials", content.sections().get(0).title());
+        assertEquals("40%", content.sections().get(0).rows().get(0).cells().get(1));
+        assertEquals(5, aiApiCallRepository.count());
     }
 
     @Test
@@ -242,7 +252,8 @@ class SectorAnalysisServiceTest {
                         "{\"summary\":\"Industry view\",\"industries\":[{\"name\":\"Sibling\"}]}"),
                 new SectorAnalysisAnswer("test-model",
                         "{\"fiveForces\":[{\"force\":\"RIVALRY\",\"rating\":\"HIGH\"}]}"),
-                new SectorAnalysisAnswer("test-model", STOCKS));
+                new SectorAnalysisAnswer("test-model", STOCKS),
+                new SectorAnalysisAnswer("test-model", SECTIONS));
 
         sectorAnalysisService.requestIndustryAnalysis(sectorId, industryId, SectorMarket.US, AiProviderChoice.GEMINI);
         runTasks();
@@ -253,7 +264,7 @@ class SectorAnalysisServiceTest {
         assertEquals("Industry view", saved.analyses().get(0).content().summary());
         assertTrue(saved.analyses().get(0).content().industries().isEmpty());
         assertTrue(saved.failures().isEmpty());
-        assertEquals(3, aiApiCallRepository.count());
+        assertEquals(4, aiApiCallRepository.count());
         assertTrue(read().analyses().isEmpty());
         assertEquals(List.of(AiProvider.GEMINI), researchIndustryService
                 .listIndustries(sectorId, SectorMarket.US).get(0).savedProviders());

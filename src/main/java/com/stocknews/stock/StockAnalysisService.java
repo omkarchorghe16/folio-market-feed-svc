@@ -6,6 +6,8 @@ import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
 import com.stocknews.ai.AiProviderChoice;
 import com.stocknews.ai.AiProviderException;
+import com.stocknews.ai.AnalysisNewsItem;
+import com.stocknews.ai.news.AnalysisNewsClient;
 import com.stocknews.ai.ResearchProperties;
 import com.stocknews.ai.ResearchTaskRunner;
 import com.stocknews.ai.SectorAnalysisAnswer;
@@ -57,21 +59,23 @@ public class StockAnalysisService {
     private final Clock clock;
     private final Set<JobKey> pending = ConcurrentHashMap.newKeySet();
     private final AnalysisDrafts<JobKey, Analysis> drafts = new AnalysisDrafts<>();
+    private final AnalysisNewsClient newsClient;
     private final Map<JobKey, String> failures = new ConcurrentHashMap<>();
     private final Map<AiProvider, Instant> pausedUntil = new ConcurrentHashMap<>();
 
     @Autowired
     public StockAnalysisService(StockAnalysisRepository repository, AiApiCallRepository aiApiCallRepository,
             StockAnalysisPromptFactory promptFactory, StockAnalysisParser parser, ResearchTaskRunner researchTaskRunner,
-            ResearchProperties researchProperties, ObjectMapper objectMapper, List<SectorAnalysisClient> clients) {
+            ResearchProperties researchProperties, ObjectMapper objectMapper, List<SectorAnalysisClient> clients,
+            AnalysisNewsClient newsClient) {
         this(repository, aiApiCallRepository, promptFactory, parser, researchTaskRunner, researchProperties,
-                objectMapper, clients, Clock.systemUTC());
+                objectMapper, clients, newsClient, Clock.systemUTC());
     }
 
     StockAnalysisService(StockAnalysisRepository repository, AiApiCallRepository aiApiCallRepository,
             StockAnalysisPromptFactory promptFactory, StockAnalysisParser parser, ResearchTaskRunner researchTaskRunner,
             ResearchProperties researchProperties, ObjectMapper objectMapper, List<SectorAnalysisClient> clients,
-            Clock clock) {
+            AnalysisNewsClient newsClient, Clock clock) {
         this.repository = repository;
         this.aiApiCallRepository = aiApiCallRepository;
         this.promptFactory = promptFactory;
@@ -80,6 +84,7 @@ public class StockAnalysisService {
         this.researchProperties = researchProperties;
         this.objectMapper = objectMapper;
         this.clients = List.copyOf(clients);
+        this.newsClient = newsClient;
         this.clock = clock;
     }
 
@@ -172,10 +177,11 @@ public class StockAnalysisService {
     private void callProvider(JobKey job, StockAnalysisRequest facts) {
         SectorAnalysisClient client = findClient(job.provider()).orElseThrow();
         aiApiCallRepository.save(new AiApiCall(job.provider(), clock.instant()));
-        SectorAnalysisAnswer answer = client.fetchAnalysis(promptFactory.createPrompt(job.market(), facts)
+        List<AnalysisNewsItem> news = newsClient.search(job.symbol(), facts.name(), job.market() == SectorMarket.INDIA);
+        SectorAnalysisAnswer answer = client.fetchAnalysis(promptFactory.createPrompt(job.market(), facts, news)
                 .watchedBy(drafts.listener(job, json ->
                         new Analysis(job.provider(), AnalysisDrafts.WRITING, null, parser.parse(json)))));
-        StockAnalysisContent content = parser.parse(answer.json());
+        StockAnalysisContent content = parser.parse(answer.json()).withNews(news);
         StockAnalysis saved = repository.findByMarketAndSymbolAndProvider(job.market(), job.symbol(), job.provider())
                 .orElseGet(StockAnalysis::new);
         saved.setMarket(job.market());

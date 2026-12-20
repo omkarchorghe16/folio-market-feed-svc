@@ -1,6 +1,7 @@
 package com.stocknews.etf;
 
 import com.stocknews.ai.AiProviderException;
+import com.stocknews.ai.AnalysisSections;
 import com.stocknews.ai.StockRow;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -90,7 +91,9 @@ public class EtfAnalysisParser {
                 raw.taxation(),
                 cleanVerdict(raw.verdict()),
                 raw.notes(),
-                StockRow.clean(raw.stocks()));
+                StockRow.clean(raw.stocks()),
+                AnalysisSections.clean(raw.sections()),
+                AnalysisSections.cleanNews(raw.news()));
     }
 
     private static Fundamentals cleanFundamentals(Fundamentals raw) {

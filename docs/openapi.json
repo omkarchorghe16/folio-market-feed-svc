@@ -196,6 +196,52 @@
         },
         "type" : "object"
       },
+      "AnalysisNewsItem" : {
+        "properties" : {
+          "date" : {
+            "type" : "string"
+          },
+          "headline" : {
+            "type" : "string"
+          },
+          "publisher" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AnalysisSection" : {
+        "properties" : {
+          "bullets" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "columns" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "rows" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Row"
+            },
+            "type" : "array"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "BulkStockRequest" : {
         "properties" : {
           "sectorId" : {
@@ -2050,6 +2096,17 @@
         },
         "type" : "object"
       },
+      "Row" : {
+        "properties" : {
+          "cells" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "Run" : {
         "properties" : {
           "detailsFailed" : {
@@ -2392,6 +2449,12 @@
             },
             "type" : "array"
           },
+          "news" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnalysisNewsItem"
+            },
+            "type" : "array"
+          },
           "notes" : {
             "type" : "string"
           },
@@ -2410,6 +2473,12 @@
           "risks" : {
             "items" : {
               "$ref" : "#/components/schemas/Risk"
+            },
+            "type" : "array"
+          },
+          "sections" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AnalysisSection"
             },
             "type" : "array"
           },

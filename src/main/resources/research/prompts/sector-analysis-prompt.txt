@@ -58,6 +58,14 @@ Visual: one-page sector overview infographic with images of typical products, pl
 Visual: segment-mix pie chart + product image cards.
 
 ==================================================
+2A. PRODUCTS & SERVICES — WHAT EACH EARNS (table + bar chart)
+==================================================
+- List the main products and services of the sector, largest first: Product / service | Segment | Sector revenue (currency, unit, year) | % of sector revenue | Growth YoY | Typical margin | Top 3 companies that sell it ({{country}} listed companies first)
+- For the 5 largest listed companies of {{country}}, show the revenue of each major product too: Company | Product | Revenue | % of that company's revenue, using the company's own disclosure; write "Not disclosed" rather than inventing a split.
+- Flag the fastest-growing products and the ones that are shrinking or being substituted.
+Visual: product revenue bar chart + % mix pie chart.
+
+==================================================
 3. HOW MONEY FLOWS — SECTOR BUSINESS MODEL (flowchart)
 ==================================================
 - Large flowchart: RAW MATERIALS / INPUTS → SUPPLIERS → SECTOR COMPANIES → DISTRIBUTION → END CUSTOMERS → REVENUE.
@@ -75,11 +83,29 @@ Visual: segment-mix pie chart + product image cards.
 Visual: world map or bar chart of country shares.
 
 ==================================================
+4A. GLOBAL & REGIONAL CUSTOMERS AND PARTNERS (tables)
+==================================================
+- Customers: who buys from this sector, as % of sector revenue, by customer type (government, enterprise, retail, other industries), by region (home market, top 5 export countries) and the biggest named client groups. Table: Customer group / client | Global or regional | Country | What it buys | % of sector revenue | Concentration risk (Low / Medium / High) | Label (DISCLOSED / ESTIMATE)
+- Where the biggest listed companies of {{country}} disclose their top clients, show each client and the % of that company's revenue it represents. Write "Not disclosed" rather than guess.
+- Partners: the global and regional partners of this sector: technology licensors, joint ventures, alliances, distributors, contract manufacturers, standards bodies and industry associations. Table: Partner | Country | Global or regional | Role | Who in the sector uses it | Binding agreement or MoU
+- Dependencies: which customers or partners the sector cannot do without, and what happens if they leave.
+Visual: customer-mix pie chart + partner map.
+
+==================================================
 5. RECENT DEVELOPMENTS (timeline)
 ==================================================
 - Major mergers & acquisitions, capacity additions or exits, IPOs, bankruptcies, landmark policy or regulatory announcements over the last 3–5 years.
 - Mark each item: COMPLETED / ANNOUNCED / UNDER REVIEW.
 Visual: timeline diagram.
+
+==================================================
+5A. NEWS — WHAT IS BEING REPORTED (table + timeline)
+==================================================
+- The 8–10 most important news items about this sector in {{country}} and worldwide in the last 12 months, newest first, in a table:
+  Date | Headline | Publisher | Level (SECTOR / COMPANY / REGULATION / MACRO / FUND) | Effect (POSITIVE / NEGATIVE / NEUTRAL) | Why it matters
+- Cover policy and regulation, demand and price moves, large deals and capacity news, results of the leading companies, and launches, flows or fee changes of the leading ETFs and mutual funds of this sector.
+- NEWS SOURCE: the request lists the news the app found for this subject (date | headline | publisher), newest first. Use only those items: group them, say in your own words what happened, whether the effect is POSITIVE, NEGATIVE or NEUTRAL, and why it matters. Do not write web links (the app shows each article's real link next to this analysis), and never add a headline, publisher or date that is not in the list. If the request says no news was found, say so and add no news.
+Visual: news timeline coloured by effect.
 
 ==================================================
 6. LIFE CYCLE & GROWTH STAGE
@@ -104,6 +130,7 @@ Visual: driver diagram showing each driver as tailwind (green) or headwind (red)
 ==================================================
 - How concentrated is the industry — oligopoly vs fragmented? (show top-5 share / HHI if available)
 - HOME MARKET ONLY: the players, market shares, margins, valuation and ROE/ROCE comparisons in this section and in sections 9, 10 and 15 must be companies listed in {{country}} only. For India list Indian listed companies; for the US list US listed companies. Companies of other countries belong only in section 4 (Global landscape), where they are labelled as global context, never in the competitor table, positioning diagram or peer charts. If fewer than 5 are listed in {{country}}, show those and say so instead of adding foreign companies.
+- Choose the players by SIZE as well as by business: show LARGE, MID and SMALL listed companies of {{country}} (use this market's cut-offs), at least one of each size where they exist, and label each one.
 - Top 5–8 listed players, in a table:
   Company | Ticker & Exchange | Country | Market share % | Revenue | Main products | Business model | Competitive advantage | Positives | Negatives
 - Competitor positioning diagram (e.g., scale vs growth, or cost vs differentiation).
@@ -133,6 +160,17 @@ Visual: peer margin bar chart + ROE/ROCE comparison chart.
 - Pricing power — can companies pass through cost inflation?
 - Value chain map: RAW MATERIAL → COMPONENTS → MANUFACTURING → DISTRIBUTION → END CUSTOMER (adapted to this sector), showing typical margin at each stage and where pricing power actually sits.
 Visual: cost-breakdown pie chart + value-chain diagram with margin at each stage.
+
+==================================================
+10A. RAW MATERIALS & INPUTS — TYPES AND WEIGHTAGE (table + pie chart)
+==================================================
+- Types of raw material and input, grouped: (a) bulk commodities and metals, (b) energy and fuel, (c) agricultural or chemical inputs, (d) components and sub-assemblies bought from others, (e) packaging, (f) services and logistics bought in. Skip a group that does not apply and say so.
+- For each material: Raw material | Type | Used for (which product) | % of raw-material cost | % of sector sales | Main source countries or suppliers | Import share % | Price volatility (Low / Medium / High) | Can the cost be passed to customers? (Yes / Partly / No) | Hedged or on a long-term contract?
+- Weightage: how much of the cost of one unit of the main product each material is (for example tonnes of coal per tonne of cement, or the % of a phone's cost that is chips). The % column must add up to about 100% of raw-material cost; put what you cannot split in "Other / not disclosed".
+- Dependence: any single-source or single-country material, any material under an export ban, quota or sanction, and what happens to the margin if the top 2 materials rise 10%.
+- Substitutes the sector's companies can switch to, and how fast.
+- If it does not make physical goods, show the main inputs instead (people cost, cloud and data centre, content, spectrum, interest cost) with their % of cost.
+Visual: raw-material cost pie chart + price line chart of the top 2 inputs against the gross margin.
 
 ==================================================
 11. REGULATORY & MACRO ENVIRONMENT
@@ -167,6 +205,22 @@ Visual: cost-breakdown pie chart + value-chain diagram with margin at each stage
 Visual: valuation comparison bar chart + current vs historical average chart.
 
 ==================================================
+14A. FUNDAMENTAL ANALYSIS OF THE SECTOR — THE NUMBERS (scorecard)
+==================================================
+Give the numbers, not adjectives. For every figure show the value, the fiscal period, and how it compares with the market median and with the sector's own 5-year average (better / in line / worse). Use the listed companies of {{country}} for the sector figures.
+- GROWTH: sector revenue growth (1Y, 3Y and 5Y CAGR), earnings growth, order book or capacity growth.
+- PROFITABILITY: gross, operating and net margin; ROE; ROCE or ROIC; margin trend (rising / stable / falling).
+- BALANCE SHEET: debt to equity, net debt to EBITDA, interest coverage, current ratio.
+- CASH FLOW: operating cash flow as % of net profit, free cash flow margin, capex as % of sales.
+- VALUATION: trailing and forward P/E, P/B, EV/EBITDA, PEG, FCF yield, dividend yield, against the sector's own history and the market.
+- EFFICIENCY: asset turnover, inventory days, receivable days, cash conversion cycle.
+- SECTOR-SPECIFIC KPIs: the metrics this industry weighs most (for example NIM, GNPA and CASA for banks; same-store sales for retail; ARPU and churn for telecom; order book to revenue for capital goods). Name the five that analysts weigh most and show the sector's reading on each.
+- Give each of the seven groups a rating — STRONG / AVERAGE / WEAK — with one sentence on why, then an overall fundamental view in two or three sentences.
+- Then the same ratings for the 5 largest listed companies of {{country}}, in a table: Company | Size | Growth | Profitability | Balance sheet | Cash flow | Valuation | Efficiency.
+- Label each number ACTUAL, ESTIMATE or THIRD-PARTY ESTIMATE; write "Not available" rather than guess.
+Visual: scorecard table + bar chart of the key ratios against the market median.
+
+==================================================
 15. COMPARATIVE & RELATIVE POSITIONING
 ==================================================
 - How this sector compares with its closest peer / adjacent sectors on growth, margins and valuation.
@@ -197,6 +251,11 @@ Category | Conclusion
 - Market size & growth
 - Life-cycle stage
 - Top 3 players
+- Top products and their share of sector revenue
+- Main raw materials and their cost weight
+- Biggest customer groups and main partners (global / regional)
+- Fundamental scorecard: Growth / Profitability / Balance sheet / Cash flow / Valuation / Efficiency, each STRONG / AVERAGE / WEAK
+- Latest sector news and its effect (positive / negative)
 - Where pricing power sits
 - Biggest growth driver
 - Biggest risk

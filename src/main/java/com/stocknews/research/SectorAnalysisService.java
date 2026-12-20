@@ -7,6 +7,8 @@ import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
 import com.stocknews.ai.AiProviderChoice;
 import com.stocknews.ai.AiProviderException;
+import com.stocknews.ai.AnalysisNewsItem;
+import com.stocknews.ai.news.AnalysisNewsClient;
 import com.stocknews.ai.AnalysisSubject;
 import com.stocknews.ai.ResearchProperties;
 import com.stocknews.ai.ResearchTaskRunner;
@@ -63,6 +65,7 @@ public class SectorAnalysisService {
     private final AiApiCallRepository aiApiCallRepository;
     private final ResearchProperties researchProperties;
     private final ObjectMapper objectMapper;
+    private final AnalysisNewsClient newsClient;
     private final Clock clock;
     private final List<SectorAnalysisClient> clients;
     private final TickerChecker tickerChecker;
@@ -75,15 +78,16 @@ public class SectorAnalysisService {
     public SectorAnalysisService(ResearchStore researchStore, ResearchTaskRunner researchTaskRunner,
             SectorAnalysisPromptFactory sectorAnalysisPromptFactory, SectorAnalysisParser sectorAnalysisParser,
             AiApiCallRepository aiApiCallRepository, ResearchProperties researchProperties, ObjectMapper objectMapper,
-            List<SectorAnalysisClient> clients, TickerChecker tickerChecker) {
+            List<SectorAnalysisClient> clients, TickerChecker tickerChecker, AnalysisNewsClient newsClient) {
         this(researchStore, researchTaskRunner, sectorAnalysisPromptFactory, sectorAnalysisParser,
-                aiApiCallRepository, researchProperties, objectMapper, clients, tickerChecker, Clock.systemUTC());
+                aiApiCallRepository, researchProperties, objectMapper, clients, tickerChecker, newsClient,
+                Clock.systemUTC());
     }
 
     SectorAnalysisService(ResearchStore researchStore, ResearchTaskRunner researchTaskRunner,
             SectorAnalysisPromptFactory sectorAnalysisPromptFactory, SectorAnalysisParser sectorAnalysisParser,
             AiApiCallRepository aiApiCallRepository, ResearchProperties researchProperties, ObjectMapper objectMapper,
-            List<SectorAnalysisClient> clients, TickerChecker tickerChecker, Clock clock) {
+            List<SectorAnalysisClient> clients, TickerChecker tickerChecker, AnalysisNewsClient newsClient, Clock clock) {
         this.researchStore = researchStore;
         this.researchTaskRunner = researchTaskRunner;
         this.sectorAnalysisPromptFactory = sectorAnalysisPromptFactory;
@@ -91,6 +95,7 @@ public class SectorAnalysisService {
         this.aiApiCallRepository = aiApiCallRepository;
         this.researchProperties = researchProperties;
         this.objectMapper = objectMapper;
+        this.newsClient = newsClient;
         this.clock = clock;
         this.clients = List.copyOf(clients);
         this.tickerChecker = tickerChecker;
@@ -207,11 +212,16 @@ public class SectorAnalysisService {
         SectorCompetition competition = null;
         SectorOutlook outlook = null;
         List<StockRow> stocks = List.of();
+        List<AnalysisNewsItem> news = List.of();
         String gap = null;
         // An industry report is the shorter one: no outlook sections.
         List<SectorAnalysisPart> parts = client.parts().stream()
                 .filter(part -> !job.target().isIndustry() || part != SectorAnalysisPart.OUTLOOK)
                 .toList();
+        if (parts.contains(SectorAnalysisPart.SECTIONS)) {
+            news = newsClient.searchTopic(subject.isIndustry() ? subject.industryName() : subject.sectorName(),
+                    job.target().market() == SectorMarket.INDIA);
+        }
         for (SectorAnalysisPart part : parts) {
             try {
                 if (part != SectorAnalysisPart.CORE) {
@@ -223,6 +233,7 @@ public class SectorAnalysisService {
                 }
                 aiApiCallRepository.save(new AiApiCall(job.provider(), clock.instant()));
                 SectorAnalysisContent sofar = content;
+                List<AnalysisNewsItem> found = news;
                 SectorCompetition writtenCompetition = competition;
                 SectorOutlook writtenOutlook = outlook;
                 List<StockRow> writtenStocks = stocks;
@@ -235,15 +246,17 @@ public class SectorAnalysisService {
                             sectorAnalysisParser.parseOutlook(json), writtenStocks);
                     case STOCKS -> sofar.withExtraSections(writtenCompetition, writtenOutlook,
                             sectorAnalysisParser.parseStocks(json));
+                    case SECTIONS -> sofar.withSections(sectorAnalysisParser.parseSections(json));
                 });
                 SectorAnalysisAnswer answer = client.fetchAnalysis(
-                        sectorAnalysisPromptFactory.createPrompt(job.target().market(), subject, part)
+                        sectorAnalysisPromptFactory.createPrompt(job.target().market(), subject, part, found)
                                 .watchedBy(drafts.listener(job, draft)));
                 switch (part) {
                     case CORE -> content = sectorAnalysisParser.parse(answer.json());
                     case COMPETITION -> competition = sectorAnalysisParser.parseCompetition(answer.json());
                     case OUTLOOK -> outlook = sectorAnalysisParser.parseOutlook(answer.json());
                     case STOCKS -> stocks = sectorAnalysisParser.parseStocks(answer.json());
+                    case SECTIONS -> content = content.withSections(sectorAnalysisParser.parseSections(answer.json()));
                 }
                 models.add(answer.model());
                 drafts.put(job, draftOf(job, content.withExtraSections(competition, outlook, stocks)));
@@ -266,7 +279,7 @@ public class SectorAnalysisService {
         if (gap != null && hasSavedExtraSections(job)) {
             throw new AiProviderException("Some sections could not be written: " + gap);
         }
-        SectorAnalysisContent report = content.withExtraSections(competition, outlook, stocks);
+        SectorAnalysisContent report = content.withExtraSections(competition, outlook, stocks).withNews(news);
         researchStore.saveAnalysis(job.target(), job.provider(), String.join(", ", models),
                 toJson(job.target().isIndustry() ? report.withoutIndustries() : report), clock.instant());
         if (gap != null) {

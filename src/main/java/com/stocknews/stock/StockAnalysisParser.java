@@ -1,6 +1,7 @@
 package com.stocknews.stock;
 
 import com.stocknews.ai.AiProviderException;
+import com.stocknews.ai.AnalysisSections;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -89,7 +90,9 @@ public class StockAnalysisParser {
                 raw.valuation(),
                 raw.outlook(),
                 cleanVerdict(raw.verdict()),
-                raw.notes());
+                raw.notes(),
+                AnalysisSections.clean(raw.sections()),
+                AnalysisSections.cleanNews(raw.news()));
     }
 
     private static Fundamentals cleanFundamentals(Fundamentals raw) {

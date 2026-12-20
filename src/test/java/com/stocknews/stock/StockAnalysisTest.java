@@ -4,6 +4,8 @@ import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
 import com.stocknews.ai.AiProviderChoice;
 import com.stocknews.ai.AiProviderException;
+import com.stocknews.ai.AnalysisNewsItem;
+import com.stocknews.ai.news.AnalysisNewsClient;
 import com.stocknews.ai.ResearchProperties;
 import com.stocknews.ai.ResearchTaskRunner;
 import com.stocknews.ai.SectorAnalysisAnswer;
@@ -112,12 +114,14 @@ class StockAnalysisTest {
         groq = new FakeClient(AiProvider.GROQ, true);
     }
 
+    private final AnalysisNewsClient newsClient = mock(AnalysisNewsClient.class);
+
     private StockAnalysisService service(SectorAnalysisClient... clients) {
         ResearchProperties properties = new ResearchProperties();
         return new StockAnalysisService(repository, callRepository,
                 new StockAnalysisPromptFactory(objectMapper,
                 new PromptFiles(new DefaultResourceLoader(), properties)::read), parser, runner,
-                properties, objectMapper, List.of(clients), clock);
+                properties, objectMapper, List.of(clients), newsClient, clock);
     }
 
     private static StockAnalysisRequest apple() {
@@ -220,6 +224,51 @@ class StockAnalysisTest {
         assertEquals("Apple sells iPhones and services.", after.analyses().get(0).content().summary());
         assertEquals("GEMINI-model", after.analyses().get(0).model());
         assertTrue(service(gemini, groq).getAnalyses(SectorMarket.INDIA, "AAPL").analyses().isEmpty());
+    }
+
+    @Test
+    void theSectionsTheModelWritesAreKeptAndCleaned() {
+        StockAnalysisContent content = parser.parse("""
+                {"summary":"S","sections":[
+                  {"title":" Raw materials ","text":"Steel and coal.","bullets":["Steel 40%"," "],
+                   "columns":["Material","Share"],"rows":[{"cells":["Steel"," 40% "]},{"cells":[" "," "]}]},
+                  {"title":"","text":"no title","bullets":[],"columns":[],"rows":[]},
+                  {"title":"Empty","text":" ","bullets":[],"columns":[],"rows":[]}]}""");
+
+        assertEquals(1, content.sections().size());
+        assertEquals("Raw materials", content.sections().get(0).title());
+        assertEquals(List.of("Steel 40%"), content.sections().get(0).bullets());
+        assertEquals(List.of("Steel", "40%"), content.sections().get(0).rows().get(0).cells());
+        assertEquals(1, content.sections().get(0).rows().size());
+    }
+
+    @Test
+    void anAnalysisSavedBeforeSectionsExistedStillReads() {
+        StockAnalysisContent content = parser.parse("{\"summary\":\"S\"}");
+
+        assertTrue(content.sections().isEmpty());
+        assertTrue(content.news().isEmpty());
+    }
+
+    @Test
+    void newsFoundByTheServerGoesToThePromptAndIsSavedWithItsLinks() {
+        when(newsClient.search(any(), any(), org.mockito.ArgumentMatchers.eq(false))).thenReturn(List.of(
+                new AnalysisNewsItem("2026-12-18", "Apple unveils chip", "Reuters", "https://news.example/a")));
+
+        service(gemini, groq).requestAnalysis(SectorMarket.US, apple(), AiProviderChoice.AUTO);
+
+        String request = gemini.prompts.get(0).request();
+        assertTrue(request.contains("2026-12-18 | Apple unveils chip | Reuters"));
+        assertTrue(!request.contains("https://news.example/a"), "links stay with the server");
+        StockAnalysisContent content = service(gemini, groq).getAnalyses(SectorMarket.US, "AAPL").analyses().get(0).content();
+        assertEquals("https://news.example/a", content.news().get(0).url());
+    }
+
+    @Test
+    void withoutNewsThePromptSaysSo() {
+        service(gemini, groq).requestAnalysis(SectorMarket.US, apple(), AiProviderChoice.AUTO);
+
+        assertTrue(gemini.prompts.get(0).request().contains("No news was found"));
     }
 
     @Test

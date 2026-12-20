@@ -55,6 +55,16 @@ For each major product/service, an image card with:
 - One real-world example
 
 ==================================================
+2A. WHAT EACH PRODUCT & SERVICE EARNS (table + bar chart)
+==================================================
+- List every product, product line or service the company sells, largest first, with the revenue it generates:
+  Product / service | Segment | Revenue (currency, unit, fiscal period) | % of total revenue | Growth YoY | Margin (if disclosed) | Label (ACTUAL / ESTIMATE)
+- Use the company's own segment and product disclosure. Where it reports only segments, show the segments and say so; never invent a product split. Put what is not split out in a line "Other / not disclosed" so the percentages add up to about 100%.
+- Name the top 3 products by revenue and the top 3 by growth, and say which products are new (launched in the last 3 years) and still small.
+- Mark a product that is only announced or in development as NOT YET REVENUE.
+Visual: product revenue bar chart + a pie chart of the % mix.
+
+==================================================
 3. BUSINESS MODEL — HOW MONEY FLOWS (flowchart)
 ==================================================
 - Large flowchart: SUPPLIERS → COMPANY → PRODUCTS/SERVICES → CUSTOMERS → MONEY/REVENUE, broken down by segment.
@@ -78,6 +88,17 @@ Visual: industry growth chart + driver diagram.
 - Highlight where the company operates and show its suppliers, partners, competitors and customers on the chain.
 - Where does pricing power sit in the chain, and does this company have it?
 - Key input costs and their volatility; can the company pass through cost inflation?
+
+==================================================
+5A. RAW MATERIALS & INPUTS — WHAT GOES INTO WHAT IT SELLS (table + pie chart)
+==================================================
+- Types of raw material and input, grouped: (a) bulk commodities and metals, (b) energy and fuel, (c) agricultural or chemical inputs, (d) components and sub-assemblies bought from others, (e) packaging, (f) services and logistics bought in. Skip a group that does not apply and say so.
+- For each material: Raw material | Type | Used for (which product) | % of raw-material cost | % of sales | Main source countries or suppliers | Import share % | Price volatility (Low / Medium / High) | Can the cost be passed to customers? (Yes / Partly / No) | Hedged or on a long-term contract?
+- Weightage: how much of the cost of one unit of the main product each material is (for example tonnes of coal per tonne of cement, or the % of a phone's cost that is chips). The % column must add up to about 100% of raw-material cost; put what you cannot split in "Other / not disclosed".
+- Dependence: any single-source or single-country material, any material under an export ban, quota or sanction, and what happens to the margin if the top 2 materials rise 10%.
+- Substitutes the company can switch to, and how fast.
+- If it does not make physical goods, show the main inputs instead (people cost, cloud and data centre, content, spectrum, interest cost) with their % of cost.
+Visual: raw-material cost pie chart + price line chart of the top 2 inputs against the gross margin.
 
 ==================================================
 6. REVENUE BREAKDOWN — WHERE DOES THE MONEY COME FROM?
@@ -133,9 +154,12 @@ Give the numbers, not adjectives. For every figure show the value, the fiscal pe
 - BALANCE SHEET: debt to equity, net debt to EBITDA, interest coverage, current ratio, cash versus short-term debt.
 - CASH FLOW: operating cash flow as % of net profit, free cash flow and FCF margin, capex as % of sales.
 - VALUATION: trailing and forward P/E, P/B, EV/EBITDA, PEG, FCF yield, dividend yield and payout ratio.
-- Give each of the five groups a rating — STRONG / AVERAGE / WEAK — with one sentence on why, then an overall fundamental view in two or three sentences: what is good, what is weak, what to verify.
+- Give each of the seven groups a rating — STRONG / AVERAGE / WEAK — with one sentence on why, then an overall fundamental view in two or three sentences: what is good, what is weak, what to verify.
+- EFFICIENCY: asset turnover, inventory days, receivable days, payable days, cash conversion cycle, revenue and net profit per employee.
+- QUALITY & SAFETY: Piotroski F-score, Altman Z-score, accruals ratio (profit not backed by cash), promoter or insider holding and pledge (India), institutional holding, dividend track record, share-count dilution.
+- SECTOR-SPECIFIC: the metrics this industry weighs most (for example NIM, GNPA, CASA and capital adequacy for banks; same-store sales for retail; ARPU and churn for telecom; order book to revenue for capital goods; reserves and production cost for miners). Name the five metrics analysts in this industry give the most weight and show this company on each.
 - Label each number ACTUAL, ANALYST ESTIMATE or THIRD-PARTY ESTIMATE; write "Not available" rather than guess.
-Visual: a scorecard table with the five groups and one bar chart of the key ratios against peers.
+Visual: a scorecard table with the seven groups and one bar chart of the key ratios against peers.
 
 ==================================================
 10. MANAGEMENT, OWNERSHIP & CAPITAL ALLOCATION
@@ -155,6 +179,18 @@ Visual: shareholding pie chart + capital allocation chart.
 - Customer concentration: % of revenue from top 1 / top 5 / top 10 customers.
 - Important partnerships.
 - Confirmed contracts vs non-binding agreements, clearly marked.
+- GLOBAL vs REGIONAL: split revenue into global customers (multinationals and buyers abroad) and regional or local customers (home market, by state or region), as % of revenue, with the fiscal period.
+- Big clients, in a table: Client | Country | Global or regional | What it buys | % of this company's revenue | Contract type and length | Label (DISCLOSED / ESTIMATE). Name a client only when the company or the client disclosed it; otherwise write "Not disclosed".
+- Revenue by customer type (government, enterprise, retail, distributors) and by geography (home market vs export, top 5 countries).
+
+==================================================
+11A. PARTNERS & ALLIANCES — WHO WORKS WITH THE COMPANY? (table + map)
+==================================================
+- Global partners and regional partners in this industry, in a table: Partner | Country | Global or regional | Role (technology licence, joint venture, distributor, supplier, contract manufacturer, research, financing) | Since | Binding agreement or MoU | Revenue or cost linked to it (if disclosed)
+- Strategic alliances, joint ventures, licences and distribution agreements, and the standards groups or industry bodies the company depends on.
+- Which partners the company depends on most, and what happens if one leaves.
+- Mark anything announced but not yet in effect as ANNOUNCED.
+Visual: partner map by country, with arrows for the flow of technology, product or money.
 
 ==================================================
 12. COMPETITORS & MOAT (table + positioning diagram)
@@ -170,6 +206,7 @@ Visual: shareholding pie chart + capital allocation chart.
 PEER SELECTION (important — apply it in every section that compares with peers: 8, 9, 9A, 12 and 15)
 - HOME MARKET ONLY: every peer and competitor must be listed in the same country as this company ({{country}}, on {{exchange}} or another exchange of that country). An Indian company is compared with Indian listed companies only, and a US company with US listed companies only. Do not put companies of another country in the peer tables, peer bar charts, the competitor table, the positioning diagram or the valuation comparison, even if they are the global leaders. Show a foreign company only in a separate, clearly labelled "Global context (not a peer)" line, never in a table that is used to rate this company. Use the Country column to prove every row is {{country}}.
 - If fewer than 6 genuine peers are listed in {{country}}, show only those and say so; never fill the gap with companies of another country.
+- Show every size band that exists in {{country}} with SEVERAL peers in each, not just one: list multiple LARGE, multiple MID and multiple SMALL peers (aim for 3 or more of each size when the country has that many genuine peers), so the whole range of the industry is visible. Show each peer's size, market value, growth and valuation next to this company.
 - Choose peers by SIZE as well as by business, so I see ideas beyond the biggest names. Label every peer LARGE, MID or SMALL by market value, as this market draws those lines (US: roughly above $10B large, $2B–$10B mid, below $2B small; India: the 100 largest listed companies large, ranks 101–250 mid, the rest small), and show its market value with its unit.
 - If this company is SMALL: mostly SMALL and MID peers.
 - If this company is MID: a mix of SMALL, MID and at most two LARGE peers.
@@ -181,6 +218,15 @@ PEER SELECTION (important — apply it in every section that compares with peers
 ==================================================
 - Last 2–3 years: acquisitions, divestments, capacity additions, new products, management changes, legal/regulatory events. Mark each COMPLETED / ANNOUNCED.
 - Upcoming catalysts: next earnings date, product launches, capacity commissioning, regulatory decisions, index inclusion.
+
+==================================================
+13A. NEWS — WHAT IS BEING REPORTED (table + timeline)
+==================================================
+- The 8–10 most important news items about this company and about its sector or industry in the last 12 months, newest first, in a table:
+  Date | Headline | Publisher | Level (COMPANY / SECTOR / REGULATION / MACRO) | Effect (POSITIVE / NEGATIVE / NEUTRAL) | Why it matters
+- Cover earnings and guidance, large orders and deals, regulatory and legal news, management changes, and sector news that moves the whole industry.
+- NEWS SOURCE: the request lists the news the app found for this subject (date | headline | publisher), newest first. Use only those items: group them, say in your own words what happened, whether the effect is POSITIVE, NEGATIVE or NEUTRAL, and why it matters. Do not write web links (the app shows each article's real link next to this analysis), and never add a headline, publisher or date that is not in the list. If the request says no news was found, say so and add no news.
+Visual: news timeline coloured by effect.
 
 ==================================================
 14. FUTURE GROWTH OPPORTUNITIES (opportunity map)
@@ -237,7 +283,11 @@ Category | Conclusion
 - Competitive advantage / moat
 - Industry growth potential
 - Earnings trend (improving / stable / declining)
-- Fundamental scorecard: Growth / Profitability / Balance sheet / Cash flow / Valuation, each STRONG / AVERAGE / WEAK
+- Fundamental scorecard: Growth / Profitability / Balance sheet / Cash flow / Valuation / Efficiency / Quality, each STRONG / AVERAGE / WEAK
+- Top products and their share of revenue
+- Main raw materials and their cost weight
+- Biggest customers (global / regional) and main partners
+- Latest news and its effect (positive / negative)
 - Balance sheet strength
 - Valuation vs history & peers (cheap / fair / expensive)
 - Future growth driver

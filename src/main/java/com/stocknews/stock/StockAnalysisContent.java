@@ -1,11 +1,15 @@
 package com.stocknews.stock;
 
+import com.stocknews.ai.AnalysisNewsItem;
+import com.stocknews.ai.AnalysisSection;
+
 import java.util.List;
 
 /**
  * An AI analysis of one company's stock. Every figure is an estimate from the model's training data. Lists are never
  * null; performance, fundamentals and verdict are null when not written (an analysis saved before fundamentals existed
- * has none).
+ * has none). sections are the parts of the answer that the editable prompt asks for and the fields cannot hold; news
+ * is found by the server, with links from the news source.
  */
 public record StockAnalysisContent(
         String summary,
@@ -22,7 +26,14 @@ public record StockAnalysisContent(
         String valuation,
         String outlook,
         Verdict verdict,
-        String notes) {
+        String notes,
+        List<AnalysisSection> sections,
+        List<AnalysisNewsItem> news) {
+
+    public StockAnalysisContent withNews(List<AnalysisNewsItem> found) {
+        return new StockAnalysisContent(summary, business, keyFacts, fundamentals, segments, performance, strengths,
+                weaknesses, drivers, risks, peers, valuation, outlook, verdict, notes, sections, found);
+    }
 
     public record Metric(String label, String value, String note) {
     }

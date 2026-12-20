@@ -6,6 +6,8 @@ import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
 import com.stocknews.ai.AiProviderChoice;
 import com.stocknews.ai.AiProviderException;
+import com.stocknews.ai.AnalysisNewsItem;
+import com.stocknews.ai.news.AnalysisNewsClient;
 import com.stocknews.ai.ResearchProperties;
 import com.stocknews.ai.ResearchTaskRunner;
 import com.stocknews.ai.SectorAnalysisAnswer;
@@ -54,6 +56,7 @@ public class EtfAnalysisService {
     private final ResearchProperties researchProperties;
     private final ObjectMapper objectMapper;
     private final List<SectorAnalysisClient> clients;
+    private final AnalysisNewsClient newsClient;
     private final Clock clock;
     private final Set<JobKey> pending = ConcurrentHashMap.newKeySet();
     private final AnalysisDrafts<JobKey, Analysis> drafts = new AnalysisDrafts<>();
@@ -63,15 +66,16 @@ public class EtfAnalysisService {
     @Autowired
     public EtfAnalysisService(EtfAnalysisRepository repository, AiApiCallRepository aiApiCallRepository,
             EtfAnalysisPromptFactory promptFactory, EtfAnalysisParser parser, ResearchTaskRunner researchTaskRunner,
-            ResearchProperties researchProperties, ObjectMapper objectMapper, List<SectorAnalysisClient> clients) {
+            ResearchProperties researchProperties, ObjectMapper objectMapper, List<SectorAnalysisClient> clients,
+            AnalysisNewsClient newsClient) {
         this(repository, aiApiCallRepository, promptFactory, parser, researchTaskRunner, researchProperties,
-                objectMapper, clients, Clock.systemUTC());
+                objectMapper, clients, newsClient, Clock.systemUTC());
     }
 
     EtfAnalysisService(EtfAnalysisRepository repository, AiApiCallRepository aiApiCallRepository,
             EtfAnalysisPromptFactory promptFactory, EtfAnalysisParser parser, ResearchTaskRunner researchTaskRunner,
             ResearchProperties researchProperties, ObjectMapper objectMapper, List<SectorAnalysisClient> clients,
-            Clock clock) {
+            AnalysisNewsClient newsClient, Clock clock) {
         this.repository = repository;
         this.aiApiCallRepository = aiApiCallRepository;
         this.promptFactory = promptFactory;
@@ -80,6 +84,7 @@ public class EtfAnalysisService {
         this.researchProperties = researchProperties;
         this.objectMapper = objectMapper;
         this.clients = List.copyOf(clients);
+        this.newsClient = newsClient;
         this.clock = clock;
     }
 
@@ -172,11 +177,12 @@ public class EtfAnalysisService {
     private void callProvider(JobKey job, String name, List<String> types) {
         SectorAnalysisClient client = findClient(job.provider()).orElseThrow();
         aiApiCallRepository.save(new AiApiCall(job.provider(), clock.instant()));
+        List<AnalysisNewsItem> news = newsClient.search(job.symbol(), name, job.market() == SectorMarket.INDIA);
         SectorAnalysisAnswer answer = client.fetchAnalysis(promptFactory.createPrompt(job.market(), job.symbol(), name, types,
-                        client.hasRoomForExtraSections())
+                        client.hasRoomForExtraSections(), news)
                 .watchedBy(drafts.listener(job, json ->
                         new Analysis(job.provider(), AnalysisDrafts.WRITING, null, parser.parse(json)))));
-        EtfAnalysisContent content = parser.parse(answer.json());
+        EtfAnalysisContent content = parser.parse(answer.json()).withNews(news);
         EtfAnalysis saved = repository.findByMarketAndSymbolAndProvider(job.market(), job.symbol(), job.provider())
                 .orElseGet(EtfAnalysis::new);
         saved.setMarket(job.market());

@@ -30,7 +30,14 @@ public enum SectorAnalysisPart {
             first in each size. Give fewer rather than invent one. sector: the company's industry inside this sector. \
             weightPercent: the company's estimated share of the sector's total listed market value in this market. \
             marketCap, peRatio, returnOnEquity, revenueGrowth (yearly) and dividendYield: short estimates with units, \
-            or "Not available".""");
+            or "Not available"."""),
+    SECTIONS("research/schemas/sector-sections-schema.json", """
+            This answer covers only the parts of the owner's prompt that the other answers cannot hold (for example \
+            products and what each earns, customers and partners, raw materials and their weight, the sector's \
+            fundamentals, news, or anything else the prompt asks for): sections, one object per part with title, text \
+            (at most 80 words), bullets (at most 10, at most 25 words each) and, for a table, columns (at most 8) and \
+            rows (at most 15, each with its cells); leave what a part does not use empty. Write no web links: the news \
+            found for this sector comes with the request, so describe it in a section instead.""");
 
     private final String schemaPath;
     private final String limits;

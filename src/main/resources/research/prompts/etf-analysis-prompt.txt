@@ -174,8 +174,12 @@ Give the numbers, not adjectives. For every figure show the value, its as-of dat
 - Current valuation vs its own index's 5–10-year average and range; vs main benchmark and vs peer ETFs.
 - Bond ETFs: yield to maturity vs history, credit spreads vs history. Commodity or gold ETFs: say plainly that there are no company fundamentals, and give what matters instead (cost, storage, tracking).
 - Give each group a rating — STRONG / AVERAGE / WEAK — with one sentence on why, then an overall view in two or three sentences: is the ETF cheap / fair / expensive relative to its history, and what earnings growth is priced in?
+- CASH FLOW: weighted-average free cash flow yield, operating cash flow as % of net profit.
+- EFFICIENCY: weighted-average ROCE or ROIC, asset turnover, cash conversion cycle.
+- SECTOR-SPECIFIC KPIs for the ETF's biggest sectors (for example NIM and GNPA for banks; ARPU and churn for telecom; order book to revenue for capital goods). Name the five metrics analysts weigh most for this ETF's theme and show the ETF's reading on each.
+- The 10 largest holdings in a table: Holding | Weight | P/E | ROE | Revenue growth | Net margin | Debt/Equity | FCF yield | Rating (STRONG / AVERAGE / WEAK).
 - Label each number ACTUAL, INDEX DATA or THIRD-PARTY ESTIMATE; write "Not available" rather than guess.
-Visual: scorecard table with the four groups + P/E history line chart with average and ±1 standard deviation bands + peer valuation bar chart.
+Visual: scorecard table with the six groups + P/E history line chart with average and ±1 standard deviation bands + peer valuation bar chart.
 
 ==================================================
 13. INCOME & DISTRIBUTIONS
@@ -201,6 +205,7 @@ Visual: distribution history bar chart.
 15. PEER COMPARISON — BETTER ALTERNATIVES? (table + bar chart)
 ==================================================
 - HOME MARKET ONLY: the 5–8 peer ETFs in the table, the peer bar charts and every peer comparison in other sections must be listed in the same country as this ETF ({{country}}): an India ETF is compared with India-listed ETFs only, and a US ETF with US-listed ETFs only. Put an ETF of another country only in a separate line labelled "Cross-market alternative (not a peer)", never in the peer table, charts or the winner verdict. The same applies to the stocks it holds when they are compared with peers: compare each with companies of its own country.
+- Whenever a holding or a sector is compared with peers anywhere in this analysis, include LARGE, MID and SMALL companies of that holding's own country (at least one of each size where they exist), so the comparison covers the whole size range.
 - 5–8 ETFs tracking the same or similar index/theme, in the same market, chosen by SIZE as well as by theme so I see ideas beyond the biggest funds:
   - Label every ETF LARGE, MID or SMALL by assets under management, relative to ETFs of the same kind in this market, and show its AUM with its unit.
   - If this ETF is SMALL: mostly SMALL and MID alternatives.
@@ -228,6 +233,17 @@ Visual: tax summary table by investor type.
 ==================================================
 - Last 2–3 years: index methodology changes, fee changes, name/strategy changes, mergers, large inflows/outflows, new competing launches, regulatory changes. Mark each COMPLETED / ANNOUNCED.
 - Upcoming: next index rebalance/reconstitution date, expected additions/deletions, distribution dates, fee-waiver expiry, regulatory or tax changes, earnings season for major holdings.
+
+==================================================
+17A. NEWS — WHAT IS BEING REPORTED (table + timeline)
+==================================================
+- The 10–12 most important news items of the last 12 months, newest first, at three levels, in a table:
+  Date | Headline | Publisher | Level (ETF / SECTOR / HOLDING / REGULATION / MACRO) | Effect (POSITIVE / NEGATIVE / NEUTRAL) | Why it matters
+- ETF level: issuer and index news, rebalances, fee or structure changes, large inflows or outflows, closures or mergers.
+- SECTOR level: news for each of the ETF's 3–5 biggest sectors or themes, in {{country}} and worldwide.
+- HOLDING level: news for the 5 largest holdings (results, deals, legal and regulatory news).
+- NEWS SOURCE: the request lists the news the app found for this subject (date | headline | publisher), newest first. Use only those items: group them, say in your own words what happened, whether the effect is POSITIVE, NEGATIVE or NEUTRAL, and why it matters. Do not write web links (the app shows each article's real link next to this analysis), and never add a headline, publisher or date that is not in the list. If the request says no news was found, say so and add no news.
+Visual: news timeline coloured by effect.
 
 ==================================================
 18. PORTFOLIO ROLE & FUTURE OUTLOOK (opportunity map)
@@ -276,12 +292,13 @@ Category | Conclusion
 - Liquidity & size
 - Performance vs index & peers
 - Risk level
-- Fundamentals of the holdings: Valuation / Growth / Quality / Income, each STRONG / AVERAGE / WEAK
+- Fundamentals of the holdings: Valuation / Growth / Quality / Income / Cash flow / Efficiency, each STRONG / AVERAGE / WEAK
 - Valuation of holdings vs history & peers (cheap / fair / expensive)
 - Tax efficiency for my situation
 - Best alternative ETF, and the small or mid-sized alternatives worth a look
 - Main growth driver
 - Biggest risk
+- Latest news at ETF, sector and holding level, and its effect (positive / negative)
 
 Final assessment:
 - ETF quality: Strong / Average / Weak

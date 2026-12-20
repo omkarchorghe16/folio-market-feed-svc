@@ -3,6 +3,8 @@ package com.stocknews.etf;
 import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
 import com.stocknews.ai.AiProviderChoice;
+import com.stocknews.ai.AnalysisNewsItem;
+import com.stocknews.ai.news.AnalysisNewsClient;
 import com.stocknews.ai.AiProviderException;
 import com.stocknews.ai.ResearchProperties;
 import com.stocknews.ai.ResearchTaskRunner;
@@ -110,12 +112,14 @@ class EtfAnalysisTest {
         groq = new FakeClient(AiProvider.GROQ, true);
     }
 
+    private final AnalysisNewsClient newsClient = org.mockito.Mockito.mock(AnalysisNewsClient.class);
+
     private EtfAnalysisService service(SectorAnalysisClient... clients) {
         ResearchProperties properties = new ResearchProperties();
         return new EtfAnalysisService(repository, callRepository,
                 new EtfAnalysisPromptFactory(objectMapper,
                 new PromptFiles(new DefaultResourceLoader(), properties)::read), parser, runner,
-                properties, objectMapper, List.of(clients), clock);
+                properties, objectMapper, List.of(clients), newsClient, clock);
     }
 
     private static EtfAnalysisRequest spy() {
@@ -236,6 +240,32 @@ class EtfAnalysisTest {
         assertEquals("SPY tracks the S&P 500.", after.analyses().get(0).content().summary());
         assertEquals("GEMINI-model", after.analyses().get(0).model());
         assertTrue(service(gemini, groq).getAnalyses(SectorMarket.INDIA, "SPY").analyses().isEmpty());
+    }
+
+    @Test
+    void theSectionsTheModelWritesAreKeptAndAnAnalysisWithoutThemStillReads() {
+        EtfAnalysisContent content = parser.parse("""
+                {"summary":"S","sections":[{"title":" News ","text":"Flows rose.","bullets":[],"columns":[],"rows":[]},
+                  {"title":"","text":"no title","bullets":[],"columns":[],"rows":[]}]}""");
+
+        assertEquals(1, content.sections().size());
+        assertEquals("News", content.sections().get(0).title());
+        assertTrue(parser.parse("{\"summary\":\"S\"}").sections().isEmpty());
+    }
+
+    @Test
+    void newsFoundByTheServerGoesToThePromptAndIsSavedWithItsLinks() {
+        org.mockito.Mockito.when(newsClient.search(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.eq(false))).thenReturn(List.of(
+                new AnalysisNewsItem("2026-12-18", "Fund inflows hit record", "Reuters", "https://news.example/e")));
+
+        service(gemini, groq).requestAnalysis(SectorMarket.US, spy(), AiProviderChoice.AUTO);
+
+        String request = gemini.prompts.get(0).request();
+        assertTrue(request.contains("2026-12-18 | Fund inflows hit record | Reuters"));
+        assertTrue(!request.contains("https://news.example/e"), "links stay with the server");
+        EtfAnalysisContent content = service(gemini, groq).getAnalyses(SectorMarket.US, "SPY").analyses().get(0).content();
+        assertEquals("https://news.example/e", content.news().get(0).url());
     }
 
     @Test

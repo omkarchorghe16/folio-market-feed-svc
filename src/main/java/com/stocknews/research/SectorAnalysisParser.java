@@ -1,6 +1,8 @@
 package com.stocknews.research;
 
 import com.stocknews.ai.AiProviderException;
+import com.stocknews.ai.AnalysisSection;
+import com.stocknews.ai.AnalysisSections;
 import com.stocknews.ai.StockRow;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -71,7 +73,9 @@ public class SectorAnalysisParser {
                 keep(raw.developments(), (Development development) -> !isBlank(development.title())),
                 cleanCompetition(raw.competition()),
                 cleanOutlook(raw.outlook()),
-                StockRow.clean(raw.stocks()));
+                StockRow.clean(raw.stocks()),
+                AnalysisSections.clean(raw.sections()),
+                AnalysisSections.cleanNews(raw.news()));
     }
 
     /** @throws AiProviderException when the text holds no usable competition section */
@@ -99,6 +103,18 @@ public class SectorAnalysisParser {
             throw new AiProviderException("The AI answer had no stocks");
         }
         return stocks;
+    }
+
+    /** The parts the editable prompt asked for; an answer with none is a failed part, not an empty analysis. */
+    public List<AnalysisSection> parseSections(String json) {
+        List<AnalysisSection> sections = AnalysisSections.clean(read(json, Sections.class).sections());
+        if (sections.isEmpty()) {
+            throw new AiProviderException("The AI answer had no sections");
+        }
+        return sections;
+    }
+
+    private record Sections(List<AnalysisSection> sections) {
     }
 
     private record Stocks(List<StockRow> stocks) {

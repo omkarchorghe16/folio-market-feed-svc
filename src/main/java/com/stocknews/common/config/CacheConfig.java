@@ -26,6 +26,7 @@ public class CacheConfig {
     public static final String STOCK_SYMBOLS = "stockSymbols";
     /** The list of every listed mutual fund with its categories and fund houses, {@code MutualFundCatalogSnapshot.get}. */
     public static final String MUTUAL_FUND_CATALOG = "mutualFundCatalog";
+    public static final String ANALYSIS_NEWS = "analysisNews";
 
     @Bean
     public CacheManager cacheManager() {
@@ -34,6 +35,7 @@ public class CacheConfig {
         manager.registerCustomCache(STOCK_SYMBOLS, build(Duration.ofMinutes(10), 200));
         // Changes only when a sync finishes, which clears it; the hour is the safety net.
         manager.registerCustomCache(MUTUAL_FUND_CATALOG, build(Duration.ofHours(1), 1));
+        manager.registerCustomCache(ANALYSIS_NEWS, build(Duration.ofMinutes(30), 300));
         manager.setAllowNullValues(false);
         return manager;
     }

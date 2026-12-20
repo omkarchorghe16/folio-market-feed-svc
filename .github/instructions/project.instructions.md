@@ -132,6 +132,22 @@ own pauses and quotas.
   over the file. It is also written to the file when one is on disk (`research.prompt-source-directory`, or a `file:`
   prompt location). Deleting it restores the file's text from before the first save unless the file was changed since.
 
+## Analysis sections and news
+
+The AI answers (stock, ETF, sector) keep their typed fields (the web and iOS apps draw charts from them) and add an open
+part: `sections`, a list of `AnalysisSection` (title, text, bullets, and an optional table as columns and rows). The editable
+prompt decides what goes there, so a new part of a prompt (products and revenue, raw materials, customers, partners, news)
+needs no code change; `AnalysisSections.clean` limits their number and size. For the sector the open part is its own request
+(`SectorAnalysisPart.SECTIONS`, Gemini only, as Groq reads the fixed rules only). A new typed field is still a schema, record,
+parser and web change.
+
+News is found by the server, never by the AI, which cannot open a website: `ai/news/AnalysisNewsClient` takes US news from
+Finnhub (by ticker; for a sector the general market news filtered by the sector's words) and Indian news from NewsAPI (by
+company or sector name), with keys from `FINNHUB_API_KEY` and `NEWSAPI_KEY` sent in headers. Without a key, or on a failure,
+an analysis is written without news and the prompt says none was found. Only the headlines go to the AI (as data); the links
+are saved with the analysis (`news`) and shown by the web app, so every link is one the source gave. The model must not write
+web links. Results are cached 30 minutes (`analysisNews`). Tapetide's free access has ended, so it is not used for news.
+
 ## Providers
 
 - India fundamentals fall back to Upstox (`UpstoxFundamentalsService`, serialized so a limit error stops further

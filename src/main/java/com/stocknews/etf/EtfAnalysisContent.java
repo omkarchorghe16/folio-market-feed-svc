@@ -1,5 +1,7 @@
 package com.stocknews.etf;
 
+import com.stocknews.ai.AnalysisNewsItem;
+import com.stocknews.ai.AnalysisSection;
 import com.stocknews.ai.StockRow;
 
 import java.util.List;
@@ -7,7 +9,8 @@ import java.util.List;
 /**
  * An AI analysis of one ETF. Every figure is an estimate from the model's training data. Lists are never null;
  * performance, fundamentals and verdict are null when not written, and stocks is empty
- * when the provider's quota has no room for it.
+ * when the provider's quota has no room for it. sections are the parts the editable prompt asks for that the fields
+ * cannot hold; news is found by the server, with links from the news source.
  */
 public record EtfAnalysisContent(
         String summary,
@@ -24,7 +27,14 @@ public record EtfAnalysisContent(
         String taxation,
         Verdict verdict,
         String notes,
-        List<StockRow> stocks) {
+        List<StockRow> stocks,
+        List<AnalysisSection> sections,
+        List<AnalysisNewsItem> news) {
+
+    public EtfAnalysisContent withNews(List<AnalysisNewsItem> found) {
+        return new EtfAnalysisContent(summary, objective, keyFacts, fundamentals, holdings, sectors, performance,
+                drivers, risks, alternatives, suitability, taxation, verdict, notes, stocks, sections, found);
+    }
 
     public record Metric(String label, String value, String note) {
     }

@@ -1,5 +1,7 @@
 package com.stocknews.research;
 
+import com.stocknews.ai.AnalysisNewsItem;
+import com.stocknews.ai.AnalysisSection;
 import com.stocknews.ai.StockRow;
 
 import java.util.List;
@@ -24,18 +26,36 @@ public record SectorAnalysisContent(
         List<Development> developments,
         SectorCompetition competition,
         SectorOutlook outlook,
-        List<StockRow> stocks) {
+        List<StockRow> stocks,
+        List<AnalysisSection> sections,
+        List<AnalysisNewsItem> news) {
 
     /** An industry report lists no industries of its own. */
     public SectorAnalysisContent withoutIndustries() {
         return new SectorAnalysisContent(summary, businessModel, keyMetrics, marketSize, segments, List.of(),
-                valueChain, companies, growthDrivers, risks, swot, developments, competition, outlook, stocks);
+                valueChain, companies, growthDrivers, risks, swot, developments, competition, outlook, stocks, sections,
+                news);
     }
 
     public SectorAnalysisContent withExtraSections(SectorCompetition newCompetition, SectorOutlook newOutlook,
             List<StockRow> newStocks) {
         return new SectorAnalysisContent(summary, businessModel, keyMetrics, marketSize, segments, industries,
-                valueChain, companies, growthDrivers, risks, swot, developments, newCompetition, newOutlook, newStocks);
+                valueChain, companies, growthDrivers, risks, swot, developments, newCompetition, newOutlook, newStocks,
+                sections, news);
+    }
+
+    /** The parts of the answer that the editable prompt asks for and the fields cannot hold. */
+    public SectorAnalysisContent withSections(List<AnalysisSection> newSections) {
+        return new SectorAnalysisContent(summary, businessModel, keyMetrics, marketSize, segments, industries,
+                valueChain, companies, growthDrivers, risks, swot, developments, competition, outlook, stocks,
+                newSections, news);
+    }
+
+    /** News found by the server, with links from the news source. */
+    public SectorAnalysisContent withNews(List<AnalysisNewsItem> found) {
+        return new SectorAnalysisContent(summary, businessModel, keyMetrics, marketSize, segments, industries,
+                valueChain, companies, growthDrivers, risks, swot, developments, competition, outlook, stocks,
+                sections, found);
     }
 
     public record KeyMetric(String label, String value, String note) {
