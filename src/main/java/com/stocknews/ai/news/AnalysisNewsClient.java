@@ -22,8 +22,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Finds the latest news for an analysis. The AI cannot open a website, so the server fetches the articles and the links
- * come from the news source, never from the model. US news comes from Finnhub (company news by ticker), Indian news
+ * Finds the latest news for an analysis. The AI cannot open a website, so the server fetches the headlines. The links
+ * are not kept: the app shows the headline, the publisher and the date only. US news comes from Finnhub (company news by ticker), Indian news
  * from NewsAPI (a search by company name); a missing key or a failure gives an empty list, and the analysis is still
  * written without news. Answers are cached for a short time (see CacheConfig). Keys travel in headers, not in the URL.
  */
@@ -136,7 +136,7 @@ public class AnalysisNewsClient {
             for (JsonNode node : root) {
                 long seconds = node.path("datetime").asLong(0);
                 add(items, seen, limit, seconds > 0 ? Instant.ofEpochSecond(seconds).atZone(ZoneOffset.UTC).toLocalDate().toString() : "",
-                        node.path("headline").asText(""), node.path("source").asText(""), node.path("url").asText(""));
+                        node.path("headline").asText(""), node.path("source").asText(""));
             }
         }
         return items;
@@ -151,19 +151,17 @@ public class AnalysisNewsClient {
             for (JsonNode node : articles) {
                 String published = node.path("publishedAt").asText("");
                 add(items, seen, MAX_ITEMS, published.length() >= 10 ? published.substring(0, 10) : "",
-                        node.path("title").asText(""), node.path("source").path("name").asText(""),
-                        node.path("url").asText(""));
+                        node.path("title").asText(""), node.path("source").path("name").asText(""));
             }
         }
         return items;
     }
 
     private static void add(List<AnalysisNewsItem> items, Set<String> seen, int limit, String date, String headline,
-            String publisher, String url) {
+            String publisher) {
         String title = headline.strip();
-        if (items.size() < limit && !title.isEmpty() && url.startsWith("https://")
-                && seen.add(title.toLowerCase())) {
-            items.add(new AnalysisNewsItem(date, title, publisher.strip(), url.strip()));
+        if (items.size() < limit && !title.isEmpty() && seen.add(title.toLowerCase())) {
+            items.add(new AnalysisNewsItem(date, title, publisher.strip()));
         }
     }
 

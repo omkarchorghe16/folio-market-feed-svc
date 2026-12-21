@@ -23,8 +23,7 @@ Cycle detected: Slice ai -> \
     - Static Initializer <com.stocknews.prompt.PromptKey.<clinit>()> references method <com.stocknews.ai.ResearchProperties.getScreenerPromptLocation()> in (PromptKey.java:33)\
     - Static Initializer <com.stocknews.prompt.PromptKey.<clinit>()> references method <com.stocknews.ai.ResearchProperties.getMfCategoryPromptLocation()> in (PromptKey.java:36)\
     - Static Initializer <com.stocknews.prompt.PromptKey.<clinit>()> references method <com.stocknews.ai.ResearchProperties.getMfFundPromptLocation()> in (PromptKey.java:39)\
-    - Method <com.stocknews.prompt.PromptFiles.file(com.stocknews.prompt.PromptKey)> calls method <com.stocknews.ai.ResearchProperties.getPromptSourceDirectory()> in (PromptFiles.java:60)\
-    - Method <com.stocknews.prompt.PromptService.detail(com.stocknews.prompt.PromptKey)> calls method <com.stocknews.ai.GroqProperties.getMaxPromptCharacters()> in (PromptService.java:92)
+    - Method <com.stocknews.prompt.PromptService.detail(com.stocknews.prompt.PromptKey)> calls method <com.stocknews.ai.GroqProperties.getMaxPromptCharacters()> in (PromptService.java:76)
 Cycle detected: Slice ipo -> \
                 Slice marketdata -> \
                 Slice ipo\

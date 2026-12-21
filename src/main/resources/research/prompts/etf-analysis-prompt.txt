@@ -242,7 +242,7 @@ Visual: tax summary table by investor type.
 - ETF level: issuer and index news, rebalances, fee or structure changes, large inflows or outflows, closures or mergers.
 - SECTOR level: news for each of the ETF's 3–5 biggest sectors or themes, in {{country}} and worldwide.
 - HOLDING level: news for the 5 largest holdings (results, deals, legal and regulatory news).
-- NEWS SOURCE: the request lists the news the app found for this subject (date | headline | publisher), newest first. Use only those items: group them, say in your own words what happened, whether the effect is POSITIVE, NEGATIVE or NEUTRAL, and why it matters. Do not write web links (the app shows each article's real link next to this analysis), and never add a headline, publisher or date that is not in the list. If the request says no news was found, say so and add no news.
+- NEWS SOURCE: the request lists the news the app found (date | headline | publisher), newest first. Use those items first: group them by relevance, say in your own words what happened, whether the effect is POSITIVE, NEGATIVE or NEUTRAL, and why it matters. Give the TOP and most relevant news only (company, its sector, regulation and the wider market where it matters), and leave out items that are not relevant. Do not write web links. If the request says no live news was found, give the most important news you know about this subject from your own knowledge, each item marked MODEL KNOWLEDGE with its month and year, newest first. It may be out of date; never invent an event, and say so if you know none.
 Visual: news timeline coloured by effect.
 
 ==================================================

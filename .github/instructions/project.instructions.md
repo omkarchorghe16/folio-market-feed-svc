@@ -126,11 +126,12 @@ own pauses and quotas.
 
 ## Editable prompts
 
-- `/api/prompts` (`PromptService`, package `prompt`) edits the `research/prompts/*-prompt.txt` prompts from the Admin page. A new
-  prompt needs a `PromptKey`. Prompt factories read `PromptTexts`, never a file directly.
-- A saved prompt lives in `ai_prompts.prompts` (the one table outside `public`; Hibernate creates the schema) and wins
-  over the file. It is also written to the file when one is on disk (`research.prompt-source-directory`, or a `file:`
-  prompt location). Deleting it restores the file's text from before the first save unless the file was changed since.
+- `/api/prompts` (`PromptService`, package `prompt`) edits the prompts from the Admin page. A new prompt needs a `PromptKey` and a
+  default file `research/prompts/*-prompt.txt`. Prompt factories read `PromptTexts`, never a file directly.
+- The database is the one reference. A saved prompt lives in `ai_prompts.prompts` (the one table outside `public`; Hibernate
+  creates the schema) and is the text in use. The file is only the built-in default, read when nothing is saved and after Delete;
+  the app never writes it (no file status, no `prompt-source-directory`). A change to a default file therefore reaches a prompt
+  only when that prompt has never been saved; to change a saved prompt, save it again in Admin (or PUT `/api/prompts/{key}`).
 
 ## Analysis sections and news
 
@@ -143,10 +144,11 @@ parser and web change.
 
 News is found by the server, never by the AI, which cannot open a website: `ai/news/AnalysisNewsClient` takes US news from
 Finnhub (by ticker; for a sector the general market news filtered by the sector's words) and Indian news from NewsAPI (by
-company or sector name), with keys from `FINNHUB_API_KEY` and `NEWSAPI_KEY` sent in headers. Without a key, or on a failure,
-an analysis is written without news and the prompt says none was found. Only the headlines go to the AI (as data); the links
-are saved with the analysis (`news`) and shown by the web app, so every link is one the source gave. The model must not write
-web links. Results are cached 30 minutes (`analysisNews`). Tapetide's free access has ended, so it is not used for news.
+company or sector name), with keys from `FINNHUB_API_KEY` and `NEWSAPI_KEY` sent in headers. The news has no links on the
+owner's request: the headline, publisher and date go to the AI (as data) and are saved with the analysis (`news`) for the web app
+to show, and the model must not write web links. Without a key, or on a failure, no live news is found and the prompt asks the
+model for the most important news it knows, each item marked MODEL KNOWLEDGE (it may be out of date; never invented). Results
+are cached 30 minutes (`analysisNews`). Tapetide's free access has ended, so it is not used for news.
 
 ## Providers
 

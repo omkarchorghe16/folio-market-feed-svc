@@ -11,7 +11,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * A prompt edited from the UI; it replaces the prompt file of the same key. Kept in its own schema, ai_prompts,
+ * A prompt edited from the UI; it replaces the built-in default of the same key. Kept in its own schema, ai_prompts,
  * which Hibernate creates.
  */
 @Entity
@@ -31,7 +31,7 @@ public class AiPrompt extends AuditedEntity {
     @Column(name = "content", nullable = false, columnDefinition = "text")
     private String content;
 
-    /** The text before the first save, which deleting the saved prompt puts back into the file. */
+    /** The built-in default as it was at the first save; kept for reference, nothing reads it. */
     @Column(name = "original_content", nullable = false, columnDefinition = "text")
     private String originalContent;
 }

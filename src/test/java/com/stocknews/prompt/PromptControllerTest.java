@@ -1,7 +1,6 @@
 package com.stocknews.prompt;
 
 import com.stocknews.prompt.PromptDtos.Detail;
-import com.stocknews.prompt.PromptDtos.FileStatus;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -29,12 +28,12 @@ class PromptControllerTest {
     @Test
     void savesAPrompt() throws Exception {
         when(promptService.save("ipo-analysis", "New text")).thenReturn(new Detail("ipo-analysis", "IPO", "IPO page",
-                "New text", true, null, FileStatus.IN_SYNC, "ipo-analysis-prompt.txt", List.of(), 2500));
+                "New text", true, null, List.of(), 2500));
 
         mockMvc.perform(put("/api/prompts/ipo-analysis").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"content\":\"New text\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.fileStatus").value("IN_SYNC"));
+                .andExpect(jsonPath("$.saved").value(true));
     }
 
     @Test

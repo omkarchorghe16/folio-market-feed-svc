@@ -34,6 +34,4 @@ public class ResearchProperties {
     /** The editable analysis prompts of a mutual fund category and of a single fund, like promptLocation. */
     private String mfCategoryPromptLocation = "classpath:research/prompts/mf-category-analysis-prompt.txt";
     private String mfFundPromptLocation = "classpath:research/prompts/mf-fund-analysis-prompt.txt";
-    /** Where the bundled prompt files can be edited when the service runs from its sources; ignored if absent. */
-    private String promptSourceDirectory = "src/main/resources/research/prompts";
 }

@@ -206,9 +206,6 @@
           },
           "publisher" : {
             "type" : "string"
-          },
-          "url" : {
-            "type" : "string"
           }
         },
         "type" : "object"
@@ -399,13 +396,6 @@
             "type" : "string"
           },
           "description" : {
-            "type" : "string"
-          },
-          "fileName" : {
-            "type" : "string"
-          },
-          "fileStatus" : {
-            "enum" : [ "IN_SYNC", "DIFFERENT", "UNAVAILABLE" ],
             "type" : "string"
           },
           "groqCharacterLimit" : {

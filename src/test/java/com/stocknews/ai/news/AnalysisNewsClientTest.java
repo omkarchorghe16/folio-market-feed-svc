@@ -17,11 +17,10 @@ class AnalysisNewsClientTest {
         List<AnalysisNewsItem> items = AnalysisNewsClient.parseFinnhub(mapper, """
                 [{"headline":"Apple unveils chip","source":"Reuters","url":"https://r.example/a","datetime":1766053800},
                  {"headline":"apple unveils chip","source":"Mint","url":"https://m.example/b","datetime":1766053900},
-                 {"headline":"Insecure","source":"Blog","url":"http://blog.example/c","datetime":1766053900},
                  {"headline":"No date","source":"Wire","url":"https://w.example/d"}]""");
 
         assertEquals(2, items.size());
-        assertEquals(new AnalysisNewsItem("2025-12-18", "Apple unveils chip", "Reuters", "https://r.example/a"),
+        assertEquals(new AnalysisNewsItem("2025-12-18", "Apple unveils chip", "Reuters"),
                 items.get(0));
         assertEquals("", items.get(1).date());
     }
@@ -32,8 +31,7 @@ class AnalysisNewsClientTest {
                 {"status":"ok","articles":[{"title":"Reliance results","url":"https://e.example/x",
                   "publishedAt":"2026-12-18T10:30:00Z","source":{"name":"Economic Times"}}]}""");
 
-        assertEquals(List.of(new AnalysisNewsItem("2026-12-18", "Reliance results", "Economic Times",
-                "https://e.example/x")), items);
+        assertEquals(List.of(new AnalysisNewsItem("2026-12-18", "Reliance results", "Economic Times")), items);
     }
 
     @Test

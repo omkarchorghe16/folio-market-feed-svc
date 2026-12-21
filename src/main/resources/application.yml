@@ -143,8 +143,8 @@ research:
   # Pause after a provider's rate limit answer without a Retry-After header.
   pause-minutes: ${RESEARCH_PAUSE_MINUTES:5}
   timeout-seconds: ${RESEARCH_TIMEOUT_SECONDS:120}
-  # Prompts saved from the Admin page go to the database and also into these files when they are on disk.
-  prompt-source-directory: ${RESEARCH_PROMPT_SOURCE_DIRECTORY:src/main/resources/research/prompts}
+  # The prompt files below are only the built-in defaults. A prompt saved from the Admin page lives in the database,
+  # which is the one reference and wins over the default; the files are never written.
   # Editable prompt for both providers: classpath:... (built into the jar) or file:/path/to/prompt.txt
   prompt-location: ${RESEARCH_PROMPT_LOCATION:classpath:research/prompts/sector-analysis-prompt.txt}
   # Editable prompt for IPO analyses; keep it under groq.max-prompt-characters so Groq reads it too.

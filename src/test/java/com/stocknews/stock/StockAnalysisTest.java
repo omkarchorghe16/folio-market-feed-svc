@@ -251,24 +251,23 @@ class StockAnalysisTest {
     }
 
     @Test
-    void newsFoundByTheServerGoesToThePromptAndIsSavedWithItsLinks() {
+    void newsFoundByTheServerGoesToThePromptAndIsSavedWithTheAnalysis() {
         when(newsClient.search(any(), any(), org.mockito.ArgumentMatchers.eq(false))).thenReturn(List.of(
-                new AnalysisNewsItem("2026-12-18", "Apple unveils chip", "Reuters", "https://news.example/a")));
+                new AnalysisNewsItem("2026-12-18", "Apple unveils chip", "Reuters")));
 
         service(gemini, groq).requestAnalysis(SectorMarket.US, apple(), AiProviderChoice.AUTO);
 
         String request = gemini.prompts.get(0).request();
         assertTrue(request.contains("2026-12-18 | Apple unveils chip | Reuters"));
-        assertTrue(!request.contains("https://news.example/a"), "links stay with the server");
         StockAnalysisContent content = service(gemini, groq).getAnalyses(SectorMarket.US, "AAPL").analyses().get(0).content();
-        assertEquals("https://news.example/a", content.news().get(0).url());
+        assertEquals("Reuters", content.news().get(0).publisher());
     }
 
     @Test
-    void withoutNewsThePromptSaysSo() {
+    void withoutNewsThePromptAsksForTheMainNewsItKnows() {
         service(gemini, groq).requestAnalysis(SectorMarket.US, apple(), AiProviderChoice.AUTO);
 
-        assertTrue(gemini.prompts.get(0).request().contains("No news was found"));
+        assertTrue(gemini.prompts.get(0).request().contains("MODEL KNOWLEDGE"));
     }
 
     @Test

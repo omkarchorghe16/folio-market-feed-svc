@@ -199,7 +199,6 @@ The Admin page of folio-pro-ui edits the eight analysis prompts through this API
 | `DELETE /api/prompts/{key}` | Deletes the saved prompt. 404 when none is saved. |
 
 Keys: `sector-analysis`, `ipo-analysis`, `etf-analysis`, `etf-type-analysis`, `stock-analysis`, `crypto-analysis`,
-`screener`, `mf-category-analysis`, `mf-fund-analysis`. A saved prompt is stored in `ai_prompts.prompts` and also written to its file
-under `src/main/resources/research` (`RESEARCH_PROMPT_SOURCE_DIRECTORY`) or to its `file:` location; inside a container
-there is no file, so only the database is written. The database wins over the file, so after a save, edit the prompt
-in the UI, not in the file. The database user needs `CREATE` on the database for the first start. The API has no login.
+`screener`, `mf-category-analysis`, `mf-fund-analysis`. The database is the one reference for a prompt: a saved prompt is stored in `ai_prompts.prompts` and is the text in use. The files under
+`src/main/resources/research/prompts` are only the built-in defaults, used until a prompt is saved and after Delete; the app never
+writes them. Edit a prompt in the Admin page, not in the file (a change to a default file only reaches prompts that were never saved). The database user needs `CREATE` on the database for the first start. The API has no login.

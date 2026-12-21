@@ -7,21 +7,15 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Optional;
 
 /**
- * The prompt text files. A prompt has a file on disk when its location is a file: URL, or when it is a bundled one and
- * the service runs beside its sources (research.prompt-source-directory). Inside a container there is only the copy in
- * the jar, which cannot be written.
+ * The built-in default of each prompt: the text file in the jar (or the file: location of research.*-prompt-location).
+ * It is only read, never written: a prompt edited in Admin lives in the database, which is the one reference. The
+ * default is what is in use until a prompt is saved, and what Delete returns to.
  */
 @Component
 public class PromptFiles {
-    private static final String BUNDLED_PREFIX = "classpath:research/prompts/";
-
     private final ResourceLoader resourceLoader;
     private final ResearchProperties researchProperties;
 
@@ -36,36 +30,13 @@ public class PromptFiles {
         }
     }
 
-    /** The file on disk if there is one, otherwise the bundled copy. Read every time, so hand edits apply. */
+    /** The built-in default text. Read every time, so a file: location can be changed without a restart. */
     public String read(PromptKey key) {
         try {
-            Optional<Path> file = file(key);
-            return file.isPresent()
-                    ? Files.readString(file.get(), StandardCharsets.UTF_8)
-                    : resource(key).getContentAsString(StandardCharsets.UTF_8);
+            return resource(key).getContentAsString(StandardCharsets.UTF_8);
         } catch (IOException exception) {
-            throw new UncheckedIOException("Cannot read the prompt file of " + key.id(), exception);
+            throw new UncheckedIOException("Cannot read the default prompt of " + key.id(), exception);
         }
-    }
-
-    /** The file that can be edited for this prompt, or empty when there is none. */
-    public Optional<Path> file(PromptKey key) {
-        String location = key.location(researchProperties);
-        Path path;
-        if (location.startsWith("file:")) {
-            path = location.startsWith("file:/")
-                    ? Path.of(URI.create(location.replace(" ", "%20")))
-                    : Path.of(location.substring("file:".length()));
-        } else if (location.startsWith(BUNDLED_PREFIX)) {
-            path = Path.of(researchProperties.getPromptSourceDirectory(), location.substring(BUNDLED_PREFIX.length()));
-        } else {
-            return Optional.empty();
-        }
-        return Files.isRegularFile(path) ? Optional.of(path) : Optional.empty();
-    }
-
-    public void write(Path file, String content) throws IOException {
-        Files.writeString(file, content, StandardCharsets.UTF_8);
     }
 
     private Resource resource(PromptKey key) {
