@@ -1,6 +1,7 @@
 package com.stocknews.crypto;
 
 import com.stocknews.ai.AiApiCall;
+import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AnalysisDrafts;
 import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
@@ -124,7 +125,7 @@ public class CryptoAnalysisService {
         CryptoAnalysesResponse response = toResponse(kind, request.name(), request.symbol());
         CryptoAnalysisRequest copy = new CryptoAnalysisRequest(kind, request.name(), request.symbol(),
                 List.copyOf(request.symbols()));
-        researchTaskRunner.run(() -> writeAnalysis(copy, key, candidates));
+        researchTaskRunner.run(AiMetrics.job("crypto", () -> writeAnalysis(copy, key, candidates)));
         return response;
     }
 

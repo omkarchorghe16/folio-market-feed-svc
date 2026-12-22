@@ -1,5 +1,6 @@
 package com.stocknews.ai.gemini;
 
+import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AiHttpErrors;
 import com.stocknews.ai.AiProvider;
 import com.stocknews.ai.AiProviderException;
@@ -90,12 +91,16 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
 
     @Override
     public SectorAnalysisAnswer fetchAnalysis(SectorAnalysisPrompt prompt) {
-        calls.acquireUninterruptibly();
-        try {
-            return fetchFromModels(prompt);
-        } finally {
-            calls.release();
-        }
+        return AiMetrics.request(AiProvider.GEMINI, () -> {
+            long waitStarted = System.nanoTime();
+            calls.acquireUninterruptibly();
+            AiMetrics.waited(AiProvider.GEMINI, System.nanoTime() - waitStarted);
+            try {
+                return fetchFromModels(prompt);
+            } finally {
+                calls.release();
+            }
+        });
     }
 
     private SectorAnalysisAnswer fetchFromModels(SectorAnalysisPrompt prompt) {
@@ -117,6 +122,7 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
             Duration wait = exception.getRetryAfter()
                     .orElse(Duration.ofMinutes(geminiProperties.getBusyMinutes()));
             modelUnavailableUntil = Instant.now().plus(wait);
+            AiMetrics.modelFallback(AiProvider.GEMINI);
             log.warn("Trying the Gemini fallback model: model={} fallbackModel={} reason={}", model, fallbackModel,
                     exception.getMessage());
             return fetchAnalysisFrom(fallbackModel, prompt);

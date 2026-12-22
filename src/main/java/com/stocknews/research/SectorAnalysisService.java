@@ -2,6 +2,7 @@ package com.stocknews.research;
 
 import com.stocknews.ai.StockRow;
 import com.stocknews.ai.AiApiCall;
+import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AnalysisDrafts;
 import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
@@ -156,7 +157,7 @@ public class SectorAnalysisService {
         pending.add(new JobKey(target, candidates.get(0)));
         // Read before starting, so the answer shows the request as running.
         SectorAnalysesResponse response = toResponse(found);
-        researchTaskRunner.run(() -> writeAnalysis(found, candidates));
+        researchTaskRunner.run(AiMetrics.job("sector", () -> writeAnalysis(found, candidates)));
         return response;
     }
 

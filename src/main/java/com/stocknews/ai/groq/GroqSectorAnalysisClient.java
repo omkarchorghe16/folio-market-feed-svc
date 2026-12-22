@@ -1,5 +1,6 @@
 package com.stocknews.ai.groq;
 
+import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AiHttpErrors;
 import com.stocknews.ai.AiProvider;
 import com.stocknews.ai.AiProviderException;
@@ -73,12 +74,16 @@ public class GroqSectorAnalysisClient implements SectorAnalysisClient {
      */
     @Override
     public SectorAnalysisAnswer fetchAnalysis(SectorAnalysisPrompt prompt) {
-        calls.acquireUninterruptibly();
-        try {
-            return fetchRetryingOnce(prompt);
-        } finally {
-            calls.release();
-        }
+        return AiMetrics.request(AiProvider.GROQ, () -> {
+            long waitStarted = System.nanoTime();
+            calls.acquireUninterruptibly();
+            AiMetrics.waited(AiProvider.GROQ, System.nanoTime() - waitStarted);
+            try {
+                return fetchRetryingOnce(prompt);
+            } finally {
+                calls.release();
+            }
+        });
     }
 
     private SectorAnalysisAnswer fetchRetryingOnce(SectorAnalysisPrompt prompt) {

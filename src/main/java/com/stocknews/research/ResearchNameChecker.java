@@ -3,6 +3,7 @@ package com.stocknews.research;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AiApiCall;
 import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProviderException;
@@ -73,8 +74,8 @@ public class ResearchNameChecker {
             }
             try {
                 aiApiCallRepository.save(new AiApiCall(client.provider(), clock.instant()));
-                SectorAnalysisAnswer answer = client.fetchAnalysis(
-                        new SectorAnalysisPrompt(RULES, "", request, objectMapper.readTree(SCHEMA)));
+                SectorAnalysisPrompt prompt = new SectorAnalysisPrompt(RULES, "", request, objectMapper.readTree(SCHEMA));
+                SectorAnalysisAnswer answer = AiMetrics.as("name_check", () -> client.fetchAnalysis(prompt));
                 JsonNode verdict = objectMapper.readTree(answer.json());
                 if (!verdict.hasNonNull("valid")) {
                     failures.add(client.provider() + " gave no verdict");

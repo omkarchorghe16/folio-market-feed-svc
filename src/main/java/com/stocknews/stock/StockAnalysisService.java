@@ -1,6 +1,7 @@
 package com.stocknews.stock;
 
 import com.stocknews.ai.AiApiCall;
+import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AnalysisDrafts;
 import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
@@ -130,7 +131,7 @@ public class StockAnalysisService {
         StockAnalysesResponse response = toResponse(market, symbol);
         StockAnalysisRequest facts = new StockAnalysisRequest(symbol, trim(request.name()), trim(request.sector()),
                 trim(request.industry()));
-        researchTaskRunner.run(() -> writeAnalysis(market, symbol, facts, candidates));
+        researchTaskRunner.run(AiMetrics.job("stock", () -> writeAnalysis(market, symbol, facts, candidates)));
         return response;
     }
 

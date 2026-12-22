@@ -1,6 +1,7 @@
 package com.stocknews.etf;
 
 import com.stocknews.ai.AiApiCall;
+import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AnalysisDrafts;
 import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
@@ -130,7 +131,7 @@ public class EtfAnalysisService {
         EtfAnalysesResponse response = toResponse(market, symbol);
         String name = request.name() == null ? "" : request.name().trim();
         List<String> types = List.copyOf(request.types());
-        researchTaskRunner.run(() -> writeAnalysis(market, symbol, name, types, candidates));
+        researchTaskRunner.run(AiMetrics.job("etf", () -> writeAnalysis(market, symbol, name, types, candidates)));
         return response;
     }
 

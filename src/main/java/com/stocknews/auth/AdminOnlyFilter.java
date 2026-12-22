@@ -31,7 +31,7 @@ public class AdminOnlyFilter extends OncePerRequestFilter {
     private static final String BEARER = "Bearer ";
     private static final Pattern ADMIN_ONLY = Pattern.compile("^/api/research/sectors(/\\d+/industries)?/?$");
     private static final Pattern ADMIN_ONLY_DELETE = Pattern.compile("^/api/research/sectors/\\d+/?$");
-    private static final Pattern PROMPTS = Pattern.compile("^/api/prompts(/[^/]+)?/?$");
+    private static final String PROMPTS = "/api/prompts";
     private static final Pattern JOB_START = Pattern.compile("^/api/(digest/run|india/nse/sync|us/nasdaq/sync|mutual-funds/sync)/?$");
 
     private final AccessTokenVerifier verifier;
@@ -47,7 +47,7 @@ public class AdminOnlyFilter extends OncePerRequestFilter {
         String path = request.getRequestURI();
         boolean adminCall = ("POST".equals(request.getMethod()) && ADMIN_ONLY.matcher(path).matches())
                 || ("DELETE".equals(request.getMethod()) && ADMIN_ONLY_DELETE.matcher(path).matches())
-                || PROMPTS.matcher(path).matches()
+                || isPromptsPath(path)
                 || ("POST".equals(request.getMethod()) && JOB_START.matcher(path).matches());
         return !adminCall;
     }
@@ -84,5 +84,24 @@ public class AdminOnlyFilter extends OncePerRequestFilter {
         ProblemDetail problem = Problems.of(status, message);
         problem.setInstance(URI.create(request.getRequestURI()));
         objectMapper.writeValue(response.getOutputStream(), problem);
+    }
+
+    /** /api/prompts and /api/prompts/{name}, each with an optional trailing slash (checked by hand, not by a regular expression). */
+    static boolean isPromptsPath(String path) {
+        if (!path.startsWith(PROMPTS)) {
+            return false;
+        }
+        String rest = path.substring(PROMPTS.length());
+        if (rest.isEmpty() || rest.equals("/")) {
+            return true;
+        }
+        if (rest.charAt(0) != '/') {
+            return false;
+        }
+        String name = rest.substring(1);
+        if (name.endsWith("/")) {
+            name = name.substring(0, name.length() - 1);
+        }
+        return !name.isEmpty() && name.indexOf('/') < 0;
     }
 }

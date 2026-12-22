@@ -2,6 +2,7 @@ package com.stocknews.screener;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AiApiCall;
 import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
@@ -115,7 +116,8 @@ public class ScreenerService {
 
     private ScreenerResultResponse callProvider(ScreenerRequest request, String key, SectorAnalysisClient client) {
         aiApiCallRepository.save(new AiApiCall(client.provider(), clock.instant()));
-        SectorAnalysisAnswer answer = client.fetchAnalysis(promptFactory.createPrompt(request));
+        SectorAnalysisAnswer answer = AiMetrics.as("screener",
+                () -> client.fetchAnalysis(promptFactory.createPrompt(request)));
         ScreenerContent content = parser.parse(answer.json());
         ScreenerResult saved = repository.findByScreenKeyAndProvider(key, client.provider())
                 .orElseGet(ScreenerResult::new);

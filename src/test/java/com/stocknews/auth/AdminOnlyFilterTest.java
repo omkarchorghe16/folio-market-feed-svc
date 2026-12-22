@@ -159,4 +159,14 @@ class AdminOnlyFilterTest {
         mvc.perform(get("/api/research/sectors").param("market", "US")).andExpect(status().isOk());
         mvc.perform(get("/api/research/sectors/3/industries").param("market", "US")).andExpect(status().isOk());
     }
+
+    @org.junit.jupiter.api.Test
+    void promptsPathsAreMatchedWithoutARegularExpression() {
+        for (String path : new String[] {"/api/prompts", "/api/prompts/", "/api/prompts/sector", "/api/prompts/sector/"}) {
+            org.junit.jupiter.api.Assertions.assertTrue(AdminOnlyFilter.isPromptsPath(path), path);
+        }
+        for (String path : new String[] {"/api/promptsx", "/api/prompts//", "/api/prompts/a/b", "/api/other", "/api/prompt"}) {
+            org.junit.jupiter.api.Assertions.assertFalse(AdminOnlyFilter.isPromptsPath(path), path);
+        }
+    }
 }

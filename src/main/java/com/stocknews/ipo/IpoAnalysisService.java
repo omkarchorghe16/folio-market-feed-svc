@@ -1,6 +1,7 @@
 package com.stocknews.ipo;
 
 import com.stocknews.ai.AiApiCall;
+import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AnalysisDrafts;
 import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
@@ -128,7 +129,7 @@ public class IpoAnalysisService {
         choice.providers().forEach(provider -> failures.remove(new JobKey(market, id, provider)));
         pending.add(new JobKey(market, id, candidates.get(0)));
         IpoAnalysesResponse response = toResponse(market, id);
-        researchTaskRunner.run(() -> writeAnalysis(market, id, facts, candidates));
+        researchTaskRunner.run(AiMetrics.job("ipo", () -> writeAnalysis(market, id, facts, candidates)));
         return response;
     }
 

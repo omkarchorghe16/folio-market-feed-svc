@@ -1,6 +1,7 @@
 package com.stocknews.mutualfund;
 
 import com.stocknews.ai.AiApiCall;
+import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AnalysisDrafts;
 import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
@@ -135,7 +136,7 @@ public class MutualFundAnalysisService {
         choice.providers().forEach(provider -> failures.remove(new JobKey(subjectKey, provider)));
         pending.add(new JobKey(subjectKey, candidates.get(0)));
         AnalysesResponse response = toResponse(subject);
-        researchTaskRunner.run(() -> writeAnalysis(subject, subjectKey, candidates));
+        researchTaskRunner.run(AiMetrics.job("mutual_fund", () -> writeAnalysis(subject, subjectKey, candidates)));
         return response;
     }
 
