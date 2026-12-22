@@ -7,7 +7,7 @@ All configuration is managed through `application.yml` and environment variables
 CORS for browser clients (the Folio Pro Angular dev server):
 
 The admin calls need the access token of an admin (401 without a valid one, 403 for a person): adding or removing a sector or adding an industry (`POST /api/research/sectors`, `DELETE /api/research/sectors/{id}` and `POST …/{id}/industries`), every call under `/api/prompts`, and the job starts `POST /api/digest/run`, `/api/india/nse/sync`, `/api/us/nasdaq/sync` and `/api/mutual-funds/sync`. They are
-checked in `auth/AdminOnlyFilter` with the public keys of folio-accounts-api. Nothing else checks a token: the readers, the status checks (`GET /api/digest/health` is read by the deploy scripts, `GET …/sync` shows a sync's state) and the AI analysis calls stay open.
+checked in `auth/AdminOnlyFilter` with the public keys of folio-accounts-api. Every other call under `/api` needs a valid token of any role (`auth/SignedInFilter`, 401 without one; `auth.require-sign-in`, on unless a test turns it off). Only `GET /api/digest/health`, which the deploy scripts read, and the CORS preflight are open; `/actuator` is not under `/api` and is kept inside the cluster.
 
 ```yaml
 auth:

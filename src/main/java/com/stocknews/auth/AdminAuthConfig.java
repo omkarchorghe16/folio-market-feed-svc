@@ -3,13 +3,14 @@ package com.stocknews.auth;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.time.Clock;
 
-/** Wires the admin check for the admin calls (sectors and industries, AI prompts, job starts). Tests replace the {@link JwksSource} and the clock. */
+/** Wires the sign-in check for every call and the admin check for the admin calls (sectors and industries, AI prompts, job starts). Tests replace the {@link JwksSource} and the clock. */
 @Configuration
 public class AdminAuthConfig {
 
@@ -43,6 +44,16 @@ public class AdminAuthConfig {
         registration.addUrlPatterns("/api/research/sectors", "/api/research/sectors/*", "/api/prompts", "/api/prompts/*",
                 "/api/digest/run", "/api/india/nse/sync", "/api/us/nasdaq/sync", "/api/mutual-funds/sync");
         registration.setOrder(0);
+        return registration;
+    }
+
+    /** Every {@code /api} call needs a valid token ({@code auth.require-sign-in}, on unless a test turns it off). Runs after the admin check. */
+    @Bean
+    @ConditionalOnProperty(name = "auth.require-sign-in", havingValue = "true", matchIfMissing = true)
+    FilterRegistrationBean<SignedInFilter> signedInFilter(AccessTokenVerifier verifier, ObjectMapper objectMapper) {
+        FilterRegistrationBean<SignedInFilter> registration = new FilterRegistrationBean<>(new SignedInFilter(verifier, objectMapper));
+        registration.addUrlPatterns("/api/*");
+        registration.setOrder(1);
         return registration;
     }
 }

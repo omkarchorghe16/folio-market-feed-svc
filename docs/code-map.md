@@ -11,6 +11,7 @@ removed, change it here in the same commit (`scripts/check-docs.sh` checks the c
 |---|---|---|---|
 | `crypto/CryptoAnalysisController` | `/api/crypto/analysis` | AI analysis of a coin or group | crypto_analyses |
 | `screener/ScreenerController` | `/api/screener` | AI stock screen: stocks that fit chosen filters | screener_results |
+| `auth/SignedInFilter` | every `/api/**` call | 401 without a valid access token of folio-accounts-api (any role); `GET /api/digest/health` is open | — |
 | `digest/DigestController` | `/api/digest` | daily news digest on demand (`POST /run` is admin only, `auth/AdminOnlyFilter`) | sent_articles |
 | `etf/EtfAnalysisController` | `/api/etfs/{market}/analysis` | AI analysis of one ETF | etf_fund_analyses |
 | `etf/EtfTypeAnalysisController` | `/api/etf-types/{market}/analysis` | AI analysis of an ETF type | etf_type_analyses |

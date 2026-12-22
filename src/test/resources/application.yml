@@ -23,3 +23,7 @@ mutual-funds:
   sync-on-startup: false
 groww:
   request-interval-millis: 0
+
+# The controller tests call without a token; SignedInFilterTest turns the check on.
+auth:
+  require-sign-in: false
