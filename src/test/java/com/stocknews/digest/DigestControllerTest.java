@@ -35,8 +35,9 @@ class DigestControllerTest {
     }
 
     @Test
-    void testDailyDigestEndpointExists() throws Exception {
+    void testDailyDigestEndpointNeedsAnAdminToken() throws Exception {
+        // Running the digest is an admin call (auth/AdminOnlyFilter); AdminOnlyCallsTest covers the admin's own token.
         mockMvc.perform(post("/api/digest/run"))
-                .andExpect(status().isOk());
+                .andExpect(status().isUnauthorized());
     }
 }

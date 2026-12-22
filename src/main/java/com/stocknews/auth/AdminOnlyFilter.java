@@ -19,15 +19,20 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Lets only an admin add or remove a sector, or add an industry: {@code POST /api/research/sectors},
- * {@code POST /api/research/sectors/{id}/industries} and {@code DELETE /api/research/sectors/{id}} need a valid access token
- * of an admin (401 without a valid token, 403 for anyone else). Every other call is left as it is, so the iOS app and the AI analysis calls are not affected.
+ * Lets only an admin make the admin calls: add or remove a sector or add an industry ({@code POST /api/research/sectors},
+ * {@code POST /api/research/sectors/{id}/industries}, {@code DELETE /api/research/sectors/{id}}), read or change an AI prompt
+ * (every call under {@code /api/prompts}), and start a job ({@code POST /api/digest/run}, {@code POST /api/india/nse/sync},
+ * {@code POST /api/us/nasdaq/sync}, {@code POST /api/mutual-funds/sync}). They need a valid access token of an admin (401
+ * without a valid token, 403 for anyone else). Every other call is left as it is: the readers, the status checks (the deploy
+ * scripts read {@code GET /api/digest/health}) and the AI analysis calls of every signed-in person.
  */
 public class AdminOnlyFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(AdminOnlyFilter.class);
     private static final String BEARER = "Bearer ";
     private static final Pattern ADMIN_ONLY = Pattern.compile("^/api/research/sectors(/\\d+/industries)?/?$");
     private static final Pattern ADMIN_ONLY_DELETE = Pattern.compile("^/api/research/sectors/\\d+/?$");
+    private static final Pattern PROMPTS = Pattern.compile("^/api/prompts(/[^/]+)?/?$");
+    private static final Pattern JOB_START = Pattern.compile("^/api/(digest/run|india/nse/sync|us/nasdaq/sync|mutual-funds/sync)/?$");
 
     private final AccessTokenVerifier verifier;
     private final ObjectMapper objectMapper;
@@ -41,7 +46,9 @@ public class AdminOnlyFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
         boolean adminCall = ("POST".equals(request.getMethod()) && ADMIN_ONLY.matcher(path).matches())
-                || ("DELETE".equals(request.getMethod()) && ADMIN_ONLY_DELETE.matcher(path).matches());
+                || ("DELETE".equals(request.getMethod()) && ADMIN_ONLY_DELETE.matcher(path).matches())
+                || PROMPTS.matcher(path).matches()
+                || ("POST".equals(request.getMethod()) && JOB_START.matcher(path).matches());
         return !adminCall;
     }
 
@@ -50,7 +57,7 @@ public class AdminOnlyFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String header = request.getHeader("Authorization");
         if (header == null || !header.startsWith(BEARER)) {
-            reject(request, response, HttpStatus.UNAUTHORIZED, "Sign in as an admin to add or remove a sector or add an industry");
+            reject(request, response, HttpStatus.UNAUTHORIZED, "Sign in as an admin to use this call");
             return;
         }
         AuthenticatedUser user;
@@ -61,7 +68,7 @@ public class AdminOnlyFilter extends OncePerRequestFilter {
             return;
         }
         if (!user.isAdmin()) {
-            reject(request, response, HttpStatus.FORBIDDEN, "Only an admin can add or remove a sector or add an industry");
+            reject(request, response, HttpStatus.FORBIDDEN, "Only an admin can use this call");
             return;
         }
         chain.doFilter(request, response);

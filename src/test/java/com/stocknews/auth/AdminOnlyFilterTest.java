@@ -113,9 +113,9 @@ class AdminOnlyFilterTest {
                     .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                     .andExpect(jsonPath("$.title").value("Unauthorized"))
                     .andExpect(jsonPath("$.status").value(401))
-                    .andExpect(jsonPath("$.detail").value("Sign in as an admin to add or remove a sector or add an industry"))
+                    .andExpect(jsonPath("$.detail").value("Sign in as an admin to use this call"))
                     .andExpect(jsonPath("$.instance").value(path))
-                    .andExpect(jsonPath("$.message").value("Sign in as an admin to add or remove a sector or add an industry"))
+                    .andExpect(jsonPath("$.message").value("Sign in as an admin to use this call"))
                     .andExpect(jsonPath("$.details").isMap());
             mvc.perform(post(path).header("Authorization", "Bearer not-a-token").contentType(MediaType.APPLICATION_JSON)
                     .content(body)).andExpect(status().isUnauthorized());

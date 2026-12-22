@@ -11,7 +11,7 @@ removed, change it here in the same commit (`scripts/check-docs.sh` checks the c
 |---|---|---|---|
 | `crypto/CryptoAnalysisController` | `/api/crypto/analysis` | AI analysis of a coin or group | crypto_analyses |
 | `screener/ScreenerController` | `/api/screener` | AI stock screen: stocks that fit chosen filters | screener_results |
-| `digest/DigestController` | `/api/digest` | daily news digest on demand | sent_articles |
+| `digest/DigestController` | `/api/digest` | daily news digest on demand (`POST /run` is admin only, `auth/AdminOnlyFilter`) | sent_articles |
 | `etf/EtfAnalysisController` | `/api/etfs/{market}/analysis` | AI analysis of one ETF | etf_fund_analyses |
 | `etf/EtfTypeAnalysisController` | `/api/etf-types/{market}/analysis` | AI analysis of an ETF type | etf_type_analyses |
 | `ipo/IpoController` | `/api/ipo` | US (Finnhub) and India (Upstox) IPO lists and details | none |
@@ -27,7 +27,7 @@ removed, change it here in the same commit (`scripts/check-docs.sh` checks the c
 | `marketdata/us/nasdaq/NasdaqSymbolController` | `/api/us/nasdaq` | US symbol search (synced by NasdaqSymbolSyncScheduler) | none (cached list) |
 | `mutualfund/MutualFundController` | `/api/mutual-funds` | catalog copied from Groww, sync status | mf_* |
 | `mutualfund/MutualFundAnalysisController` | `/api/mutual-funds/analysis` | AI analysis of a category or fund | mf_analyses |
-| `prompt/PromptController` | `/api/prompts` | list, save and delete the editable AI prompts (Admin page) | ai_prompts |
+| `prompt/PromptController` | `/api/prompts` | list, save and delete the editable AI prompts (Admin page; every call is admin only, `auth/AdminOnlyFilter`) | ai_prompts |
 | `research/ResearchSectorController` | `/api/research/sectors` (POST and `DELETE /{id}` are admin only: `auth/AdminOnlyFilter`, `auth/AccessTokenVerifier`; a removed built-in sector is kept in `removed_research_sectors` so the seeder skips it) | research sectors | us_/india_research_sectors, removed_research_sectors |
 | `research/ResearchIndustryController` | `/api/research/sectors/{sectorId}/industries` | research industries | us_/india_research_industries |
 | `research/SectorAnalysisController` | `/api/research/sectors/{sectorId}/analyses` | AI analysis of a sector | us_/india_sector_analyses |

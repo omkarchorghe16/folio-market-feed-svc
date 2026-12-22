@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration;
 
 import java.time.Clock;
 
-/** Wires the admin check for adding sectors and industries. Tests replace the {@link JwksSource} and the clock. */
+/** Wires the admin check for the admin calls (sectors and industries, AI prompts, job starts). Tests replace the {@link JwksSource} and the clock. */
 @Configuration
 public class AdminAuthConfig {
 
@@ -40,7 +40,8 @@ public class AdminAuthConfig {
     @Bean
     FilterRegistrationBean<AdminOnlyFilter> adminOnlyFilter(AccessTokenVerifier verifier, ObjectMapper objectMapper) {
         FilterRegistrationBean<AdminOnlyFilter> registration = new FilterRegistrationBean<>(new AdminOnlyFilter(verifier, objectMapper));
-        registration.addUrlPatterns("/api/research/sectors", "/api/research/sectors/*");
+        registration.addUrlPatterns("/api/research/sectors", "/api/research/sectors/*", "/api/prompts", "/api/prompts/*",
+                "/api/digest/run", "/api/india/nse/sync", "/api/us/nasdaq/sync", "/api/mutual-funds/sync");
         registration.setOrder(0);
         return registration;
     }
