@@ -7,7 +7,7 @@ Used by the Folio Pro **Sectors** page. US and India are separate: their own sec
 | GET | `/api/research/sectors?market=US\|INDIA` | Sectors A to Z, with the providers that have a saved analysis and when the newest one was written (`lastGeneratedAt`) |
 | POST | `/api/research/sectors` | Add a missing sector: `{"market":"US","name":"…","description":"…"}`. **Admin only** (`Authorization: Bearer` token of an admin: 401 without a valid one, 403 for anyone else). 201; 409 if the name exists. No update or delete |
 | GET | `/api/research/sectors/{id}/analyses?market=` | Saved analyses, running requests and failures. Never calls AI |
-| POST | `/api/research/sectors/{id}/analyses?market=&provider=AUTO\|GEMINI\|GROQ` | 202; writes in the background. `AUTO` tries Gemini, then Groq |
+| POST | `/api/research/sectors/{id}/analyses?market=&provider=AUTO\|GEMINI\|GROQ` | 202; writes in the background. `AUTO` tries Gemini, then Groq; for an admin with Claude switched on it tries Claude first. `CLAUDE` is refused (403) for anyone but an admin |
 
 **Keys.** Add them to `application-secrets.yml` (`gemini.api-key`, `groq.api-key`) or set `GEMINI_API_KEY` and
 `GROQ_API_KEY` in `.env`, then restart. Free keys: [Google AI Studio](https://aistudio.google.com/apikey) and
@@ -73,3 +73,14 @@ attempt or the Groq retry is not counted separately in the daily limit.
 analysis, one request at a time, and a pause after a provider's rate limit. Models are `GEMINI_MODEL`
 (`gemini-3.6-flash`) and `GROQ_MODEL` (`openai/gpt-oss-120b`, 8,000 tokens a minute on the free plan). Running and
 failed requests are kept in memory, so a restart forgets them.
+
+## Claude (paid, administrators only)
+
+Claude is the third provider. It costs money for every request, so:
+
+- It is off until an administrator turns it on (`PUT /api/ai/providers/claude`, `{"enabled": true, "model": "claude-sonnet-5-5"}`; Admin > AI providers on the web). The model is Sonnet 5.5 (best quality) or Haiku 5.5 (faster, cheaper).
+- Only an administrator may use it. `AiProviderAccessFilter` refuses `provider=CLAUDE` from anyone else with 403 on every call that starts an analysis, so a direct API call cannot get round the web page. For an administrator `AUTO` (or no `provider`) becomes Claude, then Gemini, then Groq while Claude is on and has a key; for everyone else `AUTO` stays Gemini, then Groq.
+- `GET /api/ai/providers` tells the caller whether Claude is available to them (`claude.available`, admin only and switched on and a key set).
+- The key is a Developer API key from the Claude Console (https://platform.claude.com/keys); a claude.ai subscription is not an API credential. Put it in the ignored `application-secrets.yml` (`claude.api-key`) or `CLAUDE_API_KEY`, never in the repository, and restart. `CLAUDE_MODEL` (default `claude-sonnet-5-5`), `CLAUDE_MAX_TOKENS` (16000) and `CLAUDE_PARALLEL_CALLS` (2) tune it.
+- The client streams (so drafts show while it writes), asks for JSON that follows the analysis schema, and asks once more with the schema in the instructions if the API refuses the schema. Metrics carry `provider="CLAUDE"` like the other two.
+- The `provider` columns of an existing PostgreSQL database have a check of the two older values; `AiProviderSchemaFix` widens them at start (tested in `AiProviderSchemaFixPostgresTest`).

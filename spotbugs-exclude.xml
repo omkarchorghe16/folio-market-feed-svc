@@ -11,6 +11,14 @@
         <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
     </Match>
 
+    <!-- SQL_INJECTION_SPRING_JDBC in AiProviderSchemaFix: DDL cannot take bind parameters. The table and constraint names come from
+         PostgreSQL's own catalog (quote_ident, regclass) and the column from a word-only pattern; nothing a caller sends reaches
+         the statement. AiProviderSchemaFixPostgresTest runs it against a real PostgreSQL. -->
+    <Match>
+        <Class name="com.stocknews.ai.AiProviderSchemaFix"/>
+        <Bug pattern="SQL_INJECTION_SPRING_JDBC"/>
+    </Match>
+
     <!-- CT_CONSTRUCTOR_THROW: Spring singletons (the prompt factories read their text files, the token and key classes check
          their settings) stop the service at start on purpose when something is wrong. Nobody can subclass a half-built
          instance of a bean that is created once by the container. -->

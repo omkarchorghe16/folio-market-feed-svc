@@ -1,6 +1,7 @@
 package com.stocknews.common.ratelimit;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.stocknews.ai.AiEndpoints;
 import com.stocknews.auth.AccessTokenVerifier;
 import com.stocknews.auth.AuthenticatedUser;
 import com.stocknews.auth.InvalidTokenException;
@@ -14,7 +15,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URI;
 import java.time.Duration;
-import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -32,16 +32,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class AiRateLimitFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(AiRateLimitFilter.class);
     private static final String BEARER = "Bearer ";
-    /** Every POST that asks a provider for a new analysis, screen or sync of AI text. */
-    private static final Pattern AI_POST = Pattern.compile("^/api/(crypto/analysis"
-            + "|etf-types/[^/]+/analysis"
-            + "|etfs/[^/]+/analysis"
-            + "|ipo/[^/]+/[^/]+/analysis"
-            + "|mutual-funds/analysis"
-            + "|screener"
-            + "|stocks/[^/]+/analysis"
-            + "|research/sectors/\\d+/analyses"
-            + "|research/sectors/\\d+/industries/\\d+/analyses)/?$");
 
     private final RateLimitProperties properties;
     private final AccessTokenVerifier verifier;
@@ -60,7 +50,7 @@ public class AiRateLimitFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         return !properties.isEnabled() || !"POST".equals(request.getMethod())
-                || !AI_POST.matcher(request.getRequestURI()).matches();
+                || !AiEndpoints.AI_POST.matcher(request.getRequestURI()).matches();
     }
 
     @Override

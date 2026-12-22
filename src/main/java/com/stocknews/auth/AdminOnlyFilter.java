@@ -32,6 +32,8 @@ public class AdminOnlyFilter extends OncePerRequestFilter {
     private static final Pattern ADMIN_ONLY = Pattern.compile("^/api/research/sectors(/\\d+/industries)?/?$");
     private static final Pattern ADMIN_ONLY_DELETE = Pattern.compile("^/api/research/sectors/\\d+/?$");
     private static final String PROMPTS = "/api/prompts";
+    /** The administrator's switch and model choice for Claude, any method. */
+    private static final String CLAUDE_SETTINGS = "/api/ai/providers/claude";
     private static final Pattern JOB_START = Pattern.compile("^/api/(digest/run|india/nse/sync|us/nasdaq/sync|mutual-funds/sync)/?$");
 
     private final AccessTokenVerifier verifier;
@@ -48,6 +50,7 @@ public class AdminOnlyFilter extends OncePerRequestFilter {
         boolean adminCall = ("POST".equals(request.getMethod()) && ADMIN_ONLY.matcher(path).matches())
                 || ("DELETE".equals(request.getMethod()) && ADMIN_ONLY_DELETE.matcher(path).matches())
                 || isPromptsPath(path)
+                || CLAUDE_SETTINGS.equals(path)
                 || ("POST".equals(request.getMethod()) && JOB_START.matcher(path).matches());
         return !adminCall;
     }

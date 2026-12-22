@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 /** Turns a failed AI provider call into a message without any of the provider's response. */
 public final class AiHttpErrors {
     /** Letters and underscores only, so no other response content can reach a message or log. */
-    private static final Pattern ERROR_CODE = Pattern.compile("\"(?:code|status)\"\\s*:\\s*\"([A-Za-z_]{1,60})\"");
+    private static final Pattern ERROR_CODE = Pattern.compile("\"(?:code|status)\"\\s*:\\s*\"([A-Za-z_]{1,60})\"|\"type\"\\s*:\\s*\"([a-z_]{1,60}_error)\"");
 
     private static final String INVALID_ANSWER_CODE = "json_validate_failed";
 
@@ -24,7 +24,7 @@ public final class AiHttpErrors {
         }
         int status = response.getStatusCode().value();
         if (status == 429) {
-            return AiProviderException.rateLimit(providerName + " free limit reached",
+            return AiProviderException.rateLimit(providerName + " limit reached",
                     readRetryAfter(response.getResponseHeaders()), exception);
         }
         if (status == 401 || status == 403) {
@@ -52,7 +52,10 @@ public final class AiHttpErrors {
     /** The provider's short error code, such as json_validate_failed, to tell failures apart; else empty. */
     private static String readErrorCode(String body) {
         Matcher matcher = ERROR_CODE.matcher(body);
-        return matcher.find() ? matcher.group(1) : "";
+        if (!matcher.find()) {
+            return "";
+        }
+        return matcher.group(1) != null ? matcher.group(1) : matcher.group(2);
     }
 
     /** Null without a whole number of seconds in Retry-After. */

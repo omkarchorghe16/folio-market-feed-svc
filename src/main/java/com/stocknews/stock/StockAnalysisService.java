@@ -294,7 +294,7 @@ public class StockAnalysisService {
     }
 
     private static String nameOf(AiProvider provider) {
-        return provider == AiProvider.GEMINI ? "Gemini" : "Groq";
+        return provider.displayName();
     }
 
     private static String describe(Duration wait) {

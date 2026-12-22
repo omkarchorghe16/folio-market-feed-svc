@@ -29,6 +29,7 @@ removed, change it here in the same commit (`scripts/check-docs.sh` checks the c
 | `mutualfund/MutualFundController` | `/api/mutual-funds` | catalog copied from Groww, sync status | mf_* |
 | `mutualfund/MutualFundAnalysisController` | `/api/mutual-funds/analysis` | AI analysis of a category or fund | mf_analyses |
 | `prompt/PromptController` | `/api/prompts` | list, save and delete the editable AI prompts (Admin page; every call is admin only, `auth/AdminOnlyFilter`) | ai_prompts |
+| `ai/AiProvidersController` | `/api/ai/providers` (any signed-in caller: is Claude available to me) and `/api/ai/providers/claude` (admin only via `auth/AdminOnlyFilter`: switch and model; `ai/AiProviderAccessFilter` refuses Claude for non-admins on the analysis calls) | AI providers | ai_setting |
 | `research/ResearchSectorController` | `/api/research/sectors` (POST and `DELETE /{id}` are admin only: `auth/AdminOnlyFilter`, `auth/AccessTokenVerifier`; a removed built-in sector is kept in `removed_research_sectors` so the seeder skips it) | research sectors | us_/india_research_sectors, removed_research_sectors |
 | `research/ResearchIndustryController` | `/api/research/sectors/{sectorId}/industries` | research industries | us_/india_research_industries |
 | `research/SectorAnalysisController` | `/api/research/sectors/{sectorId}/analyses` | AI analysis of a sector | us_/india_sector_analyses |
@@ -48,7 +49,7 @@ Each package also holds its services, entities, repositories and DTOs. Errors go
 | Daily digest schedule | `digest/DigestScheduler` |
 | Mutual fund sync (two schedules) | `mutualfund/MutualFundSyncScheduler` |
 | NSE and Nasdaq symbol lists | `marketdata/india/nse/NseSymbolSyncScheduler`, `marketdata/us/nasdaq/NasdaqSymbolSyncScheduler` |
-| Gemini and Groq clients, call log (`ai_api_calls`) | `ai/` (`gemini/`, `groq/`) |
+| Gemini, Groq and Claude clients, call log (`ai_api_calls`), Claude switch and model (`ai_setting`) | `ai/` (`gemini/`, `groq/`, `claude/`) |
 | Prompt factories (fill a prompt's placeholders) | `*AnalysisPromptFactory` in `stock/`, `etf/`, `crypto/`, `ipo/`, `mutualfund/`, `ai/` (sector), `ScreenerPromptFactory` in `screener/` |
 | Editable prompt keys and files | `prompt/PromptKey`; files in `src/main/resources/research/prompts/`, schemas in `research/schemas/` |
 | Provider settings and keys | `application.yml`; secrets in `application-secrets.yml` (git-ignored) |

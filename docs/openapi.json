@@ -163,7 +163,7 @@
           },
           "pending" : {
             "items" : {
-              "enum" : [ "GEMINI", "GROQ" ],
+              "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
               "type" : "string"
             },
             "type" : "array"
@@ -190,7 +190,7 @@
             "type" : "string"
           },
           "provider" : {
-            "enum" : [ "GEMINI", "GROQ" ],
+            "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
             "type" : "string"
           }
         },
@@ -235,6 +235,14 @@
           },
           "title" : {
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Availability" : {
+        "properties" : {
+          "claude" : {
+            "$ref" : "#/components/schemas/Claude"
           }
         },
         "type" : "object"
@@ -322,6 +330,56 @@
         },
         "type" : "object"
       },
+      "Claude" : {
+        "properties" : {
+          "available" : {
+            "type" : "boolean"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "paid" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "ClaudeSettings" : {
+        "properties" : {
+          "configured" : {
+            "type" : "boolean"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "models" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ModelOption"
+            },
+            "type" : "array"
+          },
+          "paid" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "ClaudeUpdate" : {
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "model" : {
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "model" ],
+        "type" : "object"
+      },
       "CryptoAnalysesResponse" : {
         "properties" : {
           "analyses" : {
@@ -345,7 +403,7 @@
           },
           "pending" : {
             "items" : {
-              "enum" : [ "GEMINI", "GROQ" ],
+              "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
               "type" : "string"
             },
             "type" : "array"
@@ -460,7 +518,7 @@
           },
           "pending" : {
             "items" : {
-              "enum" : [ "GEMINI", "GROQ" ],
+              "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
               "type" : "string"
             },
             "type" : "array"
@@ -524,7 +582,7 @@
           },
           "pending" : {
             "items" : {
-              "enum" : [ "GEMINI", "GROQ" ],
+              "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
               "type" : "string"
             },
             "type" : "array"
@@ -564,7 +622,7 @@
             "type" : "string"
           },
           "provider" : {
-            "enum" : [ "GEMINI", "GROQ" ],
+            "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
             "type" : "string"
           }
         },
@@ -1487,7 +1545,7 @@
           },
           "pending" : {
             "items" : {
-              "enum" : [ "GEMINI", "GROQ" ],
+              "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
               "type" : "string"
             },
             "type" : "array"
@@ -1696,6 +1754,20 @@
         },
         "type" : "object"
       },
+      "ModelOption" : {
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "MutualFundSyncStatus" : {
         "properties" : {
           "fundCount" : {
@@ -1849,7 +1921,7 @@
             "type" : "boolean"
           },
           "provider" : {
-            "enum" : [ "GEMINI", "GROQ" ],
+            "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
             "type" : "string"
           }
         },
@@ -1918,7 +1990,7 @@
           },
           "savedProviders" : {
             "items" : {
-              "enum" : [ "GEMINI", "GROQ" ],
+              "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
               "type" : "string"
             },
             "type" : "array"
@@ -1969,7 +2041,7 @@
           },
           "savedProviders" : {
             "items" : {
-              "enum" : [ "GEMINI", "GROQ" ],
+              "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
               "type" : "string"
             },
             "type" : "array"
@@ -2234,7 +2306,7 @@
             "type" : "string"
           },
           "provider" : {
-            "enum" : [ "GEMINI", "GROQ" ],
+            "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
             "type" : "string"
           }
         },
@@ -2270,7 +2342,7 @@
           },
           "pending" : {
             "items" : {
-              "enum" : [ "GEMINI", "GROQ" ],
+              "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
               "type" : "string"
             },
             "type" : "array"
@@ -2402,7 +2474,7 @@
           },
           "pending" : {
             "items" : {
-              "enum" : [ "GEMINI", "GROQ" ],
+              "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
               "type" : "string"
             },
             "type" : "array"
@@ -3299,6 +3371,74 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/ai/providers" : {
+      "get" : {
+        "description" : "claude.available is true for an administrator while Claude is switched on and has a key; false for everyone else, whatever the switch says. Needs a token.",
+        "operationId" : "availability",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Availability"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Which paid AI provider the caller may use",
+        "tags" : [ "AI providers" ]
+      }
+    },
+    "/api/ai/providers/claude" : {
+      "get" : {
+        "description" : "Admin only. configured says an API key is set; the key itself is never returned.",
+        "operationId" : "claude",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClaudeSettings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Claude's switch, key state and model choice",
+        "tags" : [ "AI providers" ]
+      },
+      "put" : {
+        "description" : "Admin only. Claude is off until switched on. model must be one of the models in the answer of GET.",
+        "operationId" : "update_2",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ClaudeUpdate"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClaudeSettings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Switch Claude on or off and choose its model",
+        "tags" : [ "AI providers" ]
+      }
+    },
     "/api/crypto/analysis" : {
       "get" : {
         "description" : "Never calls an AI provider. kind is COIN (give its symbol) or GROUP (found by name).",
@@ -3353,7 +3493,7 @@
           "required" : false,
           "schema" : {
             "default" : "AUTO",
-            "enum" : [ "AUTO", "GEMINI", "GROQ" ],
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE", "CLAUDE_FIRST" ],
             "type" : "string"
           }
         } ],
@@ -3474,7 +3614,7 @@
           "required" : false,
           "schema" : {
             "default" : "AUTO",
-            "enum" : [ "AUTO", "GEMINI", "GROQ" ],
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE", "CLAUDE_FIRST" ],
             "type" : "string"
           }
         } ],
@@ -3558,7 +3698,7 @@
           "required" : false,
           "schema" : {
             "default" : "AUTO",
-            "enum" : [ "AUTO", "GEMINI", "GROQ" ],
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE", "CLAUDE_FIRST" ],
             "type" : "string"
           }
         } ],
@@ -4545,7 +4685,7 @@
           "required" : false,
           "schema" : {
             "default" : "AUTO",
-            "enum" : [ "AUTO", "GEMINI", "GROQ" ],
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE", "CLAUDE_FIRST" ],
             "type" : "string"
           }
         } ],
@@ -4721,7 +4861,7 @@
           "required" : false,
           "schema" : {
             "default" : "AUTO",
-            "enum" : [ "AUTO", "GEMINI", "GROQ" ],
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE", "CLAUDE_FIRST" ],
             "type" : "string"
           }
         } ],
@@ -5234,7 +5374,7 @@
           "required" : false,
           "schema" : {
             "default" : "AUTO",
-            "enum" : [ "AUTO", "GEMINI", "GROQ" ],
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE", "CLAUDE_FIRST" ],
             "type" : "string"
           }
         } ],
@@ -5407,7 +5547,7 @@
           "required" : false,
           "schema" : {
             "default" : "AUTO",
-            "enum" : [ "AUTO", "GEMINI", "GROQ" ],
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE", "CLAUDE_FIRST" ],
             "type" : "string"
           }
         } ],
@@ -5437,7 +5577,7 @@
           "required" : false,
           "schema" : {
             "default" : "AUTO",
-            "enum" : [ "AUTO", "GEMINI", "GROQ" ],
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE", "CLAUDE_FIRST" ],
             "type" : "string"
           }
         } ],
@@ -6113,7 +6253,7 @@
           "required" : false,
           "schema" : {
             "default" : "AUTO",
-            "enum" : [ "AUTO", "GEMINI", "GROQ" ],
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE", "CLAUDE_FIRST" ],
             "type" : "string"
           }
         } ],
@@ -6371,5 +6511,8 @@
   }, {
     "description" : "Sector lists and AI sector analyses",
     "name" : "Sector research"
+  }, {
+    "description" : "Whether Claude, the paid provider, is available, and the admin's switch and model choice.",
+    "name" : "AI providers"
   } ]
 }
