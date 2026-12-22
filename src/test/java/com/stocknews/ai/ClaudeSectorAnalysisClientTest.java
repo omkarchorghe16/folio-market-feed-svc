@@ -182,4 +182,15 @@ class ClaudeSectorAnalysisClientTest {
         assertTrue(client.isConfigured());
         assertEquals(List.of(SectorAnalysisPart.values()), client.parts());
     }
+
+    @Test
+    void anEmptyCreditBalanceIsExplainedAndNotRetried() {
+        server.expect(requestTo(URL)).andRespond(withStatus(HttpStatus.BAD_REQUEST).contentType(MediaType.APPLICATION_JSON)
+                .body("{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}"));
+
+        AiProviderException exception = assertThrows(AiProviderException.class, () -> client.fetchAnalysis(prompt));
+
+        assertTrue(exception.getMessage().contains("no credit left"));
+        server.verify();
+    }
 }

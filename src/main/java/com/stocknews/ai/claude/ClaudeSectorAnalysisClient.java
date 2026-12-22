@@ -104,7 +104,7 @@ public class ClaudeSectorAnalysisClient implements SectorAnalysisClient {
         try {
             return new SectorAnalysisAnswer(model, ask(model, prompt, true));
         } catch (RestClientResponseException exception) {
-            if (exception.getStatusCode().value() != 400) {
+            if (exception.getStatusCode().value() != 400 || AiHttpErrors.hasNoCredit(exception)) {
                 throw AiHttpErrors.toException("Claude", exception);
             }
             // The schema was refused (too complex or an unsupported keyword); the request is not wrong otherwise.

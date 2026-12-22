@@ -41,12 +41,20 @@ public final class AiHttpErrors {
             return AiProviderException.unavailable(
                     providerName + " request failed (HTTP " + status + ")", exception);
         }
+        if (hasNoCredit(response)) {
+            return new AiProviderException(providerName + " has no credit left: add credit in the provider's billing page", exception);
+        }
         String errorCode = readErrorCode(response.getResponseBodyAsString());
         String message = providerName + " request failed (HTTP " + status
                 + (errorCode.isEmpty() ? "" : ", " + errorCode) + ")";
         return INVALID_ANSWER_CODE.equals(errorCode)
                 ? AiProviderException.invalidAnswer(message, exception)
                 : new AiProviderException(message, exception);
+    }
+
+    /** True for a 400 that says the account's prepaid balance is used up (Claude); only this fixed wording is read, never passed on. */
+    public static boolean hasNoCredit(RestClientResponseException response) {
+        return response.getStatusCode().value() == 400 && response.getResponseBodyAsString().contains("credit balance is too low");
     }
 
     /** The provider's short error code, such as json_validate_failed, to tell failures apart; else empty. */
