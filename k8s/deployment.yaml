@@ -32,6 +32,11 @@ spec:
       labels:
         app: folio-market-feed-svc
     spec:
+      # Wait for PostgreSQL on the Mac instead of crashing and restarting while it is down.
+      initContainers:
+        - name: wait-for-postgres
+          image: busybox:1.36
+          command: ["sh", "-c", "until nc -z host.docker.internal 5432; do echo waiting for postgres; sleep 5; done"]
       containers:
         - name: app
           image: folio-market-feed-svc:REPLACE_WITH_LOCAL_TAG

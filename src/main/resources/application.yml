@@ -13,6 +13,10 @@ spring:
     driver-class-name: org.postgresql.Driver
     username: ${POSTGRES_USER:folio_pro}
     password: ${POSTGRES_PASSWORD:}
+    hikari:
+      # PostgreSQL on the Mac is shared (100 connections in all): hold one when idle, a few when busy.
+      minimum-idle: 1
+      maximum-pool-size: ${DB_POOL_SIZE:5}
   jpa:
     hibernate:
       # Create/update this service's tables from the JPA entities. They share the public schema with
