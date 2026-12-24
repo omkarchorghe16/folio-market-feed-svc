@@ -7,6 +7,12 @@ applyTo: "**"
 Repository-specific rules. The shared rules in the other `.github/instructions/` files (managed by
 dev-standards) also apply; where this file is more specific, it wins. Edit this file here.
 
+## Database
+
+Local and dev (Docker, and Kubernetes namespace `dev`) use one database: `folio_pro` on the Mac's PostgreSQL.
+Never create another one in Docker or Kubernetes (no database service, StatefulSet or volume). Tests keep their
+throwaway databases.
+
 ## Layout and reference classes
 
 - Base package `com.stocknews`, one package per feature. A feature package holds its controllers, services, entities,

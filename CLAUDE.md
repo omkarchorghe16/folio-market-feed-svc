@@ -6,6 +6,12 @@ shared `folio_pro` PostgreSQL database, and sends scheduled news digests (Slack,
 The Folio Pro Angular app (`../folio-pro-ui`) calls its `/api/market/*`, `/api/us/*`, `/api/fmp/*`,
 `/api/india/*`, `/api/digest/*`, `/api/sectors`, `/api/stocks` and `/api/research` endpoints; `../folio-portfolio-api` (port 8081) owns the watchlist tables.
 
+## Database
+
+Local and dev (Docker, and Kubernetes namespace `dev`) use one database: `folio_pro` on the Mac's PostgreSQL.
+Never create another one in Docker or Kubernetes (no database service, StatefulSet or volume). Tests keep their
+throwaway databases.
+
 ## Rules
 
 Before any code change, use the `java-coding-standards` skill (`.claude/skills/java-coding-standards/SKILL.md`).
