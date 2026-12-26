@@ -45,7 +45,8 @@ public class EtfAnalysisController {
     @PostMapping
     @Operation(summary = "Ask an AI provider for a new ETF analysis",
             description = "Uses the provider's quota. Answers 202 and writes in the background; read the analyses "
-                    + "until pending is empty. The result replaces that provider's saved analysis. provider: AUTO "
+                    + "until pending is empty. The result replaces the saved analysis, "
+                    + "whichever provider wrote it. provider: AUTO "
                     + "(default; Gemini, then Groq), GEMINI or GROQ. The body gives the ticker, the name and the "
                     + "names of the user's ETF types it is in. 429 for a limit, 503 without an API key.")
     public ResponseEntity<EtfAnalysesResponse> requestAnalysis(@PathVariable @Pattern(regexp = MARKET) String market,

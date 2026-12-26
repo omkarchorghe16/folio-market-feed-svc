@@ -92,7 +92,7 @@ public class GroqSectorAnalysisClient implements SectorAnalysisClient {
 
     private SectorAnalysisAnswer fetchRetryingOnce(SectorAnalysisPrompt prompt) {
         try {
-            return requestAnalysis(prompt);
+            return requestAnalysis(prompt, groqProperties.getReasoningEffort());
         } catch (AiProviderException exception) {
             if (!exception.isInvalidAnswer()) {
                 throw exception;
@@ -100,7 +100,8 @@ public class GroqSectorAnalysisClient implements SectorAnalysisClient {
             log.warn("Asking Groq once more: waitSeconds={} reason={}", groqProperties.getRetryDelaySeconds(),
                     exception.getMessage());
             waitBeforeRetry(exception);
-            return requestAnalysis(prompt);
+            // Thinking counts against the answer's tokens, so the second try thinks as little as possible.
+            return requestAnalysis(prompt, "low");
         }
     }
 
@@ -113,7 +114,7 @@ public class GroqSectorAnalysisClient implements SectorAnalysisClient {
         }
     }
 
-    private SectorAnalysisAnswer requestAnalysis(SectorAnalysisPrompt prompt) {
+    private SectorAnalysisAnswer requestAnalysis(SectorAnalysisPrompt prompt, String reasoningEffort) {
         URI uri = UriComponentsBuilder.fromUriString(groqProperties.getBaseUrl())
                 .pathSegment("chat", "completions")
                 .build()
@@ -127,7 +128,7 @@ public class GroqSectorAnalysisClient implements SectorAnalysisClient {
                         "type", "json_schema",
                         "json_schema", Map.of("name", "sector_analysis", "strict", true, "schema", prompt.schema())),
                 "max_completion_tokens", groqProperties.getMaxCompletionTokens(),
-                "reasoning_effort", groqProperties.getReasoningEffort(),
+                "reasoning_effort", reasoningEffort,
                 "temperature", groqProperties.getTemperature());
         try {
             String json = readText(restClient.post()

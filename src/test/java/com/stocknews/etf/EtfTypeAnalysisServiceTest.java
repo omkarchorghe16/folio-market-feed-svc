@@ -166,7 +166,7 @@ class EtfTypeAnalysisServiceTest {
 
         EtfTypeAnalysesResponse after = service.getAnalyses(SectorMarket.US, "Gold");
         assertEquals(List.of(AiProvider.GROQ), after.analyses().stream().map(a -> a.provider()).toList());
-        assertEquals("Gemini is busy", after.failures().get(0).message());
+        assertEquals(List.of(), after.failures());
         assertEquals(List.of(), after.pending());
     }
 

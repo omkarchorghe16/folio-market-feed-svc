@@ -265,6 +265,24 @@ class SectorAnalysisClientTest {
     }
 
     @Test
+    void groqsOwnCodeIsReadBeforeTheErrorFamilySoTheRetryHappensAndThinksLess() {
+        server.expect(requestTo(GROQ_URL))
+                .andExpect(org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath("$.reasoning_effort").value("medium"))
+                .andRespond(withStatus(HttpStatus.BAD_REQUEST).body(
+                        "{\"error\":{\"message\":\"m\",\"type\":\"invalid_request_error\",\"code\":\"json_validate_failed\"}}"));
+        server.expect(requestTo(GROQ_URL))
+                .andExpect(org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath("$.reasoning_effort").value("low"))
+                .andRespond(withStatus(HttpStatus.BAD_REQUEST).body(
+                        "{\"error\":{\"type\":\"invalid_request_error\",\"code\":\"json_validate_failed\"}}"));
+
+        AiProviderException exception =
+                assertThrows(AiProviderException.class, () -> groqClient.fetchAnalysis(prompt));
+
+        assertEquals("Groq could not complete an answer in the expected format", exception.getMessage());
+        server.verify();
+    }
+
+    @Test
     void failureMessageNamesTheProvidersErrorCodeOnly() {
         server.expect(requestTo(GROQ_URL)).andRespond(withStatus(HttpStatus.BAD_REQUEST)
                 .body("{\"error\":{\"message\":\"secret detail\",\"code\":\"model_not_found\"}}"));

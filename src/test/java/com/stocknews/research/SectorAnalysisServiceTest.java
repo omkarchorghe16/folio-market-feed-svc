@@ -152,7 +152,7 @@ class SectorAnalysisServiceTest {
     }
 
     @Test
-    void autoFallsBackToGroqAndReportsWhyGeminiGaveNothing() {
+    void autoFallsBackToGroqAndSaysNothingOfGeminiOnceThereIsAnAnalysis() {
         answer(geminiClient, AiProvider.GEMINI, "unused");
         answer(groqClient, AiProvider.GROQ, "From Groq");
         when(geminiClient.fetchAnalysis(any())).thenThrow(new AiProviderException("Gemini request failed"));
@@ -162,17 +162,19 @@ class SectorAnalysisServiceTest {
 
         SectorAnalysesResponse saved = read();
         assertEquals(AiProvider.GROQ, saved.analyses().get(0).provider());
-        assertEquals("Gemini request failed", saved.failures().get(0).message());
+        assertTrue(saved.failures().isEmpty());
         assertTrue(saved.pending().isEmpty());
     }
 
     @Test
-    void aNewFetchReplacesOnlyThatProvidersAnalysisAndAFailureKeepsIt() {
+    void aNewFetchReplacesTheOneAnalysisWhicheverProviderWroteItAndAFailureKeepsIt() {
         answer(geminiClient, AiProvider.GEMINI, "First");
         answer(groqClient, AiProvider.GROQ, "Groq view");
         request(AiProviderChoice.GEMINI);
+        runTasks();
         request(AiProviderChoice.GROQ);
         runTasks();
+        assertEquals(List.of("Groq view"), read().analyses().stream().map(analysis -> analysis.content().summary()).toList());
         answer(geminiClient, AiProvider.GEMINI, "Second");
         request(AiProviderChoice.GEMINI);
         runTasks();
@@ -181,8 +183,7 @@ class SectorAnalysisServiceTest {
         runTasks();
 
         SectorAnalysesResponse saved = read();
-        assertEquals(List.of("Second", "Groq view"),
-                saved.analyses().stream().map(analysis -> analysis.content().summary()).toList());
+        assertEquals(List.of("Second"), saved.analyses().stream().map(analysis -> analysis.content().summary()).toList());
         assertEquals(AiProvider.GEMINI, saved.failures().get(0).provider());
     }
 

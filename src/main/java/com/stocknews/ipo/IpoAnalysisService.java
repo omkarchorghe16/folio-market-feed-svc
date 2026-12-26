@@ -154,6 +154,9 @@ public class IpoAnalysisService {
                 }
                 callProvider(job, facts);
                 isSaved = true;
+                // Another provider failing on the way is no news once there is an analysis.
+                candidates.stream().filter(other -> other != job.provider())
+                        .forEach(other -> failures.remove(new JobKey(market, id, other)));
                 return;
             } catch (AiProviderException exception) {
                 if (exception.isRateLimited()) {
@@ -195,6 +198,7 @@ public class IpoAnalysisService {
         Instant writtenAt = RawAnswers.exact(clock.instant());
         saved.setGeneratedAt(writtenAt);
         ipoAnalysisRepository.save(saved);
+        ipoAnalysisRepository.deleteByMarketAndIpoKeyAndProviderNot(job.market(), job.id(), job.provider());
         rawAnswers.keep("ipo", job.market() + ":" + job.id(), job.provider(), writtenAt,
                 List.of(new RawAnswers.Part("ANSWER", answer.model(), answer.json())));
         log.info("Saved IPO analysis: provider={} model={} market={} id={}", job.provider(), answer.model(),

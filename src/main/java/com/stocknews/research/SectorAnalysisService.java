@@ -183,6 +183,9 @@ public class SectorAnalysisService {
                 }
                 callProvider(job, found.subject());
                 isSaved = true;
+                // Another provider failing on the way is no news once there is an analysis.
+                candidates.stream().filter(other -> other != job.provider())
+                        .forEach(other -> failures.remove(new JobKey(found.target(), other)));
                 return;
             } catch (AiProviderException exception) {
                 if (exception.isRateLimited()) {

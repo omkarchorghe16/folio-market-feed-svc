@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
 
 /**
  * AI screens of the stock market. Reading a saved screen never calls a provider; a request waits for the provider to
- * answer, trying the chosen providers in order until one gives a usable list, and replaces that provider's saved list
+ * answer, trying the chosen providers in order until one gives a usable list, and replaces the saved list
  * for the same filters. The free limits are shared with the other analyses through {@code ai_api_calls}.
  */
 @Service
@@ -73,7 +73,7 @@ public class ScreenerService {
         this.clock = clock;
     }
 
-    /** The saved screens of these filters, one per provider; never calls a provider. */
+    /** The saved screen of these filters; never calls a provider. */
     public List<ScreenerResultResponse> getSaved(ScreenerRequest request) {
         return repository.findByScreenKey(keyOf(request)).stream()
                 .sorted((first, second) -> first.getProvider().compareTo(second.getProvider()))
@@ -133,6 +133,7 @@ public class ScreenerService {
         Instant writtenAt = RawAnswers.exact(clock.instant());
         saved.setGeneratedAt(writtenAt);
         repository.save(saved);
+        repository.deleteByScreenKeyAndProviderNot(key, client.provider());
         rawAnswers.keep("screener", key, client.provider(), writtenAt,
                 List.of(new RawAnswers.Part("ANSWER", answer.model(), answer.json())));
         log.info("Saved screen: provider={} model={} market={} stocks={}", client.provider(), answer.model(),

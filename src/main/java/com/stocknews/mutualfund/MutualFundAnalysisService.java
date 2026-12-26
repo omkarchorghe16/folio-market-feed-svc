@@ -175,6 +175,9 @@ public class MutualFundAnalysisService {
                 }
                 callProvider(job, subject);
                 isSaved = true;
+                // Another provider failing on the way is no news once there is an analysis.
+                candidates.stream().filter(other -> other != job.provider())
+                        .forEach(other -> failures.remove(new JobKey(key, other)));
                 return;
             } catch (AiProviderException exception) {
                 if (exception.isRateLimited()) {
@@ -214,6 +217,7 @@ public class MutualFundAnalysisService {
         Instant writtenAt = RawAnswers.exact(clock.instant());
         saved.setGeneratedAt(writtenAt);
         repository.save(saved);
+        repository.deleteBySubjectKeyAndProviderNot(job.key(), job.provider());
         rawAnswers.keep("mutual-fund", job.key(), job.provider(), writtenAt,
                 List.of(new RawAnswers.Part("ANSWER", answer.model(), answer.json())));
         log.info("Saved mutual fund analysis: provider={} model={} subject={}", job.provider(), answer.model(),

@@ -116,6 +116,7 @@ public class ResearchStore {
             analysis.setIndustryId(target.industryId());
             fill(analysis, provider, model, content, generatedAt);
             indiaIndustryAnalysisRepository.save(analysis);
+            indiaIndustryAnalysisRepository.deleteByIndustryIdAndProviderNot(target.industryId(), provider);
         } else if (target.isIndustry()) {
             UsIndustryAnalysis analysis = usIndustryAnalysisRepository
                     .findByIndustryIdAndProvider(target.industryId(), provider)
@@ -123,18 +124,21 @@ public class ResearchStore {
             analysis.setIndustryId(target.industryId());
             fill(analysis, provider, model, content, generatedAt);
             usIndustryAnalysisRepository.save(analysis);
+            usIndustryAnalysisRepository.deleteByIndustryIdAndProviderNot(target.industryId(), provider);
         } else if (isIndia) {
             IndiaSectorAnalysis analysis = indiaSectorAnalysisRepository
                     .findBySectorIdAndProvider(target.sectorId(), provider).orElseGet(IndiaSectorAnalysis::new);
             analysis.setSectorId(target.sectorId());
             fill(analysis, provider, model, content, generatedAt);
             indiaSectorAnalysisRepository.save(analysis);
+            indiaSectorAnalysisRepository.deleteBySectorIdAndProviderNot(target.sectorId(), provider);
         } else {
             UsSectorAnalysis analysis = usSectorAnalysisRepository
                     .findBySectorIdAndProvider(target.sectorId(), provider).orElseGet(UsSectorAnalysis::new);
             analysis.setSectorId(target.sectorId());
             fill(analysis, provider, model, content, generatedAt);
             usSectorAnalysisRepository.save(analysis);
+            usSectorAnalysisRepository.deleteBySectorIdAndProviderNot(target.sectorId(), provider);
         }
     }
 

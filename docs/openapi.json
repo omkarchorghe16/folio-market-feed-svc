@@ -3708,7 +3708,7 @@
         "tags" : [ "Crypto" ]
       },
       "post" : {
-        "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces that provider's saved analysis. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. The body gives the kind, the name, the coin's symbol, or for a group the symbols of the coins kept in it. 429 for a limit, 503 without an API key.",
+        "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces the saved analysis, whichever provider wrote it. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. The body gives the kind, the name, the coin's symbol, or for a group the symbols of the coins kept in it. 429 for a limit, 503 without an API key.",
         "operationId" : "requestAnalysis_6",
         "parameters" : [ {
           "in" : "query",
@@ -3821,7 +3821,7 @@
         "tags" : [ "ETF types" ]
       },
       "post" : {
-        "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces that provider's saved analysis. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. The body gives the type's name and the tickers of the ETFs kept in it. 429 for a limit, 503 without an API key.",
+        "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces the saved analysis, whichever provider wrote it. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. The body gives the type's name and the tickers of the ETFs kept in it. 429 for a limit, 503 without an API key.",
         "operationId" : "requestAnalysis_5",
         "parameters" : [ {
           "in" : "path",
@@ -3905,7 +3905,7 @@
         "tags" : [ "ETFs" ]
       },
       "post" : {
-        "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces that provider's saved analysis. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. The body gives the ticker, the name and the names of the user's ETF types it is in. 429 for a limit, 503 without an API key.",
+        "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces the saved analysis, whichever provider wrote it. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. The body gives the ticker, the name and the names of the user's ETF types it is in. 429 for a limit, 503 without an API key.",
         "operationId" : "requestAnalysis_4",
         "parameters" : [ {
           "in" : "path",
@@ -4884,7 +4884,7 @@
         "tags" : [ "IPOs" ]
       },
       "post" : {
-        "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces that provider's saved analysis. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. 404 when the IPO is not in the provider's list, 429 for a limit, 503 without an API key.",
+        "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces the saved analysis, whichever provider wrote it. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. 404 when the IPO is not in the provider's list, 429 for a limit, 503 without an API key.",
         "operationId" : "requestAnalysis_3",
         "parameters" : [ {
           "in" : "path",
@@ -5573,7 +5573,7 @@
         "tags" : [ "Sector research" ]
       },
       "post" : {
-        "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces that provider's saved analysis. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. 429 for a limit, 503 without an API key.",
+        "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces the saved analysis, whichever provider wrote it. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. 429 for a limit, 503 without an API key.",
         "operationId" : "requestAnalysis_1",
         "parameters" : [ {
           "in" : "path",
@@ -5792,7 +5792,7 @@
     },
     "/api/screener" : {
       "post" : {
-        "description" : "Uses the provider's quota and waits for the answer (up to about two minutes). The result replaces that provider's saved screen for the same filters. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. 429 for a limit, 502 for an unusable answer, 503 without an API key.",
+        "description" : "Uses the provider's quota and waits for the answer (up to about two minutes). The result replaces the saved screen of the same filters. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. 429 for a limit, 502 for an unusable answer, 503 without an API key.",
         "operationId" : "screen",
         "parameters" : [ {
           "in" : "query",
@@ -5832,7 +5832,7 @@
     },
     "/api/screener/saved" : {
       "post" : {
-        "description" : "Never calls an AI provider; one screen per provider, empty when none is saved. POST because the filters are many.",
+        "description" : "Never calls an AI provider; empty when none is saved. POST because the filters are many.",
         "operationId" : "getSaved",
         "requestBody" : {
           "content" : {
@@ -6460,7 +6460,7 @@
         "tags" : [ "Stocks" ]
       },
       "post" : {
-        "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces that provider's saved analysis. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. The body gives the ticker, the company name, sector and industry. 429 for a limit, 503 without an API key.",
+        "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces the saved analysis, whichever provider wrote it. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. The body gives the ticker, the company name, sector and industry. 429 for a limit, 503 without an API key.",
         "operationId" : "requestAnalysis",
         "parameters" : [ {
           "in" : "path",

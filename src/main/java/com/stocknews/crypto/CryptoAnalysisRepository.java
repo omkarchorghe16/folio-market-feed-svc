@@ -1,5 +1,6 @@
 package com.stocknews.crypto;
 
+import org.springframework.transaction.annotation.Transactional;
 import com.stocknews.ai.AiProvider;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -11,4 +12,8 @@ public interface CryptoAnalysisRepository extends JpaRepository<CryptoAnalysis, 
     List<CryptoAnalysis> findBySubjectKey(String subjectKey);
 
     Optional<CryptoAnalysis> findBySubjectKeyAndProvider(String subjectKey, AiProvider provider);
+
+    /** Removes the other providers' analyses: a subject keeps only the newest one. */
+    @Transactional
+    void deleteBySubjectKeyAndProviderNot(String subjectKey, AiProvider provider);
 }

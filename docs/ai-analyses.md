@@ -1,5 +1,9 @@
 # IPOs (`/api/ipo`)
 
+Every subject (and each screen of the screener) keeps **one** saved analysis: after a new one is saved, the other
+providers' rows of the same subject are deleted. A subject saved earlier by two providers keeps both until it is next
+fetched.
+
 | Endpoint | Data |
 |---|---|
 | `GET /api/ipo/us?from=2026-11-01&to=2027-01-31` | US calendar from Finnhub (`/calendar/ipo`): expected, priced, filed and withdrawn IPOs with date, exchange, price range, shares and offer size. Without dates: 45 days back to 120 days ahead (`ipo.us-days-back`, `ipo.us-days-ahead`); at most 366 days. |
@@ -75,7 +79,7 @@ figures are its estimates: the UI shows them with a notice.
 | `POST /api/stocks/{us\|india}/analysis?provider=AUTO` | Body `{"symbol": "RELIANCE", "name": "Reliance Industries Ltd.", "sector": "Energy", "industry": "Oil & Gas Refining"}` (shown to the prompt as data; the country comes from the market). Starts a new analysis and answers 202 at once; read the `GET` until `pending` is empty. `AUTO` asks Gemini, then Groq. 429 for a limit, 503 without a key. |
 
 Saved in table `stock_ai_analyses` (created by Hibernate): one row per market, upper-case ticker and provider, so a stock has
-at most one Gemini and one Groq analysis whichever watchlists it is in; a new analysis replaces that provider's row. The UI
+one analysis whichever watchlists it is in; a new analysis replaces it, whichever provider wrote it. The UI
 reads the saved row first and asks a provider only when there is none (or on Fetch new). Content: summary, the business,
 key facts, **fundamentals** (the numbers in five groups: Growth, Profitability, Balance sheet, Cash flow and Valuation, each rated
 STRONG, AVERAGE or WEAK against peers and the company's own history, with an overall assessment), revenue split, share price

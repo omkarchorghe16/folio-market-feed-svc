@@ -156,6 +156,9 @@ public class EtfTypeAnalysisService {
                 }
                 callProvider(job, name, symbols);
                 isSaved = true;
+                // Another provider failing on the way is no news once there is an analysis.
+                candidates.stream().filter(other -> other != job.provider())
+                        .forEach(other -> failures.remove(new JobKey(market, key, other)));
                 return;
             } catch (AiProviderException exception) {
                 if (exception.isRateLimited()) {
@@ -258,6 +261,7 @@ public class EtfTypeAnalysisService {
         Instant writtenAt = RawAnswers.exact(clock.instant());
         saved.setGeneratedAt(writtenAt);
         repository.save(saved);
+        repository.deleteByMarketAndTypeKeyAndProviderNot(job.market(), job.key(), job.provider());
         rawAnswers.keep("etf-type", job.market() + ":" + job.key(), job.provider(), writtenAt, raw);
         if (gap != null) {
             failures.put(job, "Saved without some sections: " + gap);

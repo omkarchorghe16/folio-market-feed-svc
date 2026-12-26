@@ -143,7 +143,7 @@ groq:
   model: ${GROQ_MODEL:openai/gpt-oss-120b}
   # The free plan allows 8,000 tokens a minute, prompt included.
   max-completion-tokens: ${GROQ_MAX_COMPLETION_TOKENS:6000}
-  reasoning-effort: ${GROQ_REASONING_EFFORT:high}
+  reasoning-effort: ${GROQ_REASONING_EFFORT:medium}
   temperature: ${GROQ_TEMPERATURE:0.2}
   # A longer prompt file is not sent to Groq (the fixed rules are); raise this with a paid plan.
   max-prompt-characters: ${GROQ_MAX_PROMPT_CHARACTERS:2500}

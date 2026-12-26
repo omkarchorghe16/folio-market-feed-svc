@@ -45,7 +45,8 @@ public class StockAnalysisController {
     @PostMapping
     @Operation(summary = "Ask an AI provider for a new stock analysis",
             description = "Uses the provider's quota. Answers 202 and writes in the background; read the analyses "
-                    + "until pending is empty. The result replaces that provider's saved analysis. provider: AUTO "
+                    + "until pending is empty. The result replaces the saved analysis, "
+                    + "whichever provider wrote it. provider: AUTO "
                     + "(default; Gemini, then Groq), GEMINI or GROQ. The body gives the ticker, the company name, "
                     + "sector and industry. 429 for a limit, 503 without an API key.")
     public ResponseEntity<StockAnalysesResponse> requestAnalysis(@PathVariable @Pattern(regexp = MARKET) String market,

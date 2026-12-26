@@ -11,7 +11,9 @@ import java.util.regex.Pattern;
 /** Turns a failed AI provider call into a message without any of the provider's response. */
 public final class AiHttpErrors {
     /** Letters and underscores only, so no other response content can reach a message or log. */
-    private static final Pattern ERROR_CODE = Pattern.compile("\"(?:code|status)\"\\s*:\\s*\"([A-Za-z_]{1,60})\"|\"type\"\\s*:\\s*\"([a-z_]{1,60}_error)\"");
+    private static final Pattern ERROR_CODE = Pattern.compile("\"(?:code|status)\"\\s*:\\s*\"([A-Za-z_]{1,60})\"");
+    /** Only the family of the error, so it is read when the answer holds no code. */
+    private static final Pattern ERROR_TYPE = Pattern.compile("\"type\"\\s*:\\s*\"([a-z_]{1,60}_error)\"");
 
     private static final String INVALID_ANSWER_CODE = "json_validate_failed";
 
@@ -45,8 +47,9 @@ public final class AiHttpErrors {
             return new AiProviderException(providerName + " has no credit left: add credit in the provider's billing page", exception);
         }
         String errorCode = readErrorCode(response.getResponseBodyAsString());
-        String message = providerName + " request failed (HTTP " + status
-                + (errorCode.isEmpty() ? "" : ", " + errorCode) + ")";
+        String message = INVALID_ANSWER_CODE.equals(errorCode)
+                ? providerName + " could not complete an answer in the expected format"
+                : providerName + " request failed (HTTP " + status + (errorCode.isEmpty() ? "" : ", " + errorCode) + ")";
         return INVALID_ANSWER_CODE.equals(errorCode)
                 ? AiProviderException.invalidAnswer(message, exception)
                 : new AiProviderException(message, exception);
@@ -59,11 +62,12 @@ public final class AiHttpErrors {
 
     /** The provider's short error code, such as json_validate_failed, to tell failures apart; else empty. */
     private static String readErrorCode(String body) {
-        Matcher matcher = ERROR_CODE.matcher(body);
-        if (!matcher.find()) {
-            return "";
+        Matcher code = ERROR_CODE.matcher(body);
+        if (code.find()) {
+            return code.group(1);
         }
-        return matcher.group(1) != null ? matcher.group(1) : matcher.group(2);
+        Matcher type = ERROR_TYPE.matcher(body);
+        return type.find() ? type.group(1) : "";
     }
 
     /** Null without a whole number of seconds in Retry-After. */

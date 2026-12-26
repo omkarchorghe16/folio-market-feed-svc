@@ -37,13 +37,13 @@ opportunities, risk map, cycle position, verdict) and stocks (up to 10 large, mi
 their weight in the sector and fundamentals). The single ETF analysis has the same table in Gemini's one request, with
 weights in the ETF, and Gemini's ETF type analysis in a third request. All of it is estimated from training data. Without the core nothing is saved. If an extra request fails, a saved
 analysis with extra sections is kept; otherwise the rest is saved and the gap reported. Groq asks once more, after
-`GROQ_RETRY_DELAY_SECONDS` (60), when its answer does not fit the format (`json_validate_failed`). ETF and fund
+`GROQ_RETRY_DELAY_SECONDS` (60), when its answer does not fit the format (`json_validate_failed`), and thinks less the second time (`low` instead of `GROQ_REASONING_EFFORT`, `medium` by default; thinking counts against the answer's tokens). ETF and fund
 holdings, returns and valuations are not asked for, as they need real data.
 
 **Parallel, and shown while written.** Every analysis, of any kind, is written on its own thread, so one does not wait for
 another. Gemini gets at most 4 requests at once (`gemini.parallel-calls`) and Groq 1 (`groq.parallel-calls`, because of its
 free tokens a minute); more wait their turn. Gemini's answer is streamed, and `GET` returns what is complete so far in
-place of that provider's saved analysis, with model `still writing`, no `generatedAt` and the provider still in
+place of the saved analysis, with model `still writing`, no `generatedAt` and the provider still in
 `pending`. Nothing is saved
 until the answer is whole; if it fails, the saved analysis is shown again. Groq cannot stream structured answers, so its
 analysis appears when complete. The free plans have per-minute limits: many analyses started together can be rate limited,

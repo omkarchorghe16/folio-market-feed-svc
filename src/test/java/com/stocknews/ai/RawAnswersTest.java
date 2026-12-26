@@ -35,5 +35,10 @@ class RawAnswersTest {
 
         assertTrue(answers.find("stock", AiProvider.GEMINI, FIRST).isEmpty());
         assertEquals(1, repository.count());
+
+        answers.keep("stock", "US:AAPL", AiProvider.GROQ, RawAnswers.exact(FIRST.plusSeconds(120)),
+                List.of(new RawAnswers.Part("ANSWER", "m", "from groq")));
+
+        assertEquals(1, repository.count(), "one subject keeps one answer, whoever wrote it");
     }
 }

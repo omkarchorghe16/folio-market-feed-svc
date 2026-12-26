@@ -1,5 +1,6 @@
 package com.stocknews.etf;
 
+import org.springframework.transaction.annotation.Transactional;
 import com.stocknews.ai.AiProvider;
 import com.stocknews.common.model.SectorMarket;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,4 +13,8 @@ public interface EtfAnalysisRepository extends JpaRepository<EtfAnalysis, Intege
     List<EtfAnalysis> findByMarketAndSymbol(SectorMarket market, String symbol);
 
     Optional<EtfAnalysis> findByMarketAndSymbolAndProvider(SectorMarket market, String symbol, AiProvider provider);
+
+    /** Removes the other providers' analyses: a subject keeps only the newest one. */
+    @Transactional
+    void deleteByMarketAndSymbolAndProviderNot(SectorMarket market, String symbol, AiProvider provider);
 }

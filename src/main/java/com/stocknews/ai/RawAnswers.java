@@ -42,6 +42,7 @@ public class RawAnswers {
             saved.setGeneratedAt(generatedAt);
             saved.setParts(objectMapper.writeValueAsString(parts));
             repository.save(saved);
+            repository.deleteByKindAndSubjectAndProviderNot(kind, subject, provider.name());
         } catch (JsonProcessingException | RuntimeException exception) {
             log.warn("Raw answer not kept: kind={} provider={} exceptionType={}", kind, provider,
                     exception.getClass().getSimpleName());
