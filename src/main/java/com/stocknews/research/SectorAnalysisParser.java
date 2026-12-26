@@ -5,10 +5,10 @@ import com.stocknews.ai.AiProviderException;
 import com.stocknews.ai.AnalysisSection;
 import com.stocknews.ai.AnalysisSections;
 import com.stocknews.ai.StockRow;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectReader;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectReader;
 import com.stocknews.research.SectorAnalysisContent.Company;
 import com.stocknews.research.SectorAnalysisContent.Development;
 import com.stocknews.research.SectorAnalysisContent.Industry;
@@ -125,7 +125,7 @@ public class SectorAnalysisParser {
     private <T> T read(String json, Class<T> type) {
         try {
             return reader.forType(type).readValue(json);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             // The cause is dropped: Jackson messages quote the answer.
             throw new AiProviderException("The AI answer was not valid analysis data");
         }

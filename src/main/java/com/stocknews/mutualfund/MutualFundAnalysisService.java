@@ -14,8 +14,8 @@ import com.stocknews.ai.SectorAnalysisAnswer;
 import com.stocknews.ai.SectorAnalysisClient;
 import com.stocknews.common.exception.ResearchRejectedException;
 import com.stocknews.common.exception.ResourceNotFoundException;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.stocknews.mutualfund.MutualFundAnalysisDtos.AnalysesResponse;
 import com.stocknews.mutualfund.MutualFundAnalysisDtos.Analysis;
 import com.stocknews.mutualfund.MutualFundAnalysisDtos.Content;
@@ -312,7 +312,7 @@ public class MutualFundAnalysisService {
     private String toJson(Content content) {
         try {
             return objectMapper.writeValueAsString(content);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new IllegalStateException("Cannot write the analysis as JSON", exception);
         }
     }

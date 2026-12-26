@@ -1,10 +1,10 @@
 package com.stocknews.ai.claude;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.stocknews.ai.AiHttpErrors;
 import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AiProvider;
@@ -157,7 +157,7 @@ public class ClaudeSectorAnalysisClient implements SectorAnalysisClient {
         if (node.isObject()) {
             ObjectNode object = (ObjectNode) node;
             UNSUPPORTED.forEach(object::remove);
-            if (object.has("minItems") && object.get("minItems").asInt() > 1) {
+            if (object.has("minItems") && object.get("minItems").asInt(0) > 1) {
                 object.remove("minItems");
             }
             if (object.has("oneOf")) {
@@ -189,14 +189,14 @@ public class ClaudeSectorAnalysisClient implements SectorAnalysisClient {
                     continue;
                 }
                 JsonNode event = readEvent(line.substring(5));
-                String type = event.path("type").asText("");
+                String type = event.path("type").asString("");
                 if ("error".equals(type)) {
-                    throw failure(event.path("error").path("type").asText(""));
+                    throw failure(event.path("error").path("type").asString(""));
                 }
                 if ("message_delta".equals(type)) {
-                    stopReason = event.path("delta").path("stop_reason").asText(stopReason);
-                } else if ("content_block_delta".equals(type) && "text_delta".equals(event.path("delta").path("type").asText())) {
-                    text.append(event.path("delta").path("text").asText(""));
+                    stopReason = event.path("delta").path("stop_reason").asString(stopReason);
+                } else if ("content_block_delta".equals(type) && "text_delta".equals(event.path("delta").path("type").asString(""))) {
+                    text.append(event.path("delta").path("text").asString(""));
                     if (!Instant.now().isBefore(nextDraft)) {
                         String draft = PartialJson.complete(text.toString()).orElse("");
                         if (!draft.equals(lastDraft)) {
@@ -215,7 +215,7 @@ public class ClaudeSectorAnalysisClient implements SectorAnalysisClient {
     private JsonNode readEvent(String data) {
         try {
             return objectMapper.readTree(data);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             // The cause is dropped: Jackson messages quote the answer.
             throw new AiProviderException("Claude sent an unreadable answer");
         }
@@ -225,11 +225,11 @@ public class ClaudeSectorAnalysisClient implements SectorAnalysisClient {
         if (message == null || !message.path("content").isArray()) {
             throw new AiProviderException("Claude returned no answer");
         }
-        checkFinished(message.path("stop_reason").asText(null));
+        checkFinished(message.path("stop_reason").asString(null));
         StringBuilder text = new StringBuilder();
         for (JsonNode block : message.path("content")) {
-            if ("text".equals(block.path("type").asText())) {
-                text.append(block.path("text").asText(""));
+            if ("text".equals(block.path("type").asString(""))) {
+                text.append(block.path("text").asString(""));
             }
         }
         if (text.isEmpty()) {

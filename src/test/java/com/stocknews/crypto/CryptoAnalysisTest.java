@@ -12,7 +12,8 @@ import com.stocknews.ai.SectorAnalysisPart;
 import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.common.exception.ResearchRejectedException;
 import com.stocknews.prompt.PromptFiles;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -42,7 +43,7 @@ class CryptoAnalysisTest {
              "verdict":{"attractiveness":"high","riskLevel":"nonsense","maturity":"GROWING","opportunity":"MEDIUM",
                         "researchFurther":["Fees"],"avoid":[],"reasoning":"ok"}}""";
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
     private final CryptoAnalysisParser parser = new CryptoAnalysisParser(objectMapper);
     private final CryptoAnalysisRepository repository = mock(CryptoAnalysisRepository.class);
     private final AiApiCallRepository callRepository = mock(AiApiCallRepository.class);

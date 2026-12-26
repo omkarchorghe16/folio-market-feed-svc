@@ -7,7 +7,7 @@ import com.stocknews.marketdata.india.nse.NseSymbolType;
 import com.stocknews.marketdata.us.nasdaq.NasdaqSymbol;
 import com.stocknews.marketdata.us.nasdaq.NasdaqSymbolService;
 import com.stocknews.marketdata.us.nasdaq.NasdaqSymbolType;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -27,7 +27,7 @@ class TickerCheckerTest {
     private final TickerChecker tickerChecker = new TickerChecker(nasdaqSymbolService, nseSymbolService);
 
     private static SectorAnalysisContent companies(String json) {
-        return new SectorAnalysisParser(new ObjectMapper())
+        return new SectorAnalysisParser(JsonMapper.builderWithJackson2Defaults().build())
                 .parse("{\"summary\":\"s\",\"companies\":" + json + "}");
     }
 

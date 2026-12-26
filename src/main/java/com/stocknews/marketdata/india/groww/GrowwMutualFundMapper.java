@@ -2,8 +2,8 @@ package com.stocknews.marketdata.india.groww;
 
 import com.stocknews.mutualfund.MutualFundDetail;
 import com.stocknews.mutualfund.MutualFundListPage;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.stocknews.mutualfund.MutualFundDetail.Amc;
 import com.stocknews.mutualfund.MutualFundDetail.Category;
 import com.stocknews.mutualfund.MutualFundDetail.Holding;
@@ -176,10 +176,10 @@ public final class GrowwMutualFundMapper {
     /** null for a missing value and for Groww's "None", "null" and blank texts. */
     private static String text(JsonNode node, String field) {
         JsonNode value = node.path(field);
-        if (value.isMissingNode() || value.isNull() || value.isContainerNode()) {
+        if (value.isMissingNode() || value.isNull() || value.isContainer()) {
             return null;
         }
-        String text = value.asText().trim();
+        String text = value.asString("").trim();
         return text.isEmpty() || text.equals("None") || text.equals("null") ? null : text;
     }
 

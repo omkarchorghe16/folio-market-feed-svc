@@ -1,7 +1,7 @@
 package com.stocknews.marketdata.india.tapetide;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
@@ -45,7 +45,7 @@ class TapetideClientTest {
         server = MockRestServiceServer.bindTo(builder).build();
         TapetideProperties properties = new TapetideProperties();
         properties.setToken("tpt_rt_test");
-        client = new TapetideClient(builder.build(), properties, new ObjectMapper(), clock);
+        client = new TapetideClient(builder.build(), properties, JsonMapper.builderWithJackson2Defaults().build(), clock);
     }
 
     @Test
@@ -65,7 +65,7 @@ class TapetideClientTest {
 
         JsonNode result = client.callTool("get_stock_quote", Map.of("symbol", "RELIANCE"));
 
-        assertEquals(24.1, result.path("pe").asDouble());
+        assertEquals(24.1, result.path("pe").asDouble(0));
         server.verify();
     }
 
@@ -83,7 +83,7 @@ class TapetideClientTest {
 
         JsonNode result = client.callTool("get_forecasts", Map.of("symbol", "TCS"));
 
-        assertEquals(51.2, result.path("eps").asDouble());
+        assertEquals(51.2, result.path("eps").asDouble(0));
         server.verify();
     }
 
@@ -104,7 +104,7 @@ class TapetideClientTest {
 
         JsonNode result = client.callTool("get_shareholding", Map.of("symbol", "INFY"));
 
-        assertEquals(true, result.path("ok").asBoolean());
+        assertEquals(true, result.path("ok").asBoolean(false));
         server.verify();
     }
 
@@ -140,7 +140,7 @@ class TapetideClientTest {
     @Test
     void rejectsCallsWhenTokenIsMissing() {
         TapetideClient unconfigured = new TapetideClient(RestClient.create(), new TapetideProperties(),
-                new ObjectMapper());
+                JsonMapper.builderWithJackson2Defaults().build());
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class,
                 () -> unconfigured.callTool("get_stock_quote", Map.of("symbol", "TCS")));

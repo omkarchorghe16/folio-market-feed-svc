@@ -1,6 +1,6 @@
 package com.stocknews.marketdata.india.upstox;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
@@ -33,7 +33,7 @@ class UpstoxFundamentalsClientTest {
         server = MockRestServiceServer.bindTo(builder).build();
         UpstoxProperties properties = new UpstoxProperties();
         properties.setAccessToken("analytics-token");
-        client = new UpstoxFundamentalsClient(builder.build(), properties, new ObjectMapper());
+        client = new UpstoxFundamentalsClient(builder.build(), properties, JsonMapper.builderWithJackson2Defaults().build());
     }
 
     @Test

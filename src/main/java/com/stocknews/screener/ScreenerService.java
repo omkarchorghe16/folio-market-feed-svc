@@ -1,8 +1,8 @@
 package com.stocknews.screener;
 
 import com.stocknews.ai.RawAnswers;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AiApiCall;
 import com.stocknews.ai.AiApiCallRepository;
@@ -196,7 +196,7 @@ public class ScreenerService {
     private String toJson(ScreenerContent content) {
         try {
             return objectMapper.writeValueAsString(content);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new IllegalStateException("Cannot write the screen as JSON", exception);
         }
     }

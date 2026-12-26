@@ -21,7 +21,7 @@ flowchart LR
 
 ## Technologies
 
-Java 21, Spring Boot 3.5, Spring Data JPA (tables by Hibernate `update`), `RestClient`, Resilience4j, Caffeine, Bucket4j,
+Java 21, Spring Boot 4.2, Spring Data JPA (tables by Hibernate `update`), `RestClient`, Resilience4j, Caffeine, Bucket4j,
 virtual threads for AI work, Micrometer. Checked by JUnit 5, MockMvc, Testcontainers, ArchUnit, SpotBugs, JaCoCo and an OpenAPI
 snapshot.
 

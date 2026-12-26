@@ -1,7 +1,7 @@
 package com.stocknews.ai.news;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.stocknews.ai.AnalysisNewsItem;
 import com.stocknews.common.config.AppProperties;
 import com.stocknews.common.config.CacheConfig;
@@ -136,7 +136,7 @@ public class AnalysisNewsClient {
             for (JsonNode node : root) {
                 long seconds = node.path("datetime").asLong(0);
                 add(items, seen, limit, seconds > 0 ? Instant.ofEpochSecond(seconds).atZone(ZoneOffset.UTC).toLocalDate().toString() : "",
-                        node.path("headline").asText(""), node.path("source").asText(""));
+                        node.path("headline").asString(""), node.path("source").asString(""));
             }
         }
         return items;
@@ -149,9 +149,9 @@ public class AnalysisNewsClient {
         Set<String> seen = new LinkedHashSet<>();
         if (articles != null && articles.isArray()) {
             for (JsonNode node : articles) {
-                String published = node.path("publishedAt").asText("");
+                String published = node.path("publishedAt").asString("");
                 add(items, seen, MAX_ITEMS, published.length() >= 10 ? published.substring(0, 10) : "",
-                        node.path("title").asText(""), node.path("source").path("name").asText(""));
+                        node.path("title").asString(""), node.path("source").path("name").asString(""));
             }
         }
         return items;

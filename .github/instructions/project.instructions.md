@@ -266,6 +266,13 @@ are cached 30 minutes (`analysisNews`). Tapetide's free access has ended, so it 
   script (Service `folio-market-feed-svc` in namespace `dev`). Keep those names, or update the UI repository's
   nginx routing (`docker/nginx.conf.template`, `k8s/deployment.yaml`) with them.
 
+## JSON (Jackson 3)
+
+- Spring Boot 4 uses Jackson 3: classes are in `tools.jackson.*` (annotations stay in `com.fasterxml.jackson.annotation`) and
+  its exceptions are unchecked. Read a `JsonNode` with a default (`asString("")`, `asInt(0)`): the forms without one throw on
+  a missing or odd value. Keep `spring.jackson.use-jackson2-defaults: true`; tests build theirs with
+  `JsonMapper.builderWithJackson2Defaults()`.
+
 ## Static checks (SpotBugs and ArchUnit)
 
 Both run in `mvn verify` (and so in CI) and fail the build.

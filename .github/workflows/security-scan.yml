@@ -1,0 +1,46 @@
+name: Security scan
+
+# Builds the image and looks for known vulnerabilities in its system packages and libraries (Grype). It fails on a high or
+# critical one that already has a fix; the log names the package and the version to move to. It also runs every week,
+# because new vulnerabilities are published without any change here. It is apart from the deploy pipeline on purpose: a
+# vulnerability published overnight must not stop an unrelated fix from being deployed.
+# The scanner is pinned by digest and gets no secrets and no write access. Same file in every Folio Pro repository with an
+# image.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 12 * * 6'  # Saturdays
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # anchore/grype 0.124.0
+  GRYPE_IMAGE: anchore/grype@sha256:4a04a5aa499cf7b31034a7a64adc098d642ab35b76535db878503dfacf8e9a77
+
+jobs:
+  image:
+    name: Known vulnerabilities in the image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build the image as a file
+        run: |
+          mkdir -p "$RUNNER_TEMP/scan"
+          docker build --pull --tag scanned-image:ci .
+          docker save scanned-image:ci --output "$RUNNER_TEMP/scan/image.tar"
+
+      - name: Fail on a high or critical vulnerability that has a fix
+        run: |
+          docker run --rm --volume "$RUNNER_TEMP/scan:/scan:ro" "$GRYPE_IMAGE" \
+            docker-archive:/scan/image.tar --only-fixed --fail-on high

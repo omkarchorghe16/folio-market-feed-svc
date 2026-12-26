@@ -2,7 +2,7 @@ package com.stocknews.marketdata.us.finnhub;
 
 import com.stocknews.common.config.AppProperties;
 import com.stocknews.ipo.IpoListing;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -38,7 +38,7 @@ class FinnhubIpoClientTest {
         server = MockRestServiceServer.bindTo(builder).build();
         properties = new AppProperties();
         properties.getApis().setFinnhubKey("test-key");
-        client = new FinnhubIpoClient(builder.build(), properties, new ObjectMapper());
+        client = new FinnhubIpoClient(builder.build(), properties, JsonMapper.builderWithJackson2Defaults().build());
     }
 
     @Test

@@ -5,8 +5,8 @@ import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.common.model.SectorMarket;
 import com.stocknews.prompt.PromptKey;
 import com.stocknews.prompt.PromptTexts;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 

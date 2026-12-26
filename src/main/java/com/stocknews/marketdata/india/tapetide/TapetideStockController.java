@@ -1,7 +1,7 @@
 package com.stocknews.marketdata.india.tapetide;
 
 import com.stocknews.common.model.LenientIntegerParam;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;

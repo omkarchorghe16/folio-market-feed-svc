@@ -3,10 +3,10 @@ package com.stocknews.crypto;
 import com.stocknews.ai.AnalysisSections;
 import com.stocknews.ai.AnalysisEntries;
 import com.stocknews.ai.AiProviderException;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectReader;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectReader;
 import com.stocknews.crypto.CryptoAnalysisContent.CoinRow;
 import com.stocknews.crypto.CryptoAnalysisContent.Competitor;
 import com.stocknews.crypto.CryptoAnalysisContent.Development;
@@ -59,7 +59,7 @@ public class CryptoAnalysisParser {
                 throw new AiProviderException("The AI answer was not valid analysis data");
             }
             return raw;
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             // The cause is dropped: Jackson messages quote the answer.
             throw new AiProviderException("The AI answer was not valid analysis data");
         }

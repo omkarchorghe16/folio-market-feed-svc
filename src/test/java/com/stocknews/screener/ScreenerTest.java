@@ -1,6 +1,7 @@
 package com.stocknews.screener;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
 import com.stocknews.ai.AiProviderChoice;
@@ -47,7 +48,7 @@ class ScreenerTest {
                 "peRatio":null,"roePercent":null,"debtToEquity":null,"dividendYield":null,"reason":"Cash rich."}],
              "notes":"Figures are estimates."}""";
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
     private final ScreenerParser parser = new ScreenerParser(objectMapper);
     private final ScreenerResultRepository repository = mock(ScreenerResultRepository.class);
     private final AiApiCallRepository callRepository = mock(AiApiCallRepository.class);

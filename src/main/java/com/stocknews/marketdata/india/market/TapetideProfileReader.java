@@ -1,9 +1,9 @@
 package com.stocknews.marketdata.india.market;
 
 import com.stocknews.marketdata.india.tapetide.TapetideStockDataset;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -41,7 +41,7 @@ public class TapetideProfileReader {
         JsonNode payload;
         try {
             payload = objectMapper.readTree(saved.getPayload());
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             log.warn("Saved Tapetide profile for {} is not readable", saved.getSymbol());
             return Optional.empty();
         }
@@ -161,7 +161,7 @@ public class TapetideProfileReader {
             }
         }
         for (JsonNode row : rows) {
-            if (symbol.equalsIgnoreCase(row.path("symbol").asText())) {
+            if (symbol.equalsIgnoreCase(row.path("symbol").asString(""))) {
                 return row;
             }
         }
@@ -178,7 +178,7 @@ public class TapetideProfileReader {
 
     private static String joined(JsonNode list) {
         List<String> entries = new ArrayList<>();
-        list.forEach(entry -> entries.add(entry.asText()));
+        list.forEach(entry -> entries.add(entry.asString("")));
         return entries.isEmpty() ? null : String.join(" • ", entries);
     }
 
@@ -188,9 +188,9 @@ public class TapetideProfileReader {
             if (node.isNumber()) {
                 return node.decimalValue();
             }
-            if (node.isTextual()) {
+            if (node.isString()) {
                 try {
-                    return new BigDecimal(node.asText().replace("%", "").trim());
+                    return new BigDecimal(node.asString("").replace("%", "").trim());
                 } catch (NumberFormatException exception) {
                     // Text such as "-" means Tapetide has no figure; try the next field.
                 }
@@ -201,15 +201,15 @@ public class TapetideProfileReader {
 
     private static String text(JsonNode... candidates) {
         for (JsonNode node : candidates) {
-            if (node.isTextual() && !node.asText().isBlank()) {
-                return node.asText();
+            if (node.isString() && !node.asString("").isBlank()) {
+                return node.asString("");
             }
         }
         return null;
     }
 
     private static Boolean flag(JsonNode node) {
-        return node.isBoolean() ? node.asBoolean() : null;
+        return node.isBoolean() ? node.asBoolean(false) : null;
     }
 
     private static BigDecimal rupees(BigDecimal crore) {
@@ -218,7 +218,7 @@ public class TapetideProfileReader {
 
     private static Instant firstTime(Instant fallback, JsonNode... candidates) {
         for (JsonNode node : candidates) {
-            Instant time = parseTime(node.asText(""));
+            Instant time = parseTime(node.asString(""));
             if (time != null) {
                 return time;
             }

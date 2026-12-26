@@ -1,0 +1,44 @@
+# Weekly pull requests with newer versions, grouped so one pull request holds the small updates of one kind. The pipeline
+# tests each one; nothing merges by itself, and a pull request never deploys. Security fixes come at once, outside the
+# weekly run, when "Dependabot security updates" is on in the repository settings.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+      day: saturday
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # A new Spring Boot major is a planned upgrade: package names and defaults change with it.
+      - dependency-name: org.springframework.boot:*
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: saturday
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # A new Java version is a planned change: pom.xml, the pipeline and both image stages move together.
+      - dependency-name: eclipse-temurin
+        update-types: ["version-update:semver-major"]
+      - dependency-name: maven
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: saturday
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]

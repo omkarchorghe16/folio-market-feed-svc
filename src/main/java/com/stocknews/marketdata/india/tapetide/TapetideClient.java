@@ -1,8 +1,8 @@
 package com.stocknews.marketdata.india.tapetide;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -168,7 +168,7 @@ public class TapetideClient {
                     .body(objectMapper.writeValueAsString(body))
                     .exchange((req, res) -> new RawResponse(res.getStatusCode().value(), res.getHeaders(),
                             new String(res.getBody().readAllBytes(), StandardCharsets.UTF_8)));
-        } catch (RestClientException | com.fasterxml.jackson.core.JsonProcessingException exception) {
+        } catch (RestClientException | tools.jackson.core.JacksonException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
                     "Tapetide request failed: " + exception.getMessage(), exception);
         }
@@ -208,7 +208,7 @@ public class TapetideClient {
         }
 
         JsonNode json = readJson(response.body());
-        accessToken = json.path("access_token").asText(null);
+        accessToken = json.path("access_token").asString(null);
         if (accessToken == null) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Tapetide token response had no access_token");
         }
@@ -236,7 +236,7 @@ public class TapetideClient {
         }
         JsonNode message = readJson(extractJsonFromSse(response.body()));
         if (message.has("error")) {
-            String error = message.path("error").path("message").asText("unknown error");
+            String error = message.path("error").path("message").asString("unknown error");
             log.error("Tapetide {} returned JSON-RPC error: {}", tool, error);
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Tapetide " + tool + " failed: " + error);
         }
@@ -304,8 +304,8 @@ public class TapetideClient {
 
     private static String firstText(JsonNode result) {
         for (JsonNode item : result.path("content")) {
-            if ("text".equals(item.path("type").asText())) {
-                return item.path("text").asText();
+            if ("text".equals(item.path("type").asString(""))) {
+                return item.path("text").asString("");
             }
         }
         return null;

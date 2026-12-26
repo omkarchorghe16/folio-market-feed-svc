@@ -4,7 +4,8 @@ import com.stocknews.marketdata.india.upstox.UpstoxIpoClient;
 import com.stocknews.marketdata.india.upstox.UpstoxMarketDataClient;
 import com.stocknews.marketdata.us.finnhub.FinnhubIpoClient;
 import com.stocknews.marketdata.us.finnhub.FinnhubMarketDataClient;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -104,7 +105,7 @@ class IpoServiceTest {
 
     @Test
     void buildsAUsDetailFromTheProfileAndTheQuote() throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
         when(finnhubMarketDataClient.fetchProfile("RACV")).thenReturn(Optional.of(mapper.readTree(
                 "{\"name\":\"Research Alliance Corp V\",\"weburl\":\"https://example.test\",\"ipo\":\"2026-12-02\","
                         + "\"marketCapitalization\":62.5,\"finnhubIndustry\":\"Financial Services\"}")));

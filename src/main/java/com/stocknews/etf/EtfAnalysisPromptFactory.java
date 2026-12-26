@@ -7,10 +7,10 @@ import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.common.model.SectorMarket;
 import com.stocknews.prompt.PromptKey;
 import com.stocknews.prompt.PromptTexts;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
@@ -93,7 +93,7 @@ public class EtfAnalysisPromptFactory {
     /** The analysis schema plus the stock table, described by the sector analysis's schema of the same table. */
     private static JsonNode withStocks(ObjectMapper objectMapper, JsonNode schema) throws IOException {
         try (InputStream stream = new ClassPathResource(SectorAnalysisPart.STOCKS.schemaPath()).getInputStream()) {
-            ObjectNode extended = schema.deepCopy();
+            ObjectNode extended = (ObjectNode) schema.deepCopy();
             ((ObjectNode) extended.get("properties"))
                     .set("stocks", objectMapper.readTree(stream).at("/properties/stocks"));
             ((ArrayNode) extended.get("required")).add("stocks");

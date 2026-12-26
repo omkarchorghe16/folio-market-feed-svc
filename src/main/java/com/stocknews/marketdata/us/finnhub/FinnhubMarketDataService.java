@@ -1,7 +1,7 @@
 package com.stocknews.marketdata.us.finnhub;
 
 import com.stocknews.sector.StockSymbolNormalizer;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -117,15 +117,15 @@ public class FinnhubMarketDataService {
         decimal(quote, "h", row::setDayHigh);
         decimal(quote, "l", row::setDayLow);
         decimal(quote, "pc", row::setPreviousClose);
-        row.setQuoteTime(quote.path("t").asLong());
+        row.setQuoteTime(quote.path("t").asLong(0));
     }
 
     private static void applyProfile(FinnhubMarketData row, JsonNode profile) {
-        row.setCompanyName(profile.path("name").asText(null));
-        row.setExchange(profile.path("exchange").asText(null));
-        row.setIndustry(profile.path("finnhubIndustry").asText(null));
-        row.setCurrency(profile.path("currency").asText(null));
-        row.setWebsite(profile.path("weburl").asText(null));
+        row.setCompanyName(profile.path("name").asString(null));
+        row.setExchange(profile.path("exchange").asString(null));
+        row.setIndustry(profile.path("finnhubIndustry").asString(null));
+        row.setCurrency(profile.path("currency").asString(null));
+        row.setWebsite(profile.path("weburl").asString(null));
         decimal(profile, "marketCapitalization", value -> row.setMarketCap(value.multiply(MILLION)));
     }
 

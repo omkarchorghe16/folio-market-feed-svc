@@ -1,7 +1,7 @@
 package com.stocknews.ipo;
 
 import com.stocknews.ai.AiProviderException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class IpoAnalysisParserTest {
-    private final IpoAnalysisParser parser = new IpoAnalysisParser(new ObjectMapper());
+    private final IpoAnalysisParser parser = new IpoAnalysisParser(JsonMapper.builderWithJackson2Defaults().build());
 
     @Test
     void leavesOutUnusableEntriesAndFixesUnknownLevels() {

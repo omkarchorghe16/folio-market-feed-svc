@@ -1,7 +1,7 @@
 package com.stocknews.marketdata.india.upstox;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.stocknews.marketdata.india.upstox.UpstoxInstrumentRegistry.Instrument;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -82,7 +82,7 @@ public class UpstoxMarketDataClient {
             JsonNode data = get(uri, "market quote").path("data");
             // Response keys look like "NSE_EQ:RELIANCE"; match on instrument_token (NSE_EQ|INE002A01018).
             data.forEach(item -> {
-                Instrument instrument = byKey.get(item.path("instrument_token").asText());
+                Instrument instrument = byKey.get(item.path("instrument_token").asString(""));
                 if (instrument != null) {
                     quotesByKey.put(instrument.instrumentKey(), toQuote(instrument, item));
                 }
@@ -129,7 +129,7 @@ public class UpstoxMarketDataClient {
         List<UpstoxCandle> result = new ArrayList<>();
         for (JsonNode candle : candles) {
             // Order: timestamp, open, high, low, close, volume, open interest.
-            result.add(new UpstoxCandle(candle.path(0).asText(), decimal(candle.path(1)), decimal(candle.path(2)),
+            result.add(new UpstoxCandle(candle.path(0).asString(""), decimal(candle.path(1)), decimal(candle.path(2)),
                     decimal(candle.path(3)), decimal(candle.path(4)), longValue(candle.path(5)),
                     longValue(candle.path(6))));
         }
@@ -165,7 +165,7 @@ public class UpstoxMarketDataClient {
                         "Upstox rejected the request: " + exception.getResponseBodyAsString(), exception);
             }
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Upstox " + what + " request failed", exception);
-        } catch (RestClientException | com.fasterxml.jackson.core.JsonProcessingException exception) {
+        } catch (RestClientException | tools.jackson.core.JacksonException exception) {
             log.error("Upstox {} request failed: {}", what, exception.getMessage());
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Upstox " + what + " request failed", exception);
         }
@@ -178,7 +178,7 @@ public class UpstoxMarketDataClient {
                 decimal(ohlc.path("high")), decimal(ohlc.path("low")), decimal(ohlc.path("close")),
                 decimal(item.path("net_change")), longValue(item.path("volume")), decimal(item.path("average_price")),
                 decimal(item.path("lower_circuit_limit")), decimal(item.path("upper_circuit_limit")),
-                item.path("timestamp").asText(null));
+                item.path("timestamp").asString(null));
     }
 
     private static String exchange(String exchange) {

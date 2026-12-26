@@ -1,7 +1,7 @@
 package com.stocknews.research;
 
 import com.stocknews.ai.AiProviderException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SectorAnalysisParserTest {
-    private final SectorAnalysisParser parser = new SectorAnalysisParser(new ObjectMapper());
+    private final SectorAnalysisParser parser = new SectorAnalysisParser(JsonMapper.builderWithJackson2Defaults().build());
 
     @Test
     void leavesOutUnusableEntriesAndSortsYears() {

@@ -1,8 +1,8 @@
 package com.stocknews.research;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AiApiCall;
 import com.stocknews.ai.AiApiCallRepository;
@@ -81,8 +81,8 @@ public class ResearchNameChecker {
                     failures.add(client.provider() + " gave no verdict");
                     continue;
                 }
-                if (!verdict.get("valid").asBoolean()) {
-                    String reason = verdict.path("reason").asText("").trim();
+                if (!verdict.get("valid").asBoolean(false)) {
+                    String reason = verdict.path("reason").asString("").trim();
                     throw new ResearchRejectedException(HttpStatus.UNPROCESSABLE_ENTITY, "\"" + name
                             + "\" is not a recognised " + (sectorName == null ? "sector" : "industry")
                             + ", so it was not added." + (reason.isEmpty() ? "" : " " + reason));
@@ -91,7 +91,7 @@ public class ResearchNameChecker {
             } catch (AiProviderException exception) {
                 failures.add(client.provider() + ": " + exception.getMessage());
                 log.warn("Name check failed: provider={} reason={}", client.provider(), exception.getMessage());
-            } catch (JsonProcessingException exception) {
+            } catch (JacksonException exception) {
                 failures.add(client.provider() + " gave an unreadable answer");
             }
         }

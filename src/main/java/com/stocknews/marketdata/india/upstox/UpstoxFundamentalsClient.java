@@ -1,7 +1,7 @@
 package com.stocknews.marketdata.india.upstox;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
@@ -39,7 +39,7 @@ public class UpstoxFundamentalsClient {
     /** Empty when Upstox has nothing for this ISIN. */
     public Optional<CompanyProfile> fetchProfile(String isin) {
         return get(isin, "profile").map(data -> new CompanyProfile(
-                data.path("sector").asText(null), data.path("company_profile").asText(null)));
+                data.path("sector").asString(null), data.path("company_profile").asString(null)));
     }
 
     /** Empty when Upstox has nothing for this ISIN. */
@@ -47,8 +47,8 @@ public class UpstoxFundamentalsClient {
         return get(isin, "key-ratios").map(data -> {
             Map<String, BigDecimal> values = new HashMap<>();
             for (JsonNode ratio : data) {
-                number(ratio.path("company_value").asText(""))
-                        .ifPresent(value -> values.put(ratio.path("name").asText(), value));
+                number(ratio.path("company_value").asString(""))
+                        .ifPresent(value -> values.put(ratio.path("name").asString(""), value));
             }
             return new KeyRatios(values);
         });
@@ -87,7 +87,7 @@ public class UpstoxFundamentalsClient {
             }
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
                     "Upstox " + resource + " request failed (HTTP " + status + ")", exception);
-        } catch (RestClientException | com.fasterxml.jackson.core.JsonProcessingException exception) {
+        } catch (RestClientException | tools.jackson.core.JacksonException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
                     "Upstox " + resource + " request failed", exception);
         }

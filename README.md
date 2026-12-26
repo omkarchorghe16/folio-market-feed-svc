@@ -23,7 +23,7 @@ Each topic has its own file; `docs/INDEX.md` says which one answers which questi
 ## Tech Stack
 
 - **Java 21**
-- **Spring Boot 3.5.16**
+- **Spring Boot 4.2.1**
 - **Maven**
 - **Spring Data JPA + PostgreSQL** (H2 for tests, and a PostgreSQL container through Testcontainers for one schema test)
 - **Spring RestClient (6.1+)**

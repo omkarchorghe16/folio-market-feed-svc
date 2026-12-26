@@ -1,6 +1,6 @@
 package com.stocknews.marketdata.us.fmp;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
@@ -21,7 +21,7 @@ class FmpProfileClientTest {
         FmpProperties properties = new FmpProperties();
         properties.setApiKey("test-api-key");
         FmpProfileClient client = new FmpProfileClient(
-                restClientBuilder.build(), properties, new ObjectMapper());
+                restClientBuilder.build(), properties, JsonMapper.builderWithJackson2Defaults().build());
         server.expect(requestTo("https://financialmodelingprep.com/stable/profile"
                         + "?symbol=AAPL&apikey=test-api-key"))
                 .andRespond(withSuccess("""
@@ -88,6 +88,6 @@ class FmpProfileClientTest {
     private static FmpProfileClient newClient(RestClient.Builder restClientBuilder) {
         FmpProperties properties = new FmpProperties();
         properties.setApiKey("test-api-key");
-        return new FmpProfileClient(restClientBuilder.build(), properties, new ObjectMapper());
+        return new FmpProfileClient(restClientBuilder.build(), properties, JsonMapper.builderWithJackson2Defaults().build());
     }
 }

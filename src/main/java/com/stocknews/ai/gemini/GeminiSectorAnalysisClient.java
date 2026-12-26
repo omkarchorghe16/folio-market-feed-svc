@@ -11,9 +11,9 @@ import com.stocknews.ai.SectorAnalysisAnswer;
 import com.stocknews.ai.SectorAnalysisClient;
 import com.stocknews.ai.SectorAnalysisPart;
 import com.stocknews.ai.SectorAnalysisPrompt;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
@@ -201,7 +201,7 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
             return objectMapper.readerFor(GenerateResponse.class)
                     .without(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
                     .readValue(data);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             // The cause is dropped: Jackson messages quote the answer.
             throw new AiProviderException("Gemini sent an unreadable answer");
         }

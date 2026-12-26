@@ -1,9 +1,9 @@
 package com.stocknews.marketdata.india.upstox;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonToken;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -107,22 +107,22 @@ public class UpstoxInstrumentRegistry {
     Map<String, Instrument> parse(InputStream gzipped, String equitySegment) throws IOException {
         Map<String, Instrument> bySymbol = new HashMap<>();
         try (InputStream in = new GZIPInputStream(gzipped);
-             JsonParser parser = objectMapper.getFactory().createParser(in)) {
+             JsonParser parser = objectMapper.createParser(in)) {
             if (parser.nextToken() != JsonToken.START_ARRAY) {
                 throw new IOException("Upstox instrument file is not a JSON array");
             }
             while (parser.nextToken() == JsonToken.START_OBJECT) {
                 JsonNode row = objectMapper.readTree(parser);
-                if (!equitySegment.equals(row.path("segment").asText())) {
+                if (!equitySegment.equals(row.path("segment").asString(""))) {
                     continue;
                 }
-                String symbol = row.path("trading_symbol").asText("").toUpperCase(Locale.ROOT);
-                String key = row.path("instrument_key").asText(null);
+                String symbol = row.path("trading_symbol").asString("").toUpperCase(Locale.ROOT);
+                String key = row.path("instrument_key").asString(null);
                 if (symbol.isEmpty() || key == null) {
                     continue;
                 }
-                bySymbol.putIfAbsent(symbol, new Instrument(symbol, row.path("name").asText(null),
-                        row.path("exchange").asText(null), row.path("isin").asText(null), key));
+                bySymbol.putIfAbsent(symbol, new Instrument(symbol, row.path("name").asString(null),
+                        row.path("exchange").asString(null), row.path("isin").asString(null), key));
             }
         }
         return bySymbol;

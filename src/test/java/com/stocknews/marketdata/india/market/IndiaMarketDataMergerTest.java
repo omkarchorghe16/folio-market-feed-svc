@@ -3,7 +3,7 @@ package com.stocknews.marketdata.india.market;
 import com.stocknews.marketdata.india.tapetide.TapetideStockDataset;
 import com.stocknews.marketdata.india.upstox.UpstoxStockFundamentals;
 import com.stocknews.marketdata.india.upstox.UpstoxStockQuote;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.stocknews.marketdata.india.market.TapetideProfileReader.TapetideProfile;
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class IndiaMarketDataMergerTest {
     private static final LocalDateTime SAVED = LocalDateTime.of(2026, 11, 21, 12, 0);
 
-    private final TapetideProfileReader reader = new TapetideProfileReader(new ObjectMapper());
+    private final TapetideProfileReader reader = new TapetideProfileReader(JsonMapper.builderWithJackson2Defaults().build());
     private final IndiaMarketDataMerger merger = new IndiaMarketDataMerger();
 
     @Test

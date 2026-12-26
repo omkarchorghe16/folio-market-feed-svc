@@ -16,8 +16,8 @@ import com.stocknews.ai.SectorAnalysisAnswer;
 import com.stocknews.ai.SectorAnalysisClient;
 import com.stocknews.common.exception.ResearchRejectedException;
 import com.stocknews.common.model.SectorMarket;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.stocknews.etf.EtfAnalysesResponse.Analysis;
 import com.stocknews.research.SectorAnalysesResponse.Failure;
 import com.stocknews.research.SectorAnalysesResponse.ProviderStatus;
@@ -297,7 +297,7 @@ public class EtfAnalysisService {
     private String toJson(EtfAnalysisContent content) {
         try {
             return objectMapper.writeValueAsString(content);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new IllegalStateException("Cannot write the analysis as JSON", exception);
         }
     }

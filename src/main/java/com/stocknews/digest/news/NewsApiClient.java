@@ -2,8 +2,8 @@ package com.stocknews.digest.news;
 
 import com.stocknews.common.config.AppProperties;
 import com.stocknews.common.logging.ExceptionLog;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -84,11 +84,11 @@ public class NewsApiClient implements NewsSourceClient {
             int count = 0;
             for (JsonNode node : articlesArray) {
                 if (count >= 10) break;
-                String title = node.get("title") != null ? node.get("title").asText() : "";
-                String url = node.get("url") != null ? node.get("url").asText() : "";
+                String title = node.get("title") != null ? node.get("title").asString("") : "";
+                String url = node.get("url") != null ? node.get("url").asString("") : "";
                 String source = node.get("source") != null && node.get("source").get("name") != null
-                        ? node.get("source").get("name").asText() : "NewsAPI";
-                String publishedAtStr = node.get("publishedAt") != null ? node.get("publishedAt").asText() : "";
+                        ? node.get("source").get("name").asString("") : "NewsAPI";
+                String publishedAtStr = node.get("publishedAt") != null ? node.get("publishedAt").asString("") : "";
 
                 LocalDateTime publishedAt = LocalDateTime.now();
                 try {

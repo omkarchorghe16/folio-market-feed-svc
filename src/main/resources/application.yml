@@ -6,6 +6,9 @@ spring:
     import: optional:file:./application-secrets.yml
   application:
     name: stock-folio-market-feed-svc
+  jackson:
+    # Jackson 3 is stricter by default (for one, a missing boolean in a request is refused); keep the API as it was.
+    use-jackson2-defaults: true
   datasource:
     # Local secrets-file properties or environment variables override these defaults.
     # Shared with folio-portfolio-api (folio-pro): one folio_pro database, all tables in public.

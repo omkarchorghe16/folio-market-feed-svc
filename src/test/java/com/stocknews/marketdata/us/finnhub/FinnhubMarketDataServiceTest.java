@@ -1,6 +1,7 @@
 package com.stocknews.marketdata.us.finnhub;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -41,7 +42,7 @@ class FinnhubMarketDataServiceTest {
 
     @Test
     void fetchesOnlyThePriceUnlessDetailsAreAskedFor() throws IOException {
-        when(client.fetchQuote("AAPL")).thenReturn(Optional.of(new ObjectMapper()
+        when(client.fetchQuote("AAPL")).thenReturn(Optional.of(JsonMapper.builderWithJackson2Defaults().build()
                 .readTree("{\"c\":358.54,\"d\":2.96,\"dp\":0.83,\"t\":1795813200}")));
 
         FinnhubMarketData result = service.getMarketData("aapl", false).orElseThrow();
@@ -53,7 +54,7 @@ class FinnhubMarketDataServiceTest {
 
     @Test
     void dropsAmountsInAForeignCurrency() throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
         when(client.fetchQuote("TSM")).thenReturn(Optional.of(mapper.readTree("{\"c\":353.34}")));
         when(client.fetchProfile("TSM")).thenReturn(Optional.of(mapper.readTree(
                 "{\"currency\":\"TWD\",\"marketCapitalization\":55624919}")));

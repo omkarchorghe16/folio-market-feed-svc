@@ -4,7 +4,7 @@ import com.stocknews.ai.ResearchProperties;
 import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.common.model.SectorMarket;
 import com.stocknews.prompt.PromptFiles;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -25,7 +25,7 @@ class EtfTypeAnalysisPromptFactoryTest {
     private static EtfTypeAnalysisPromptFactory factory(String location) {
         ResearchProperties properties = new ResearchProperties();
         properties.setEtfTypePromptLocation(location);
-        return new EtfTypeAnalysisPromptFactory(new ObjectMapper(),
+        return new EtfTypeAnalysisPromptFactory(JsonMapper.builderWithJackson2Defaults().build(),
                 new PromptFiles(new DefaultResourceLoader(), properties)::read);
     }
 

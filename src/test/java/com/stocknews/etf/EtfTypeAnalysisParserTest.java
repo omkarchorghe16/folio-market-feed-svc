@@ -3,7 +3,7 @@ package com.stocknews.etf;
 import com.stocknews.ai.StockRow;
 import java.util.List;
 import com.stocknews.ai.AiProviderException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EtfTypeAnalysisParserTest {
-    private final EtfTypeAnalysisParser parser = new EtfTypeAnalysisParser(new ObjectMapper());
+    private final EtfTypeAnalysisParser parser = new EtfTypeAnalysisParser(JsonMapper.builderWithJackson2Defaults().build());
 
     @Test
     void leavesOutUnusableEntriesAndFixesUnknownValues() {

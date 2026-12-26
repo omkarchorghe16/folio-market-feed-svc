@@ -1,9 +1,9 @@
 package com.stocknews.screener;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectReader;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectReader;
 import com.stocknews.ai.AiProviderException;
 import com.stocknews.screener.ScreenerContent.Stock;
 import org.springframework.stereotype.Component;
@@ -51,7 +51,7 @@ public class ScreenerParser {
                 throw new AiProviderException("The AI answer was not valid screen data");
             }
             return raw;
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             // The cause is dropped: Jackson messages quote the answer.
             throw new AiProviderException("The AI answer was not valid screen data");
         }

@@ -6,8 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.json.ProblemDetailJacksonMixin;
 import com.stocknews.auth.AccessTokenVerifier;
 import com.stocknews.auth.AuthenticatedUser;
 import com.stocknews.auth.InvalidTokenException;
@@ -23,7 +26,8 @@ import org.springframework.mock.web.MockHttpServletResponse;
 
 class AiRateLimitFilterTest {
     // Built as Spring Boot builds its own: with the date module and the ProblemDetail mixin the filter relies on.
-    private final ObjectMapper mapper = org.springframework.http.converter.json.Jackson2ObjectMapperBuilder.json().build();
+    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults()
+            .addMixIn(ProblemDetail.class, ProblemDetailJacksonMixin.class).build();
     private final AtomicInteger reachedController = new AtomicInteger();
     private RateLimitProperties properties;
     private AccessTokenVerifier verifier;
@@ -75,10 +79,10 @@ class AiRateLimitFilterTest {
         assertTrue(Long.parseLong(refused.getHeader("Retry-After")) >= 1);
         assertTrue(refused.getContentType().startsWith("application/problem+json"));
         JsonNode body = mapper.readTree(refused.getContentAsString());
-        assertEquals(429, body.get("status").asInt());
-        assertTrue(body.get("detail").asText().startsWith("Too many analysis requests. Try again in "));
-        assertEquals(body.get("detail").asText(), body.get("message").asText());
-        assertEquals("/api/stocks/us/analysis", body.get("instance").asText());
+        assertEquals(429, body.get("status").asInt(0));
+        assertTrue(body.get("detail").asString("").startsWith("Too many analysis requests. Try again in "));
+        assertEquals(body.get("detail").asString(""), body.get("message").asString(""));
+        assertEquals("/api/stocks/us/analysis", body.get("instance").asString(""));
         // Another address is not affected.
         assertEquals(200, call("POST", "/api/stocks/us/analysis", "203.0.113.6", null).getStatus());
     }

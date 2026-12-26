@@ -3,7 +3,8 @@ package com.stocknews.mutualfund;
 import com.stocknews.common.exception.SyncRejectedException;
 import com.stocknews.marketdata.india.groww.GrowwMutualFundMapper;
 import com.stocknews.marketdata.india.groww.GrowwProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.stocknews.mutualfund.MutualFundCatalogDtos.FundDetail;
 import com.stocknews.mutualfund.MutualFundCatalogDtos.Group;
 import com.stocknews.mutualfund.MutualFundCatalogDtos.GroupsResponse;
@@ -12,8 +13,8 @@ import com.stocknews.mutualfund.MutualFundListPage.Listing;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
@@ -57,7 +58,7 @@ class MutualFundSyncIntegrationTest {
     @Autowired private MfFundManagementRepository managementRepository;
     @Autowired private MfFundRawRepository rawRepository;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
     private FakeSource source;
     private MutualFundSyncService syncService;
 

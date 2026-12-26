@@ -3,12 +3,12 @@ package com.stocknews.ai;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
 /** The provider's own text is kept unchanged, found by the analysis's provider and time, and replaced by a newer one. */
 @DataJpaTest
@@ -20,7 +20,7 @@ class RawAnswersTest {
 
     @Test
     void theTextIsKeptAsItCameAndANewerAnswerReplacesIt() {
-        RawAnswers answers = new RawAnswers(repository, new ObjectMapper());
+        RawAnswers answers = new RawAnswers(repository, JsonMapper.builderWithJackson2Defaults().build());
         String text = "{\"summary\":\"S\",\"unexpected\":[1,  2]}";
 
         answers.keep("stock", "US:AAPL", AiProvider.GEMINI, RawAnswers.exact(FIRST),

@@ -2,7 +2,7 @@ package com.stocknews.marketdata.india.upstox;
 
 import com.stocknews.ipo.IndiaIpoDetail;
 import com.stocknews.ipo.IpoListing;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
@@ -39,7 +39,7 @@ class UpstoxIpoClientTest {
         server = MockRestServiceServer.bindTo(builder).build();
         properties = new UpstoxProperties();
         properties.setAccessToken("analytics-token");
-        client = new UpstoxIpoClient(builder.build(), properties, new ObjectMapper());
+        client = new UpstoxIpoClient(builder.build(), properties, JsonMapper.builderWithJackson2Defaults().build());
     }
 
     private static String page(int number, int totalPages, String name) {

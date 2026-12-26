@@ -1,6 +1,6 @@
 package com.stocknews.research;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
 import com.stocknews.ai.AiProviderException;
@@ -38,7 +38,7 @@ class ResearchNameCheckerTest {
         when(groq.provider()).thenReturn(AiProvider.GROQ);
         when(gemini.isConfigured()).thenReturn(true);
         when(groq.isConfigured()).thenReturn(true);
-        checker = new ResearchNameChecker(List.of(gemini, groq), mock(AiApiCallRepository.class), new ObjectMapper(),
+        checker = new ResearchNameChecker(List.of(gemini, groq), mock(AiApiCallRepository.class), JsonMapper.builderWithJackson2Defaults().build(),
                 Clock.systemUTC());
     }
 

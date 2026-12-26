@@ -2,8 +2,9 @@ package com.stocknews.marketdata;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.stocknews.marketdata.india.tapetide.TapetideStockDataset;
 import com.stocknews.marketdata.india.tapetide.TapetideStockDatasetResponse;
 import com.stocknews.marketdata.india.tapetide.TapetideStockQuote;
@@ -38,7 +39,8 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.json.ProblemDetailJacksonMixin;
 
 /**
  * The market data controllers answer with a Response record built from the saved row. Their JSON must stay what the web and
@@ -48,7 +50,8 @@ import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
  */
 class MarketDataResponseContractTest {
     // Built as Spring Boot builds its own: dates as ISO text, the same modules.
-    private final ObjectMapper mapper = Jackson2ObjectMapperBuilder.json().build();
+    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults()
+            .addMixIn(ProblemDetail.class, ProblemDetailJacksonMixin.class).build();
 
     private <E, R> void sameJson(Class<E> entityType, Class<R> responseType, Function<E, R> mapping) throws Exception {
         E entity = entityType.getDeclaredConstructor().newInstance();
@@ -74,9 +77,7 @@ class MarketDataResponseContractTest {
     }
 
     private static Set<String> fieldNames(JsonNode node) {
-        Set<String> names = new java.util.HashSet<>();
-        node.fieldNames().forEachRemaining(names::add);
-        return names;
+        return new java.util.HashSet<>(node.propertyNames());
     }
 
     /** A value of the field's type that is never null, and valid JSON for the fields written raw. */

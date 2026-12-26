@@ -1,6 +1,7 @@
 package com.stocknews.marketdata.india.upstox;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.stocknews.marketdata.india.upstox.UpstoxMarketDataClient.UpstoxCandle;
 import com.stocknews.marketdata.india.upstox.UpstoxMarketDataClient.UpstoxQuote;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,7 +51,7 @@ class UpstoxMarketDataClientTest {
         RestClient restClient = builder.build();
         UpstoxProperties properties = new UpstoxProperties();
         properties.setAccessToken("analytics-token");
-        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
         client = new UpstoxMarketDataClient(restClient, properties,
                 new UpstoxInstrumentRegistry(restClient, properties, mapper), mapper);
     }
@@ -132,7 +133,7 @@ class UpstoxMarketDataClientTest {
             gzip.write(INSTRUMENTS.getBytes(StandardCharsets.UTF_8));
         }
         UpstoxInstrumentRegistry registry = new UpstoxInstrumentRegistry(RestClient.create(),
-                new UpstoxProperties(), new ObjectMapper());
+                new UpstoxProperties(), JsonMapper.builderWithJackson2Defaults().build());
 
         var parsed = registry.parse(new ByteArrayInputStream(bytes.toByteArray()), "NSE_EQ");
 

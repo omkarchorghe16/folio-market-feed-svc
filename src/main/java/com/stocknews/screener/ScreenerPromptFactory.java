@@ -1,7 +1,7 @@
 package com.stocknews.screener;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.prompt.PromptKey;
 import com.stocknews.prompt.PromptTexts;

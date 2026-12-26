@@ -13,7 +13,8 @@ import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.common.exception.ResearchRejectedException;
 import com.stocknews.common.model.SectorMarket;
 import com.stocknews.prompt.PromptFiles;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -115,7 +116,7 @@ class EtfTypeAnalysisServiceTest {
     }
 
     private EtfTypeAnalysisService build(SectorAnalysisClient... clients) {
-        ObjectMapper objectMapper = new ObjectMapper();
+        ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
         ResearchProperties properties = new ResearchProperties();
         return new EtfTypeAnalysisService(repository, callRepository,
                 new EtfTypeAnalysisPromptFactory(objectMapper,

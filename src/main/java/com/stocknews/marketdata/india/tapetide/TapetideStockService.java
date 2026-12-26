@@ -2,9 +2,9 @@ package com.stocknews.marketdata.india.tapetide;
 
 import com.stocknews.common.model.AuditedEntity;
 import com.stocknews.marketdata.india.IndiaSymbols;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -143,7 +143,7 @@ public class TapetideStockService {
                 JsonNode items = tapetideClient.callTool("get_batch_quotes", Map.of("symbols", chunk)).path("data");
                 Map<String, JsonNode> returned = new HashMap<>();
                 for (JsonNode item : items) {
-                    String key = item.path("requested").asText(item.path("symbol").asText("")).toUpperCase();
+                    String key = item.path("requested").asString(item.path("symbol").asString("")).toUpperCase();
                     returned.put(key, item);
                 }
                 for (String symbol : chunk) {
@@ -337,8 +337,8 @@ public class TapetideStockService {
 
     private static void text(JsonNode data, String field, Consumer<String> setter) {
         JsonNode value = data.path(field);
-        if (value.isTextual() && !value.asText().isBlank()) {
-            setter.accept(value.asText());
+        if (value.isString() && !value.asString("").isBlank()) {
+            setter.accept(value.asString(""));
         }
     }
 

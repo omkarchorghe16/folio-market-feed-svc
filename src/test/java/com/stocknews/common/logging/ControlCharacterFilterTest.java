@@ -2,17 +2,20 @@ package com.stocknews.common.logging;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.json.ProblemDetailJacksonMixin;
 import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
 class ControlCharacterFilterTest {
     // Built as Spring Boot builds its own: with the date module and the ProblemDetail mixin the filter relies on.
-    private final ObjectMapper mapper = Jackson2ObjectMapperBuilder.json().build();
+    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults()
+            .addMixIn(ProblemDetail.class, ProblemDetailJacksonMixin.class).build();
     private final ControlCharacterFilter filter = new ControlCharacterFilter(mapper);
 
     private MockHttpServletResponse call(MockHttpServletRequest request) throws Exception {
@@ -30,8 +33,8 @@ class ControlCharacterFilterTest {
         assertThat(refused.getStatus()).isEqualTo(400);
         assertThat(refused.getContentType()).startsWith("application/problem+json");
         JsonNode body = mapper.readTree(refused.getContentAsString());
-        assertThat(body.get("status").asInt()).isEqualTo(400);
-        assertThat(body.get("message").asText()).isEqualTo("The request contains a line break.");
+        assertThat(body.get("status").asInt(0)).isEqualTo(400);
+        assertThat(body.get("message").asString("")).isEqualTo("The request contains a line break.");
         assertThat(refused.getContentAsString()).doesNotContain("fake");
 
         MockHttpServletRequest ordinary = new MockHttpServletRequest("GET", "/api/india/nse/symbols");

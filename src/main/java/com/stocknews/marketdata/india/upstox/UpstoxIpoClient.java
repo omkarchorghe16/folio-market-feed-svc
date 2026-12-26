@@ -2,8 +2,8 @@ package com.stocknews.marketdata.india.upstox;
 
 import com.stocknews.ipo.IndiaIpoDetail;
 import com.stocknews.ipo.IpoListing;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
@@ -66,8 +66,8 @@ public class UpstoxIpoClient {
         row.path("investors").forEach(investor -> investors.add(
                 new IndiaIpoDetail.Investor(text(investor.path("category")), text(investor.path("description")))));
         return new IndiaIpoDetail(toListing(row),
-                row.path("lot_size").isNumber() ? row.path("lot_size").asInt() : null,
-                row.path("minimum_quantity").isNumber() ? row.path("minimum_quantity").asInt() : null,
+                row.path("lot_size").isNumber() ? row.path("lot_size").asInt(0) : null,
+                row.path("minimum_quantity").isNumber() ? row.path("minimum_quantity").asInt(0) : null,
                 decimal(row.path("face_value")), decimal(row.path("cut_off_price")), decimal(row.path("listing_price")),
                 text(row.path("listing_exchange")), text(row.path("daily_start_time")), text(row.path("daily_end_time")),
                 webAddress(row.path("rhp_url")), webAddress(row.path("drhp_url")),
@@ -122,7 +122,7 @@ public class UpstoxIpoClient {
                 throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Upstox rate limit reached", exception);
             }
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Upstox " + what + " request failed", exception);
-        } catch (RestClientException | com.fasterxml.jackson.core.JsonProcessingException exception) {
+        } catch (RestClientException | tools.jackson.core.JacksonException exception) {
             log.error("Upstox {} request failed: {}", what, exception.getClass().getSimpleName());
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Upstox " + what + " request failed", exception);
         }
@@ -134,14 +134,14 @@ public class UpstoxIpoClient {
         }
         // total_subscription arrives as text such as "3.04".
         try {
-            return value.isTextual() && !value.asText().isBlank() ? new BigDecimal(value.asText().trim()) : null;
+            return value.isString() && !value.asString("").isBlank() ? new BigDecimal(value.asString("").trim()) : null;
         } catch (NumberFormatException exception) {
             return null;
         }
     }
 
     private static String text(JsonNode value) {
-        return value.isTextual() && !value.asText().isBlank() ? value.asText().trim() : null;
+        return value.isString() && !value.asString("").isBlank() ? value.asString("").trim() : null;
     }
 
     private static String lower(String value) {
@@ -156,7 +156,7 @@ public class UpstoxIpoClient {
 
     private static LocalDate date(JsonNode value) {
         try {
-            return value.isTextual() ? LocalDate.parse(value.asText()) : null;
+            return value.isString() ? LocalDate.parse(value.asString("")) : null;
         } catch (DateTimeParseException exception) {
             return null;
         }

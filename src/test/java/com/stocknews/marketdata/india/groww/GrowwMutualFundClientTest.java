@@ -1,7 +1,7 @@
 package com.stocknews.marketdata.india.groww;
 
 import com.stocknews.mutualfund.MutualFundSourceException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
@@ -36,7 +36,7 @@ class GrowwMutualFundClientTest {
         server = MockRestServiceServer.bindTo(builder).build();
         GrowwProperties properties = new GrowwProperties();
         properties.setRequestIntervalMillis(0);
-        client = new GrowwMutualFundClient(builder.build(), properties, new ObjectMapper());
+        client = new GrowwMutualFundClient(builder.build(), properties, JsonMapper.builderWithJackson2Defaults().build());
     }
 
     private static String fixture(String name) throws IOException {

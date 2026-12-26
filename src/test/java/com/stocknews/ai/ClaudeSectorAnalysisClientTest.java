@@ -12,8 +12,9 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.stocknews.ai.claude.ClaudeSectorAnalysisClient;
 import com.stocknews.common.model.SectorMarket;
 import com.stocknews.prompt.PromptFiles;
@@ -30,7 +31,7 @@ import org.springframework.web.client.RestClient;
 
 class ClaudeSectorAnalysisClientTest {
     private static final String URL = "https://api.anthropic.com/v1/messages";
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
     private final SectorAnalysisPrompt prompt = new SectorAnalysisPromptFactory(mapper,
             new PromptFiles(new DefaultResourceLoader(), new ResearchProperties())::read)
             .createPrompt(SectorMarket.US, new AnalysisSubject("Energy", null, "Oil and gas", List.of()), SectorAnalysisPart.CORE);
@@ -53,7 +54,7 @@ class ClaudeSectorAnalysisClientTest {
 
     private static String message(String text, String stopReason) {
         return "{\"id\":\"msg_1\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":"
-                + new ObjectMapper().valueToTree(text) + "}],\"stop_reason\":\"" + stopReason + "\"}";
+                + JsonMapper.builderWithJackson2Defaults().build().valueToTree(text) + "}],\"stop_reason\":\"" + stopReason + "\"}";
     }
 
     @Test
@@ -173,7 +174,7 @@ class ClaudeSectorAnalysisClientTest {
         assertFalse(cleaned.at("/properties/score").has("minimum") || cleaned.at("/properties/score").has("maximum"));
         assertFalse(cleaned.at("/properties/tags").has("maxItems") || cleaned.at("/properties/tags").has("minItems"));
         assertTrue(cleaned.at("/properties/pick").has("anyOf") && !cleaned.at("/properties/pick").has("oneOf"));
-        assertFalse(cleaned.get("additionalProperties").asBoolean());
+        assertFalse(cleaned.get("additionalProperties").asBoolean(false));
         assertTrue(schema.at("/properties/score").has("minimum"), "the original is not changed");
     }
 

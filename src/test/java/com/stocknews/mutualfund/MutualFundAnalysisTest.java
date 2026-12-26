@@ -13,7 +13,8 @@ import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.common.exception.ResearchRejectedException;
 import com.stocknews.common.exception.ResourceNotFoundException;
 import com.stocknews.prompt.PromptFiles;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.stocknews.mutualfund.MutualFundAnalysisDtos.AnalysesResponse;
 import com.stocknews.mutualfund.MutualFundAnalysisDtos.Content;
 import com.stocknews.mutualfund.MutualFundAnalysisDtos.SubjectKind;
@@ -64,7 +65,7 @@ class MutualFundAnalysisTest {
              "verdict":{"attractiveness":"high","riskLevel":"very_high","cost":"low","opportunity":"?",
                         "researchFurther":["Overseas limit"],"avoid":[" "],"reasoning":"ok"},"notes":""}""";
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
     private final MutualFundAnalysisParser parser = new MutualFundAnalysisParser(objectMapper);
     private final MfAnalysisRepository repository = mock(MfAnalysisRepository.class);
     private final AiApiCallRepository callRepository = mock(AiApiCallRepository.class);

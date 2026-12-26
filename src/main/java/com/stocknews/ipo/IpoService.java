@@ -4,7 +4,7 @@ import com.stocknews.marketdata.india.upstox.UpstoxIpoClient;
 import com.stocknews.marketdata.india.upstox.UpstoxMarketDataClient;
 import com.stocknews.marketdata.us.finnhub.FinnhubIpoClient;
 import com.stocknews.marketdata.us.finnhub.FinnhubMarketDataClient;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -103,8 +103,8 @@ public class IpoService {
             if (profile == null && quote == null) {
                 return Optional.<UsIpoDetail>empty();
             }
-            JsonNode company = profile == null ? com.fasterxml.jackson.databind.node.MissingNode.getInstance() : profile;
-            JsonNode price = quote == null ? com.fasterxml.jackson.databind.node.MissingNode.getInstance() : quote;
+            JsonNode company = profile == null ? tools.jackson.databind.node.MissingNode.getInstance() : profile;
+            JsonNode price = quote == null ? tools.jackson.databind.node.MissingNode.getInstance() : quote;
             return Optional.of(new UsIpoDetail(key, text(company.path("name")), text(company.path("weburl")),
                     text(company.path("logo")), text(company.path("country")), text(company.path("finnhubIndustry")),
                     date(company.path("ipo")), decimal(company.path("marketCapitalization")),
@@ -158,7 +158,7 @@ public class IpoService {
     }
 
     private static String text(JsonNode value) {
-        return value.isTextual() && !value.asText().isBlank() ? value.asText().trim() : null;
+        return value.isString() && !value.asString("").isBlank() ? value.asString("").trim() : null;
     }
 
     private static BigDecimal decimal(JsonNode value) {
@@ -167,7 +167,7 @@ public class IpoService {
 
     private static LocalDate date(JsonNode value) {
         try {
-            return value.isTextual() ? LocalDate.parse(value.asText()) : null;
+            return value.isString() ? LocalDate.parse(value.asString("")) : null;
         } catch (java.time.format.DateTimeParseException exception) {
             return null;
         }

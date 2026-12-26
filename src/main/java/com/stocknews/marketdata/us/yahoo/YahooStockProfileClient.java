@@ -2,8 +2,8 @@ package com.stocknews.marketdata.us.yahoo;
 
 import com.stocknews.common.config.AppProperties;
 import com.stocknews.common.logging.ExceptionLog;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
@@ -167,7 +167,7 @@ public class YahooStockProfileClient {
 
     private String text(JsonNode root, String field, String fallback) {
         JsonNode value = root.get(field);
-        return value == null || value.isNull() || value.asText().isBlank() ? fallback : value.asText();
+        return value == null || value.isNull() || value.asString("").isBlank() ? fallback : value.asString("");
     }
 
     private Long longValue(JsonNode root, String field) {

@@ -2,8 +2,8 @@ package com.stocknews.marketdata.us.finnhub;
 
 import com.stocknews.common.config.AppProperties;
 import com.stocknews.ipo.IpoListing;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -48,7 +48,7 @@ public class FinnhubIpoClient {
                     .accept(MediaType.APPLICATION_JSON).retrieve().body(String.class));
         } catch (RestClientResponseException exception) {
             throw translate(exception);
-        } catch (RestClientException | com.fasterxml.jackson.core.JsonProcessingException exception) {
+        } catch (RestClientException | tools.jackson.core.JacksonException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Finnhub IPO calendar request failed", exception);
         }
         List<IpoListing> listings = new ArrayList<>();
@@ -68,7 +68,7 @@ public class FinnhubIpoClient {
         BigDecimal[] range = priceRange(text(row.path("price")));
         return java.util.Optional.of(new IpoListing("US", idOf(symbol, name, date), symbol, name,
                 lower(text(row.path("status"))), text(row.path("exchange")), null, null, date, null,
-                range[0], range[1], row.path("numberOfShares").isNumber() ? row.path("numberOfShares").asLong() : null,
+                range[0], range[1], row.path("numberOfShares").isNumber() ? row.path("numberOfShares").asLong(0) : null,
                 row.path("totalSharesValue").isNumber() ? row.path("totalSharesValue").decimalValue() : null,
                 "USD", null, null));
     }
@@ -106,7 +106,7 @@ public class FinnhubIpoClient {
     }
 
     private static String text(JsonNode value) {
-        return value.isTextual() && !value.asText().isBlank() ? value.asText().trim() : null;
+        return value.isString() && !value.asString("").isBlank() ? value.asString("").trim() : null;
     }
 
     private static String lower(String value) {
@@ -115,7 +115,7 @@ public class FinnhubIpoClient {
 
     private static LocalDate date(JsonNode value) {
         try {
-            return value.isTextual() ? LocalDate.parse(value.asText()) : null;
+            return value.isString() ? LocalDate.parse(value.asString("")) : null;
         } catch (java.time.format.DateTimeParseException exception) {
             return null;
         }

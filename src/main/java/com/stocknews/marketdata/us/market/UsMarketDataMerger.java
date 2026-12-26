@@ -4,9 +4,9 @@ import com.stocknews.marketdata.MarketValue;
 import com.stocknews.marketdata.us.finnhub.FinnhubMarketData;
 import com.stocknews.marketdata.us.fmp.FmpProperties;
 import com.stocknews.marketdata.us.fmp.FmpStockProfile;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -91,7 +91,7 @@ public class UsMarketDataMerger {
                 .profileId(profile.getId())
                 .currency(profile.getCurrency())
                 .exchangeShortName(profile.getExchangeShortName())
-                .exchangeFullName(raw.path("exchangeFullName").asText(null))
+                .exchangeFullName(raw.path("exchangeFullName").asString(null))
                 .cik(profile.getCik())
                 .isin(profile.getIsin())
                 .cusip(profile.getCusip())
@@ -103,12 +103,12 @@ public class UsMarketDataMerger {
                 .city(profile.getCity())
                 .state(profile.getState())
                 .zip(profile.getZip())
-                .image(raw.path("image").asText(null))
+                .image(raw.path("image").asString(null))
                 .priceRange(profile.getPriceRange())
                 .lastDividend(profile.getLastDividend())
                 // Rows saved by earlier versions have the average volume only in the payload.
                 .averageVolume(profile.getAverageVolume() != null ? profile.getAverageVolume()
-                        : raw.hasNonNull("averageVolume") ? raw.path("averageVolume").asLong() : null)
+                        : raw.hasNonNull("averageVolume") ? raw.path("averageVolume").asLong(0) : null)
                 .activelyTrading(profile.getActivelyTrading())
                 .fund(profile.getFund())
                 .adr(profile.getAdr())
@@ -124,7 +124,7 @@ public class UsMarketDataMerger {
         }
         try {
             return objectMapper.readTree(profile.getRawPayload());
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             log.warn("Saved FMP payload for {} is not readable", profile.getSymbol());
             return objectMapper.createObjectNode();
         }

@@ -1,8 +1,8 @@
 package com.stocknews.marketdata.us.finnhub;
 
 import com.stocknews.common.config.AppProperties;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -29,7 +29,7 @@ public class FinnhubMarketDataClient {
     /** Empty when Finnhub has no price for the symbol. */
     public Optional<JsonNode> fetchQuote(String symbol) {
         // An unknown symbol answers 200 with zeros.
-        return get("/quote", symbol).filter(quote -> quote.path("c").asDouble() > 0);
+        return get("/quote", symbol).filter(quote -> quote.path("c").asDouble(0) > 0);
     }
 
     public Optional<JsonNode> fetchProfile(String symbol) {
@@ -77,7 +77,7 @@ public class FinnhubMarketDataClient {
             }
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
                     "Finnhub request failed (HTTP " + status + ")", exception);
-        } catch (RestClientException | com.fasterxml.jackson.core.JsonProcessingException exception) {
+        } catch (RestClientException | tools.jackson.core.JacksonException exception) {
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Finnhub request failed", exception);
         }
     }

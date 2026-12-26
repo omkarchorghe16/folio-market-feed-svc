@@ -2,7 +2,7 @@ package com.stocknews.digest.notification;
 
 import com.stocknews.common.config.AppProperties;
 import com.stocknews.common.logging.ExceptionLog;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

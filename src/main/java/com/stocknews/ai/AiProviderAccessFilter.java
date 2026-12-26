@@ -1,6 +1,6 @@
 package com.stocknews.ai;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.stocknews.auth.AccessTokenVerifier;
 import com.stocknews.auth.AuthenticatedUser;
 import com.stocknews.auth.InvalidTokenException;

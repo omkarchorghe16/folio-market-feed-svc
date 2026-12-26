@@ -15,7 +15,8 @@ import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.common.exception.ResearchRejectedException;
 import com.stocknews.common.model.SectorMarket;
 import com.stocknews.prompt.PromptFiles;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -56,7 +57,7 @@ class StockAnalysisTest {
              "verdict":{"attractiveness":"high","riskLevel":"nonsense","valuation":"expensive","opportunity":"MEDIUM",
                         "researchFurther":["Margins"],"watch":[" "],"reasoning":"ok"}}""";
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = JsonMapper.builderWithJackson2Defaults().build();
     private final StockAnalysisParser parser = new StockAnalysisParser(objectMapper);
     private final StockAnalysisRepository repository = mock(StockAnalysisRepository.class);
     private final AiApiCallRepository callRepository = mock(AiApiCallRepository.class);
@@ -311,7 +312,7 @@ class StockAnalysisTest {
 
     @Test
     void asksForTheOrderBookInTheMarketsUnitAndForNumbersThatCanBeDrawn() {
-        StockAnalysisPromptFactory factory = new StockAnalysisPromptFactory(new ObjectMapper(), key -> "");
+        StockAnalysisPromptFactory factory = new StockAnalysisPromptFactory(JsonMapper.builderWithJackson2Defaults().build(), key -> "");
         StockAnalysisRequest facts = new StockAnalysisRequest("LT", "Larsen", "", "");
 
         SectorAnalysisPrompt india = factory.createPrompt(SectorMarket.INDIA, facts);
@@ -325,7 +326,7 @@ class StockAnalysisTest {
 
     @Test
     void keepsAnOrderBookThatSaysAnythingAndDropsAnEmptyOne() {
-        StockAnalysisParser parser = new StockAnalysisParser(new ObjectMapper());
+        StockAnalysisParser parser = new StockAnalysisParser(JsonMapper.builderWithJackson2Defaults().build());
 
         assertEquals(12.5, parser.parse("""
                 {"summary":"S","orderBook":{"amount":12.5,"asOf":"FY26","history":[{"period":"FY25","amount":10}],

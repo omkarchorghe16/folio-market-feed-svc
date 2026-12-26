@@ -4,7 +4,7 @@ import com.stocknews.ai.gemini.GeminiSectorAnalysisClient;
 import com.stocknews.ai.groq.GroqSectorAnalysisClient;
 import com.stocknews.common.model.SectorMarket;
 import com.stocknews.prompt.PromptFiles;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.DefaultResourceLoader;
@@ -36,7 +36,7 @@ class SectorAnalysisClientTest {
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
     private static final String GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
-    private final SectorAnalysisPrompt prompt = new SectorAnalysisPromptFactory(new ObjectMapper(),
+    private final SectorAnalysisPrompt prompt = new SectorAnalysisPromptFactory(JsonMapper.builderWithJackson2Defaults().build(),
                 new PromptFiles(new DefaultResourceLoader(), new ResearchProperties())::read)
             .createPrompt(SectorMarket.INDIA, new AnalysisSubject("Banking", null, "Lenders", List.of()),
                     SectorAnalysisPart.CORE);
@@ -55,7 +55,7 @@ class SectorAnalysisClientTest {
         GroqProperties groqProperties = new GroqProperties();
         groqProperties.setApiKey("groq-test-key");
         groqProperties.setRetryDelaySeconds(0);
-        geminiClient = new GeminiSectorAnalysisClient(restClient, geminiProperties, new ObjectMapper(), allOn());
+        geminiClient = new GeminiSectorAnalysisClient(restClient, geminiProperties, JsonMapper.builderWithJackson2Defaults().build(), allOn());
         groqClient = new GroqSectorAnalysisClient(restClient, groqProperties, allOn());
     }
 

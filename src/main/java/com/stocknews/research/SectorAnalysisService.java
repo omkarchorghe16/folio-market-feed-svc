@@ -22,8 +22,8 @@ import com.stocknews.ai.SectorAnalysisPromptFactory;
 import com.stocknews.common.exception.ResearchRejectedException;
 import com.stocknews.common.exception.ResourceNotFoundException;
 import com.stocknews.common.model.SectorMarket;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.stocknews.research.SectorAnalysesResponse.Analysis;
 import com.stocknews.research.SectorAnalysesResponse.Failure;
 import com.stocknews.research.SectorAnalysesResponse.ProviderStatus;
@@ -433,7 +433,7 @@ public class SectorAnalysisService {
     private String toJson(SectorAnalysisContent content) {
         try {
             return objectMapper.writeValueAsString(content);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new IllegalStateException("Cannot write the analysis as JSON", exception);
         }
     }

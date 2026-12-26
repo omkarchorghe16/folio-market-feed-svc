@@ -3,7 +3,7 @@ package com.stocknews.marketdata.us.market;
 import com.stocknews.marketdata.us.finnhub.FinnhubMarketData;
 import com.stocknews.marketdata.us.fmp.FmpProperties;
 import com.stocknews.marketdata.us.fmp.FmpStockProfile;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class UsMarketDataMergerTest {
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 11, 29, 12, 0);
 
-    private final UsMarketDataMerger merger = new UsMarketDataMerger(new FmpProperties(), new ObjectMapper());
+    private final UsMarketDataMerger merger = new UsMarketDataMerger(new FmpProperties(), JsonMapper.builderWithJackson2Defaults().build());
 
     @Test
     void takesPriceAndRatiosFromFinnhubAndCompanyDetailsFromFmp() {

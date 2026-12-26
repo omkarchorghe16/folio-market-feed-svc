@@ -1,8 +1,8 @@
 package com.stocknews.ai;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -43,7 +43,7 @@ public class RawAnswers {
             saved.setParts(objectMapper.writeValueAsString(parts));
             repository.save(saved);
             repository.deleteByKindAndSubjectAndProviderNot(kind, subject, provider.name());
-        } catch (JsonProcessingException | RuntimeException exception) {
+        } catch (RuntimeException exception) {
             log.warn("Raw answer not kept: kind={} provider={} exceptionType={}", kind, provider,
                     exception.getClass().getSimpleName());
         }
@@ -55,7 +55,7 @@ public class RawAnswers {
                     try {
                         return Optional.of(objectMapper.readValue(saved.getParts(), new TypeReference<List<Part>>() {
                         }));
-                    } catch (JsonProcessingException exception) {
+                    } catch (JacksonException exception) {
                         log.warn("Unreadable raw answer: kind={} provider={}", kind, provider);
                         return Optional.empty();
                     }
