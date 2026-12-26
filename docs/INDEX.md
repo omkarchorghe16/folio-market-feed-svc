@@ -11,7 +11,8 @@ Open the one file that answers your question; do not read the whole README.
 | How do sectors and industries get researched? | `docs/sector-research.md` |
 | Which settings, API keys and schedules exist? | `docs/configuration.md` |
 | How do I run it locally, in Docker or Kubernetes, set up the database, run the tests? | `docs/setup-and-run.md` |
-| What are the features, package layout and architecture? | `docs/architecture.md` |
+| I am new: what does it talk to, how do prices, AI analyses and the digest flow, why is it built so? | `docs/architecture.md` (Mermaid diagrams) |
+| What are the features and the package layout? | `docs/features.md` |
 | Where are the logs, and why is there no data? | `docs/logging-and-troubleshooting.md` |
 | What rules must code follow? | `.github/instructions/*.instructions.md` and `.github/skills/*/SKILL.md` |
 
@@ -23,6 +24,7 @@ Open the one file that answers your question; do not read the whole README.
 | New or changed AI prompt | `docs/ai-analyses.md`, `prompt/PromptKey`, and the UI's Admin page groups (`admin-prompts.component.ts`) |
 | Table or entity | `docs/code-map.md` |
 | Setting, key or schedule | `docs/configuration.md`, `application-secrets.example.yml` |
+| Provider, main flow, technology or design decision | `docs/architecture.md`; a feature or package also `docs/features.md` |
 | Run, Docker, Kubernetes or CI step | `docs/setup-and-run.md` |
 
 After changing an endpoint run `mvn test -Dtest=OpenApiSnapshotTest -Dopenapi.update=true` and

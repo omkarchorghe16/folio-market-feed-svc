@@ -17,7 +17,8 @@ Read these before writing code:
 - `.github/copilot-instructions.md`: repository overview and rules.
 - Every `.github/instructions/*.instructions.md` file whose `applyTo` matches the files you will
   change. For Java that is at least `change-hygiene`, `coding-standards`,
-  `naming-and-readability`, `architecture`, `spring-boot`, `logging` and `project`.
+  `naming-and-readability`, `architecture`, `spring-boot`, `logging`, `api-contract-and-resilience`,
+  `build-persistence-and-checks` and `project`.
   `project.instructions.md` holds this repository's packages, reference classes and exceptions,
   and wins where it is more specific.
 

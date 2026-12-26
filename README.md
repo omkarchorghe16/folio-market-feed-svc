@@ -11,7 +11,8 @@ Each topic has its own file; `docs/INDEX.md` says which one answers which questi
 | Which file answers what | [docs/INDEX.md](docs/INDEX.md) |
 | Exact endpoints (generated from the code) | [docs/api-reference.md](docs/api-reference.md) |
 | Controller → package → service → tables, schedulers and prompts | [docs/code-map.md](docs/code-map.md) |
-| Features, package layout, architecture | [docs/architecture.md](docs/architecture.md) |
+| Architecture and main flows | [docs/architecture.md](docs/architecture.md) |
+| Features and package layout | [docs/features.md](docs/features.md) |
 | Sector and industry research | [docs/sector-research.md](docs/sector-research.md) |
 | Run locally, Docker, Kubernetes, API keys, database, tests | [docs/setup-and-run.md](docs/setup-and-run.md) |
 | REST endpoints of the market data and digest APIs | [docs/endpoints.md](docs/endpoints.md) |

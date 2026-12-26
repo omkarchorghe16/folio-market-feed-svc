@@ -1,106 +1,111 @@
-# Features
+# Architecture of folio-market-feed-svc
 
-- **Scheduled Digest**: Automatic daily news digest (configurable cron, default: 9 AM weekdays)
-- **Multi-Market Support**: Separate fetches for US (NYSE/NASDAQ) and India (NSE) markets
-- **Multiple News Sources**: Integrates Finnhub and NewsAPI.org
-- **Smart Deduplication**: SHA-256 based dedup with 3-day history stored in PostgreSQL
-- **Multi-Channel Notifications**: Slack, Telegram, WhatsApp (Twilio)
-- **On-Demand Triggers**: REST endpoints to manually trigger digests without waiting for schedule
-- **Stock Profiles**: Fetch Finnhub, Yahoo Finance, Alpha Vantage, and FMP company information and persist it in PostgreSQL
-- **US Symbols**: Every US-listed stock and ETF ticker and name (NASDAQ, NYSE, NYSE American, NYSE Arca, Cboe, IEX) from Nasdaq Trader's free symbol directory, synced daily, under `/api/us/nasdaq/*`
-- **India Stocks**: Tapetide (NSE/BSE fundamentals, profiles, financials, shareholding, forecasts, history) and Upstox (live quotes, candles) under `/api/india/*`, cached in PostgreSQL to save provider quota
-- **IPOs**: the US IPO calendar from Finnhub and the India IPO lists and details from Upstox under `/api/ipo/*`, reused for 15 minutes (`ipo.cache-minutes`) so the page cannot use up the providers' limits; they use the Finnhub key and Upstox token you already set
-- **Mutual funds (India)**: every fund Groww lists, copied from Groww's internal API into this service's `mf_*` tables by a background sync (no retry on 429) and served under `/api/mutual-funds`, with AI analyses of a category or a fund
-- **Rate limit**: the calls that start an AI analysis or screen are limited per person (valid access token, 6 a minute) and per client address (20 a minute) with Bucket4j; past a limit the answer is `429` with `Retry-After` (see the project rules, "Rate limit"). Reading saved analyses is not limited
-- **Provider resilience**: every outbound call passes one circuit breaker per provider host (Resilience4j; a provider that keeps failing is refused at once for 30 seconds instead of making each request wait for its timeout) and a GET is tried once more after a failed connection or HTTP 502/503/504; 429s are never retried and keep their own pauses (see the project rules, "Resilience")
-- **Browser access (CORS)**: `/api/**` accepts calls from the Folio Pro Angular app (`http://localhost:4200` by default)
-- **Sector and Stock Management**: CRUD endpoints for sectors and sector-associated stock tickers, including bulk stock creation
-- **Sector Research**: US and India sector lists with AI-written analyses (Gemini or Groq, free tiers) under `/api/research/sectors`
-- **API Documentation**: Interactive Swagger UI and generated OpenAPI specification
-- **Database**: PostgreSQL for application data; the tests use H2, plus `PostgresSchemaIntegrationTest` on a throwaway PostgreSQL 16 in Docker (Testcontainers)
-- **Local Development**: Docker Compose starts the Spring Boot service with local PostgreSQL
-- **Development Standards**: Repository-specific Copilot instructions and reusable backend skills for architecture, REST APIs, JPA, provider integrations, scheduling/notifications, and testing
-- **Configurable Everything**: @ConfigurationProperties binds all settings from environment variables
+What is the same for everyone: prices, fundamentals, symbol lists, IPOs, mutual funds, sectors, AI analyses and the daily news
+digest. It is the only service that talks to outside providers. The whole system:
+`../folio-pro-ui/docs/architecture.md`. The feature list and package layout: [features.md](features.md).
 
-# Project Structure
+## Where it sits
 
-One package per feature. Each holds its controllers, services, entities, repositories and DTOs; tests mirror the
-same packages.
-
-```
-com/stocknews/
-├── StockNewsApplication.java
-├── stock/  etf/  crypto/  ipo/  mutualfund/   # AI analyses (and the IPO and mutual fund data) per asset
-├── research/              # sector and industry research: /api/research/sectors
-├── sector/                # sector and stock records
-├── prompt/                # the Admin page's prompt editor: /api/prompts
-├── ai/                    # Gemini and Groq clients, shared analysis types, research.* settings
-├── marketdata/
-│   ├── us/                # finnhub/ fmp/ yahoo/ alphavantage/ nasdaq/ market/
-│   └── india/             # tapetide/ upstox/ nse/ groww/ market/
-├── digest/                # daily news digest, its scheduler, news/ clients and notification/
-└── common/                # config/ exception/ logging/ model/
-
-src/main/resources/research/
-├── prompts/               # editable prompt text files
-├── schemas/               # the JSON format each answer must follow
-└── catalog/               # starter sectors and industries
+```mermaid
+flowchart LR
+    apps[Web and iPhone apps] --> nginx[nginx of folio-pro-ui]
+    nginx -->|every /api path outside /api/v1| api[folio-market-feed-svc<br/>8082]
+    api --> db[(PostgreSQL folio_pro)]
+    api -->|public keys, cached| accounts[folio-accounts-api]
+    api --> us[Finnhub, FMP, Yahoo<br/>Alpha Vantage, Nasdaq Trader]
+    api --> india[Tapetide, Upstox<br/>NSE, Groww]
+    api --> ai[Gemini, Groq<br/>Claude, off by default]
+    api --> news[Finnhub news, NewsAPI]
+    api --> out[Slack, Telegram, WhatsApp]
 ```
 
-Repository coding guidance lives in `.github/copilot-instructions.md` and focused standards in
-`.github/instructions/`. Reusable workflows are in `.github/skills/`:
+## Technologies
 
-- `spring-boot-architecture`: cross-layer design, boundaries, and architecture changes
-- `spring-boot-rest-api`: controllers, validation, OpenAPI, MockMvc, and Postman
-- `spring-boot-jpa`: entities, repositories, transactions, and database-backed services
-- `spring-boot-provider-integration`: provider clients, quotas, parsing, and safe errors
-- `spring-boot-scheduling-notifications`: digest scheduling, orchestration, and delivery
-- `spring-boot-testing`: focused JUnit, MockMvc, provider, and persistence tests
+Java 21, Spring Boot 3.5, Spring Data JPA (tables by Hibernate `update`), `RestClient`, Resilience4j, Caffeine, Bucket4j,
+virtual threads for AI work, Micrometer. Checked by JUnit 5, MockMvc, Testcontainers, ArchUnit, SpotBugs, JaCoCo and an OpenAPI
+snapshot.
 
-For every feature or behavior change, review **all** skills and update those affected by the code or
-shared conventions. Keep this README and directly related API, configuration, and operational
-documentation synchronized with the implementation. Do not leave relevant documentation stale or
-make unrelated skill edits just to create churn.
+## A request
 
-# Architecture
-
+```mermaid
+flowchart LR
+    req[Request] --> log[RequestLoggingFilter<br/>X-Request-ID]
+    log --> ctl[ControlCharacterFilter]
+    ctl --> who[SignedInFilter, AdminOnlyFilter]
+    who --> limit[AiRateLimitFilter<br/>AI calls only]
+    limit --> access[AiProviderAccessFilter<br/>paid provider: admins]
+    access --> controller[Controller] --> service[Service]
+    service --> repo[Repository]
+    service --> client[Provider client]
+    client --> guard[Circuit breaker per host,<br/>one retry for a GET]
+    guard --> provider[Provider]
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                   DigestScheduler (cron)                    │
-└─────────────┬───────────────────────────────────────────────┘
-              │
-              ▼
-┌─────────────────────────────────────────────────────────────┐
-│                    DigestService                            │
-│  (Orchestrates: Fetch → Dedup → Format → Notify)          │
-└─────────┬──────────┬────────────────────────────────────────┘
-          │          │
-    ┌─────▼──┐  ┌────▼────┐
-    │Finnhub │  │ NewsAPI │
-    │Client  │  │ Client  │
-    └────────┘  └─────────┘
-          │          │
-          └────┬─────┘
-                    ▼
-          ┌──────────────────┐
-          │  NewsItem List   │
-          └────────┬─────────┘
-                   │
-                   ▼
-          ┌──────────────────┐
-          │ Dedup (SHA-256)  │◄──────┐
-          │ vs PostgreSQL    │       │
-          └────────┬─────────┘       │
-                   │         ┌───────┴────────┐
-                   │         │  SentArticle   │
-                   │         │  Repository    │
-                   ▼         └────────────────┘
-          ┌──────────────────┐
-          │ DigestFormatter  │
-          │ (Markdown/JSON)  │
-          └────────┬─────────┘
-                   │
-         ┌─────────┼─────────┬──────────┐
-         ▼         ▼         ▼          ▼
-       Slack   Telegram  WhatsApp  REST Response
+
+## Main flows
+
+### Prices: answer first, refresh after
+
+```mermaid
+sequenceDiagram
+    participant C as App
+    participant M as Market data service
+    participant D as Database
+    participant B as BackgroundRefresher
+    participant P as Providers
+    C->>M: POST /api/market/us (symbols)
+    M->>D: saved values
+    M->>B: queue stale symbols
+    M-->>C: values with source and time, what is refreshing
+    B->>P: a few symbols at a time
+    P-->>B: values, or a limit
+    B->>D: save
+    Note over B,P: after a limit the provider is paused, saved values keep serving
 ```
+
+### An AI analysis
+
+```mermaid
+flowchart TB
+    post[POST analysis, provider=AUTO] --> check{Limit, cooldown,<br/>key, switch}
+    check -->|refused| no[429 or 503 with the reason]
+    check -->|accepted| ok[202 at once]
+    ok --> job[Virtual thread:<br/>saved prompt + data]
+    job --> gemini[Gemini]
+    gemini -->|limit or failure| groq[Groq]
+    gemini --> parse[Parser: types, ranges,<br/>required parts]
+    groq --> parse
+    parse -->|valid| save[(Analysis + raw answer)]
+    parse -->|invalid| failed[Failure reason;<br/>the saved analysis stays]
+    save --> get[GET until pending is empty]
+```
+
+### The daily digest
+
+```mermaid
+flowchart LR
+    cron[DigestScheduler<br/>9:00 on weekdays] --> fetch[Finnhub and NewsAPI]
+    manual[POST /api/digest/run, admin] --> fetch
+    fetch --> dedup[Drop articles already<br/>marked as sent, SHA-256 of the URL]
+    dedup --> mark[(Mark the rest as sent:<br/>sent_articles)]
+    mark --> format[DigestFormatter]
+    format --> send[Slack, Telegram, WhatsApp]
+```
+
+## Decisions
+
+| Decision | Why |
+|---|---|
+| Answer from the database, refresh in the background | A page never waits for a provider, and free quotas last |
+| One analysis per subject, shared by everybody | AI quota is spent once; so no personal data may enter a prompt |
+| Prompts are in the database, defaults in files | The owner edits them on the Admin page without a deploy |
+| An answer is JSON checked by a parser, never HTML | The app draws it; a bad answer cannot break or attack a page |
+| A 429 is never retried | A second call spends quota for nothing; the pause is shown with its end |
+| Paths are `/api/<area>`, without a version | They came before the `/api/v1` rule; the web app and iOS both use them |
+
+## Known limits
+
+- Hibernate changes the tables. There is no reviewed or repeatable migration; a Flyway baseline is postponed by the owner.
+- Schedules, refresh queues, limits and caches live in one process. A second instance would run every job twice.
+- A restart loses the refresh queue and the analyses being written; the person asks again.
+- The digest marks articles as sent before it sends them, so a failed notice loses them.
+- Groww's API is internal to Groww and can change without notice; only `MutualFundSource` depends on it.

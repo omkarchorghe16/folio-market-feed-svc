@@ -7,6 +7,12 @@ applyTo: "**"
 Repository-specific rules. The shared rules in the other `.github/instructions/` files (managed by
 dev-standards) also apply; where this file is more specific, it wins. Edit this file here.
 
+## Paths and instances
+
+- Paths here are `/api/<area>` without a version: the service is older than the shared `/api/v1` rule, and the web and iPhone
+  apps use these paths. New endpoints follow the existing ones; do not mix in `/api/v1`.
+- Only one instance may run: the schedules, refresh queues, limits and caches are in its memory.
+
 ## Database
 
 Local and dev (Docker, and Kubernetes namespace `dev`) use one database: `folio_pro` on the Mac's PostgreSQL.
@@ -245,7 +251,8 @@ are cached 30 minutes (`analysisNews`). Tapetide's free access has ended, so it 
 
 - Start from `docs/INDEX.md`: it says which file answers which question and which to update for which change.
   `docs/code-map.md` lists every controller; `bash scripts/check-docs.sh` checks it. The README is a short entry
-  point; put detail in the matching `docs/` file.
+  point; put detail in the matching `docs/` file. A provider, main flow, technology or design decision changes
+  `docs/architecture.md` (Mermaid diagrams of what runs today).
 - Postman: `postman/stock-news-scheduler.postman_collection.json` with `{{url}}` and the local
   environment; requests can have real side effects (digests, provider calls).
 - `.github/workflows/ci-cd.yml` tests, packages and builds a Docker image on every push and pull request,
