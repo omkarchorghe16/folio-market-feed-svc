@@ -1,5 +1,6 @@
 package com.stocknews.ai.gemini;
 
+import com.stocknews.ai.AiProviderSettings;
 import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AiHttpErrors;
 import com.stocknews.ai.AiProvider;
@@ -47,13 +48,16 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
     private static final Duration DRAFT_PAUSE = Duration.ofMillis(500);
 
     private final RestClient restClient;
+    private final AiProviderSettings settings;
     private final GeminiProperties geminiProperties;
     private final ObjectMapper objectMapper;
     private final Semaphore calls;
     private volatile Instant modelUnavailableUntil = Instant.MIN;
 
     public GeminiSectorAnalysisClient(@Qualifier("aiRestClient") RestClient restClient,
-            GeminiProperties geminiProperties, ObjectMapper objectMapper) {
+            GeminiProperties geminiProperties, ObjectMapper objectMapper,
+            AiProviderSettings settings) {
+        this.settings = settings;
         this.restClient = restClient;
         this.geminiProperties = geminiProperties;
         this.objectMapper = objectMapper;
@@ -81,7 +85,7 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
     @Override
     public boolean isConfigured() {
         String apiKey = geminiProperties.getApiKey();
-        return apiKey != null && !apiKey.isBlank();
+        return apiKey != null && !apiKey.isBlank() && settings.isEnabled(AiProvider.GEMINI);
     }
 
     @Override

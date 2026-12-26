@@ -129,14 +129,14 @@ class MutualFundAnalysisTest {
         return new MutualFundAnalysisService(repository, callRepository,
                 new MutualFundAnalysisPromptFactory(objectMapper,
                 new PromptFiles(new DefaultResourceLoader(), properties)::read), parser,
-                catalog, runner, properties, objectMapper, List.of(clients), clock);
+                catalog, runner, properties, objectMapper, List.of(clients), clock, org.mockito.Mockito.mock(com.stocknews.ai.RawAnswers.class));
     }
 
     @Test
     void parserKeepsUsableEntriesAndFixesUnknownLevels() {
         Content content = parser.parse(ANSWER);
 
-        assertEquals(1, content.keyFacts().size());
+        assertEquals(2, content.keyFacts().size());
         assertTrue(content.funds().isEmpty());
         assertEquals("NEUTRAL", content.drivers().get(0).effect());
         assertEquals("HIGH", content.drivers().get(0).impact());

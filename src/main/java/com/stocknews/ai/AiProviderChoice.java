@@ -3,15 +3,14 @@ package com.stocknews.ai;
 import java.util.List;
 
 /**
- * Which provider to ask: one of them, or AUTO for Gemini and then Groq if Gemini gives nothing. CLAUDE_FIRST is what AUTO
- * becomes for an administrator while Claude is switched on (AiProviderAccessFilter); nobody asks for it by name.
+ * Which provider to ask: one of them, or AUTO for Gemini and then Groq if Gemini gives nothing. AUTO never asks Claude,
+ * which is paid: it is asked only when someone chooses it by name. A provider that is switched off is skipped.
  */
 public enum AiProviderChoice {
     AUTO(List.of(AiProvider.GEMINI, AiProvider.GROQ)),
     GEMINI(List.of(AiProvider.GEMINI)),
     GROQ(List.of(AiProvider.GROQ)),
-    CLAUDE(List.of(AiProvider.CLAUDE)),
-    CLAUDE_FIRST(List.of(AiProvider.CLAUDE, AiProvider.GEMINI, AiProvider.GROQ));
+    CLAUDE(List.of(AiProvider.CLAUDE));
 
     private final List<AiProvider> providers;
 

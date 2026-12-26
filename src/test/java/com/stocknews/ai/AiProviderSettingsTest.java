@@ -21,6 +21,17 @@ class AiProviderSettingsTest {
     private ClaudeProperties properties;
 
     @Test
+    void theFreeProvidersAreOnUntilSwitchedOff() {
+        assertTrue(settings.isEnabled(AiProvider.GEMINI));
+        assertTrue(settings.isEnabled(AiProvider.GROQ));
+
+        settings.setEnabled(AiProvider.GROQ, false);
+
+        assertFalse(settings.isEnabled(AiProvider.GROQ));
+        assertTrue(settings.isEnabled(AiProvider.GEMINI));
+    }
+
+    @Test
     void claudeIsOffAndUsesSonnetUntilAnAdminChangesIt() {
         assertFalse(settings.isClaudeEnabled());
         assertEquals("claude-sonnet-5-5", settings.claudeModel());

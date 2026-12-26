@@ -1,5 +1,6 @@
 package com.stocknews.ipo;
 
+import com.stocknews.ai.AnalysisSection;
 import java.util.List;
 
 /**
@@ -18,7 +19,8 @@ public record IpoAnalysisContent(
         List<String> redFlags,
         List<String> checklist,
         Verdict verdict,
-        String notes) {
+        String notes,
+        List<AnalysisSection> sections) {
 
     public record Highlight(String label, String value, String note) {
     }

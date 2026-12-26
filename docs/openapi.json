@@ -243,6 +243,13 @@
         "properties" : {
           "claude" : {
             "$ref" : "#/components/schemas/Claude"
+          },
+          "providers" : {
+            "items" : {
+              "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
+              "type" : "string"
+            },
+            "type" : "array"
           }
         },
         "type" : "object"
@@ -1833,6 +1840,20 @@
         },
         "type" : "object"
       },
+      "Part" : {
+        "properties" : {
+          "model" : {
+            "type" : "string"
+          },
+          "part" : {
+            "type" : "string"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "Peer" : {
         "properties" : {
           "comparison" : {
@@ -1919,6 +1940,25 @@
         "properties" : {
           "configured" : {
             "type" : "boolean"
+          },
+          "provider" : {
+            "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "RawResponse" : {
+        "properties" : {
+          "generatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "parts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Part"
+            },
+            "type" : "array"
           },
           "provider" : {
             "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
@@ -2673,6 +2713,36 @@
         },
         "type" : "object"
       },
+      "Switch" : {
+        "properties" : {
+          "configured" : {
+            "type" : "boolean"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "paid" : {
+            "type" : "boolean"
+          },
+          "provider" : {
+            "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SwitchUpdate" : {
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "enabled" ],
+        "type" : "object"
+      },
       "SyncResult" : {
         "properties" : {
           "equities" : {
@@ -3373,7 +3443,7 @@
   "paths" : {
     "/api/ai/providers" : {
       "get" : {
-        "description" : "claude.available is true for an administrator while Claude is switched on and has a key; false for everyone else, whatever the switch says. Needs a token.",
+        "description" : "providers lists the ones switched on; Claude only for an administrator. claude.available is true for an administrator while Claude is switched on and has a key; false for everyone else, whatever the switch says. Needs a token.",
         "operationId" : "availability",
         "responses" : {
           "200" : {
@@ -3387,7 +3457,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Which paid AI provider the caller may use",
+        "summary" : "Which AI providers the caller may use",
         "tags" : [ "AI providers" ]
       }
     },
@@ -3412,7 +3482,7 @@
       },
       "put" : {
         "description" : "Admin only. Claude is off until switched on. model must be one of the models in the answer of GET.",
-        "operationId" : "update_2",
+        "operationId" : "update_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -3436,6 +3506,115 @@
           }
         },
         "summary" : "Switch Claude on or off and choose its model",
+        "tags" : [ "AI providers" ]
+      }
+    },
+    "/api/ai/providers/switches" : {
+      "get" : {
+        "description" : "Admin only.",
+        "operationId" : "switches",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Switch"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Every provider's on and off switch",
+        "tags" : [ "AI providers" ]
+      }
+    },
+    "/api/ai/providers/switches/{provider}" : {
+      "put" : {
+        "description" : "Admin only. A provider that is off is skipped by every new analysis; saved analyses are kept.",
+        "operationId" : "update_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "provider",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SwitchUpdate"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Switch"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Switch one provider on or off",
+        "tags" : [ "AI providers" ]
+      }
+    },
+    "/api/ai/raw" : {
+      "get" : {
+        "description" : "Admin only. kind is stock, etf, etf-type, sector, crypto, ipo, mutual-fund or screener; provider and generatedAt are those of the analysis. 404 for an analysis written before answers were kept.",
+        "operationId" : "raw",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "kind",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "provider",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "generatedAt",
+          "required" : true,
+          "schema" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RawResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What the provider returned for one saved analysis",
         "tags" : [ "AI providers" ]
       }
     },
@@ -3493,7 +3672,7 @@
           "required" : false,
           "schema" : {
             "default" : "AUTO",
-            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE", "CLAUDE_FIRST" ],
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE" ],
             "type" : "string"
           }
         } ],
@@ -3614,7 +3793,7 @@
           "required" : false,
           "schema" : {
             "default" : "AUTO",
-            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE", "CLAUDE_FIRST" ],
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE" ],
             "type" : "string"
           }
         } ],
@@ -3698,7 +3877,7 @@
           "required" : false,
           "schema" : {
             "default" : "AUTO",
-            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE", "CLAUDE_FIRST" ],
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE" ],
             "type" : "string"
           }
         } ],
@@ -4685,7 +4864,7 @@
           "required" : false,
           "schema" : {
             "default" : "AUTO",
-            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE", "CLAUDE_FIRST" ],
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE" ],
             "type" : "string"
           }
         } ],
@@ -4861,7 +5040,7 @@
           "required" : false,
           "schema" : {
             "default" : "AUTO",
-            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE", "CLAUDE_FIRST" ],
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE" ],
             "type" : "string"
           }
         } ],
@@ -5374,7 +5553,7 @@
           "required" : false,
           "schema" : {
             "default" : "AUTO",
-            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE", "CLAUDE_FIRST" ],
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE" ],
             "type" : "string"
           }
         } ],
@@ -5547,7 +5726,7 @@
           "required" : false,
           "schema" : {
             "default" : "AUTO",
-            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE", "CLAUDE_FIRST" ],
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE" ],
             "type" : "string"
           }
         } ],
@@ -5577,7 +5756,7 @@
           "required" : false,
           "schema" : {
             "default" : "AUTO",
-            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE", "CLAUDE_FIRST" ],
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE" ],
             "type" : "string"
           }
         } ],
@@ -6253,7 +6432,7 @@
           "required" : false,
           "schema" : {
             "default" : "AUTO",
-            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE", "CLAUDE_FIRST" ],
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE" ],
             "type" : "string"
           }
         } ],
@@ -6500,6 +6679,9 @@
     "description" : "View and edit the prompts of the AI analyses",
     "name" : "AI prompts"
   }, {
+    "description" : "Which providers are switched on, and the admin's switches and Claude model choice.",
+    "name" : "AI providers"
+  }, {
     "description" : "Fetch and store provider company profiles",
     "name" : "Stock Profiles"
   }, {
@@ -6511,8 +6693,5 @@
   }, {
     "description" : "Sector lists and AI sector analyses",
     "name" : "Sector research"
-  }, {
-    "description" : "Whether Claude, the paid provider, is available, and the admin's switch and model choice.",
-    "name" : "AI providers"
   } ]
 }

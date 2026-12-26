@@ -1,5 +1,6 @@
 package com.stocknews.crypto;
 
+import com.stocknews.ai.RawAnswers;
 import com.stocknews.ai.AiApiCall;
 import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AnalysisDrafts;
@@ -54,6 +55,7 @@ public class CryptoAnalysisService {
     private final ResearchProperties researchProperties;
     private final ObjectMapper objectMapper;
     private final List<SectorAnalysisClient> clients;
+    private final RawAnswers rawAnswers;
     private final Clock clock;
     private final Set<JobKey> pending = ConcurrentHashMap.newKeySet();
     private final AnalysisDrafts<JobKey, Analysis> drafts = new AnalysisDrafts<>();
@@ -64,15 +66,18 @@ public class CryptoAnalysisService {
     public CryptoAnalysisService(CryptoAnalysisRepository repository, AiApiCallRepository aiApiCallRepository,
             CryptoAnalysisPromptFactory promptFactory, CryptoAnalysisParser parser,
             ResearchTaskRunner researchTaskRunner, ResearchProperties researchProperties, ObjectMapper objectMapper,
-            List<SectorAnalysisClient> clients) {
+            List<SectorAnalysisClient> clients,
+            RawAnswers rawAnswers) {
         this(repository, aiApiCallRepository, promptFactory, parser, researchTaskRunner, researchProperties,
-                objectMapper, clients, Clock.systemUTC());
+                objectMapper, clients, Clock.systemUTC(), rawAnswers);
     }
 
     CryptoAnalysisService(CryptoAnalysisRepository repository, AiApiCallRepository aiApiCallRepository,
             CryptoAnalysisPromptFactory promptFactory, CryptoAnalysisParser parser,
             ResearchTaskRunner researchTaskRunner, ResearchProperties researchProperties, ObjectMapper objectMapper,
-            List<SectorAnalysisClient> clients, Clock clock) {
+            List<SectorAnalysisClient> clients, Clock clock,
+            RawAnswers rawAnswers) {
+        this.rawAnswers = rawAnswers;
         this.repository = repository;
         this.aiApiCallRepository = aiApiCallRepository;
         this.promptFactory = promptFactory;
@@ -106,7 +111,7 @@ public class CryptoAnalysisService {
         HttpStatus refusalStatus = HttpStatus.SERVICE_UNAVAILABLE;
         for (AiProvider provider : choice.providers()) {
             if (!isConfigured(provider)) {
-                refusals.add(nameOf(provider) + " has no API key");
+                refusals.add(nameOf(provider) + " is switched off or has no API key");
                 continue;
             }
             Optional<String> limit = findLimit(new JobKey(key, provider));
@@ -183,8 +188,11 @@ public class CryptoAnalysisService {
         saved.setProvider(job.provider());
         saved.setModel(answer.model());
         saved.setContent(toJson(content));
-        saved.setGeneratedAt(clock.instant());
+        Instant writtenAt = RawAnswers.exact(clock.instant());
+        saved.setGeneratedAt(writtenAt);
         repository.save(saved);
+        rawAnswers.keep("crypto", job.key(), job.provider(), writtenAt,
+                List.of(new RawAnswers.Part("ANSWER", answer.model(), answer.json())));
         log.info("Saved crypto analysis: provider={} model={} subject={}", job.provider(), answer.model(), job.key());
     }
 

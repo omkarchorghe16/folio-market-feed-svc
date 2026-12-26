@@ -1,5 +1,7 @@
 package com.stocknews.ipo;
 
+import com.stocknews.ai.AnalysisSections;
+import com.stocknews.ai.AnalysisEntries;
 import com.stocknews.ai.AiProviderException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -17,7 +19,6 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.Predicate;
 
 /** Checks an AI answer about an IPO before it is saved: entries without their essential values are left out. */
 @Component
@@ -47,22 +48,22 @@ public class IpoAnalysisParser {
         return new IpoAnalysisContent(
                 raw.summary(),
                 raw.businessModel(),
-                keep(raw.highlights(), (Highlight highlight) -> !isBlank(highlight.label())
-                        && !isBlank(highlight.value())),
-                keep(raw.useOfProceeds(), (Proceeds proceeds) -> !isBlank(proceeds.purpose())).stream()
+                AnalysisEntries.keep(raw.highlights()),
+                AnalysisEntries.keep(raw.useOfProceeds()).stream()
                         .map(proceeds -> new Proceeds(proceeds.purpose(), cleanShare(proceeds.sharePercent()),
                                 proceeds.detail()))
                         .toList(),
-                keep(raw.strengths(), (Point point) -> !isBlank(point.title())),
-                keep(raw.risks(), (Risk risk) -> !isBlank(risk.title())).stream()
+                AnalysisEntries.keep(raw.strengths()),
+                AnalysisEntries.keep(raw.risks()).stream()
                         .map(risk -> new Risk(risk.title(), orElse(risk.level(), LEVELS, "MEDIUM"), risk.detail()))
                         .toList(),
-                keep(raw.peers(), (Peer peer) -> !isBlank(peer.name())),
+                AnalysisEntries.keep(raw.peers()),
                 cleanValuation(raw.valuation()),
                 cleanTexts(raw.redFlags()),
                 cleanTexts(raw.checklist()),
                 cleanVerdict(raw.verdict()),
-                raw.notes());
+                raw.notes(),
+                AnalysisSections.clean(raw.sections()));
     }
 
     private static Valuation cleanValuation(Valuation raw) {
@@ -89,9 +90,6 @@ public class IpoAnalysisParser {
         return texts == null ? List.of() : texts.stream().filter(text -> !isBlank(text)).toList();
     }
 
-    private static <T> List<T> keep(List<T> items, Predicate<T> isUsable) {
-        return items == null ? List.of() : items.stream().filter(Objects::nonNull).filter(isUsable).toList();
-    }
 
     private static boolean isBlank(String text) {
         return text == null || text.isBlank();

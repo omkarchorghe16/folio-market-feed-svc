@@ -1,5 +1,6 @@
 package com.stocknews.etf;
 
+import com.stocknews.ai.AnalysisSection;
 import com.stocknews.ai.StockRow;
 
 import java.util.List;
@@ -41,7 +42,8 @@ public record EtfTypeAnalysisContent(
         Verdict verdict,
         List<String> sources,
         String notes,
-        List<StockRow> stocks) {
+        List<StockRow> stocks,
+        List<AnalysisSection> sections) {
 
     /** This analysis with the sections of the second part taken from another answer. */
     public EtfTypeAnalysisContent withExtraSections(EtfTypeAnalysisContent extra) {
@@ -49,7 +51,7 @@ public record EtfTypeAnalysisContent(
                 extra.howItWorks, extra.structure, extra.indices, extra.countries, extra.developments,
                 extra.calendarYears, extra.lifeCycle, drivers, extra.issuers, extra.performance, extra.costs,
                 extra.tax, extra.valuation, extra.comparisons, extra.portfolioRole, risks, etfs, bestEtfs,
-                extra.worstEtfs, extra.fundAlternatives, verdict, extra.sources, notes, stocks);
+                extra.worstEtfs, extra.fundAlternatives, verdict, extra.sources, notes, stocks, extra.sections);
     }
 
     /** This analysis with the stock table of the third part. */
@@ -57,7 +59,7 @@ public record EtfTypeAnalysisContent(
         return new EtfTypeAnalysisContent(summary, usedFor, boundaries, categoryStats, composition, topHoldings,
                 howItWorks, structure, indices, countries, developments, calendarYears, lifeCycle, drivers, issuers,
                 performance, costs, tax, valuation, comparisons, portfolioRole, risks, etfs, bestEtfs, worstEtfs,
-                fundAlternatives, verdict, sources, notes, newStocks);
+                fundAlternatives, verdict, sources, notes, newStocks, sections);
     }
 
     public record Metric(String label, String value, String note) {

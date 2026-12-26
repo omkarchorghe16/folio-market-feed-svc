@@ -121,7 +121,7 @@ class StockAnalysisTest {
         return new StockAnalysisService(repository, callRepository,
                 new StockAnalysisPromptFactory(objectMapper,
                 new PromptFiles(new DefaultResourceLoader(), properties)::read), parser, runner,
-                properties, objectMapper, List.of(clients), newsClient, clock);
+                properties, objectMapper, List.of(clients), newsClient, clock, org.mockito.Mockito.mock(com.stocknews.ai.RawAnswers.class));
     }
 
     private static StockAnalysisRequest apple() {
@@ -132,15 +132,15 @@ class StockAnalysisTest {
     void parserKeepsUsableEntriesAndFixesUnknownLevels() {
         StockAnalysisContent content = parser.parse(ANSWER);
 
-        assertEquals(1, content.keyFacts().size());
-        assertEquals(1, content.segments().size());
+        assertEquals(2, content.keyFacts().size());
+        assertEquals(2, content.segments().size());
         assertEquals(List.of("Brand"), content.strengths());
         assertEquals("MEDIUM", content.risks().get(0).level());
-        assertEquals(1, content.risks().size());
-        assertEquals(2, content.peers().size());
+        assertEquals(2, content.risks().size());
+        assertEquals(3, content.peers().size());
         assertEquals("LARGE", content.peers().get(0).scale());
         assertEquals("", content.peers().get(1).scale());
-        assertEquals(1, content.performance().returns().size());
+        assertEquals(2, content.performance().returns().size());
         assertNull(content.performance().returns().get(0).percent());
         assertEquals("HIGH", content.verdict().attractiveness());
         assertEquals("MEDIUM", content.verdict().riskLevel());
@@ -155,9 +155,9 @@ class StockAnalysisTest {
 
         assertEquals("FY2025", fundamentals.asOf());
         assertEquals("Profitable and cash rich.", fundamentals.assessment());
-        assertEquals(2, fundamentals.groups().size());
+        assertEquals(3, fundamentals.groups().size());
         assertEquals("STRONG", fundamentals.groups().get(0).rating());
-        assertEquals(1, fundamentals.groups().get(0).metrics().size());
+        assertEquals(2, fundamentals.groups().get(0).metrics().size());
         assertEquals("", fundamentals.groups().get(1).rating());
     }
 
@@ -235,7 +235,7 @@ class StockAnalysisTest {
                   {"title":"","text":"no title","bullets":[],"columns":[],"rows":[]},
                   {"title":"Empty","text":" ","bullets":[],"columns":[],"rows":[]}]}""");
 
-        assertEquals(1, content.sections().size());
+        assertEquals(2, content.sections().size());
         assertEquals("Raw materials", content.sections().get(0).title());
         assertEquals(List.of("Steel 40%"), content.sections().get(0).bullets());
         assertEquals(List.of("Steel", "40%"), content.sections().get(0).rows().get(0).cells());

@@ -1,5 +1,7 @@
 package com.stocknews.mutualfund;
 
+import com.stocknews.ai.AnalysisSections;
+import com.stocknews.ai.AnalysisEntries;
 import com.stocknews.ai.AiProviderException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -18,7 +20,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.Predicate;
 
 /** Checks an AI answer about a mutual fund or category before it is saved: entries without their essentials are left out. */
 @Component
@@ -50,18 +51,19 @@ public class MutualFundAnalysisParser {
             throw new AiProviderException("The AI answer had no summary");
         }
         return new Content(raw.summary(), raw.whatItIs(), metrics(raw.keyFacts()),
-                keep(raw.funds(), (FundNote fund) -> !isBlank(fund.name())), raw.portfolio(),
+                AnalysisEntries.keep(raw.funds()), raw.portfolio(),
                 raw.performance() == null ? null : new Performance(raw.performance().asOf(),
                         raw.performance().summary(), metrics(raw.performance().risk())),
-                keep(raw.drivers(), (Driver driver) -> !isBlank(driver.title())).stream()
+                AnalysisEntries.keep(raw.drivers()).stream()
                         .map(driver -> new Driver(driver.title(), orElse(driver.effect(), EFFECTS, "NEUTRAL"),
                                 orElse(driver.impact(), LEVELS, "MEDIUM"), driver.detail()))
                         .toList(),
-                keep(raw.risks(), (Risk risk) -> !isBlank(risk.title())).stream()
+                AnalysisEntries.keep(raw.risks()).stream()
                         .map(risk -> new Risk(risk.title(), orElse(risk.level(), LEVELS, "MEDIUM"), risk.detail()))
                         .toList(),
-                keep(raw.alternatives(), (FundNote fund) -> !isBlank(fund.name())), raw.suitability(),
-                raw.taxation(), verdict(raw.verdict()), raw.notes());
+                AnalysisEntries.keep(raw.alternatives()), raw.suitability(),
+                raw.taxation(), verdict(raw.verdict()), raw.notes(),
+                AnalysisSections.clean(raw.sections()));
     }
 
     private static Verdict verdict(Verdict raw) {
@@ -72,7 +74,9 @@ public class MutualFundAnalysisParser {
     }
 
     private static List<Metric> metrics(List<Metric> raw) {
-        return keep(raw, (Metric metric) -> !isBlank(metric.label()) && !isBlank(metric.value()));
+        return AnalysisEntries.keep(raw).stream()
+                .map(metric -> isBlank(metric.value()) ? new Metric(metric.label(), "—", metric.note()) : metric)
+                .toList();
     }
 
     private static String orElse(String value, Set<String> allowed, String fallback) {
@@ -84,9 +88,6 @@ public class MutualFundAnalysisParser {
         return texts == null ? List.of() : texts.stream().filter(text -> !isBlank(text)).toList();
     }
 
-    private static <T> List<T> keep(List<T> items, Predicate<T> isUsable) {
-        return items == null ? List.of() : items.stream().filter(Objects::nonNull).filter(isUsable).toList();
-    }
 
     private static boolean isBlank(String text) {
         return text == null || text.isBlank();

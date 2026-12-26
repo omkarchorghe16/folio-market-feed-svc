@@ -40,11 +40,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Claude is paid and for administrators only: the backend refuses anyone else even on a direct call, an administrator gets
- * Claude first for AUTO while it is on, and only an administrator changes the switch and the model.
+ * Claude is paid and for administrators only: the backend refuses anyone else even on a direct call, AUTO never becomes
+ * Claude, and only an administrator changes the switches and the model.
  */
-@WebMvcTest(AiProvidersController.class)
-@Import({AdminAuthConfig.class, AiProviderAccessConfig.class, ClaudeProperties.class, AiProviderAccessTest.Echo.class})
+@WebMvcTest({AiProvidersController.class, RawAnswersController.class})
+@Import({AdminAuthConfig.class, AiProviderAccessConfig.class, ClaudeProperties.class, GeminiProperties.class, GroqProperties.class, AiProviderAccessTest.Echo.class})
 @TestPropertySource(properties = "auth.require-sign-in=false")
 class AiProviderAccessTest {
     private static final RSAKey SIGNER = signer();
@@ -71,6 +71,8 @@ class AiProviderAccessTest {
     private MockMvc mvc;
     @MockitoBean
     private AiProviderSettings settings;
+    @MockitoBean
+    private RawAnswers rawAnswers;
 
     private static RSAKey signer() {
         try {
@@ -108,9 +110,9 @@ class AiProviderAccessTest {
     }
 
     @Test
-    void anAdminGetsClaudeFirstWhenNoProviderOrAutoIsAsked() throws Exception {
-        org.junit.jupiter.api.Assertions.assertEquals("CLAUDE_FIRST", ask("ADMIN", ""));
-        org.junit.jupiter.api.Assertions.assertEquals("CLAUDE_FIRST", ask("ADMIN", "?provider=AUTO"));
+    void anAdminKeepsTheChoiceTheyAskedForAndAutoNeverBecomesClaude() throws Exception {
+        org.junit.jupiter.api.Assertions.assertEquals("AUTO", ask("ADMIN", ""));
+        org.junit.jupiter.api.Assertions.assertEquals("AUTO", ask("ADMIN", "?provider=AUTO"));
         org.junit.jupiter.api.Assertions.assertEquals("CLAUDE", ask("ADMIN", "?provider=CLAUDE"));
         org.junit.jupiter.api.Assertions.assertEquals("GEMINI", ask("ADMIN", "?provider=GEMINI"));
         org.junit.jupiter.api.Assertions.assertEquals("GROQ", ask("ADMIN", "?provider=GROQ"));
@@ -121,7 +123,7 @@ class AiProviderAccessTest {
         for (String role : new String[] {"USER", null}) {
             org.junit.jupiter.api.Assertions.assertEquals("AUTO", ask(role, ""));
             org.junit.jupiter.api.Assertions.assertEquals("AUTO", ask(role, "?provider=AUTO"));
-            for (String claude : new String[] {"CLAUDE", "CLAUDE_FIRST"}) {
+            for (String claude : new String[] {"CLAUDE"}) {
                 var request = post("/api/stocks/AAPL/analysis?provider=" + claude);
                 if (role != null) {
                     request.header("Authorization", token(role));
@@ -140,13 +142,6 @@ class AiProviderAccessTest {
         org.junit.jupiter.api.Assertions.assertEquals("AUTO", ask("ADMIN", ""));
         mvc.perform(post("/api/stocks/AAPL/analysis?provider=CLAUDE").header("Authorization", token("ADMIN")))
                 .andExpect(status().isForbidden()).andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("switched off")));
-    }
-
-    @Test
-    void withoutAKeyAnAdminKeepsAuto() throws Exception {
-        when(settings.isClaudeConfigured()).thenReturn(false);
-
-        org.junit.jupiter.api.Assertions.assertEquals("AUTO", ask("ADMIN", ""));
     }
 
     @Test
@@ -178,6 +173,40 @@ class AiProviderAccessTest {
                 .content(body)).andExpect(status().isOk()).andExpect(jsonPath("$.configured").value(true))
                 .andExpect(jsonPath("$.models[0].id").value("claude-sonnet-5-5")).andExpect(jsonPath("$.apiKey").doesNotExist());
         verify(settings).updateClaude(true, "claude-haiku-5-5");
+    }
+
+    @Test
+    void theListOffersOnlyTheProvidersThatAreOn() throws Exception {
+        when(settings.isEnabled(AiProvider.GEMINI)).thenReturn(true);
+        when(settings.isClaudeEnabled()).thenReturn(false);
+
+        mvc.perform(get("/api/ai/providers").header("Authorization", token("ADMIN"))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.providers").value(org.hamcrest.Matchers.contains("GEMINI")));
+    }
+
+    @Test
+    void onlyAnAdminReadsOrChangesAProvidersSwitch() throws Exception {
+        mvc.perform(get("/api/ai/providers/switches")).andExpect(status().isUnauthorized());
+        mvc.perform(put("/api/ai/providers/switches/GROQ").header("Authorization", token("USER"))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"enabled\":false}")).andExpect(status().isForbidden());
+
+        mvc.perform(put("/api/ai/providers/switches/GROQ").header("Authorization", token("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"enabled\":false}")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[2].provider").value("CLAUDE")).andExpect(jsonPath("$[2].paid").value(true));
+        verify(settings).setEnabled(AiProvider.GROQ, false);
+    }
+
+    @Test
+    void onlyAnAdminReadsARawAnswer() throws Exception {
+        String url = "/api/ai/raw?kind=stock&provider=GEMINI&generatedAt=2026-12-25T10:00:00.123456Z";
+        when(rawAnswers.find(org.mockito.ArgumentMatchers.eq("stock"), org.mockito.ArgumentMatchers.eq(AiProvider.GEMINI),
+                org.mockito.ArgumentMatchers.any())).thenReturn(java.util.Optional.of(
+                        java.util.List.of(new RawAnswers.Part("ANSWER", "m", "{\"summary\":\"S\"}"))));
+
+        mvc.perform(get(url)).andExpect(status().isUnauthorized());
+        mvc.perform(get(url).header("Authorization", token("USER"))).andExpect(status().isForbidden());
+        mvc.perform(get(url).header("Authorization", token("ADMIN"))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.parts[0].text").value("{\"summary\":\"S\"}"));
     }
 
     /** The mock again, as a target for "never called" checks on the refused calls (updateClaude is the only write). */

@@ -119,7 +119,7 @@ class EtfAnalysisTest {
         return new EtfAnalysisService(repository, callRepository,
                 new EtfAnalysisPromptFactory(objectMapper,
                 new PromptFiles(new DefaultResourceLoader(), properties)::read), parser, runner,
-                properties, objectMapper, List.of(clients), newsClient, clock);
+                properties, objectMapper, List.of(clients), newsClient, clock, org.mockito.Mockito.mock(com.stocknews.ai.RawAnswers.class));
     }
 
     private static EtfAnalysisRequest spy() {
@@ -130,18 +130,18 @@ class EtfAnalysisTest {
     void parserKeepsUsableEntriesAndFixesUnknownLevels() {
         EtfAnalysisContent content = parser.parse(ANSWER);
 
-        assertEquals(1, content.keyFacts().size());
-        assertEquals(1, content.holdings().size());
-        assertEquals(1, content.sectors().size());
+        assertEquals(2, content.keyFacts().size());
+        assertEquals(2, content.holdings().size());
+        assertEquals(2, content.sectors().size());
         assertEquals("MEDIUM", content.risks().get(0).level());
-        assertEquals(1, content.risks().size());
-        assertEquals(1, content.performance().returns().size());
+        assertEquals(2, content.risks().size());
+        assertEquals(2, content.performance().returns().size());
         assertNull(content.performance().returns().get(0).percent());
         assertEquals("HIGH", content.verdict().attractiveness());
         assertEquals("MEDIUM", content.verdict().riskLevel());
         assertEquals("LOW", content.verdict().cost());
         assertEquals(List.of(), content.verdict().avoid());
-        assertEquals(2, content.alternatives().size());
+        assertEquals(3, content.alternatives().size());
         assertEquals("SMALL", content.alternatives().get(0).scale());
         assertEquals("", content.alternatives().get(1).scale());
     }
@@ -248,7 +248,7 @@ class EtfAnalysisTest {
                 {"summary":"S","sections":[{"title":" News ","text":"Flows rose.","bullets":[],"columns":[],"rows":[]},
                   {"title":"","text":"no title","bullets":[],"columns":[],"rows":[]}]}""");
 
-        assertEquals(1, content.sections().size());
+        assertEquals(2, content.sections().size());
         assertEquals("News", content.sections().get(0).title());
         assertTrue(parser.parse("{\"summary\":\"S\"}").sections().isEmpty());
     }

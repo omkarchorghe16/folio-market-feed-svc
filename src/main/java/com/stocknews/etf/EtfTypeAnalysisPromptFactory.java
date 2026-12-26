@@ -1,5 +1,6 @@
 package com.stocknews.etf;
 
+import com.stocknews.ai.AnalysisSections;
 import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.common.model.SectorMarket;
 import com.stocknews.prompt.PromptKey;
@@ -76,7 +77,8 @@ public class EtfTypeAnalysisPromptFactory {
         String editable = fillPlaceholders(promptTexts.text(PromptKey.ETF_TYPE), Map.of(
                 "type", name, "country", country, "currency", currency, "date", date, "symbols", tickers,
                 "details", details));
-        return new SectorAnalysisPrompt(RULES + "\n" + part.limits(), editable, request, schemas.get(part));
+        return new SectorAnalysisPrompt(RULES + "\n" + part.limits()
+                + (part == EtfTypePart.EXTRA ? AnalysisSections.RULE : ""), editable, request, schemas.get(part));
     }
 
     /** One pass, so a value that looks like a placeholder stays as it is. */

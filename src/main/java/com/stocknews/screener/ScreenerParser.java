@@ -14,11 +14,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
-/** Checks an AI answer to a screen before it is saved: rows without a ticker or a name are dropped, as are repeats. */
+/** Checks an AI answer to a screen before it is saved: only empty rows and repeats of a company are dropped. */
 @Component
 public class ScreenerParser {
-    static final int MAX_STOCKS = 15;
-
     private final ObjectReader reader;
 
     public ScreenerParser(ObjectMapper objectMapper) {
@@ -34,12 +32,11 @@ public class ScreenerParser {
         if (raw.stocks() != null) {
             raw.stocks().stream()
                     .filter(Objects::nonNull)
-                    .filter(stock -> !isBlank(stock.symbol()) && !isBlank(stock.name()))
-                    .forEach(stock -> bySymbol.putIfAbsent(stock.symbol().trim().toUpperCase(Locale.ROOT), stock));
+                    .filter(stock -> !isBlank(stock.symbol()) || !isBlank(stock.name()))
+                    .forEach(stock -> bySymbol.putIfAbsent(key(stock), stock));
         }
         List<Stock> stocks = bySymbol.entrySet().stream()
-                .limit(MAX_STOCKS)
-                .map(entry -> withSymbol(entry.getValue(), entry.getKey()))
+                .map(entry -> withSymbol(entry.getValue(), symbol(entry.getValue())))
                 .toList();
         if (stocks.isEmpty() && isBlank(raw.summary())) {
             throw new AiProviderException("The AI answer had no stocks and no explanation");
@@ -58,6 +55,15 @@ public class ScreenerParser {
             // The cause is dropped: Jackson messages quote the answer.
             throw new AiProviderException("The AI answer was not valid screen data");
         }
+    }
+
+    /** A repeat has the same ticker, or the same name where there is no ticker. */
+    private static String key(Stock stock) {
+        return isBlank(stock.symbol()) ? "name:" + stock.name().trim().toUpperCase(Locale.ROOT) : symbol(stock);
+    }
+
+    private static String symbol(Stock stock) {
+        return isBlank(stock.symbol()) ? "" : stock.symbol().trim().toUpperCase(Locale.ROOT);
     }
 
     private static Stock withSymbol(Stock stock, String symbol) {

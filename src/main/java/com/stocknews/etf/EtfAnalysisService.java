@@ -1,5 +1,6 @@
 package com.stocknews.etf;
 
+import com.stocknews.ai.RawAnswers;
 import com.stocknews.ai.AiApiCall;
 import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AnalysisDrafts;
@@ -57,6 +58,7 @@ public class EtfAnalysisService {
     private final ResearchProperties researchProperties;
     private final ObjectMapper objectMapper;
     private final List<SectorAnalysisClient> clients;
+    private final RawAnswers rawAnswers;
     private final AnalysisNewsClient newsClient;
     private final Clock clock;
     private final Set<JobKey> pending = ConcurrentHashMap.newKeySet();
@@ -68,15 +70,18 @@ public class EtfAnalysisService {
     public EtfAnalysisService(EtfAnalysisRepository repository, AiApiCallRepository aiApiCallRepository,
             EtfAnalysisPromptFactory promptFactory, EtfAnalysisParser parser, ResearchTaskRunner researchTaskRunner,
             ResearchProperties researchProperties, ObjectMapper objectMapper, List<SectorAnalysisClient> clients,
-            AnalysisNewsClient newsClient) {
+            AnalysisNewsClient newsClient,
+            RawAnswers rawAnswers) {
         this(repository, aiApiCallRepository, promptFactory, parser, researchTaskRunner, researchProperties,
-                objectMapper, clients, newsClient, Clock.systemUTC());
+                objectMapper, clients, newsClient, Clock.systemUTC(), rawAnswers);
     }
 
     EtfAnalysisService(EtfAnalysisRepository repository, AiApiCallRepository aiApiCallRepository,
             EtfAnalysisPromptFactory promptFactory, EtfAnalysisParser parser, ResearchTaskRunner researchTaskRunner,
             ResearchProperties researchProperties, ObjectMapper objectMapper, List<SectorAnalysisClient> clients,
-            AnalysisNewsClient newsClient, Clock clock) {
+            AnalysisNewsClient newsClient, Clock clock,
+            RawAnswers rawAnswers) {
+        this.rawAnswers = rawAnswers;
         this.repository = repository;
         this.aiApiCallRepository = aiApiCallRepository;
         this.promptFactory = promptFactory;
@@ -112,7 +117,7 @@ public class EtfAnalysisService {
         HttpStatus refusalStatus = HttpStatus.SERVICE_UNAVAILABLE;
         for (AiProvider provider : choice.providers()) {
             if (!isConfigured(provider)) {
-                refusals.add(nameOf(provider) + " has no API key");
+                refusals.add(nameOf(provider) + " is switched off or has no API key");
                 continue;
             }
             Optional<String> limit = findLimit(new JobKey(market, symbol, provider));
@@ -192,8 +197,11 @@ public class EtfAnalysisService {
         saved.setProvider(job.provider());
         saved.setModel(answer.model());
         saved.setContent(toJson(content));
-        saved.setGeneratedAt(clock.instant());
+        Instant writtenAt = RawAnswers.exact(clock.instant());
+        saved.setGeneratedAt(writtenAt);
         repository.save(saved);
+        rawAnswers.keep("etf", job.market() + ":" + job.symbol(), job.provider(), writtenAt,
+                List.of(new RawAnswers.Part("ANSWER", answer.model(), answer.json())));
         log.info("Saved ETF analysis: provider={} model={} market={} symbol={}", job.provider(), answer.model(),
                 job.market(), job.symbol());
     }

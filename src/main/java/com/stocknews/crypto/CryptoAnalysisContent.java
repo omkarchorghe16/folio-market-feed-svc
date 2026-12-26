@@ -1,5 +1,6 @@
 package com.stocknews.crypto;
 
+import com.stocknews.ai.AnalysisSection;
 import java.util.List;
 
 /**
@@ -23,7 +24,8 @@ public record CryptoAnalysisContent(
         String regulation,
         String security,
         Verdict verdict,
-        String notes) {
+        String notes,
+        List<AnalysisSection> sections) {
 
     public record Metric(String label, String value, String note) {
     }

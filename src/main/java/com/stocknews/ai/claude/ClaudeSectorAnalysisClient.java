@@ -77,7 +77,7 @@ public class ClaudeSectorAnalysisClient implements SectorAnalysisClient {
 
     @Override
     public boolean isConfigured() {
-        return settings.isClaudeConfigured();
+        return settings.isClaudeConfigured() && settings.isEnabled(AiProvider.CLAUDE);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.stocknews.ai.groq;
 
+import com.stocknews.ai.AiProviderSettings;
 import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AiHttpErrors;
 import com.stocknews.ai.AiProvider;
@@ -33,10 +34,13 @@ import java.util.concurrent.Semaphore;
 @Slf4j
 public class GroqSectorAnalysisClient implements SectorAnalysisClient {
     private final RestClient restClient;
+    private final AiProviderSettings settings;
     private final GroqProperties groqProperties;
     private final Semaphore calls;
 
-    public GroqSectorAnalysisClient(@Qualifier("aiRestClient") RestClient restClient, GroqProperties groqProperties) {
+    public GroqSectorAnalysisClient(@Qualifier("aiRestClient") RestClient restClient, GroqProperties groqProperties,
+            AiProviderSettings settings) {
+        this.settings = settings;
         this.restClient = restClient;
         this.groqProperties = groqProperties;
         this.calls = new Semaphore(groqProperties.getParallelCalls(), true);
@@ -59,7 +63,7 @@ public class GroqSectorAnalysisClient implements SectorAnalysisClient {
     @Override
     public boolean isConfigured() {
         String apiKey = groqProperties.getApiKey();
-        return apiKey != null && !apiKey.isBlank();
+        return apiKey != null && !apiKey.isBlank() && settings.isEnabled(AiProvider.GROQ);
     }
 
     /** The free plan's tokens a minute leave room for the core sections only. */

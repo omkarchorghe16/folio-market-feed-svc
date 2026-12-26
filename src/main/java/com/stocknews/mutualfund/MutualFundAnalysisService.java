@@ -1,5 +1,6 @@
 package com.stocknews.mutualfund;
 
+import com.stocknews.ai.RawAnswers;
 import com.stocknews.ai.AiApiCall;
 import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AnalysisDrafts;
@@ -61,6 +62,7 @@ public class MutualFundAnalysisService {
     private final ResearchProperties researchProperties;
     private final ObjectMapper objectMapper;
     private final List<SectorAnalysisClient> clients;
+    private final RawAnswers rawAnswers;
     private final Clock clock;
     private final Set<JobKey> pending = ConcurrentHashMap.newKeySet();
     private final AnalysisDrafts<JobKey, Analysis> drafts = new AnalysisDrafts<>();
@@ -71,16 +73,19 @@ public class MutualFundAnalysisService {
     public MutualFundAnalysisService(MfAnalysisRepository repository, AiApiCallRepository aiApiCallRepository,
             MutualFundAnalysisPromptFactory promptFactory, MutualFundAnalysisParser parser,
             MutualFundCatalogService catalogService, ResearchTaskRunner researchTaskRunner,
-            ResearchProperties researchProperties, ObjectMapper objectMapper, List<SectorAnalysisClient> clients) {
+            ResearchProperties researchProperties, ObjectMapper objectMapper, List<SectorAnalysisClient> clients,
+            RawAnswers rawAnswers) {
         this(repository, aiApiCallRepository, promptFactory, parser, catalogService, researchTaskRunner,
-                researchProperties, objectMapper, clients, Clock.systemUTC());
+                researchProperties, objectMapper, clients, Clock.systemUTC(), rawAnswers);
     }
 
     MutualFundAnalysisService(MfAnalysisRepository repository, AiApiCallRepository aiApiCallRepository,
             MutualFundAnalysisPromptFactory promptFactory, MutualFundAnalysisParser parser,
             MutualFundCatalogService catalogService, ResearchTaskRunner researchTaskRunner,
             ResearchProperties researchProperties, ObjectMapper objectMapper, List<SectorAnalysisClient> clients,
-            Clock clock) {
+            Clock clock,
+            RawAnswers rawAnswers) {
+        this.rawAnswers = rawAnswers;
         this.repository = repository;
         this.aiApiCallRepository = aiApiCallRepository;
         this.promptFactory = promptFactory;
@@ -119,7 +124,7 @@ public class MutualFundAnalysisService {
         HttpStatus refusalStatus = HttpStatus.SERVICE_UNAVAILABLE;
         for (AiProvider provider : choice.providers()) {
             if (!isConfigured(provider)) {
-                refusals.add(nameOf(provider) + " has no API key");
+                refusals.add(nameOf(provider) + " is switched off or has no API key");
                 continue;
             }
             Optional<String> limit = findLimit(new JobKey(subjectKey, provider));
@@ -206,8 +211,11 @@ public class MutualFundAnalysisService {
         saved.setProvider(job.provider());
         saved.setModel(answer.model());
         saved.setContent(toJson(content));
-        saved.setGeneratedAt(clock.instant());
+        Instant writtenAt = RawAnswers.exact(clock.instant());
+        saved.setGeneratedAt(writtenAt);
         repository.save(saved);
+        rawAnswers.keep("mutual-fund", job.key(), job.provider(), writtenAt,
+                List.of(new RawAnswers.Part("ANSWER", answer.model(), answer.json())));
         log.info("Saved mutual fund analysis: provider={} model={} subject={}", job.provider(), answer.model(),
                 job.key());
     }

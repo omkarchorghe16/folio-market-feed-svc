@@ -1,5 +1,6 @@
 package com.stocknews.etf;
 
+import com.stocknews.ai.RawAnswers;
 import com.stocknews.ai.StockRow;
 import com.stocknews.ai.AiApiCall;
 import com.stocknews.ai.AiMetrics;
@@ -58,6 +59,7 @@ public class EtfTypeAnalysisService {
     private final ResearchProperties researchProperties;
     private final ObjectMapper objectMapper;
     private final List<SectorAnalysisClient> clients;
+    private final RawAnswers rawAnswers;
     private final Clock clock;
     private final Set<JobKey> pending = ConcurrentHashMap.newKeySet();
     private final AnalysisDrafts<JobKey, Analysis> drafts = new AnalysisDrafts<>();
@@ -68,15 +70,18 @@ public class EtfTypeAnalysisService {
     public EtfTypeAnalysisService(EtfTypeAnalysisRepository repository, AiApiCallRepository aiApiCallRepository,
             EtfTypeAnalysisPromptFactory promptFactory, EtfTypeAnalysisParser parser,
             ResearchTaskRunner researchTaskRunner, ResearchProperties researchProperties, ObjectMapper objectMapper,
-            List<SectorAnalysisClient> clients) {
+            List<SectorAnalysisClient> clients,
+            RawAnswers rawAnswers) {
         this(repository, aiApiCallRepository, promptFactory, parser, researchTaskRunner, researchProperties,
-                objectMapper, clients, Clock.systemUTC());
+                objectMapper, clients, Clock.systemUTC(), rawAnswers);
     }
 
     EtfTypeAnalysisService(EtfTypeAnalysisRepository repository, AiApiCallRepository aiApiCallRepository,
             EtfTypeAnalysisPromptFactory promptFactory, EtfTypeAnalysisParser parser,
             ResearchTaskRunner researchTaskRunner, ResearchProperties researchProperties, ObjectMapper objectMapper,
-            List<SectorAnalysisClient> clients, Clock clock) {
+            List<SectorAnalysisClient> clients, Clock clock,
+            RawAnswers rawAnswers) {
+        this.rawAnswers = rawAnswers;
         this.repository = repository;
         this.aiApiCallRepository = aiApiCallRepository;
         this.promptFactory = promptFactory;
@@ -112,7 +117,7 @@ public class EtfTypeAnalysisService {
         HttpStatus refusalStatus = HttpStatus.SERVICE_UNAVAILABLE;
         for (AiProvider provider : choice.providers()) {
             if (!isConfigured(provider)) {
-                refusals.add(nameOf(provider) + " has no API key");
+                refusals.add(nameOf(provider) + " is switched off or has no API key");
                 continue;
             }
             Optional<String> limit = findLimit(new JobKey(market, key, provider));
@@ -185,6 +190,7 @@ public class EtfTypeAnalysisService {
         EtfTypeAnalysisContent content = null;
         EtfTypeAnalysisContent extra = null;
         List<StockRow> stocks = List.of();
+        List<RawAnswers.Part> raw = new ArrayList<>();
         String gap = null;
         for (EtfTypePart part : EtfTypePart.values()) {
             if (part != EtfTypePart.CORE && !writesExtra) {
@@ -217,6 +223,7 @@ public class EtfTypeAnalysisService {
                     case STOCKS -> stocks = parser.parseStocks(answer.json());
                 }
                 models.add(answer.model());
+                raw.add(new RawAnswers.Part(part.name(), answer.model(), answer.json()));
                 drafts.put(job, draftOf(job,
                         (extra == null ? content : content.withExtraSections(extra)).withStocks(stocks)));
             } catch (AiProviderException exception) {
@@ -248,8 +255,10 @@ public class EtfTypeAnalysisService {
         saved.setProvider(job.provider());
         saved.setModel(String.join(", ", models));
         saved.setContent(toJson(report));
-        saved.setGeneratedAt(clock.instant());
+        Instant writtenAt = RawAnswers.exact(clock.instant());
+        saved.setGeneratedAt(writtenAt);
         repository.save(saved);
+        rawAnswers.keep("etf-type", job.market() + ":" + job.key(), job.provider(), writtenAt, raw);
         if (gap != null) {
             failures.put(job, "Saved without some sections: " + gap);
         }

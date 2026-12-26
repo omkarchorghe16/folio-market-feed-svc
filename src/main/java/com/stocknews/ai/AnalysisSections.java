@@ -3,13 +3,16 @@ package com.stocknews.ai;
 import java.util.List;
 import java.util.Objects;
 
-/** Checks the open sections and the news of an analysis before they are saved; unusable entries are left out. */
+/** Checks the open sections and the news of an analysis before they are saved; unusable entries are left out; nothing is cut short. */
 public final class AnalysisSections {
-    static final int MAX_SECTIONS = 40;
-    static final int MAX_BULLETS = 30;
-    static final int MAX_COLUMNS = 10;
-    static final int MAX_ROWS = 60;
-    static final int MAX_NEWS = 15;
+
+    /** The rule that asks a provider for the free-form parts, for the analyses whose other fields are fixed. */
+    public static final String RULE = """
+
+            sections: every part of the owner's prompt, and every other finding, that the fields above cannot hold: one \
+            object per part with title, text (at most 80 words), bullets (at most 10, at most 25 words each) and, for a \
+            table, columns (at most 8) and rows (at most 15, each with its cells); leave what a part does not use empty. \
+            Write no web links.""";
 
     private AnalysisSections() {
     }
@@ -20,10 +23,8 @@ public final class AnalysisSections {
         }
         return raw.stream()
                 .filter(Objects::nonNull)
-                .filter(section -> !isBlank(section.title()))
                 .map(AnalysisSections::cleanSection)
                 .filter(section -> !isBlank(section.text()) || !section.bullets().isEmpty() || !section.rows().isEmpty())
-                .limit(MAX_SECTIONS)
                 .toList();
     }
 
@@ -35,7 +36,6 @@ public final class AnalysisSections {
         return raw.stream()
                 .filter(Objects::nonNull)
                 .filter(item -> !isBlank(item.headline()))
-                .limit(MAX_NEWS)
                 .toList();
     }
 
@@ -60,18 +60,17 @@ public final class AnalysisSections {
     }
 
     private static AnalysisSection cleanSection(AnalysisSection section) {
-        List<String> columns = texts(section.columns()).stream().limit(MAX_COLUMNS).toList();
+        List<String> columns = texts(section.columns()).stream().toList();
         List<AnalysisSection.Row> rows = section.rows() == null ? List.<AnalysisSection.Row>of()
                 : section.rows().stream()
                         .filter(Objects::nonNull)
                         .map(row -> new AnalysisSection.Row(row.cells() == null ? List.<String>of()
                                 : row.cells().stream().map(cell -> cell == null ? "" : cell.strip())
-                                        .limit(MAX_COLUMNS).toList()))
+                                        .toList()))
                         .filter(row -> row.cells().stream().anyMatch(cell -> !cell.isEmpty()))
-                        .limit(MAX_ROWS)
-                        .toList();
-        return new AnalysisSection(section.title().strip(), section.text() == null ? "" : section.text().strip(),
-                texts(section.bullets()).stream().limit(MAX_BULLETS).toList(), columns, rows);
+                                                .toList();
+        return new AnalysisSection(isBlank(section.title()) ? "More detail" : section.title().strip(), section.text() == null ? "" : section.text().strip(),
+                texts(section.bullets()).stream().toList(), columns, rows);
     }
 
     private static List<String> texts(List<String> texts) {

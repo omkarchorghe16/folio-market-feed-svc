@@ -42,7 +42,8 @@ public class AdminAuthConfig {
     FilterRegistrationBean<AdminOnlyFilter> adminOnlyFilter(AccessTokenVerifier verifier, ObjectMapper objectMapper) {
         FilterRegistrationBean<AdminOnlyFilter> registration = new FilterRegistrationBean<>(new AdminOnlyFilter(verifier, objectMapper));
         registration.addUrlPatterns("/api/research/sectors", "/api/research/sectors/*", "/api/prompts", "/api/prompts/*",
-                "/api/digest/run", "/api/india/nse/sync", "/api/us/nasdaq/sync", "/api/mutual-funds/sync", "/api/ai/providers/claude");
+                "/api/digest/run", "/api/india/nse/sync", "/api/us/nasdaq/sync", "/api/mutual-funds/sync", "/api/ai/providers/claude",
+                "/api/ai/providers/switches", "/api/ai/providers/switches/*", "/api/ai/raw");
         registration.setOrder(0);
         return registration;
     }

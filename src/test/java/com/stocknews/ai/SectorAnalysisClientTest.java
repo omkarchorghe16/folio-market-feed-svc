@@ -55,8 +55,8 @@ class SectorAnalysisClientTest {
         GroqProperties groqProperties = new GroqProperties();
         groqProperties.setApiKey("groq-test-key");
         groqProperties.setRetryDelaySeconds(0);
-        geminiClient = new GeminiSectorAnalysisClient(restClient, geminiProperties, new ObjectMapper());
-        groqClient = new GroqSectorAnalysisClient(restClient, groqProperties);
+        geminiClient = new GeminiSectorAnalysisClient(restClient, geminiProperties, new ObjectMapper(), allOn());
+        groqClient = new GroqSectorAnalysisClient(restClient, groqProperties, allOn());
     }
 
     @Test
@@ -285,5 +285,11 @@ class SectorAnalysisClientTest {
 
         assertFalse(exception.getMessage().contains("secret detail"));
         assertTrue(exception.getMessage().contains("API key"));
+    }
+
+    private static AiProviderSettings allOn() {
+        AiProviderSettings settings = org.mockito.Mockito.mock(AiProviderSettings.class);
+        org.mockito.Mockito.when(settings.isEnabled(org.mockito.ArgumentMatchers.any())).thenReturn(true);
+        return settings;
     }
 }

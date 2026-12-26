@@ -1,5 +1,7 @@
 package com.stocknews.etf;
 
+import com.stocknews.ai.AnalysisSections;
+import com.stocknews.ai.AnalysisEntries;
 import com.stocknews.ai.AiProviderException;
 import com.stocknews.ai.StockRow;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -102,20 +104,20 @@ public class EtfTypeAnalysisParser {
                 raw.summary(),
                 texts(raw.usedFor()),
                 raw.boundaries(),
-                keep(raw.categoryStats(), (Metric metric) -> !isBlank(metric.label()) && !isBlank(metric.value())),
+                AnalysisEntries.keep(raw.categoryStats()),
                 shares(raw.composition()),
-                keep(raw.topHoldings(), (Holding holding) -> !isBlank(holding.name())).stream()
+                AnalysisEntries.keep(raw.topHoldings()).stream()
                         .map(holding -> new Holding(holding.name(), holding.symbol(), share(holding.weightPercent()),
                                 holding.note()))
                         .toList(),
-                keep(raw.howItWorks(), (Point step) -> !isBlank(step.title())),
+                AnalysisEntries.keep(raw.howItWorks()),
                 raw.structure(),
-                keep(raw.indices(), (IndexInfo index) -> !isBlank(index.name())),
+                AnalysisEntries.keep(raw.indices()),
                 shares(raw.countries()),
-                keep(raw.developments(), (Development item) -> !isBlank(item.title())),
+                AnalysisEntries.keep(raw.developments()),
                 keep(raw.calendarYears(), (CalendarYear year) -> year.year() != null),
                 cleanLifeCycle(raw.lifeCycle()),
-                keep(raw.drivers(), (Driver driver) -> !isBlank(driver.title())).stream()
+                AnalysisEntries.keep(raw.drivers()).stream()
                         .map(driver -> new Driver(driver.title(), orElse(driver.effect(), EFFECTS, "NEUTRAL"),
                                 orElse(driver.impact(), LEVELS, "MEDIUM"), driver.detail()))
                         .toList(),
@@ -124,19 +126,20 @@ public class EtfTypeAnalysisParser {
                 cleanCosts(raw.costs()),
                 raw.tax() == null ? null : new Tax(raw.tax().summary(), raw.tax().crossBorder()),
                 cleanValuation(raw.valuation()),
-                keep(raw.comparisons(), (Comparison comparison) -> !isBlank(comparison.name())),
+                AnalysisEntries.keep(raw.comparisons()),
                 raw.portfolioRole(),
-                keep(raw.risks(), (Risk risk) -> !isBlank(risk.title())).stream()
+                AnalysisEntries.keep(raw.risks()).stream()
                         .map(risk -> new Risk(risk.title(), orElse(risk.level(), LEVELS, "MEDIUM"), risk.detail()))
                         .toList(),
-                keep(raw.etfs(), (EtfRow etf) -> !isBlank(etf.name()) || !isBlank(etf.symbol())),
-                keep(raw.bestEtfs(), (Pick pick) -> !isBlank(pick.name()) || !isBlank(pick.symbol())),
-                keep(raw.worstEtfs(), (Pick pick) -> !isBlank(pick.name()) || !isBlank(pick.symbol())),
-                keep(raw.fundAlternatives(), (FundAlternative fund) -> !isBlank(fund.name())),
+                AnalysisEntries.keep(raw.etfs()),
+                AnalysisEntries.keep(raw.bestEtfs()),
+                AnalysisEntries.keep(raw.worstEtfs()),
+                AnalysisEntries.keep(raw.fundAlternatives()),
                 cleanVerdict(raw.verdict()),
                 texts(raw.sources()),
                 raw.notes(),
-                StockRow.clean(raw.stocks()));
+                StockRow.clean(raw.stocks()),
+                AnalysisSections.clean(raw.sections()));
     }
 
     private static LifeCycle cleanLifeCycle(LifeCycle raw) {
@@ -146,8 +149,8 @@ public class EtfTypeAnalysisParser {
 
     private static Performance cleanPerformance(Performance raw) {
         return raw == null ? null : new Performance(raw.asOf(),
-                keep(raw.returns(), (Return item) -> !isBlank(item.period())),
-                keep(raw.risk(), (Metric metric) -> !isBlank(metric.label()) && !isBlank(metric.value())),
+                AnalysisEntries.keep(raw.returns()),
+                AnalysisEntries.keep(raw.risk()),
                 raw.notes());
     }
 
@@ -157,7 +160,7 @@ public class EtfTypeAnalysisParser {
 
     private static Valuation cleanValuation(Valuation raw) {
         return raw == null ? null : new Valuation(orElse(raw.assessment(), ASSESSMENTS, "UNCLEAR"),
-                keep(raw.metrics(), (Metric metric) -> !isBlank(metric.label()) && !isBlank(metric.value())),
+                AnalysisEntries.keep(raw.metrics()),
                 raw.reasoning());
     }
 
@@ -170,7 +173,7 @@ public class EtfTypeAnalysisParser {
     }
 
     private static List<Share> shares(List<Share> raw) {
-        return keep(raw, (Share item) -> !isBlank(item.name())).stream()
+        return AnalysisEntries.keep(raw).stream()
                 .map(item -> new Share(item.name(), share(item.sharePercent()), item.note()))
                 .toList();
     }
@@ -188,6 +191,7 @@ public class EtfTypeAnalysisParser {
     private static List<String> texts(List<String> texts) {
         return texts == null ? List.of() : texts.stream().filter(text -> !isBlank(text)).toList();
     }
+
 
     private static <T> List<T> keep(List<T> items, Predicate<T> isUsable) {
         return items == null ? List.of() : items.stream().filter(Objects::nonNull).filter(isUsable).toList();

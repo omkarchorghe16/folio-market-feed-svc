@@ -1,5 +1,6 @@
 package com.stocknews.research;
 
+import com.stocknews.ai.RawAnswers;
 import com.stocknews.ai.StockRow;
 import com.stocknews.ai.AiApiCall;
 import com.stocknews.ai.AiMetrics;
@@ -69,6 +70,7 @@ public class SectorAnalysisService {
     private final AnalysisNewsClient newsClient;
     private final Clock clock;
     private final List<SectorAnalysisClient> clients;
+    private final RawAnswers rawAnswers;
     private final TickerChecker tickerChecker;
     private final Set<JobKey> pending = ConcurrentHashMap.newKeySet();
     private final AnalysisDrafts<JobKey, Analysis> drafts = new AnalysisDrafts<>();
@@ -79,16 +81,19 @@ public class SectorAnalysisService {
     public SectorAnalysisService(ResearchStore researchStore, ResearchTaskRunner researchTaskRunner,
             SectorAnalysisPromptFactory sectorAnalysisPromptFactory, SectorAnalysisParser sectorAnalysisParser,
             AiApiCallRepository aiApiCallRepository, ResearchProperties researchProperties, ObjectMapper objectMapper,
-            List<SectorAnalysisClient> clients, TickerChecker tickerChecker, AnalysisNewsClient newsClient) {
+            List<SectorAnalysisClient> clients, TickerChecker tickerChecker, AnalysisNewsClient newsClient,
+            RawAnswers rawAnswers) {
         this(researchStore, researchTaskRunner, sectorAnalysisPromptFactory, sectorAnalysisParser,
                 aiApiCallRepository, researchProperties, objectMapper, clients, tickerChecker, newsClient,
-                Clock.systemUTC());
+                Clock.systemUTC(), rawAnswers);
     }
 
     SectorAnalysisService(ResearchStore researchStore, ResearchTaskRunner researchTaskRunner,
             SectorAnalysisPromptFactory sectorAnalysisPromptFactory, SectorAnalysisParser sectorAnalysisParser,
             AiApiCallRepository aiApiCallRepository, ResearchProperties researchProperties, ObjectMapper objectMapper,
-            List<SectorAnalysisClient> clients, TickerChecker tickerChecker, AnalysisNewsClient newsClient, Clock clock) {
+            List<SectorAnalysisClient> clients, TickerChecker tickerChecker, AnalysisNewsClient newsClient, Clock clock,
+            RawAnswers rawAnswers) {
+        this.rawAnswers = rawAnswers;
         this.researchStore = researchStore;
         this.researchTaskRunner = researchTaskRunner;
         this.sectorAnalysisPromptFactory = sectorAnalysisPromptFactory;
@@ -139,7 +144,7 @@ public class SectorAnalysisService {
         HttpStatus refusalStatus = HttpStatus.SERVICE_UNAVAILABLE;
         for (AiProvider provider : choice.providers()) {
             if (!isConfigured(provider)) {
-                refusals.add(nameOf(provider) + " has no API key");
+                refusals.add(nameOf(provider) + " is switched off or has no API key");
                 continue;
             }
             Optional<String> limit = findLimit(new JobKey(target, provider));
@@ -215,6 +220,7 @@ public class SectorAnalysisService {
         List<StockRow> stocks = List.of();
         List<AnalysisNewsItem> news = List.of();
         String gap = null;
+        List<RawAnswers.Part> raw = new ArrayList<>();
         // An industry report is the shorter one: no outlook sections.
         List<SectorAnalysisPart> parts = client.parts().stream()
                 .filter(part -> !job.target().isIndustry() || part != SectorAnalysisPart.OUTLOOK)
@@ -260,6 +266,7 @@ public class SectorAnalysisService {
                     case SECTIONS -> content = content.withSections(sectorAnalysisParser.parseSections(answer.json()));
                 }
                 models.add(answer.model());
+                raw.add(new RawAnswers.Part(part.name(), answer.model(), answer.json()));
                 drafts.put(job, draftOf(job, content.withExtraSections(competition, outlook, stocks)));
             } catch (AiProviderException exception) {
                 if (part == SectorAnalysisPart.CORE) {
@@ -281,8 +288,11 @@ public class SectorAnalysisService {
             throw new AiProviderException("Some sections could not be written: " + gap);
         }
         SectorAnalysisContent report = content.withExtraSections(competition, outlook, stocks).withNews(news);
+        Instant writtenAt = RawAnswers.exact(clock.instant());
         researchStore.saveAnalysis(job.target(), job.provider(), String.join(", ", models),
-                toJson(job.target().isIndustry() ? report.withoutIndustries() : report), clock.instant());
+                toJson(job.target().isIndustry() ? report.withoutIndustries() : report), writtenAt);
+        rawAnswers.keep("sector", job.target().market() + ":" + job.target().sectorId() + ":" + job.target().industryId(),
+                job.provider(), writtenAt, raw);
         if (gap != null) {
             failures.put(job, "Saved without some sections: " + gap);
         }

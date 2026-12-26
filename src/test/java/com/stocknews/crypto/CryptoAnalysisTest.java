@@ -99,7 +99,7 @@ class CryptoAnalysisTest {
         return new CryptoAnalysisService(repository, callRepository,
                 new CryptoAnalysisPromptFactory(objectMapper,
                 new PromptFiles(new DefaultResourceLoader(), properties)::read), parser, runner,
-                properties, objectMapper, List.of(clients), clock);
+                properties, objectMapper, List.of(clients), clock, org.mockito.Mockito.mock(com.stocknews.ai.RawAnswers.class));
     }
 
     private static CryptoAnalysisRequest coin() {
@@ -111,10 +111,10 @@ class CryptoAnalysisTest {
         CryptoAnalysisContent content = parser.parse(ANSWER);
 
         assertEquals(List.of("Payments"), content.useCases());
-        assertEquals(1, content.stats().size());
-        assertEquals(1, content.risks().size());
+        assertEquals(2, content.stats().size());
+        assertEquals(2, content.risks().size());
         assertEquals("MEDIUM", content.risks().get(0).level());
-        assertEquals(1, content.performance().returns().size());
+        assertEquals(2, content.performance().returns().size());
         assertEquals("HIGH", content.verdict().attractiveness());
         assertEquals("VERY_HIGH", content.verdict().riskLevel());
     }

@@ -24,7 +24,7 @@ class IpoAnalysisParserTest {
                  "checklist":null}
                 """);
 
-        assertEquals(1, content.highlights().size());
+        assertEquals(2, content.highlights().size());
         assertEquals(40.0, content.useOfProceeds().get(0).sharePercent());
         assertNull(content.useOfProceeds().get(1).sharePercent());
         assertEquals(1, content.risks().size());

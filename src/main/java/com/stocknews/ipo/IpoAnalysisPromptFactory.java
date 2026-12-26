@@ -1,5 +1,6 @@
 package com.stocknews.ipo;
 
+import com.stocknews.ai.AnalysisSections;
 import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.common.model.SectorMarket;
 import com.stocknews.prompt.PromptKey;
@@ -67,7 +68,7 @@ public class IpoAnalysisPromptFactory {
         String editable = fillPlaceholders(promptTexts.text(PromptKey.IPO), Map.of(
                 "company", company, "symbol", symbol == null ? "no symbol yet" : symbol, "country", country,
                 "currency", currency, "date", date, "details", details));
-        return new SectorAnalysisPrompt(RULES, editable, request, schema);
+        return new SectorAnalysisPrompt(RULES + AnalysisSections.RULE, editable, request, schema);
     }
 
     private static String fillPlaceholders(String text, Map<String, String> values) {

@@ -1,5 +1,7 @@
 package com.stocknews.crypto;
 
+import com.stocknews.ai.AnalysisSections;
+import com.stocknews.ai.AnalysisEntries;
 import com.stocknews.ai.AiProviderException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -22,7 +24,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.Predicate;
 
 /** Checks an AI answer about a coin or a group before it is saved: entries without their essential values are left out. */
 @Component
@@ -70,28 +71,29 @@ public class CryptoAnalysisParser {
                 raw.whatItIs(),
                 texts(raw.useCases()),
                 metrics(raw.stats()),
-                keep(raw.technology(), (Point point) -> !isBlank(point.title())),
+                AnalysisEntries.keep(raw.technology()),
                 raw.tokenomics() == null ? null : new Tokenomics(raw.tokenomics().summary(), metrics(raw.tokenomics().metrics())),
-                keep(raw.coins(), (CoinRow coin) -> !isBlank(coin.name()) || !isBlank(coin.symbol())),
+                AnalysisEntries.keep(raw.coins()),
                 cleanPerformance(raw.performance()),
-                keep(raw.drivers(), (Driver driver) -> !isBlank(driver.title())).stream()
+                AnalysisEntries.keep(raw.drivers()).stream()
                         .map(driver -> new Driver(driver.title(), orElse(driver.effect(), EFFECTS, "NEUTRAL"),
                                 orElse(driver.impact(), LEVELS, "MEDIUM"), driver.detail()))
                         .toList(),
-                keep(raw.risks(), (Risk risk) -> !isBlank(risk.title())).stream()
+                AnalysisEntries.keep(raw.risks()).stream()
                         .map(risk -> new Risk(risk.title(), orElse(risk.level(), LEVELS, "MEDIUM"), risk.detail()))
                         .toList(),
-                keep(raw.competitors(), (Competitor competitor) -> !isBlank(competitor.name())),
-                keep(raw.developments(), (Development item) -> !isBlank(item.title())),
+                AnalysisEntries.keep(raw.competitors()),
+                AnalysisEntries.keep(raw.developments()),
                 raw.regulation(),
                 raw.security(),
                 cleanVerdict(raw.verdict()),
-                raw.notes());
+                raw.notes(),
+                AnalysisSections.clean(raw.sections()));
     }
 
     private static Performance cleanPerformance(Performance raw) {
         return raw == null ? null : new Performance(raw.asOf(),
-                keep(raw.returns(), (Return item) -> !isBlank(item.period())),
+                AnalysisEntries.keep(raw.returns()),
                 metrics(raw.risk()), raw.notes());
     }
 
@@ -103,7 +105,9 @@ public class CryptoAnalysisParser {
     }
 
     private static List<Metric> metrics(List<Metric> raw) {
-        return keep(raw, (Metric metric) -> !isBlank(metric.label()) && !isBlank(metric.value()));
+        return AnalysisEntries.keep(raw).stream()
+                .map(metric -> isBlank(metric.value()) ? new Metric(metric.label(), "—", metric.note()) : metric)
+                .toList();
     }
 
     private static String orElse(String value, Set<String> allowed, String fallback) {
@@ -115,9 +119,6 @@ public class CryptoAnalysisParser {
         return texts == null ? List.of() : texts.stream().filter(text -> !isBlank(text)).toList();
     }
 
-    private static <T> List<T> keep(List<T> items, Predicate<T> isUsable) {
-        return items == null ? List.of() : items.stream().filter(Objects::nonNull).filter(isUsable).toList();
-    }
 
     private static boolean isBlank(String text) {
         return text == null || text.isBlank();

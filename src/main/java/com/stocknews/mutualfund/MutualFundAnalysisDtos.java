@@ -1,5 +1,6 @@
 package com.stocknews.mutualfund;
 
+import com.stocknews.ai.AnalysisSection;
 import com.stocknews.ai.AiProvider;
 import com.stocknews.research.SectorAnalysesResponse.Failure;
 import com.stocknews.research.SectorAnalysesResponse.ProviderStatus;
@@ -36,7 +37,8 @@ public final class MutualFundAnalysisDtos {
      */
     public record Content(String summary, String whatItIs, List<Metric> keyFacts, List<FundNote> funds,
             String portfolio, Performance performance, List<Driver> drivers, List<Risk> risks,
-            List<FundNote> alternatives, String suitability, String taxation, Verdict verdict, String notes) {
+            List<FundNote> alternatives, String suitability, String taxation, Verdict verdict, String notes,
+            List<AnalysisSection> sections) {
     }
 
     public record Metric(String label, String value, String note) {

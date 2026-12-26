@@ -120,7 +120,7 @@ class IpoAnalysisServiceTest {
         return new IpoAnalysisService(ipoService, repository, callRepository,
                 new IpoAnalysisPromptFactory(objectMapper,
                 new PromptFiles(new DefaultResourceLoader(), properties)::read),
-                new IpoAnalysisParser(objectMapper), runner, properties, objectMapper, List.of(clients), clock);
+                new IpoAnalysisParser(objectMapper), runner, properties, objectMapper, List.of(clients), clock, org.mockito.Mockito.mock(com.stocknews.ai.RawAnswers.class));
     }
 
     private static IpoListing usListing(String id) {

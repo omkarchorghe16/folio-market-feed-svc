@@ -8,7 +8,6 @@ import com.stocknews.common.exception.Problems;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,21 +18,12 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.net.URI;
-import java.util.Collections;
-import java.util.Enumeration;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 /**
- * Decides who may ask Claude. Claude is paid and for administrators only, so on the calls that start an analysis:
- * <ul>
- *   <li>{@code provider=CLAUDE} (or CLAUDE_FIRST) from anyone who is not an administrator is refused with 403, and from an
- *       administrator while Claude is switched off too;</li>
- *   <li>{@code provider=AUTO} (or none) from an administrator becomes CLAUDE_FIRST while Claude is on and has a key, so Claude
- *       is tried first and Gemini then Groq after it; for everyone else AUTO is unchanged.</li>
- * </ul>
- * The services therefore need no role. For {@code GET /api/ai/providers} it only says whether the caller is an administrator
- * (request attribute {@link #ADMIN}).
+ * Decides who may ask Claude. Claude is paid and for administrators only, so on the calls that start an analysis
+ * {@code provider=CLAUDE} from anyone who is not an administrator is refused with 403, and from an administrator while
+ * Claude is switched off too. No other choice ever asks Claude, so the services need no role. For
+ * {@code GET /api/ai/providers} it only says whether the caller is an administrator (request attribute {@link #ADMIN}).
  */
 public class AiProviderAccessFilter extends OncePerRequestFilter {
     /** Request attribute: Boolean, whether the token is an administrator's. */
@@ -78,11 +68,6 @@ public class AiProviderAccessFilter extends OncePerRequestFilter {
                     : "Only an admin can use Claude.");
             return;
         }
-        if ((asked == AiProviderChoice.AUTO || request.getParameter(PARAMETER) == null) && admin && on
-                && settings.isClaudeConfigured()) {
-            chain.doFilter(new WithProvider(request, AiProviderChoice.CLAUDE_FIRST.name()), response);
-            return;
-        }
         chain.doFilter(request, response);
     }
 
@@ -118,37 +103,5 @@ public class AiProviderAccessFilter extends OncePerRequestFilter {
         response.setStatus(HttpStatus.FORBIDDEN.value());
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         objectMapper.writeValue(response.getOutputStream(), problem);
-    }
-
-    /** The same request with another value for the provider parameter. */
-    private static final class WithProvider extends HttpServletRequestWrapper {
-        private final String provider;
-
-        private WithProvider(HttpServletRequest request, String provider) {
-            super(request);
-            this.provider = provider;
-        }
-
-        @Override
-        public String getParameter(String name) {
-            return PARAMETER.equals(name) ? provider : super.getParameter(name);
-        }
-
-        @Override
-        public String[] getParameterValues(String name) {
-            return PARAMETER.equals(name) ? new String[] {provider} : super.getParameterValues(name);
-        }
-
-        @Override
-        public Map<String, String[]> getParameterMap() {
-            Map<String, String[]> map = new LinkedHashMap<>(super.getParameterMap());
-            map.put(PARAMETER, new String[] {provider});
-            return Collections.unmodifiableMap(map);
-        }
-
-        @Override
-        public Enumeration<String> getParameterNames() {
-            return Collections.enumeration(getParameterMap().keySet());
-        }
     }
 }

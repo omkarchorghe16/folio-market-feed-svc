@@ -1,5 +1,6 @@
 package com.stocknews.ipo;
 
+import com.stocknews.ai.RawAnswers;
 import com.stocknews.ai.AiApiCall;
 import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AnalysisDrafts;
@@ -57,6 +58,7 @@ public class IpoAnalysisService {
     private final ResearchProperties researchProperties;
     private final ObjectMapper objectMapper;
     private final List<SectorAnalysisClient> clients;
+    private final RawAnswers rawAnswers;
     private final Clock clock;
     private final Set<JobKey> pending = ConcurrentHashMap.newKeySet();
     private final AnalysisDrafts<JobKey, Analysis> drafts = new AnalysisDrafts<>();
@@ -67,15 +69,18 @@ public class IpoAnalysisService {
     public IpoAnalysisService(IpoService ipoService, IpoAnalysisRepository ipoAnalysisRepository,
             AiApiCallRepository aiApiCallRepository, IpoAnalysisPromptFactory promptFactory,
             IpoAnalysisParser parser, ResearchTaskRunner researchTaskRunner, ResearchProperties researchProperties,
-            ObjectMapper objectMapper, List<SectorAnalysisClient> clients) {
+            ObjectMapper objectMapper, List<SectorAnalysisClient> clients,
+            RawAnswers rawAnswers) {
         this(ipoService, ipoAnalysisRepository, aiApiCallRepository, promptFactory, parser, researchTaskRunner,
-                researchProperties, objectMapper, clients, Clock.systemUTC());
+                researchProperties, objectMapper, clients, Clock.systemUTC(), rawAnswers);
     }
 
     IpoAnalysisService(IpoService ipoService, IpoAnalysisRepository ipoAnalysisRepository,
             AiApiCallRepository aiApiCallRepository, IpoAnalysisPromptFactory promptFactory,
             IpoAnalysisParser parser, ResearchTaskRunner researchTaskRunner, ResearchProperties researchProperties,
-            ObjectMapper objectMapper, List<SectorAnalysisClient> clients, Clock clock) {
+            ObjectMapper objectMapper, List<SectorAnalysisClient> clients, Clock clock,
+            RawAnswers rawAnswers) {
+        this.rawAnswers = rawAnswers;
         this.ipoService = ipoService;
         this.ipoAnalysisRepository = ipoAnalysisRepository;
         this.aiApiCallRepository = aiApiCallRepository;
@@ -110,7 +115,7 @@ public class IpoAnalysisService {
         HttpStatus refusalStatus = HttpStatus.SERVICE_UNAVAILABLE;
         for (AiProvider provider : choice.providers()) {
             if (!isConfigured(provider)) {
-                refusals.add(nameOf(provider) + " has no API key");
+                refusals.add(nameOf(provider) + " is switched off or has no API key");
                 continue;
             }
             Optional<String> limit = findLimit(new JobKey(market, id, provider));
@@ -187,8 +192,11 @@ public class IpoAnalysisService {
         saved.setProvider(job.provider());
         saved.setModel(answer.model());
         saved.setContent(toJson(content));
-        saved.setGeneratedAt(clock.instant());
+        Instant writtenAt = RawAnswers.exact(clock.instant());
+        saved.setGeneratedAt(writtenAt);
         ipoAnalysisRepository.save(saved);
+        rawAnswers.keep("ipo", job.market() + ":" + job.id(), job.provider(), writtenAt,
+                List.of(new RawAnswers.Part("ANSWER", answer.model(), answer.json())));
         log.info("Saved IPO analysis: provider={} model={} market={} id={}", job.provider(), answer.model(),
                 job.market(), job.id());
     }

@@ -120,7 +120,7 @@ class EtfTypeAnalysisServiceTest {
         return new EtfTypeAnalysisService(repository, callRepository,
                 new EtfTypeAnalysisPromptFactory(objectMapper,
                 new PromptFiles(new DefaultResourceLoader(), properties)::read),
-                new EtfTypeAnalysisParser(objectMapper), runner, properties, objectMapper, List.of(clients), clock);
+                new EtfTypeAnalysisParser(objectMapper), runner, properties, objectMapper, List.of(clients), clock, org.mockito.Mockito.mock(com.stocknews.ai.RawAnswers.class));
     }
 
     @Test

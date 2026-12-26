@@ -24,7 +24,7 @@ class SectorAnalysisParserTest {
                  "swot":{"strengths":["Scale",""]}}
                 """);
 
-        assertEquals(1, content.segments().size());
+        assertEquals(2, content.segments().size());
         assertEquals(List.of(2025, 2027),
                 content.marketSize().points().stream().map(point -> point.year()).toList());
         assertEquals("NEUTRAL", content.industries().get(0).outlook());

@@ -1,5 +1,6 @@
 package com.stocknews.mutualfund;
 
+import com.stocknews.ai.AnalysisSections;
 import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.prompt.PromptKey;
 import com.stocknews.prompt.PromptTexts;
@@ -68,7 +69,7 @@ public class MutualFundAnalysisPromptFactory {
                 "kind", kindText, "subject", subject.name(), "group", nullToEmpty(subject.group()),
                 "category", nullToEmpty(subject.category()), "amc", nullToEmpty(subject.amc()), "date", date,
                 "facts", facts));
-        return new SectorAnalysisPrompt(RULES, editable, request, schema);
+        return new SectorAnalysisPrompt(RULES + AnalysisSections.RULE, editable, request, schema);
     }
 
     private static String nullToEmpty(String text) {

@@ -1,5 +1,6 @@
 package com.stocknews.crypto;
 
+import com.stocknews.ai.AnalysisSections;
 import com.stocknews.ai.SectorAnalysisPrompt;
 import com.stocknews.prompt.PromptKey;
 import com.stocknews.prompt.PromptTexts;
@@ -79,7 +80,7 @@ public class CryptoAnalysisPromptFactory {
         String editable = fillPlaceholders(promptTexts.text(PromptKey.CRYPTO), Map.of(
                 "kind", kindText, "subject", name, "country", country, "currency", currency, "date", date,
                 "symbols", tickers, "details", details));
-        return new SectorAnalysisPrompt(RULES, editable, request, schema);
+        return new SectorAnalysisPrompt(RULES + AnalysisSections.RULE, editable, request, schema);
     }
 
     /** One pass, so a value that looks like a placeholder stays as it is. */

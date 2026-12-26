@@ -102,7 +102,7 @@ class ScreenerTest {
     private ScreenerService service(SectorAnalysisClient... clients) {
         ResearchProperties properties = new ResearchProperties();
         return new ScreenerService(repository, callRepository, factory(properties), parser, properties, objectMapper,
-                List.of(clients), clock);
+                List.of(clients), clock, org.mockito.Mockito.mock(com.stocknews.ai.RawAnswers.class));
     }
 
     private static ScreenerRequest request() {
@@ -111,17 +111,17 @@ class ScreenerTest {
     }
 
     @Test
-    void parserKeepsFirstOfEachTickerAndDropsRowsWithoutTickerOrName() {
+    void parserKeepsFirstOfEachTickerAndDropsOnlyEmptyRows() {
         ScreenerContent content = parser.parse(ANSWER);
 
-        assertEquals(List.of("MSFT", "ADBE"), content.stocks().stream().map(ScreenerContent.Stock::symbol).toList());
+        assertEquals(List.of("MSFT", "", "ADBE"), content.stocks().stream().map(ScreenerContent.Stock::symbol).toList());
         assertEquals("Microsoft", content.stocks().get(0).name());
         assertEquals(33.5, content.stocks().get(0).peRatio());
-        assertNull(content.stocks().get(1).peRatio());
+        assertNull(content.stocks().get(2).peRatio());
     }
 
     @Test
-    void parserKeepsAtMostFifteenStocks() {
+    void parserKeepsEveryStockTheAnswerNames() {
         StringBuilder rows = new StringBuilder();
         for (int index = 0; index < 20; index++) {
             rows.append(index > 0 ? "," : "").append("{\"symbol\":\"T").append(index).append("\",\"name\":\"N\"}");
@@ -129,7 +129,7 @@ class ScreenerTest {
 
         ScreenerContent content = parser.parse("{\"summary\":\"s\",\"stocks\":[" + rows + "]}");
 
-        assertEquals(ScreenerParser.MAX_STOCKS, content.stocks().size());
+        assertEquals(20, content.stocks().size());
     }
 
     @Test
@@ -188,7 +188,7 @@ class ScreenerTest {
         ScreenerResultResponse result = service.screen(request(), AiProviderChoice.AUTO);
 
         assertEquals(AiProvider.GEMINI, result.provider());
-        assertEquals(2, result.content().stocks().size());
+        assertEquals(3, result.content().stocks().size());
         assertEquals(1, gemini.prompts.size());
         assertEquals(0, groq.prompts.size());
         List<ScreenerResultResponse> reread = service.getSaved(request());

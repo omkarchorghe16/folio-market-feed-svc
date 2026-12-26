@@ -47,6 +47,7 @@ class ClaudeSectorAnalysisClientTest {
         AiProviderSettings settings = mock(AiProviderSettings.class);
         when(settings.claudeModel()).thenReturn("claude-sonnet-5-5");
         when(settings.isClaudeConfigured()).thenReturn(true);
+        org.mockito.Mockito.when(settings.isEnabled(AiProvider.CLAUDE)).thenReturn(true);
         client = new ClaudeSectorAnalysisClient(builder.build(), properties, settings, mapper);
     }
 

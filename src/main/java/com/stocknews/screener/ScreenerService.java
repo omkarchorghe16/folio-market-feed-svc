@@ -1,5 +1,6 @@
 package com.stocknews.screener;
 
+import com.stocknews.ai.RawAnswers;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stocknews.ai.AiMetrics;
@@ -44,20 +45,24 @@ public class ScreenerService {
     private final ResearchProperties researchProperties;
     private final ObjectMapper objectMapper;
     private final List<SectorAnalysisClient> clients;
+    private final RawAnswers rawAnswers;
     private final Clock clock;
     private final Map<AiProvider, Instant> pausedUntil = new ConcurrentHashMap<>();
 
     @Autowired
     public ScreenerService(ScreenerResultRepository repository, AiApiCallRepository aiApiCallRepository,
             ScreenerPromptFactory promptFactory, ScreenerParser parser, ResearchProperties researchProperties,
-            ObjectMapper objectMapper, List<SectorAnalysisClient> clients) {
+            ObjectMapper objectMapper, List<SectorAnalysisClient> clients,
+            RawAnswers rawAnswers) {
         this(repository, aiApiCallRepository, promptFactory, parser, researchProperties, objectMapper, clients,
-                Clock.systemUTC());
+                Clock.systemUTC(), rawAnswers);
     }
 
     ScreenerService(ScreenerResultRepository repository, AiApiCallRepository aiApiCallRepository,
             ScreenerPromptFactory promptFactory, ScreenerParser parser, ResearchProperties researchProperties,
-            ObjectMapper objectMapper, List<SectorAnalysisClient> clients, Clock clock) {
+            ObjectMapper objectMapper, List<SectorAnalysisClient> clients, Clock clock,
+            RawAnswers rawAnswers) {
+        this.rawAnswers = rawAnswers;
         this.repository = repository;
         this.aiApiCallRepository = aiApiCallRepository;
         this.promptFactory = promptFactory;
@@ -89,7 +94,7 @@ public class ScreenerService {
         for (AiProvider provider : choice.providers()) {
             Optional<SectorAnalysisClient> client = findClient(provider).filter(SectorAnalysisClient::isConfigured);
             if (client.isEmpty()) {
-                refusals.add(nameOf(provider) + " has no API key");
+                refusals.add(nameOf(provider) + " is switched off or has no API key");
                 continue;
             }
             Optional<String> limit = findLimit(key, provider);
@@ -125,8 +130,11 @@ public class ScreenerService {
         saved.setProvider(client.provider());
         saved.setModel(answer.model());
         saved.setContent(toJson(content));
-        saved.setGeneratedAt(clock.instant());
+        Instant writtenAt = RawAnswers.exact(clock.instant());
+        saved.setGeneratedAt(writtenAt);
         repository.save(saved);
+        rawAnswers.keep("screener", key, client.provider(), writtenAt,
+                List.of(new RawAnswers.Part("ANSWER", answer.model(), answer.json())));
         log.info("Saved screen: provider={} model={} market={} stocks={}", client.provider(), answer.model(),
                 request.market(), content.stocks().size());
         return new ScreenerResultResponse(request.market(), saved.getProvider(), saved.getModel(),

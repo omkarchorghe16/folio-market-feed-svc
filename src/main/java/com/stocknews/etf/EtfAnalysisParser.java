@@ -1,5 +1,6 @@
 package com.stocknews.etf;
 
+import com.stocknews.ai.AnalysisEntries;
 import com.stocknews.ai.AiProviderException;
 import com.stocknews.ai.AnalysisSections;
 import com.stocknews.ai.StockRow;
@@ -24,7 +25,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.Predicate;
 
 /** Checks an AI answer about an ETF before it is saved: entries without their essential values are left out. */
 @Component
@@ -73,17 +73,17 @@ public class EtfAnalysisParser {
                 raw.objective(),
                 metrics(raw.keyFacts()),
                 cleanFundamentals(raw.fundamentals()),
-                keep(raw.holdings(), (Holding holding) -> !isBlank(holding.name()) || !isBlank(holding.symbol())),
-                keep(raw.sectors(), (Weight weight) -> !isBlank(weight.name())),
+                AnalysisEntries.keep(raw.holdings()),
+                AnalysisEntries.keep(raw.sectors()),
                 cleanPerformance(raw.performance()),
-                keep(raw.drivers(), (Driver driver) -> !isBlank(driver.title())).stream()
+                AnalysisEntries.keep(raw.drivers()).stream()
                         .map(driver -> new Driver(driver.title(), orElse(driver.effect(), EFFECTS, "NEUTRAL"),
                                 orElse(driver.impact(), LEVELS, "MEDIUM"), driver.detail()))
                         .toList(),
-                keep(raw.risks(), (Risk risk) -> !isBlank(risk.title())).stream()
+                AnalysisEntries.keep(raw.risks()).stream()
                         .map(risk -> new Risk(risk.title(), orElse(risk.level(), LEVELS, "MEDIUM"), risk.detail()))
                         .toList(),
-                keep(raw.alternatives(), (Alternative alternative) -> !isBlank(alternative.name())).stream()
+                AnalysisEntries.keep(raw.alternatives()).stream()
                         .map(alternative -> new Alternative(alternative.name(), alternative.symbol(),
                                 orElse(alternative.scale(), SCALES, ""), alternative.aum(), alternative.comparison()))
                         .toList(),
@@ -100,17 +100,17 @@ public class EtfAnalysisParser {
         if (raw == null) {
             return null;
         }
-        List<FundamentalGroup> groups = keep(raw.groups(), (FundamentalGroup group) -> !isBlank(group.name())).stream()
+        List<FundamentalGroup> groups = AnalysisEntries.keep(raw.groups()).stream()
                 .map(group -> new FundamentalGroup(group.name(), orElse(group.rating(), RATINGS, ""),
                         metrics(group.metrics())))
-                .filter(group -> !group.metrics().isEmpty())
+                .filter(group -> !group.metrics().isEmpty() || !group.rating().isEmpty())
                 .toList();
         return groups.isEmpty() && isBlank(raw.assessment()) ? null : new Fundamentals(raw.asOf(), groups, raw.assessment());
     }
 
     private static Performance cleanPerformance(Performance raw) {
         return raw == null ? null : new Performance(raw.asOf(),
-                keep(raw.returns(), (Return item) -> !isBlank(item.period())),
+                AnalysisEntries.keep(raw.returns()),
                 metrics(raw.risk()), raw.notes());
     }
 
@@ -122,7 +122,9 @@ public class EtfAnalysisParser {
     }
 
     private static List<Metric> metrics(List<Metric> raw) {
-        return keep(raw, (Metric metric) -> !isBlank(metric.label()) && !isBlank(metric.value()));
+        return AnalysisEntries.keep(raw).stream()
+                .map(metric -> isBlank(metric.value()) ? new Metric(metric.label(), "—", metric.note()) : metric)
+                .toList();
     }
 
     private static String orElse(String value, Set<String> allowed, String fallback) {
@@ -134,9 +136,6 @@ public class EtfAnalysisParser {
         return texts == null ? List.of() : texts.stream().filter(text -> !isBlank(text)).toList();
     }
 
-    private static <T> List<T> keep(List<T> items, Predicate<T> isUsable) {
-        return items == null ? List.of() : items.stream().filter(Objects::nonNull).filter(isUsable).toList();
-    }
 
     private static boolean isBlank(String text) {
         return text == null || text.isBlank();

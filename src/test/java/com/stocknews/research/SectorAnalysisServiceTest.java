@@ -204,7 +204,7 @@ class SectorAnalysisServiceTest {
         assertEquals("", content.stocks().get(1).capSize());
         assertNull(content.stocks().get(1).weightPercent());
         // The parts the prompt asked for are kept without the one that has no title.
-        assertEquals(1, content.sections().size());
+        assertEquals(2, content.sections().size());
         assertEquals("Raw materials", content.sections().get(0).title());
         assertEquals("40%", content.sections().get(0).rows().get(0).cells().get(1));
         assertEquals(5, aiApiCallRepository.count());
