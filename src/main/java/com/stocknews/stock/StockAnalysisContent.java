@@ -16,6 +16,7 @@ public record StockAnalysisContent(
         String business,
         List<Metric> keyFacts,
         Fundamentals fundamentals,
+        OrderBook orderBook,
         List<Weight> segments,
         Performance performance,
         List<String> strengths,
@@ -31,7 +32,8 @@ public record StockAnalysisContent(
         List<AnalysisNewsItem> news) {
 
     public StockAnalysisContent withNews(List<AnalysisNewsItem> found) {
-        return new StockAnalysisContent(summary, business, keyFacts, fundamentals, segments, performance, strengths,
+        return new StockAnalysisContent(summary, business, keyFacts, fundamentals, orderBook, segments, performance,
+                strengths,
                 weaknesses, drivers, risks, peers, valuation, outlook, verdict, notes, sections, found);
     }
 
@@ -46,6 +48,19 @@ public record StockAnalysisContent(
     }
 
     public record FundamentalGroup(String name, String rating, List<Metric> metrics) {
+    }
+
+    /**
+     * Work ordered and not yet delivered, in US$ billion for a US stock and ₹ crore for an Indian one. history is the
+     * same figure at earlier dates; yearsOfRevenue is the order book over a year's revenue and percentOfMarketValue
+     * the order book over the market value, in percent. Numbers are null when unknown; note says when a company's
+     * business has no order book.
+     */
+    public record OrderBook(Double amount, String asOf, List<OrderBookPoint> history, Double yearsOfRevenue,
+            Double percentOfMarketValue, String note) {
+    }
+
+    public record OrderBookPoint(String period, Double amount) {
     }
 
     /** A share of revenue, such as a business segment or a region; percent is null when unknown. */

@@ -308,4 +308,30 @@ class StockAnalysisTest {
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, refusal.getStatus());
         assertTrue(saved.isEmpty());
     }
+
+    @Test
+    void asksForTheOrderBookInTheMarketsUnitAndForNumbersThatCanBeDrawn() {
+        StockAnalysisPromptFactory factory = new StockAnalysisPromptFactory(new ObjectMapper(), key -> "");
+        StockAnalysisRequest facts = new StockAnalysisRequest("LT", "Larsen", "", "");
+
+        SectorAnalysisPrompt india = factory.createPrompt(SectorMarket.INDIA, facts);
+
+        assertTrue(india.request().contains("order book amounts in rupees crore"));
+        assertTrue(factory.createPrompt(SectorMarket.US, facts).request().contains("order book amounts in US$ billion"));
+        assertTrue(india.rules().contains("orderBook:"));
+        assertTrue(india.rules().contains("draws charts from table numbers"));
+        assertTrue(india.schema().get("properties").has("orderBook"));
+    }
+
+    @Test
+    void keepsAnOrderBookThatSaysAnythingAndDropsAnEmptyOne() {
+        StockAnalysisParser parser = new StockAnalysisParser(new ObjectMapper());
+
+        assertEquals(12.5, parser.parse("""
+                {"summary":"S","orderBook":{"amount":12.5,"asOf":"FY26","history":[{"period":"FY25","amount":10}],
+                "yearsOfRevenue":2.1,"percentOfMarketValue":40,"note":""}}""").orderBook().amount());
+        assertNull(parser.parse("""
+                {"summary":"S","orderBook":{"amount":null,"asOf":"","history":[],"yearsOfRevenue":null,
+                "percentOfMarketValue":null,"note":""}}""").orderBook());
+    }
 }

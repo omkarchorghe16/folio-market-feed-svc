@@ -7,6 +7,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
+import com.stocknews.stock.StockAnalysisContent.OrderBook;
+import com.stocknews.stock.StockAnalysisContent.OrderBookPoint;
 import com.stocknews.stock.StockAnalysisContent.Driver;
 import com.stocknews.stock.StockAnalysisContent.FundamentalGroup;
 import com.stocknews.stock.StockAnalysisContent.Fundamentals;
@@ -72,6 +74,7 @@ public class StockAnalysisParser {
                 raw.business(),
                 metrics(raw.keyFacts()),
                 cleanFundamentals(raw.fundamentals()),
+                cleanOrderBook(raw.orderBook()),
                 AnalysisEntries.keep(raw.segments()),
                 cleanPerformance(raw.performance()),
                 texts(raw.strengths()),
@@ -105,6 +108,17 @@ public class StockAnalysisParser {
                 .filter(group -> !group.metrics().isEmpty() || !group.rating().isEmpty())
                 .toList();
         return groups.isEmpty() && isBlank(raw.assessment()) ? null : new Fundamentals(raw.asOf(), groups, raw.assessment());
+    }
+
+    private static OrderBook cleanOrderBook(OrderBook raw) {
+        if (raw == null) {
+            return null;
+        }
+        List<OrderBookPoint> history = AnalysisEntries.keep(raw.history());
+        boolean isEmpty = raw.amount() == null && history.isEmpty() && raw.yearsOfRevenue() == null
+                && raw.percentOfMarketValue() == null && isBlank(raw.note());
+        return isEmpty ? null : new OrderBook(raw.amount(), raw.asOf(), history, raw.yearsOfRevenue(),
+                raw.percentOfMarketValue(), raw.note());
     }
 
     private static Performance cleanPerformance(Performance raw) {

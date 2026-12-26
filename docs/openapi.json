@@ -1840,6 +1840,47 @@
         },
         "type" : "object"
       },
+      "OrderBook" : {
+        "properties" : {
+          "amount" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "asOf" : {
+            "type" : "string"
+          },
+          "history" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OrderBookPoint"
+            },
+            "type" : "array"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "percentOfMarketValue" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "yearsOfRevenue" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "OrderBookPoint" : {
+        "properties" : {
+          "amount" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "period" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "Part" : {
         "properties" : {
           "model" : {
@@ -2559,6 +2600,9 @@
           },
           "notes" : {
             "type" : "string"
+          },
+          "orderBook" : {
+            "$ref" : "#/components/schemas/OrderBook"
           },
           "outlook" : {
             "type" : "string"

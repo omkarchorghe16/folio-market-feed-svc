@@ -48,7 +48,10 @@ public class StockAnalysisPromptFactory {
             each with a rating STRONG, AVERAGE or WEAK against its peers and its own history and 3 to 5 figures; in \
             value put the number with its unit and period (for example 14% a year over 3 years), in note how it \
             compares with the peer median or the company's own five-year average; assessment: at most 60 words on \
-            what the numbers say together. segments: up to 6 shares of revenue by segment or region, as a percent. \
+            what the numbers say together. orderBook: work ordered and not yet delivered (order book, backlog or \
+            remaining performance obligations), amounts in the unit the request names; history: 3 to 5 earlier \
+            dates; yearsOfRevenue and percentOfMarketValue at today's valuation; if the business has none, null \
+            amounts and say so in note. segments: up to 6 shares of revenue by segment or region, as a percent. \
             performance: 4 to 6 share price periods as a percent, 3 to 4 risk figures such as volatility, largest fall \
             and beta, and the as-of date. strengths and weaknesses: 3 to 5 each. drivers: 3 to 5. risks: 4 to 6. \
             peers: 6 to 8 listed companies in the same line of business, chosen by size so the investor sees ideas \
@@ -89,6 +92,7 @@ public class StockAnalysisPromptFactory {
         String country = isIndia ? "India" : "the United States";
         String exchange = isIndia ? "NSE" : "a US exchange";
         String currency = isIndia ? "Indian rupees" : "US dollars";
+        String orderUnit = isIndia ? "rupees crore" : "US$ billion";
         String date = LocalDate.now(ZoneOffset.UTC).toString();
         String symbol = facts.symbol();
         String name = orEmpty(facts.name());
@@ -102,7 +106,7 @@ public class StockAnalysisPromptFactory {
                 + (industry.isEmpty() ? "" : "\n- Industry: " + industry);
         String request = "Analyse the stock of " + subject + " for an investor in " + country + ".\n" + details
                 + AnalysisSections.newsFacts("stock", news)
-                + "\nState money in " + currency + ". Today is " + date + ".";
+                + "\nState money in " + currency + " and order book amounts in " + orderUnit + ". Today is " + date + ".";
         Map<String, String> values = new HashMap<>();
         values.put("symbol", symbol);
         values.put("name", name.isEmpty() ? symbol : name);

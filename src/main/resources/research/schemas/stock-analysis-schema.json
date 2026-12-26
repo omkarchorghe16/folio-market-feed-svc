@@ -91,6 +91,66 @@
         "assessment"
       ]
     },
+    "orderBook": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "asOf": {
+          "type": "string"
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "period": {
+                "type": "string"
+              },
+              "amount": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "period",
+              "amount"
+            ]
+          }
+        },
+        "yearsOfRevenue": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "percentOfMarketValue": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "amount",
+        "asOf",
+        "history",
+        "yearsOfRevenue",
+        "percentOfMarketValue",
+        "note"
+      ]
+    },
     "segments": {
       "type": "array",
       "items": {
@@ -414,6 +474,7 @@
     "business",
     "keyFacts",
     "fundamentals",
+    "orderBook",
     "segments",
     "performance",
     "strengths",

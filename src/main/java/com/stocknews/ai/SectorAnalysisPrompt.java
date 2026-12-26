@@ -15,6 +15,19 @@ import java.util.function.Consumer;
 public record SectorAnalysisPrompt(String rules, String ownerPrompt, String request, JsonNode schema,
         Consumer<String> onDraft) {
 
+    /**
+     * Added to every request whose answer has free sections, so it holds whatever the editable prompt says: the pages
+     * draw charts from the numbers in a table. Kept short for Groq's free plan.
+     */
+    static final String VISUAL_RULE = " The reader prefers visuals and the app draws charts from table numbers: put "
+            + "comparable figures in a sections table, one number per cell, one unit per column named in its title.";
+
+    public SectorAnalysisPrompt {
+        if (schema != null && schema.path("properties").has("sections") && !rules.endsWith(VISUAL_RULE)) {
+            rules = rules + VISUAL_RULE;
+        }
+    }
+
     public SectorAnalysisPrompt(String rules, String ownerPrompt, String request, JsonNode schema) {
         this(rules, ownerPrompt, request, schema, null);
     }
