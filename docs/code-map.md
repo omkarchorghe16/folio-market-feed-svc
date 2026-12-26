@@ -29,7 +29,8 @@ removed, change it here in the same commit (`scripts/check-docs.sh` checks the c
 | `mutualfund/MutualFundController` | `/api/mutual-funds` | catalog copied from Groww, sync status | mf_* |
 | `mutualfund/MutualFundAnalysisController` | `/api/mutual-funds/analysis` | AI analysis of a category or fund | mf_analyses |
 | `prompt/PromptController` | `/api/prompts` | list, save and delete the editable AI prompts (Admin page; every call is admin only, `auth/AdminOnlyFilter`) | ai_prompts |
-| `ai/AiProvidersController` | `/api/ai/providers` (any signed-in caller: is Claude available to me) and `/api/ai/providers/claude` (admin only via `auth/AdminOnlyFilter`: switch and model; `ai/AiProviderAccessFilter` refuses Claude for non-admins on the analysis calls) | AI providers | ai_setting |
+| `ai/AiProvidersController` | `/api/ai/providers` (any signed-in caller: which providers are on offer to me), `/api/ai/providers/switches` (admin only: each provider on or off) and `/api/ai/providers/claude` (admin only: switch and model; `ai/AiProviderAccessFilter` refuses Claude for non-admins on the analysis calls) | AI providers | ai_setting |
+| `ai/RawAnswersController` | `/api/ai/raw` (admin only via `auth/AdminOnlyFilter`): the provider's own text behind a saved analysis, kept by `ai/RawAnswers` | AI providers | ai_raw_answers |
 | `research/ResearchSectorController` | `/api/research/sectors` (POST and `DELETE /{id}` are admin only: `auth/AdminOnlyFilter`, `auth/AccessTokenVerifier`; a removed built-in sector is kept in `removed_research_sectors` so the seeder skips it) | research sectors | us_/india_research_sectors, removed_research_sectors |
 | `research/ResearchIndustryController` | `/api/research/sectors/{sectorId}/industries` | research industries | us_/india_research_industries |
 | `research/SectorAnalysisController` | `/api/research/sectors/{sectorId}/analyses` | AI analysis of a sector | us_/india_sector_analyses |
