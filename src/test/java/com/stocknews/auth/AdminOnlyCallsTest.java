@@ -35,6 +35,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** The AI prompts and the job starts need an admin token; the status checks and the analysis calls do not. */
@@ -77,6 +78,13 @@ class AdminOnlyCallsTest {
         } catch (Exception exception) {
             throw new IllegalStateException(exception);
         }
+    }
+
+    @Test
+    void theJobSwitchesAreForAnAdminOnly() throws Exception {
+        mvc.perform(get("/api/jobs")).andExpect(status().isUnauthorized());
+        mvc.perform(put("/api/jobs/DIGEST")).andExpect(status().isUnauthorized());
+        mvc.perform(put("/api/jobs/DIGEST").header("Authorization", token("USER"))).andExpect(status().isForbidden());
     }
 
     @Test

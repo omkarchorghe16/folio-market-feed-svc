@@ -1631,6 +1631,43 @@
         },
         "type" : "object"
       },
+      "JobStatus" : {
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "job" : {
+            "enum" : [ "DIGEST", "US_SYMBOLS", "INDIA_SYMBOLS", "MUTUAL_FUND_LIST", "MUTUAL_FUND_DETAILS" ],
+            "type" : "string"
+          },
+          "lastRunAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "lastRunOk" : {
+            "type" : "boolean"
+          },
+          "schedule" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "JobUpdate" : {
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "enabled" ],
+        "type" : "object"
+      },
       "JsonNode" : { },
       "Manager" : {
         "properties" : {
@@ -3526,7 +3563,7 @@
       },
       "put" : {
         "description" : "Admin only. Claude is off until switched on. model must be one of the models in the answer of GET.",
-        "operationId" : "update_3",
+        "operationId" : "update_4",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -3579,7 +3616,7 @@
     "/api/ai/providers/switches/{provider}" : {
       "put" : {
         "description" : "Admin only. A provider that is off is skipped by every new analysis; saved analyses are kept.",
-        "operationId" : "update_2",
+        "operationId" : "update_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "provider",
@@ -4926,6 +4963,71 @@
         },
         "summary" : "Ask an AI provider for a new IPO analysis",
         "tags" : [ "IPOs" ]
+      }
+    },
+    "/api/jobs" : {
+      "get" : {
+        "description" : "Admin only.",
+        "operationId" : "list",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/JobStatus"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Every scheduled job, its switch and its last scheduled run",
+        "tags" : [ "Scheduled jobs" ]
+      }
+    },
+    "/api/jobs/{job}" : {
+      "put" : {
+        "description" : "Admin only. It applies from the job's next time on. Running a job by hand works either way.",
+        "operationId" : "update_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "job",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "DIGEST", "US_SYMBOLS", "INDIA_SYMBOLS", "MUTUAL_FUND_LIST", "MUTUAL_FUND_DETAILS" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/JobUpdate"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/JobStatus"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Switch one scheduled job on or off",
+        "tags" : [ "Scheduled jobs" ]
       }
     },
     "/api/market/india" : {
@@ -6672,14 +6774,11 @@
     "description" : "Fetch and store Financial Modeling Prep company profiles",
     "name" : "FMP Profiles"
   }, {
-    "description" : "AI analyses of single ETFs, saved in table etf_fund_analyses",
-    "name" : "ETFs"
-  }, {
-    "description" : "US IPO calendar (Finnhub), India IPO lists and details (Upstox), AI IPO analyses",
-    "name" : "IPOs"
-  }, {
     "description" : "US IPO calendar (Finnhub) and India IPO lists and details (Upstox)",
     "name" : "IPOs"
+  }, {
+    "description" : "Switch each scheduled job on or off. Admin only; every job is off until switched on.",
+    "name" : "Scheduled jobs"
   }, {
     "description" : "AI stock screens, saved in table screener_results",
     "name" : "Screener"
@@ -6699,9 +6798,6 @@
     "description" : "AI analyses of mutual fund categories and funds, saved in table mf_analyses",
     "name" : "Mutual funds"
   }, {
-    "description" : "AI analyses of single stocks, saved in table stock_ai_analyses",
-    "name" : "Stocks"
-  }, {
     "description" : "Combined market data from all providers, with source and age per value",
     "name" : "Market data"
   }, {
@@ -6711,23 +6807,11 @@
     "description" : "All NSE stock and ETF ticker symbols and names, synced weekly from NSE's CSV files",
     "name" : "India NSE Symbols"
   }, {
-    "description" : "Trigger scheduled news digests",
-    "name" : "Digest"
-  }, {
-    "description" : "NSE/BSE fundamentals from Tapetide, saved to PostgreSQL",
-    "name" : "India Stocks (Tapetide)"
-  }, {
     "description" : "Fallback US prices and ratios from Finnhub, saved to PostgreSQL",
     "name" : "US Stocks (Finnhub)"
   }, {
-    "description" : "View and edit the prompts of the AI analyses",
-    "name" : "AI prompts"
-  }, {
     "description" : "Which providers are switched on, and the admin's switches and Claude model choice.",
     "name" : "AI providers"
-  }, {
-    "description" : "Fetch and store provider company profiles",
-    "name" : "Stock Profiles"
   }, {
     "description" : "NSE/BSE live quotes and candles from Upstox, saved to PostgreSQL",
     "name" : "India Stocks (Upstox)"
@@ -6737,5 +6821,26 @@
   }, {
     "description" : "Sector lists and AI sector analyses",
     "name" : "Sector research"
+  }, {
+    "description" : "AI analyses of single ETFs, saved in table etf_fund_analyses",
+    "name" : "ETFs"
+  }, {
+    "description" : "US IPO calendar (Finnhub), India IPO lists and details (Upstox), AI IPO analyses",
+    "name" : "IPOs"
+  }, {
+    "description" : "AI analyses of single stocks, saved in table stock_ai_analyses",
+    "name" : "Stocks"
+  }, {
+    "description" : "Trigger scheduled news digests",
+    "name" : "Digest"
+  }, {
+    "description" : "NSE/BSE fundamentals from Tapetide, saved to PostgreSQL",
+    "name" : "India Stocks (Tapetide)"
+  }, {
+    "description" : "View and edit the prompts of the AI analyses",
+    "name" : "AI prompts"
+  }, {
+    "description" : "Fetch and store provider company profiles",
+    "name" : "Stock Profiles"
   } ]
 }

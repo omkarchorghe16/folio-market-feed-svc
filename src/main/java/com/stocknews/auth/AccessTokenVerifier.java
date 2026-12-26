@@ -18,7 +18,7 @@ import java.util.Date;
 /**
  * Checks an access token (RS256 JWT) made by folio-accounts-api against its public key, the issuer and the expiry. The
  * keys are kept in memory; an unknown key id causes one reload, at most every few seconds. Whether the sign in was ended
- * early (logout, password change) is not known here: a token works until it expires, 15 minutes at most.
+ * early (logout, password change) is not known here: a token works until it expires, 5 minutes at most.
  */
 public class AccessTokenVerifier {
     private static final String ROLE_CLAIM = "role";

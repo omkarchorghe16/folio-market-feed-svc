@@ -80,7 +80,11 @@ public class MutualFundSyncService {
      * @param force       fetch every fund's details, however recent
      * @throws SyncRejectedException 409 while a run is going, 429 while the provider's limit pause lasts
      */
-    public synchronized MutualFundSyncStatus start(boolean withDetails, boolean force) {
+    public MutualFundSyncStatus start(boolean withDetails, boolean force) {
+        return start(withDetails, force, () -> { });
+    }
+
+    private synchronized MutualFundSyncStatus start(boolean withDetails, boolean force, Runnable onFailure) {
         if (running.get()) {
             throw new SyncRejectedException(HttpStatus.CONFLICT, "A mutual fund sync is already running.");
         }
@@ -95,14 +99,23 @@ public class MutualFundSyncService {
         run.setStartedAt(clock.instant());
         MfSyncRun saved = runRepository.save(run);
         running.set(true);
-        executor.execute(() -> execute(saved));
+        executor.execute(() -> {
+            execute(saved);
+            if (saved.getStatus() != Status.DONE) {
+                onFailure.run();
+            }
+        });
         return status();
     }
 
-    /** For the scheduler: starts a run unless one is going or the provider's pause lasts, which is only logged. */
-    public void startScheduled(boolean withDetails) {
+    /**
+     * For the scheduler: starts a run unless one is going or the provider's pause lasts, which is only logged.
+     *
+     * @param onFailure called when the run, which goes on in the background, does not reach its end
+     */
+    public void startScheduled(boolean withDetails, Runnable onFailure) {
         try {
-            start(withDetails, false);
+            start(withDetails, false, onFailure);
         } catch (SyncRejectedException refusal) {
             log.info("Scheduled mutual fund sync skipped: reason={}", refusal.getMessage());
         }

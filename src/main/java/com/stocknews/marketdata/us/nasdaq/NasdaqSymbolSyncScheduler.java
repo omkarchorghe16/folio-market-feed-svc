@@ -1,6 +1,8 @@
 package com.stocknews.marketdata.us.nasdaq;
 
 import com.stocknews.common.logging.ExceptionLog;
+import com.stocknews.job.JobSwitchService;
+import com.stocknews.job.ScheduledJob;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -11,6 +13,7 @@ import org.springframework.stereotype.Component;
 /**
  * Daily download of Nasdaq Trader's US symbol directory (Nasdaq Trader regenerates it every day).
  * Default: 06:00 America/New_York. Configure via nasdaq.schedule.cron-expression and nasdaq.schedule.timezone.
+ * Runs only while an administrator has switched it on (Admin > Scheduled jobs).
  * When nasdaq.sync-on-startup is true and the files are missing (first run, new container), they are
  * downloaded once at startup so the search endpoint works right away.
  */
@@ -20,12 +23,12 @@ import org.springframework.stereotype.Component;
 public class NasdaqSymbolSyncScheduler {
     private final NasdaqSymbolService nasdaqSymbolService;
     private final NasdaqProperties nasdaqProperties;
+    private final JobSwitchService jobs;
 
     @Scheduled(cron = "${nasdaq.schedule.cron-expression:0 0 6 * * *}",
             zone = "${nasdaq.schedule.timezone:America/New_York}")
     public void runDailySync() {
-        log.info("Executing scheduled daily Nasdaq symbol sync");
-        syncSafely();
+        jobs.runIfEnabled(ScheduledJob.US_SYMBOLS, nasdaqSymbolService::refreshSymbolLists);
     }
 
     @EventListener(ApplicationReadyEvent.class)

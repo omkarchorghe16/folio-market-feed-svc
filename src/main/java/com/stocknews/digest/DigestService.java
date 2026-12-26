@@ -16,16 +16,17 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Set;
 
 /**
  * DigestService orchestrates the complete digest workflow:
  * 1. Fetch news from multiple sources (US and India markets separately)
  * 2. Deduplicate against previously sent articles (3-day window)
  * 3. Format into channel-appropriate messages
- * 4. Send to configured notification channels
+ * 4. Send to configured notification channels, then mark the news as sent
  */
 @Service
 @RequiredArgsConstructor
@@ -61,66 +62,48 @@ public class DigestService {
         indiaNews.addAll(newsApiClient.fetchGeneralMarketNews("INDIA"));
         log.info("Fetched {} India news items", indiaNews.size());
 
-        // Deduplicate
-        usNews = deduplicateNews(usNews);
-        indiaNews = deduplicateNews(indiaNews);
-        log.info("After dedup: {} US items, {} India items", usNews.size(), indiaNews.size());
-
-        // Format
-        String usDigest = digestFormatter.formatForTelegram(usNews, "US");
-        String indiaDigest = digestFormatter.formatForTelegram(indiaNews, "India");
-
-        // Send to Telegram
-        log.info("Sending US digest to Telegram");
-        telegramNotifier.send("default", usDigest);
-        log.info("Sending India digest to Telegram");
-        telegramNotifier.send("default", indiaDigest);
-
-        // Send to Slack
-        log.info("Sending US digest to Slack");
-        slackNotifier.send("default", digestFormatter.formatForSlack(usNews, "US"));
-        log.info("Sending India digest to Slack");
-        slackNotifier.send("default", digestFormatter.formatForSlack(indiaNews, "India"));
-
-        // Send to WhatsApp (if enabled)
-        if (whatsAppNotifier.send("default", digestFormatter.formatForWhatsApp(usNews, "US"))) {
-            log.info("Sent US digest to WhatsApp");
+        // A story may come back once it is older than the window.
+        sentArticleRepository.deleteAllBySentAtBefore(LocalDateTime.now().minusDays(DEDUP_DAYS));
+        boolean usDelivered = deliver("US", withoutSent(usNews));
+        boolean indiaDelivered = deliver("India", withoutSent(indiaNews));
+        if (!usDelivered || !indiaDelivered) {
+            throw new IllegalStateException("No channel accepted the digest of "
+                    + (usDelivered ? "India" : indiaDelivered ? "the US" : "either market") + "; its news stays unsent");
         }
-        if (whatsAppNotifier.send("default", digestFormatter.formatForWhatsApp(indiaNews, "India"))) {
-            log.info("Sent India digest to WhatsApp");
-        }
-
         log.info("Daily digest job completed");
     }
 
     /**
-     * Deduplicate news items: filter out articles sent in the last DEDUP_DAYS.
+     * Sends one market's news to every channel, and only then marks it as sent: news that no channel accepted is tried
+     * again the next time.
      */
-    private List<NewsItem> deduplicateNews(List<NewsItem> items) {
-        int originalSize = items.size();
+    private boolean deliver(String market, List<NewsItem> news) {
+        log.info("Sending the {} digest: items={}", market, news.size());
+        boolean telegram = telegramNotifier.send("default", digestFormatter.formatForTelegram(news, market));
+        boolean slack = slackNotifier.send("default", digestFormatter.formatForSlack(news, market));
+        boolean whatsApp = whatsAppNotifier.send("default", digestFormatter.formatForWhatsApp(news, market));
+        boolean delivered = telegram || slack || whatsApp;
+        if (delivered) {
+            news.forEach(this::markArticleAsSent);
+        }
+        return delivered;
+    }
 
-        List<NewsItem> deduped = items.stream()
+    /** Leaves out what was sent in the last DEDUP_DAYS, and a story that two sources both have. */
+    private List<NewsItem> withoutSent(List<NewsItem> items) {
+        Set<String> seen = new HashSet<>();
+        return items.stream()
+                .filter(item -> seen.add(hashUrl(item.url())))
                 .filter(item -> !isArticleSent(item))
-                .collect(Collectors.toList());
-
-        int filtered = originalSize - deduped.size();
-        log.debug("Filtered {} articles already sent within last {} days", filtered, DEDUP_DAYS);
-
-        // Mark new articles as sent
-        deduped.forEach(this::markArticleAsSent);
-
-        return deduped;
+                .toList();
     }
 
     private boolean isArticleSent(NewsItem item) {
-        String urlHash = hashUrl(item.url());
-        return sentArticleRepository.findByArticleUrlHash(urlHash).isPresent();
+        return sentArticleRepository.findByArticleUrlHash(hashUrl(item.url())).isPresent();
     }
 
     private void markArticleAsSent(NewsItem item) {
-        String urlHash = hashUrl(item.url());
-        SentArticle sentArticle = new SentArticle(null, urlHash, LocalDateTime.now());
-        sentArticleRepository.save(sentArticle);
+        sentArticleRepository.save(new SentArticle(null, hashUrl(item.url()), LocalDateTime.now()));
     }
 
     private String hashUrl(String url) {

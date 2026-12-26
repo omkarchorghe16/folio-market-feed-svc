@@ -13,6 +13,7 @@ removed, change it here in the same commit (`scripts/check-docs.sh` checks the c
 | `screener/ScreenerController` | `/api/screener` | AI stock screen: stocks that fit chosen filters | screener_results |
 | `auth/SignedInFilter` | every `/api/**` call | 401 without a valid access token of folio-accounts-api (any role); `GET /api/digest/health` is open | — |
 | `digest/DigestController` | `/api/digest` | daily news digest on demand (`POST /run` is admin only, `auth/AdminOnlyFilter`) | sent_articles |
+| `job/JobController` | `/api/jobs` | the on and off switch of every scheduled job and its last run (admin only); every job is off until switched on (`JobSwitchService`) | job_switch |
 | `etf/EtfAnalysisController` | `/api/etfs/{market}/analysis` | AI analysis of one ETF | etf_fund_analyses |
 | `etf/EtfTypeAnalysisController` | `/api/etf-types/{market}/analysis` | AI analysis of an ETF type | etf_type_analyses |
 | `ipo/IpoController` | `/api/ipo` | US (Finnhub) and India (Upstox) IPO lists and details | none |

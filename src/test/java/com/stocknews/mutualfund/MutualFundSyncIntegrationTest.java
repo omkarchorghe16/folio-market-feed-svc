@@ -33,6 +33,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.AbstractExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -143,6 +144,17 @@ class MutualFundSyncIntegrationTest {
     }
 
     @Test
+    void aScheduledRunSaysWhenItDidNotReachItsEnd() {
+        AtomicInteger failures = new AtomicInteger();
+        syncService.startScheduled(false, failures::incrementAndGet);
+        assertEquals(0, failures.get());
+
+        source.limitAfterCalls = source.calls;
+        syncService.startScheduled(false, failures::incrementAndGet);
+        assertEquals(1, failures.get());
+    }
+
+    @Test
     void a429StopsTheRunAtOnceAndRefusesNewRunsUntilThePauseEnds() {
         source.limitAfterCalls = 2;
 
@@ -160,7 +172,7 @@ class MutualFundSyncIntegrationTest {
         assertNotNull(syncService.status().pausedUntil());
         assertTrue(syncService.status().message().contains("429"));
 
-        syncService.startScheduled(true);
+        syncService.startScheduled(true, () -> { });
         assertEquals(3, source.calls, "the scheduler is refused too");
 
         source.limitAfterCalls = Integer.MAX_VALUE;

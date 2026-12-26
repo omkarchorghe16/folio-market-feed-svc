@@ -1,6 +1,8 @@
 package com.stocknews.marketdata.india.nse;
 
 import com.stocknews.common.logging.ExceptionLog;
+import com.stocknews.job.JobSwitchService;
+import com.stocknews.job.ScheduledJob;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -11,6 +13,7 @@ import org.springframework.stereotype.Component;
 /**
  * Weekly download of NSE's equity and ETF symbol lists.
  * Default: Sunday 06:00 Asia/Kolkata. Configure via nse.schedule.cron-expression and nse.schedule.timezone.
+ * Runs only while an administrator has switched it on (Admin > Scheduled jobs).
  * When nse.sync-on-startup is true and the files are missing (first run, new container), they are
  * downloaded once at startup so the search endpoint works without waiting for Sunday.
  */
@@ -20,11 +23,11 @@ import org.springframework.stereotype.Component;
 public class NseSymbolSyncScheduler {
     private final NseSymbolService nseSymbolService;
     private final NseProperties nseProperties;
+    private final JobSwitchService jobs;
 
     @Scheduled(cron = "${nse.schedule.cron-expression:0 0 6 * * SUN}", zone = "${nse.schedule.timezone:Asia/Kolkata}")
     public void runWeeklySync() {
-        log.info("Executing scheduled weekly NSE symbol sync");
-        syncSafely();
+        jobs.runIfEnabled(ScheduledJob.INDIA_SYMBOLS, nseSymbolService::refreshSymbolLists);
     }
 
     @EventListener(ApplicationReadyEvent.class)

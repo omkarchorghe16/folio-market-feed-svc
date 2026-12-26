@@ -83,12 +83,12 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-    cron[DigestScheduler<br/>9:00 on weekdays] --> fetch[Finnhub and NewsAPI]
+    cron[DigestScheduler<br/>9:00 on weekdays, while switched on] --> fetch[Finnhub and NewsAPI]
     manual[POST /api/digest/run, admin] --> fetch
     fetch --> dedup[Drop articles already<br/>marked as sent, SHA-256 of the URL]
-    dedup --> mark[(Mark the rest as sent:<br/>sent_articles)]
-    mark --> format[DigestFormatter]
+    dedup --> format[DigestFormatter]
     format --> send[Slack, Telegram, WhatsApp]
+    send -->|a channel accepted it| mark[(Mark as sent for 3 days:<br/>sent_articles)]
 ```
 
 ## Decisions
@@ -105,7 +105,7 @@ flowchart LR
 ## Known limits
 
 - Hibernate changes the tables. There is no reviewed or repeatable migration; a Flyway baseline is postponed by the owner.
-- Schedules, refresh queues, limits and caches live in one process. A second instance would run every job twice.
+- Schedules, refresh queues, limits and caches live in one process. A second instance would run every job twice. Every job is off until an admin switches it on (`job/JobSwitchService`).
 - A restart loses the refresh queue and the analyses being written; the person asks again.
-- The digest marks articles as sent before it sends them, so a failed notice loses them.
+- News counts as sent when one channel accepted it; a channel that failed that day does not get it later.
 - Groww's API is internal to Groww and can change without notice; only `MutualFundSource` depends on it.

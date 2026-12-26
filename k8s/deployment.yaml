@@ -32,11 +32,38 @@ spec:
       labels:
         app: folio-market-feed-svc
     spec:
+      # A normal user, never root.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       # Wait for PostgreSQL on the Mac instead of crashing and restarting while it is down.
       initContainers:
         - name: wait-for-postgres
           image: busybox:1.36
           command: ["sh", "-c", "until nc -z host.docker.internal 5432; do echo waiting for postgres; sleep 5; done"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+        # The files were written by root until 2026-12-26, and this kind of volume ignores fsGroup.
+        - name: own-symbol-files
+          image: busybox:1.36
+          command: ["chown", "-R", "10001:10001", "/data"]
+          securityContext:
+            runAsNonRoot: false
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+              add: [CHOWN]
+          volumeMounts:
+            - name: symbol-data
+              mountPath: /data
       containers:
         - name: app
           image: folio-market-feed-svc:REPLACE_WITH_LOCAL_TAG
@@ -60,6 +87,8 @@ spec:
             - name: LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB
               value: INFO
           volumeMounts:
+            - name: tmp
+              mountPath: /tmp
             # NSE and NASDAQ symbol files. Kept across restarts and deploys.
             - name: symbol-data
               mountPath: /app/data
@@ -67,6 +96,18 @@ spec:
               mountPath: /app/application-secrets.yml
               subPath: application-secrets.yml
               readOnly: true
+          # Over the memory limit only this container is restarted. No CPU limit: it would only slow the start down.
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
           startupProbe:
             httpGet:
               path: /actuator/health/liveness
@@ -88,6 +129,9 @@ spec:
             timeoutSeconds: 3
             failureThreshold: 3
       volumes:
+        # The only other place it may write to.
+        - name: tmp
+          emptyDir: {}
         - name: symbol-data
           persistentVolumeClaim:
             claimName: folio-market-feed-symbols

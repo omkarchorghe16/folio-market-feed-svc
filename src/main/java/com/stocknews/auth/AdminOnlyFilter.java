@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 /**
  * Lets only an admin make the admin calls: add or remove a sector or add an industry ({@code POST /api/research/sectors},
  * {@code POST /api/research/sectors/{id}/industries}, {@code DELETE /api/research/sectors/{id}}), read or change an AI prompt
- * (every call under {@code /api/prompts}), and start a job ({@code POST /api/digest/run}, {@code POST /api/india/nse/sync},
+ * (every call under {@code /api/prompts}), switch a scheduled job ({@code /api/jobs}), and start a job ({@code POST /api/digest/run}, {@code POST /api/india/nse/sync},
  * {@code POST /api/us/nasdaq/sync}, {@code POST /api/mutual-funds/sync}). They need a valid access token of an admin (401
  * without a valid token, 403 for anyone else). Every other call is left as it is: the readers, the status checks (the deploy
  * scripts read {@code GET /api/digest/health}) and the AI analysis calls of every signed-in person.
@@ -38,6 +38,8 @@ public class AdminOnlyFilter extends OncePerRequestFilter {
     private static final String PROVIDER_SWITCHES = "/api/ai/providers/switches";
     /** What a provider returned, for the administrator to check the pages against. */
     private static final String RAW_ANSWERS = "/api/ai/raw";
+    /** The switches of the scheduled jobs, any method. */
+    private static final String JOBS = "/api/jobs";
     private static final Pattern JOB_START = Pattern.compile("^/api/(digest/run|india/nse/sync|us/nasdaq/sync|mutual-funds/sync)/?$");
 
     private final AccessTokenVerifier verifier;
@@ -57,6 +59,7 @@ public class AdminOnlyFilter extends OncePerRequestFilter {
                 || CLAUDE_SETTINGS.equals(path)
                 || path.equals(PROVIDER_SWITCHES) || path.startsWith(PROVIDER_SWITCHES + "/")
                 || RAW_ANSWERS.equals(path)
+                || path.equals(JOBS) || path.startsWith(JOBS + "/")
                 || ("POST".equals(request.getMethod()) && JOB_START.matcher(path).matches());
         return !adminCall;
     }

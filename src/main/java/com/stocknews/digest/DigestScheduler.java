@@ -1,20 +1,21 @@
 package com.stocknews.digest;
 
-import com.stocknews.common.logging.ExceptionLog;
+import com.stocknews.job.JobSwitchService;
+import com.stocknews.job.ScheduledJob;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
  * Scheduled task for running the daily digest.
+ * Runs only while an administrator has switched it on (Admin > Scheduled jobs).
  * Cron expression is configurable via app.schedule.cron-expression (default: weekdays 9 AM America/Chicago).
  */
 @Component
 @RequiredArgsConstructor
-@Slf4j
 public class DigestScheduler {
     private final DigestService digestService;
+    private final JobSwitchService jobs;
 
     /**
      * Scheduled job that runs the daily digest.
@@ -23,11 +24,6 @@ public class DigestScheduler {
      */
     @Scheduled(cron = "${app.schedule.cron-expression:0 0 9 * * MON-FRI}", zone = "${app.schedule.timezone:America/Chicago}")
     public void sendScheduledDigest() {
-        log.info("Executing scheduled daily digest");
-        try {
-            digestService.sendDailyDigest();
-        } catch (Exception e) {
-            log.error("Scheduled digest job failed:\n{}", ExceptionLog.stackTrace(e));
-        }
+        jobs.runIfEnabled(ScheduledJob.DIGEST, digestService::sendDailyDigest);
     }
 }

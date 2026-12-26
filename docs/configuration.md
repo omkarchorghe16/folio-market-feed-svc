@@ -132,6 +132,10 @@ have provider-specific delays and usage limits.
 
 # Scheduling
 
+Every scheduled job is **off until an admin switches it on** (Admin > Scheduled jobs, `PUT /api/jobs/{job}`, table
+`job_switch`). The times below only matter while its job is on. The first download at startup when a list is missing and the
+manual sync calls work either way.
+
 The service runs on a configurable cron expression. Default is **9:00 AM on weekdays (Mon-Fri) in America/Chicago timezone**.
 
 To change the schedule, modify the cron expression in `application.yml`:
