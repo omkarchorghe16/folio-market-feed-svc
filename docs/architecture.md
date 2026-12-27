@@ -37,7 +37,7 @@ flowchart LR
     access --> controller[Controller] --> service[Service]
     service --> repo[Repository]
     service --> client[Provider client]
-    client --> guard[Circuit breaker per host,<br/>one retry for a GET]
+    client --> guard[Circuit breaker per host<br/>(per model for Gemini),<br/>one retry for a GET]
     guard --> provider[Provider]
 ```
 

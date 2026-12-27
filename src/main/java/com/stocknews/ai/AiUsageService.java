@@ -85,7 +85,7 @@ public class AiUsageService {
         List<ProviderUsage> providers = Arrays.stream(AiProvider.values())
                 .map(provider -> new ProviderUsage(provider,
                         callRepository.countByProviderAndCalledAtAfter(provider, now.minus(Duration.ofDays(1))),
-                        researchProperties.getDailyCallLimit(), modelsOf(provider, rows, day)))
+                        researchProperties.dailyCallLimitOf(provider), modelsOf(provider, rows, day)))
                 .toList();
         return new Usage(day.atStartOfDay(QUOTA_ZONE).toInstant(), day.plusDays(1).atStartOfDay(QUOTA_ZONE).toInstant(),
                 providers);
@@ -114,7 +114,7 @@ public class AiUsageService {
 
     private Stream<String> configuredModels(AiProvider provider) {
         return switch (provider) {
-            case GEMINI -> Stream.of(gemini.getModel(), gemini.getFallbackModel());
+            case GEMINI -> gemini.models().stream();
             case GROQ -> Stream.of(groq.getModel());
             case CLAUDE -> Stream.empty();
         };

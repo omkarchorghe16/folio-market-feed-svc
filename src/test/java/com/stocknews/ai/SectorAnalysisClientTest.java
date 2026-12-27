@@ -42,6 +42,7 @@ class SectorAnalysisClientTest {
                     SectorAnalysisPart.CORE);
 
     private MockRestServiceServer server;
+    private RestClient restClient;
     private GeminiSectorAnalysisClient geminiClient;
     private GroqSectorAnalysisClient groqClient;
 
@@ -49,9 +50,10 @@ class SectorAnalysisClientTest {
     void setUp() {
         RestClient.Builder builder = RestClient.builder();
         server = MockRestServiceServer.bindTo(builder).build();
-        RestClient restClient = builder.build();
+        restClient = builder.build();
         GeminiProperties geminiProperties = new GeminiProperties();
         geminiProperties.setApiKey("gemini-test-key");
+        geminiProperties.setFallbackModels(List.of("gemini-3.5-flash-lite"));
         GroqProperties groqProperties = new GroqProperties();
         groqProperties.setApiKey("groq-test-key");
         groqProperties.setRetryDelaySeconds(0);
@@ -169,6 +171,27 @@ class SectorAnalysisClientTest {
                 assertThrows(AiProviderException.class, () -> geminiClient.fetchAnalysis(prompt));
 
         assertTrue(exception.isRateLimited());
+        server.verify();
+    }
+
+    @Test
+    void geminiAsksEveryFreeModelInOrderAndLeavesOutTheOnesThatFailed() {
+        GeminiProperties properties = new GeminiProperties();
+        properties.setApiKey("gemini-test-key");
+        GeminiSectorAnalysisClient client = new GeminiSectorAnalysisClient(restClient, properties,
+                JsonMapper.builderWithJackson2Defaults().build(), allOn());
+        String url = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent";
+        String answer =
+                "{\"candidates\":[{\"finishReason\":\"STOP\",\"content\":{\"parts\":[{\"text\":\"{}\"}]}}]}";
+        server.expect(requestTo(GEMINI_URL)).andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+        server.expect(requestTo(url.formatted("gemini-3-flash-preview"))).andRespond(withStatus(HttpStatus.NOT_FOUND));
+        server.expect(requestTo(GEMINI_FALLBACK_URL)).andRespond(withSuccess(answer, MediaType.APPLICATION_JSON));
+        server.expect(requestTo(GEMINI_FALLBACK_URL)).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        server.expect(requestTo(url.formatted("gemini-3.1-flash-lite")))
+                .andRespond(withSuccess(answer, MediaType.APPLICATION_JSON));
+
+        assertEquals("gemini-3.5-flash-lite", client.fetchAnalysis(prompt).model());
+        assertEquals("gemini-3.1-flash-lite", client.fetchAnalysis(prompt).model());
         server.verify();
     }
 

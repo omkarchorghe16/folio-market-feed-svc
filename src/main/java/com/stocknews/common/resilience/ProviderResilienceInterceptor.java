@@ -10,6 +10,8 @@ import java.net.ConnectException;
 import java.net.NoRouteToHostException;
 import java.net.UnknownHostException;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpRequest;
@@ -18,7 +20,7 @@ import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.client.ClientHttpResponse;
 
 /**
- * Protects every call to a provider with the circuit breaker of its host and, for a GET, one more try after a failure that
+ * Protects every call to a provider with the circuit breaker of its host (of its model for Gemini) and, for a GET, one more try after a failure that
  * cannot have used the provider's quota. It must be the last interceptor of a client: a retry runs the rest of the chain
  * again, which is only the request itself.
  *
@@ -29,6 +31,9 @@ import org.springframework.http.client.ClientHttpResponse;
  */
 @Slf4j
 public class ProviderResilienceInterceptor implements ClientHttpRequestInterceptor {
+    /** Gemini: .../models/{model}:generateContent. */
+    private static final Pattern MODEL_IN_PATH = Pattern.compile("/models/([A-Za-z0-9.-]{1,60}):");
+
     private final ProviderResilience resilience;
     private final MeterRegistry meters;
 
@@ -44,7 +49,7 @@ public class ProviderResilienceInterceptor implements ClientHttpRequestIntercept
         if (host == null) {
             return execution.execute(request, body);
         }
-        CircuitBreaker breaker = resilience.breakerFor(host);
+        CircuitBreaker breaker = resilience.breakerFor(breakerName(host, request.getURI().getPath()));
         ResilienceProperties settings = resilience.properties();
         int attempts = isRepeatable(request) ? Math.max(settings.getRetryAttempts(), 1) : 1;
         IntervalFunction wait = IntervalFunction.ofExponentialRandomBackoff(
@@ -81,6 +86,11 @@ public class ProviderResilienceInterceptor implements ClientHttpRequestIntercept
             }
             return response;
         }
+    }
+
+    private static String breakerName(String host, String path) {
+        Matcher model = MODEL_IN_PATH.matcher(path == null ? "" : path);
+        return model.find() ? host + "/" + model.group(1) : host;
     }
 
     private static boolean isRepeatable(HttpRequest request) {

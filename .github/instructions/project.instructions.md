@@ -75,8 +75,8 @@ throwaway databases.
   `SectorAnalysisParser` checks it. `research/prompts/sector-analysis-prompt.txt` is the owner's prompt: never rewrite it;
   format rules stay in `SectorAnalysisPromptFactory`. A new field needs the schema, `SectorAnalysisContent`, the parser, the prompt's size
   limits and the Angular models. Keep answers within Groq's free 8,000 tokens a minute. Calls run one at a time, are
-  counted in `ai_api_calls` and pause after a 429 (`AiUsageInterceptor` counts every HTTP request per model in `ai_model_usage`). Only Gemini has a fallback model, used once after a server error,
-  timeout or 429 (quotas are per model), never after a refusal; a 429 from the fallback pauses Gemini. Groq retries once only for `json_validate_failed`. These tables are unrelated to `sectors`/`stocks`. `TickerChecker` compares AI companies with the symbol
+  counted in `ai_api_calls` and pause after a 429 (`AiUsageInterceptor` counts every HTTP request per model in `ai_model_usage`). Only Gemini has fallback models, asked in turn before Groq after a server error,
+  timeout, 404 or 429 (quotas are per model), never after a refusal; a 429 from the last one pauses Gemini. Groq retries once only for `json_validate_failed`. These tables are unrelated to `sectors`/`stocks`. `TickerChecker` compares AI companies with the symbol
   lists when reading; keep the name rules in `CompanyNames` with their test cases. Industries sit under a sector with their own tables and
   reports (`AnalysisTarget`); an industry report has no outlook part.
 - Bulk stock-symbol ingestion (`POST /api/stock-symbols`, needs `sectorId` and non-empty `tickers`)

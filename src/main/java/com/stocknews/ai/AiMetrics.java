@@ -129,10 +129,10 @@ public final class AiMetrics {
                 .register(registry).record(Duration.ofNanos(nanos));
     }
 
-    /** Gemini switched to its fallback model because the first was busy or failing. */
+    /** Gemini switched to its next model because one was busy, failing or at its limit. */
     public static void modelFallback(AiProvider provider) {
         Counter.builder("folio.ai.model.fallback").tag("provider", provider.name())
-                .description("The provider's fallback model was asked because the first was busy or failing")
+                .description("The provider's next model was asked because one was busy, failing or at its limit")
                 .register(registry).increment();
     }
 

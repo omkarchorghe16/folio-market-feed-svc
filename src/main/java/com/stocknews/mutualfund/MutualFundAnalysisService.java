@@ -246,9 +246,9 @@ public class MutualFundAnalysisService {
                     + describe(Duration.between(now, pauseEnd)));
         }
         long calls = aiApiCallRepository.countByProviderAndCalledAtAfter(job.provider(), now.minus(Duration.ofDays(1)));
-        if (calls >= researchProperties.getDailyCallLimit()) {
+        if (calls >= researchProperties.dailyCallLimitOf(job.provider())) {
             return Optional.of(nameOf(job.provider()) + " reached this app's limit of "
-                    + researchProperties.getDailyCallLimit() + " requests in 24 hours");
+                    + researchProperties.dailyCallLimitOf(job.provider()) + " requests in 24 hours");
         }
         Instant cooldownStart = now.minusSeconds(researchProperties.getCooldownSeconds());
         boolean justFetched = repository.findBySubjectKeyAndProvider(job.key(), job.provider())

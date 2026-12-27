@@ -358,9 +358,9 @@ public class SectorAnalysisService {
                     + describe(Duration.between(now, pauseEnd)));
         }
         long calls = aiApiCallRepository.countByProviderAndCalledAtAfter(provider, now.minus(Duration.ofDays(1)));
-        return calls >= researchProperties.getDailyCallLimit()
+        return calls >= researchProperties.dailyCallLimitOf(provider)
                 ? Optional.of(nameOf(provider) + " reached this app's limit of "
-                        + researchProperties.getDailyCallLimit() + " requests in 24 hours")
+                        + researchProperties.dailyCallLimitOf(provider) + " requests in 24 hours")
                 : Optional.empty();
     }
 

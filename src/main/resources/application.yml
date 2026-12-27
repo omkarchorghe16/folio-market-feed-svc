@@ -119,9 +119,10 @@ gemini:
   base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
   api-key: ${GEMINI_API_KEY:}
   model: ${GEMINI_MODEL:gemini-3.6-flash}
-  # Asked once when the model above is busy, failing, too slow or at its rate limit; empty for none.
-  fallback-model: ${GEMINI_FALLBACK_MODEL:gemini-3.5-flash-lite}
-  # How long the fallback model is then asked directly, unless a rate limit names its own wait.
+  # Asked one after another, before Groq, when the model above is busy, failing, too slow or at its rate limit: every
+  # model has its own free quota. Comma-separated; empty for none.
+  fallback-models: ${GEMINI_FALLBACK_MODELS:gemini-3-flash-preview,gemini-3.5-flash-lite,gemini-3.1-flash-lite}
+  # How long a model that failed is then left out, unless a rate limit names its own wait.
   busy-minutes: ${GEMINI_BUSY_MINUTES:5}
   # Includes thinking tokens.
   max-output-tokens: ${GEMINI_MAX_OUTPUT_TOKENS:16384}
@@ -156,6 +157,8 @@ groq:
 research:
   # Calls to one AI provider in any 24 hours, counted from table ai_api_calls.
   daily-call-limit: ${RESEARCH_DAILY_CALL_LIMIT:50}
+  # The same for Gemini, whose models each have their own free quota.
+  gemini-daily-call-limit: ${RESEARCH_GEMINI_DAILY_CALL_LIMIT:200}
   # A saved analysis younger than this cannot be fetched again.
   cooldown-seconds: ${RESEARCH_COOLDOWN_SECONDS:60}
   # Pause after a provider's rate limit answer without a Retry-After header.

@@ -325,9 +325,9 @@ public class EtfTypeAnalysisService {
                     + describe(Duration.between(now, pauseEnd)));
         }
         long calls = aiApiCallRepository.countByProviderAndCalledAtAfter(provider, now.minus(Duration.ofDays(1)));
-        if (calls >= researchProperties.getDailyCallLimit()) {
+        if (calls >= researchProperties.dailyCallLimitOf(provider)) {
             return Optional.of(nameOf(provider) + " reached this app's limit of "
-                    + researchProperties.getDailyCallLimit() + " requests in 24 hours");
+                    + researchProperties.dailyCallLimitOf(provider) + " requests in 24 hours");
         }
         return Optional.empty();
     }

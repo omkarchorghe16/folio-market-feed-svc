@@ -39,7 +39,8 @@ public final class AiHttpErrors {
         if (status == 503) {
             return AiProviderException.unavailable(providerName + " is busy (HTTP 503); try again later", exception);
         }
-        if (status >= 500) {
+        // 404: the provider has retired the model, or never had it.
+        if (status >= 500 || status == 404) {
             return AiProviderException.unavailable(
                     providerName + " request failed (HTTP " + status + ")", exception);
         }

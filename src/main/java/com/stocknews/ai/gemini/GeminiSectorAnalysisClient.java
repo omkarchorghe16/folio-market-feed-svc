@@ -32,13 +32,14 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
 import java.util.function.Consumer;
 
 /**
- * Gemini generateContent with JSON output. When the model is busy, failing, too slow or at its rate limit (each model
- * has its own free quota), the fallback model is asked once; other refusals are not retried. A rate limit of the
- * fallback model is reported, so that Gemini is paused. The key goes in a header, never in the URL.
+ * Gemini generateContent with JSON output. When a model is busy, failing, too slow, retired or at its rate limit (each model
+ * has its own free quota), the next of gemini.fallback-models is asked; other refusals are not retried. Only a rate limit
+ * of the last model is reported, so that Gemini is paused. The key goes in a header, never in the URL.
  */
 @Component
 @Slf4j
@@ -52,7 +53,7 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
     private final GeminiProperties geminiProperties;
     private final ObjectMapper objectMapper;
     private final Semaphore calls;
-    private volatile Instant modelUnavailableUntil = Instant.MIN;
+    private final Map<String, Instant> unavailableUntil = new ConcurrentHashMap<>();
 
     public GeminiSectorAnalysisClient(@Qualifier("aiRestClient") RestClient restClient,
             GeminiProperties geminiProperties, ObjectMapper objectMapper,
@@ -108,29 +109,26 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
     }
 
     private SectorAnalysisAnswer fetchFromModels(SectorAnalysisPrompt prompt) {
-        String model = geminiProperties.getModel();
-        String fallbackModel = geminiProperties.getFallbackModel();
-        if (fallbackModel == null || fallbackModel.isBlank() || fallbackModel.equals(model)) {
-            return fetchAnalysisFrom(model, prompt);
-        }
-        // An analysis takes several requests; an unavailable model is not asked again in each.
-        if (Instant.now().isBefore(modelUnavailableUntil)) {
-            return fetchAnalysisFrom(fallbackModel, prompt);
-        }
-        try {
-            return fetchAnalysisFrom(model, prompt);
-        } catch (AiProviderException exception) {
-            if (!exception.isTemporary() && !exception.isRateLimited()) {
-                throw exception;
+        List<String> models = geminiProperties.models();
+        for (String model : models.subList(0, models.size() - 1)) {
+            // An analysis takes several requests; an unavailable model is not asked again in each.
+            if (Instant.now().isBefore(unavailableUntil.getOrDefault(model, Instant.MIN))) {
+                continue;
             }
-            Duration wait = exception.getRetryAfter()
-                    .orElse(Duration.ofMinutes(geminiProperties.getBusyMinutes()));
-            modelUnavailableUntil = Instant.now().plus(wait);
-            AiMetrics.modelFallback(AiProvider.GEMINI);
-            log.warn("Trying the Gemini fallback model: model={} fallbackModel={} reason={}", model, fallbackModel,
-                    exception.getMessage());
-            return fetchAnalysisFrom(fallbackModel, prompt);
+            try {
+                return fetchAnalysisFrom(model, prompt);
+            } catch (AiProviderException exception) {
+                if (!exception.isTemporary() && !exception.isRateLimited()) {
+                    throw exception;
+                }
+                Duration wait = exception.getRetryAfter()
+                        .orElse(Duration.ofMinutes(geminiProperties.getBusyMinutes()));
+                unavailableUntil.put(model, Instant.now().plus(wait));
+                AiMetrics.modelFallback(AiProvider.GEMINI);
+                log.warn("Trying the next Gemini model: model={} reason={}", model, exception.getMessage());
+            }
         }
+        return fetchAnalysisFrom(models.getLast(), prompt);
     }
 
     /** Streams the answer when somebody waits for its drafts, else asks for it in one piece. */

@@ -62,6 +62,22 @@ class ProviderResilienceInterceptorTest {
     }
 
     @Test
+    void aModelThatKeepsFailingDoesNotStopTheOtherModelsOfTheSameHost() throws IOException {
+        for (int i = 0; i < 4; i++) {
+            script.add(503);
+            post("busy-model");
+        }
+        assertThrows(ProviderUnavailableException.class, () -> post("busy-model"));
+
+        assertEquals(200, post("other-model").getStatusCode().value());
+    }
+
+    private ClientHttpResponse post(String model) throws IOException {
+        URI uri = URI.create("https://ai.example.com/v1/models/" + model + ":generateContent");
+        return interceptor.intercept(new MockClientHttpRequest(HttpMethod.POST, uri), new byte[0], fake());
+    }
+
+    @Test
     void aGetIsTriedAgainAfterABadGatewayAndAnswersWithTheSecondTry() throws IOException {
         script.add(503);
         script.add(200);

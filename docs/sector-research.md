@@ -47,7 +47,7 @@ place of the saved analysis, with model `still writing`, no `generatedAt` and th
 `pending`. Nothing is saved
 until the answer is whole; if it fails, the saved analysis is shown again. Groq cannot stream structured answers, so its
 analysis appears when complete. The free plans have per-minute limits: many analyses started together can be rate limited,
-and Gemini then uses its fallback model.
+and Gemini then uses its other models.
 
 **Prompt.** Edit `src/main/resources/research/prompts/sector-analysis-prompt.txt`; one file serves both markets. It can use
 `{{sector}}`, `{{description}}`, `{{country}}`, `{{currency}}` and `{{date}}` (also `[SECTOR]`, `[COUNTRY/REGION]` and
@@ -63,13 +63,17 @@ change only after **Fetch new**. This repository is public.
 outdated or wrong. Free-tier Gemini requests may be used by Google to improve its products; only sector names and
 descriptions are sent.
 
-**Gemini fallback.** When `gemini-3.6-flash` is busy, fails with a server error, takes too long or reaches its rate
-limit (each model has its own free quota), `GEMINI_FALLBACK_MODEL` (`gemini-3.5-flash-lite`) is asked once; the saved
-analysis names the model that wrote it. The first model is then skipped for the wait the rate limit names, else
-`GEMINI_BUSY_MINUTES`. Gemini as a whole is paused only when the fallback model reports a rate limit too. A fallback
-attempt or the Groq retry is not counted separately in the daily limit.
+**Gemini models, then Groq.** Every Gemini model has its own free quota (20 requests a day for `gemini-3.6-flash`), so all of
+them are asked before Groq: `GEMINI_MODEL`, then `GEMINI_FALLBACK_MODELS` in order (`gemini-3-flash-preview`,
+`gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`). The next one is asked when a model is busy, fails with a server error,
+takes too long, is retired (404) or reaches its rate limit; the saved analysis names the model that wrote it. A model that
+failed is left out for the wait the rate limit names, else `GEMINI_BUSY_MINUTES`. Gemini as a whole is paused only when the
+last model reports a rate limit too. The circuit breaker is per model, so busy models do not block the others. Before
+adding a model, check that it is free on https://ai.google.dev/gemini-api/docs/pricing and that it answers: on 2026-12-26
+`gemini-3.8-flash` was free but did not answer within a minute. Further attempts are not counted separately in this app's
+daily limit.
 
-**Limits.** 50 requests per provider in 24 hours (a Gemini analysis uses 3) (`research.daily-call-limit`), 60 seconds between fetches of the same
+**Limits.** 50 requests per provider in 24 hours (`research.daily-call-limit`), 200 for Gemini (`research.gemini-daily-call-limit`; a Gemini analysis uses 3), 60 seconds between fetches of the same
 analysis, one request at a time, and a pause after a provider's rate limit. Models are `GEMINI_MODEL`
 (`gemini-3.6-flash`) and `GROQ_MODEL` (`openai/gpt-oss-120b`, 8,000 tokens a minute on the free plan). Running and
 failed requests are kept in memory, so a restart forgets them.

@@ -212,6 +212,7 @@ class AiUsageTest {
         AiUsageService.ProviderUsage groq = today.providers().get(1);
         assertEquals(1, groq.appRequests());
         assertEquals(50, groq.appLimit());
-        assertEquals(2, today.providers().get(0).models().size());
+        assertEquals(200, today.providers().get(0).appLimit());
+        assertEquals(4, today.providers().get(0).models().size());
     }
 }

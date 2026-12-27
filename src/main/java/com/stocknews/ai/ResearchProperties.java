@@ -11,6 +11,8 @@ import org.springframework.stereotype.Component;
 public class ResearchProperties {
     /** Calls to one provider in any 24 hours. */
     private int dailyCallLimit = 50;
+    /** The same for Gemini, which has several models, each with its own free quota. */
+    private int geminiDailyCallLimit = 200;
     /** A saved analysis younger than this cannot be fetched again. */
     private int cooldownSeconds = 60;
     /** Pause after a provider's rate limit answer that names no waiting time. */
@@ -34,4 +36,9 @@ public class ResearchProperties {
     /** The editable analysis prompts of a mutual fund category and of a single fund, like promptLocation. */
     private String mfCategoryPromptLocation = "classpath:research/prompts/mf-category-analysis-prompt.txt";
     private String mfFundPromptLocation = "classpath:research/prompts/mf-fund-analysis-prompt.txt";
+
+    /** Calls to this provider in any 24 hours. */
+    public int dailyCallLimitOf(AiProvider provider) {
+        return provider == AiProvider.GEMINI ? geminiDailyCallLimit : dailyCallLimit;
+    }
 }

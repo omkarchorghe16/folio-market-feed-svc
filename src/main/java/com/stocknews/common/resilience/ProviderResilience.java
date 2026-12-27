@@ -9,8 +9,9 @@ import java.time.Duration;
 import org.springframework.stereotype.Component;
 
 /**
- * One circuit breaker per provider host, created on first use. The name is the host only (never a URL, which can hold
- * a key), so the metrics {@code resilience4j_circuitbreaker_*} have as many series as there are providers.
+ * One circuit breaker per provider host, created on first use. The name is the host (never a URL, which can hold a key),
+ * and for an API with several models in its path (Gemini) also the model, so that a busy one does not stop the others. The
+ * metrics {@code resilience4j_circuitbreaker_*} so have about as many series as there are providers.
  */
 @Component
 public class ProviderResilience {
