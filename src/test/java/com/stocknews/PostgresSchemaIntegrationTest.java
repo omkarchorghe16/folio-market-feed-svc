@@ -3,9 +3,16 @@ package com.stocknews;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.stocknews.marketdata.symbols.ListedSymbolRepository;
+import com.stocknews.marketdata.symbols.ListedSymbolRow;
+import com.stocknews.marketdata.symbols.ListedSymbolService;
+import com.stocknews.marketdata.symbols.SymbolMarket;
+import com.stocknews.marketdata.symbols.SymbolSource;
 import com.stocknews.mutualfund.MfFundRepository;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +55,9 @@ class PostgresSchemaIntegrationTest {
     @Autowired
     private MfFundRepository funds;
 
+    @Autowired
+    private ListedSymbolRepository listedSymbols;
+
     @Test
     void hibernateCreatesATableForEveryEntityOnPostgres() {
         int entities = entityManager.getMetamodel().getEntities().size();
@@ -57,6 +67,17 @@ class PostgresSchemaIntegrationTest {
                 Integer.class);
         assertTrue(entities > 0);
         assertTrue(tables >= entities, "PostgreSQL has " + tables + " tables for " + entities + " entities");
+    }
+
+    @Test
+    void aSymbolListIsReplacedOnPostgres() {
+        ListedSymbolService symbols = new ListedSymbolService(listedSymbols, jdbc);
+        ListedSymbolRow old = new ListedSymbolRow("OLD", "Old Limited", false, "NSE", "SM", "INE000A01010");
+        ListedSymbolRow tac = new ListedSymbolRow("TAC", "TAC Infosec Limited", false, "NSE", "SM", "INE0SOY01013");
+        symbols.replaceLists(Map.of(SymbolSource.NSE_SME, List.of(old)));
+        symbols.replaceLists(Map.of(SymbolSource.NSE_SME, List.of(tac)));
+
+        assertEquals(List.of(tac), symbols.findSymbols(SymbolMarket.INDIA));
     }
 
     @Test

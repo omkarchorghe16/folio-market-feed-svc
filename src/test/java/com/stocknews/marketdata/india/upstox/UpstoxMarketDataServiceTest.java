@@ -19,6 +19,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -78,6 +79,26 @@ class UpstoxMarketDataServiceTest {
                 .thenThrow(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "token expired"));
 
         assertEquals(List.of(saved), service.getQuotes(List.of("RELIANCE"), "NSE"));
+    }
+
+    @Test
+    void refreshAsksBseOnlyForCompaniesThatAreNotOnNse() {
+        when(client.findOnlyOnBse(List.of("TCS", "COSMOFE"))).thenReturn(Set.of("COSMOFE"));
+
+        service.refreshQuotes(List.of("TCS", "COSMOFE"));
+
+        verify(client).fetchQuotes(List.of("TCS"), "NSE");
+        verify(client).fetchQuotes(List.of("COSMOFE"), "BSE");
+    }
+
+    @Test
+    void refreshAsksNseForEverythingWhileTheInstrumentListIsMissing() {
+        when(client.findOnlyOnBse(anyList())).thenThrow(new ResponseStatusException(HttpStatus.BAD_GATEWAY, "down"));
+
+        service.refreshQuotes(List.of("TCS", "COSMOFE"));
+
+        verify(client).fetchQuotes(List.of("TCS", "COSMOFE"), "NSE");
+        verify(client, never()).fetchQuotes(anyList(), eq("BSE"));
     }
 
     @Test

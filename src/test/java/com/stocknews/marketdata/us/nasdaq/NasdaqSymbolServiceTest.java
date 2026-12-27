@@ -1,14 +1,19 @@
 package com.stocknews.marketdata.us.nasdaq;
 
+import com.stocknews.common.config.CacheConfig;
+import com.stocknews.marketdata.symbols.ListedSymbolService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.cache.CacheManager;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,25 +23,33 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+@DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Import({ListedSymbolService.class, CacheConfig.class})
 class NasdaqSymbolServiceTest {
-    @TempDir
-    Path tempDirectory;
+    @Autowired
+    private ListedSymbolService listedSymbolService;
 
-    private Path storageDirectory;
+    @Autowired
+    private CacheManager caches;
+
     private NasdaqSymbolListClient nasdaqSymbolListClient;
     private NasdaqSymbolService nasdaqSymbolService;
 
     @BeforeEach
     void setUp() {
-        storageDirectory = tempDirectory.resolve("us");
         nasdaqSymbolListClient = mock(NasdaqSymbolListClient.class);
-        NasdaqProperties nasdaqProperties = new NasdaqProperties();
-        nasdaqProperties.setStorageDirectory(storageDirectory.toString());
-        nasdaqSymbolService = new NasdaqSymbolService(nasdaqSymbolListClient, nasdaqProperties);
+        nasdaqSymbolService = new NasdaqSymbolService(nasdaqSymbolListClient, listedSymbolService);
+        emptyTheCache();
+    }
+
+    @AfterEach
+    void emptyTheCache() {
+        caches.getCache(CacheConfig.LISTED_SYMBOLS).clear();
     }
 
     @Test
-    void refreshStoresBothFilesAndReportsCounts() throws IOException {
+    void refreshStoresBothListsAndReportsCounts() throws IOException {
         stubDownloads(NasdaqSymbolFixtures.NASDAQ_LISTED, NasdaqSymbolFixtures.OTHER_LISTED);
 
         NasdaqSymbolService.SyncResult result = nasdaqSymbolService.refreshSymbolLists();
@@ -44,8 +57,6 @@ class NasdaqSymbolServiceTest {
         assertEquals(5, result.equities());
         assertEquals(2, result.etfs());
         assertTrue(nasdaqSymbolService.hasStoredSymbolLists());
-        assertEquals(NasdaqSymbolFixtures.OTHER_LISTED,
-                Files.readString(storageDirectory.resolve(NasdaqSymbolFile.OTHER_LISTED.storedFileName())));
     }
 
     @Test
@@ -79,7 +90,7 @@ class NasdaqSymbolServiceTest {
     }
 
     @Test
-    void failedDownloadKeepsPreviousFiles() throws IOException {
+    void failedDownloadKeepsPreviousLists() throws IOException {
         stubDownloads(NasdaqSymbolFixtures.NASDAQ_LISTED, NasdaqSymbolFixtures.OTHER_LISTED);
         nasdaqSymbolService.refreshSymbolLists();
         when(nasdaqSymbolListClient.fetchSymbolList(NasdaqSymbolFile.OTHER_LISTED))
@@ -93,13 +104,12 @@ class NasdaqSymbolServiceTest {
     }
 
     @Test
-    void invalidDownloadIsRejectedWithoutWritingFiles() throws IOException {
+    void invalidDownloadIsRejectedWithoutSavingAnything() throws IOException {
         stubDownloads(NasdaqSymbolFixtures.NASDAQ_LISTED, "<html>Service Unavailable</html>");
 
         assertThrows(ResponseStatusException.class, nasdaqSymbolService::refreshSymbolLists);
 
         assertFalse(nasdaqSymbolService.hasStoredSymbolLists());
-        assertFalse(Files.exists(storageDirectory.resolve(NasdaqSymbolFile.NASDAQ_LISTED.storedFileName())));
     }
 
     private void stubDownloads(String nasdaqListed, String otherListed) throws IOException {

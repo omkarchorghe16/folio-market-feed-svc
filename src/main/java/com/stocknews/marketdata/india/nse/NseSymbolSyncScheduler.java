@@ -11,10 +11,10 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * Weekly download of NSE's equity and ETF symbol lists.
+ * Weekly download of the India symbol lists.
  * Default: Sunday 06:00 Asia/Kolkata. Configure via nse.schedule.cron-expression and nse.schedule.timezone.
  * Runs only while an administrator has switched it on (Admin > Scheduled jobs).
- * When nse.sync-on-startup is true and the files are missing (first run, new container), they are
+ * When nse.sync-on-startup is true and a list is missing (first run, new list), they are
  * downloaded once at startup so the search endpoint works without waiting for Sunday.
  */
 @Component
@@ -33,7 +33,7 @@ public class NseSymbolSyncScheduler {
     @EventListener(ApplicationReadyEvent.class)
     public void syncOnStartupIfMissing() {
         if (nseProperties.isSyncOnStartup() && !nseSymbolService.hasStoredSymbolLists()) {
-            log.info("NSE symbol lists not found on disk; downloading them at startup");
+            log.info("India symbol lists not found in the database; downloading them at startup");
             syncSafely();
         }
     }

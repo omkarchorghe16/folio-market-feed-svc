@@ -1,36 +1,37 @@
 package com.stocknews.marketdata.us.nasdaq;
 
+import com.stocknews.marketdata.symbols.ListedSymbolRow;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NasdaqSymbolFileParserTest {
 
     @Test
     void parsesNasdaqListedFileAndSkipsTestIssues() {
-        List<NasdaqSymbol> symbols =
+        List<ListedSymbolRow> symbols =
                 NasdaqSymbolFileParser.parse(NasdaqSymbolFixtures.NASDAQ_LISTED, NasdaqSymbolFile.NASDAQ_LISTED);
 
         assertEquals(List.of(
-                new NasdaqSymbol("AAPL", "Apple Inc. - Common Stock", NasdaqSymbolType.EQUITY, "NASDAQ"),
-                new NasdaqSymbol("APLD", "Applied Digital Corporation - Common Stock", NasdaqSymbolType.EQUITY,
-                        "NASDAQ"),
-                new NasdaqSymbol("QQQ", "Invesco QQQ Trust, Series 1", NasdaqSymbolType.ETF, "NASDAQ")),
+                new ListedSymbolRow("AAPL", "Apple Inc. - Common Stock", false, "NASDAQ", null, null),
+                new ListedSymbolRow("APLD", "Applied Digital Corporation - Common Stock", false, "NASDAQ", null, null),
+                new ListedSymbolRow("QQQ", "Invesco QQQ Trust, Series 1", true, "NASDAQ", null, null)),
                 symbols);
     }
 
     @Test
     void parsesOtherListedFileAndNamesTheExchange() {
-        List<NasdaqSymbol> symbols =
+        List<ListedSymbolRow> symbols =
                 NasdaqSymbolFileParser.parse(NasdaqSymbolFixtures.OTHER_LISTED, NasdaqSymbolFile.OTHER_LISTED);
 
-        assertEquals(List.of("BRK.B", "F", "SPY", "AMBA"), symbols.stream().map(NasdaqSymbol::symbol).toList());
+        assertEquals(List.of("BRK.B", "F", "SPY", "AMBA"), symbols.stream().map(ListedSymbolRow::symbol).toList());
         assertEquals(List.of("NYSE", "NYSE", "NYSE Arca", "NYSE American"),
-                symbols.stream().map(NasdaqSymbol::exchange).toList());
-        assertEquals(NasdaqSymbolType.ETF, symbols.get(2).type());
+                symbols.stream().map(ListedSymbolRow::exchange).toList());
+        assertTrue(symbols.get(2).etf());
     }
 
     @Test

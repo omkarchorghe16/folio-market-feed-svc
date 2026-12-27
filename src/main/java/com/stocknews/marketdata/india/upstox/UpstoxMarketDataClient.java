@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Live quotes and historical candles for NSE/BSE equities from the Upstox API. */
 @Component
@@ -51,6 +52,14 @@ public class UpstoxMarketDataClient {
 
     public record UpstoxCandle(String timestamp, BigDecimal open, BigDecimal high, BigDecimal low,
                                BigDecimal close, Long volume, Long openInterest) {
+    }
+
+    /** Those of the symbols that are on BSE and not on NSE. */
+    public Set<String> findOnlyOnBse(List<String> symbols) {
+        return symbols.stream()
+                .filter(symbol -> upstoxInstrumentRegistry.find("NSE", symbol).isEmpty()
+                        && upstoxInstrumentRegistry.find("BSE", symbol).isPresent())
+                .collect(Collectors.toSet());
     }
 
     /**

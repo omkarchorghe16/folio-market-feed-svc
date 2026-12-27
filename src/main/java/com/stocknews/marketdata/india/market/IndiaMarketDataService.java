@@ -20,6 +20,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -83,8 +84,7 @@ public class IndiaMarketDataService {
                 .flatMap(Optional::stream)
                 .distinct()
                 .toList();
-        Map<String, UpstoxStockQuote> quotes = bySymbol(
-                quoteRepository.findAllByExchangeAndSymbolIn("NSE", symbols), UpstoxStockQuote::getSymbol);
+        Map<String, UpstoxStockQuote> quotes = findQuotes(symbols);
         // The page's profile (with ratings and peers) is the one saved last; older variants are ignored.
         Map<String, TapetideStockDataset> profiles = bySymbol(
                 datasetRepository.findAllByDatasetAndSymbolIn(PROFILE_DATASET, symbols),
@@ -107,6 +107,18 @@ public class IndiaMarketDataService {
         log.info("India market data: {} requested, {} returned, {} refreshing",
                 symbols.size(), rows.size(), refreshing.size());
         return new IndiaMarketResponse(rows, refreshing);
+    }
+
+    /** The NSE quote of each symbol, or the BSE one of a company that is only there. */
+    private Map<String, UpstoxStockQuote> findQuotes(List<String> symbols) {
+        Map<String, UpstoxStockQuote> quotes = new HashMap<>(bySymbol(
+                quoteRepository.findAllByExchangeAndSymbolIn("NSE", symbols), UpstoxStockQuote::getSymbol));
+        List<String> others = symbols.stream().filter(symbol -> !quotes.containsKey(symbol)).toList();
+        if (!others.isEmpty()) {
+            quotes.putAll(bySymbol(quoteRepository.findAllByExchangeAndSymbolIn("BSE", others),
+                    UpstoxStockQuote::getSymbol));
+        }
+        return quotes;
     }
 
     private void requestRefresh(List<String> symbols, boolean details, Map<String, UpstoxStockQuote> quotes,

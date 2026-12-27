@@ -13,8 +13,6 @@ FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
 
 COPY --from=build /build/app.jar app.jar
-# NSE and NASDAQ symbol files are downloaded here (./data/nse, ./data/us). Compose and Kubernetes mount a volume.
-RUN mkdir -p /app/data && chown 10001:10001 /app/data
 EXPOSE 8082
 
 # A normal user without rights over the container, and at most half of the container's memory for the heap (the rest is for

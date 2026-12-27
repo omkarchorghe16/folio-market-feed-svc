@@ -31,20 +31,22 @@ class NseSymbolControllerTest {
     @Test
     void searchReturnsMatchingSymbols() throws Exception {
         when(nseSymbolService.search("reli", NseSymbolType.EQUITY, 20)).thenReturn(List.of(
-                new NseSymbol("RELIANCE", "Reliance Industries Limited", NseSymbolType.EQUITY, "EQ", "INE002A01018")));
+                new NseSymbol("RELIANCE", "Reliance Industries Limited", NseSymbolType.EQUITY, "EQ", "INE002A01018",
+                        "NSE")));
 
         mockMvc.perform(get("/api/india/nse/symbols").param("query", "reli").param("type", "EQUITY").param("limit", "20"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].symbol").value("RELIANCE"))
                 .andExpect(jsonPath("$[0].name").value("Reliance Industries Limited"))
-                .andExpect(jsonPath("$[0].type").value("EQUITY"));
+                .andExpect(jsonPath("$[0].type").value("EQUITY"))
+                .andExpect(jsonPath("$[0].exchange").value("NSE"));
     }
 
     @Test
     void listWithoutParametersReturnsEverything() throws Exception {
         when(nseSymbolService.search(null, null, null)).thenReturn(List.of(
-                new NseSymbol("NIFTYBEES", "Nippon India ETF Nifty 50 BeES", NseSymbolType.ETF, null, "INF204KB14I2")));
+                new NseSymbol("NIFTYBEES", "Nippon India ETF Nifty 50 BeES", NseSymbolType.ETF, null, "INF204KB14I2", "NSE")));
 
         mockMvc.perform(get("/api/india/nse/symbols"))
                 .andExpect(status().isOk())

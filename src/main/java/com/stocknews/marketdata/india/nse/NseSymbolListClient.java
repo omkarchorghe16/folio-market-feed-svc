@@ -20,8 +20,12 @@ public class NseSymbolListClient {
         this.nseProperties = nseProperties;
     }
 
-    public String fetchSymbolList(NseSymbolType type) throws IOException {
-        String url = type == NseSymbolType.ETF ? nseProperties.getEtfListUrl() : nseProperties.getEquityListUrl();
+    public String fetchSymbolList(NseSymbolFile file) throws IOException {
+        String url = switch (file) {
+            case EQUITY -> nseProperties.getEquityListUrl();
+            case SME -> nseProperties.getSmeListUrl();
+            case ETF -> nseProperties.getEtfListUrl();
+        };
         try {
             byte[] body = restClient.get().uri(url)
                     .header(HttpHeaders.USER_AGENT, nseProperties.getUserAgent())
@@ -29,16 +33,16 @@ public class NseSymbolListClient {
                     .exchange((request, response) -> {
                         if (response.getStatusCode().isError()) {
                             throw new IOException("HTTP " + response.getStatusCode().value()
-                                    + " downloading NSE " + type + " list");
+                                    + " downloading NSE " + file + " list");
                         }
                         return response.getBody().readAllBytes();
                     });
             if (body == null || body.length == 0) {
-                throw new IOException("Empty response downloading NSE " + type + " list");
+                throw new IOException("Empty response downloading NSE " + file + " list");
             }
             return new String(body, StandardCharsets.UTF_8);
         } catch (RestClientException exception) {
-            throw new IOException("Could not download NSE " + type + " list: " + exception.getMessage(), exception);
+            throw new IOException("Could not download NSE " + file + " list: " + exception.getMessage(), exception);
         }
     }
 }

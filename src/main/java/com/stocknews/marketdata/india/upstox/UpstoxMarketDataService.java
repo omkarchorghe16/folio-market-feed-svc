@@ -22,6 +22,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -53,6 +54,27 @@ public class UpstoxMarketDataService {
         this.quoteRepository = quoteRepository;
         this.candleRepository = candleRepository;
         this.clock = clock;
+    }
+
+    /** Fetches and saves the quotes, each from NSE, or from BSE for a company that is only there. */
+    public void refreshQuotes(List<String> symbols) {
+        Set<String> onlyOnBse = findOnlyOnBse(symbols);
+        List<String> onNse = symbols.stream().filter(symbol -> !onlyOnBse.contains(symbol)).toList();
+        if (!onNse.isEmpty()) {
+            getQuotes(onNse, "NSE");
+        }
+        if (!onlyOnBse.isEmpty()) {
+            getQuotes(symbols.stream().filter(onlyOnBse::contains).toList(), "BSE");
+        }
+    }
+
+    private Set<String> findOnlyOnBse(List<String> symbols) {
+        try {
+            return upstoxMarketDataClient.findOnlyOnBse(symbols);
+        } catch (ResponseStatusException exception) {
+            log.warn("Upstox instrument list not available, asking NSE for every quote: {}", exception.getReason());
+            return Set.of();
+        }
     }
 
     /** Live quotes in request order; symbols that cannot be quoted are logged and left out. */

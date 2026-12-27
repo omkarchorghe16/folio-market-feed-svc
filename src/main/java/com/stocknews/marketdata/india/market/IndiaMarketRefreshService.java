@@ -75,7 +75,7 @@ public class IndiaMarketRefreshService {
     }
 
     private Map<String, List<String>> fetchQuotes(List<String> symbols) {
-        quoteService.getQuotes(symbols, "NSE");
+        quoteService.refreshQuotes(symbols);
         return Map.of();
     }
 

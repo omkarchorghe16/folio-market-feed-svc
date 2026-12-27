@@ -1,5 +1,7 @@
 package com.stocknews.marketdata.india.nse;
 
+import com.stocknews.marketdata.symbols.ListedSymbolRow;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -7,7 +9,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Parses NSE's EQUITY_L.csv and eq_etfseclist.csv. Columns are found by header name (ignoring case,
+ * Parses NSE's EQUITY_L.csv, SME_EQUITY_L.csv and eq_etfseclist.csv. Columns are found by header name (ignoring case,
  * spaces and punctuation) so NSE re-ordering columns or padding headers with spaces does not break it.
  */
 final class NseSymbolCsvParser {
@@ -22,32 +24,33 @@ final class NseSymbolCsvParser {
     /**
      * @throws IllegalArgumentException when the file is empty, has no symbol/name column or no rows
      */
-    static List<NseSymbol> parse(String csv, NseSymbolType type) {
+    static List<ListedSymbolRow> parse(String csv, NseSymbolFile file) {
         List<String> lines = csv.strip().lines().filter(line -> !line.isBlank()).toList();
         if (lines.isEmpty()) {
-            throw new IllegalArgumentException("NSE " + type + " list is empty");
+            throw new IllegalArgumentException("NSE " + file + " list is empty");
         }
         Map<String, Integer> columns = headerIndex(splitLine(stripBom(lines.get(0))));
         int symbolColumn = column(columns, SYMBOL_HEADERS);
         int nameColumn = column(columns, NAME_HEADERS);
         if (symbolColumn < 0 || nameColumn < 0) {
-            throw new IllegalArgumentException("NSE " + type + " list has no symbol/name header");
+            throw new IllegalArgumentException("NSE " + file + " list has no symbol/name header");
         }
         int seriesColumn = column(columns, SERIES_HEADERS);
         int isinColumn = column(columns, ISIN_HEADERS);
 
-        List<NseSymbol> symbols = new ArrayList<>(lines.size());
+        List<ListedSymbolRow> symbols = new ArrayList<>(lines.size());
         for (String line : lines.subList(1, lines.size())) {
             List<String> cells = splitLine(line);
             String symbol = cell(cells, symbolColumn);
             if (symbol == null) {
                 continue;
             }
-            symbols.add(new NseSymbol(symbol.toUpperCase(Locale.ROOT), cell(cells, nameColumn), type,
-                    type == NseSymbolType.EQUITY ? cell(cells, seriesColumn) : null, cell(cells, isinColumn)));
+            boolean etf = file == NseSymbolFile.ETF;
+            symbols.add(new ListedSymbolRow(symbol.toUpperCase(Locale.ROOT), cell(cells, nameColumn), etf, "NSE",
+                    etf ? null : cell(cells, seriesColumn), cell(cells, isinColumn)));
         }
         if (symbols.isEmpty()) {
-            throw new IllegalArgumentException("NSE " + type + " list has a header but no rows");
+            throw new IllegalArgumentException("NSE " + file + " list has a header but no rows");
         }
         return symbols;
     }

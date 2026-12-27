@@ -37,7 +37,7 @@ class IndiaMarketRefreshServiceTest {
         work.getValue().run();
 
         InOrder order = inOrder(quotes, tapetide, fundamentals);
-        order.verify(quotes).getQuotes(List.of("TCS", "INFY"), "NSE");
+        order.verify(quotes).refreshQuotes(List.of("TCS", "INFY"));
         order.verify(tapetide).getProfile("TCS", List.of("ratings", "peers"));
         order.verify(fundamentals).getFundamentals("TCS");
         assertEquals(List.of(), service.pending(List.of("TCS", "INFY")));

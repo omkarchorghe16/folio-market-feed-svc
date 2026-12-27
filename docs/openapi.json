@@ -1890,6 +1890,9 @@
       },
       "NseSymbol" : {
         "properties" : {
+          "exchange" : {
+            "type" : "string"
+          },
           "isin" : {
             "type" : "string"
           },
@@ -4256,7 +4259,7 @@
     },
     "/api/india/nse/symbols" : {
       "get" : {
-        "description" : "Matches the ticker or name (case-insensitive). Best matches come first: exact ticker, ticker prefix, name prefix, word prefix, then any other match. Omit query for the full list.",
+        "description" : "Matches the ticker or name (case-insensitive). Best matches come first: exact ticker, ticker prefix, name prefix, word prefix, then any other match. exchange is BSE for a company that is not on NSE. Omit query for the full list.",
         "operationId" : "searchSymbols_2",
         "parameters" : [ {
           "description" : "Ticker or name text",
@@ -4279,14 +4282,14 @@
             "type" : "string"
           }
         }, {
-          "description" : "Maximum results (1-5000); omit for all matches",
+          "description" : "Maximum results (1-20000); omit for all matches",
           "example" : 20,
           "in" : "query",
           "name" : "limit",
           "required" : false,
           "schema" : {
             "format" : "int32",
-            "maximum" : 5000,
+            "maximum" : 20000,
             "minimum" : 1,
             "type" : "integer"
           }
@@ -4332,7 +4335,7 @@
             "description" : "Lists not downloaded yet; call POST /api/india/nse/sync"
           }
         },
-        "summary" : "List or search NSE stock and ETF symbols",
+        "summary" : "List or search India stock and ETF symbols",
         "tags" : [ "India NSE Symbols" ]
       }
     },
@@ -4361,7 +4364,7 @@
             "description" : "NSE download failed; the previous lists were kept"
           }
         },
-        "summary" : "Download the NSE equity and ETF lists now (the scheduler does this weekly)",
+        "summary" : "Download the India symbol lists now (the scheduler does this weekly)",
         "tags" : [ "India NSE Symbols" ]
       }
     },
@@ -6898,9 +6901,6 @@
     "description" : "AI analyses of coins and groups of coins, saved in table crypto_analyses",
     "name" : "Crypto"
   }, {
-    "description" : "All NSE stock and ETF ticker symbols and names, synced weekly from NSE's CSV files",
-    "name" : "India NSE Symbols"
-  }, {
     "description" : "Fallback US prices and ratios from Finnhub, saved to PostgreSQL",
     "name" : "US Stocks (Finnhub)"
   }, {
@@ -6924,6 +6924,9 @@
   }, {
     "description" : "AI analyses of single stocks, saved in table stock_ai_analyses",
     "name" : "Stocks"
+  }, {
+    "description" : "NSE stocks (small companies too) and ETFs, and companies only on BSE, synced weekly",
+    "name" : "India NSE Symbols"
   }, {
     "description" : "Trigger scheduled news digests",
     "name" : "Digest"

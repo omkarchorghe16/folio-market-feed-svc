@@ -147,9 +147,8 @@ Start the service from the repository root:
 docker compose up --build -d
 ```
 
-The image builds the jar itself (multi-stage `Dockerfile`), so no local JDK or Maven is needed. NSE and
-NASDAQ symbol files are stored in the `market-feed-data` volume (`/app/data`), so they survive
-`docker compose up --build`; they are downloaded again only when missing.
+The image builds the jar itself (multi-stage `Dockerfile`), so no local JDK or Maven is needed. The
+symbol lists are in PostgreSQL (`listed_symbols`) and are downloaded at startup only when one is missing.
 
 To run this service together with the UI and folio-portfolio-api, use `docker compose up --build -d` in
 `../folio-pro-ui` (http://localhost:8080); it includes this `compose.yaml` and reads this `.env`.
@@ -216,9 +215,9 @@ scheduled digest job; increasing replicas can send duplicate digests.
    docker build -t "folio-market-feed-svc:$tag" .
    ```
 
-   The multi-stage `Dockerfile` runs the Maven build inside Docker. The pod keeps symbol files on a
-   persistent volume at `/app/data` (claim `folio-market-feed-symbols`), so restarts and deploys keep them. They are
-   downloaded at startup only when missing, and then on their daily (NASDAQ) and weekly (NSE) schedules.
+   The multi-stage `Dockerfile` runs the Maven build inside Docker. The symbol lists are in
+   PostgreSQL (`listed_symbols`): downloaded at startup only when one is missing, and then on their daily (US) and weekly
+   (India) schedules while those jobs are switched on. The old claim `folio-market-feed-symbols` is no longer used.
 
 3. Add your actual PostgreSQL credentials and provider/notification keys to the ignored
    repository-root `application-secrets.yml`. The deploy helper uploads this file as the Kubernetes

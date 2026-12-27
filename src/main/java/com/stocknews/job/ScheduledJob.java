@@ -4,7 +4,7 @@ package com.stocknews.job;
 public enum ScheduledJob {
     DIGEST("News digest", "Weekdays 09:00 (Chicago)", "Sends the news of both markets to Slack, Telegram and WhatsApp."),
     US_SYMBOLS("US symbol list", "Every day 06:00 (New York)", "Downloads the list of US stocks and ETFs that the search uses."),
-    INDIA_SYMBOLS("India symbol list", "Sundays 06:00 (India)", "Downloads the NSE list of stocks and ETFs that the search uses."),
+    INDIA_SYMBOLS("India symbol list", "Sundays 06:00 (India)", "Downloads the NSE and BSE lists of stocks and ETFs that the search uses."),
     MUTUAL_FUND_LIST("Mutual fund prices", "Every day 06:30 (India)", "Updates prices, sizes and short returns of every fund."),
     MUTUAL_FUND_DETAILS("Mutual fund details", "Sundays 02:00 (India)", "Updates holdings, managers and costs of every fund. Takes about an hour.");
 

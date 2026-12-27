@@ -129,7 +129,7 @@ commit (`@EnableCaching` has a higher precedence than the transaction advice). C
 several replicas a change reaches the others when their entries expire. `sectors` (`SectorService.findAll` and
 `findByMarket`) and `stockSymbols` (`StockService.find` for all stocks or one sector; a ticker search is not cached because
 its keys are unbounded) are dropped by every write of `SectorService` and `StockService`, which are the only writers of
-`sectors` and `stocks`. `mutualFundCatalog` (`MutualFundCatalogSnapshot.get`, the list of every listed fund as plain records)
+`sectors` and `stocks`. `listedSymbols` (`ListedSymbolService.findSymbols`) is dropped by `replaceLists`. `mutualFundCatalog` (`MutualFundCatalogSnapshot.get`, the list of every listed fund as plain records)
 is cleared by `MutualFundSyncService` when a sync changes the funds and expires after an hour. `IpoService` keeps the provider
 answers of the IPO page in its own Caffeine cache (`ipo.cache-minutes`, at most 500 answers, one provider call at a time, bound
 to the same hit ratio panel as `ipo`). The hit ratio is the panel "Cache hit ratio" of the overview dashboard. Not cached on
@@ -205,17 +205,16 @@ are cached 30 minutes (`analysisNews`). Tapetide's free access has ended, so it 
   The Angular India page uses `GET /api/india/upstox/quotes` as its price fallback.
 - Every provider with a quota stops calling after its limit error and serves saved rows. Keep fetches serialized so
   concurrent requests cannot continue after the first limit answer, and cover that in a test.
-- NSE symbol lists (`marketdata/india/nse`): keyless CSV downloads through `nseRestClient`
-  (`nse.timeout-seconds`, browser-like `User-Agent`). `NseSymbolService` validates both files with
-  `NseSymbolCsvParser` before atomically replacing the copies in `nse.storage-directory`; search
-  reads the stored CSVs and caches parsed rows until a file's modification time changes.
+- Symbol lists are in the table `listed_symbols` (`marketdata/symbols`): `ListedSymbolService` replaces a list (`SymbolSource`)
+  at a time and merges a market's lists in the enum's order; `SymbolSearch` is the one ranking for both markets. Never store
+  them in files again. A company that is only on BSE gets its quote from BSE (`UpstoxMarketDataService.refreshQuotes`).
+- India symbol lists (`marketdata/india/nse`): keyless CSV downloads through `nseRestClient` (`nse.timeout-seconds`,
+  browser-like `User-Agent`), and Upstox's instrument files for what NSE's lists leave out and for BSE. NSE's main and ETF
+  lists are required; a failure of another keeps its stored rows.
 - US symbol lists (`marketdata/us/nasdaq`): Nasdaq Trader `nasdaqlisted.txt` / `otherlisted.txt` through
   `nasdaqRestClient`; `NasdaqSymbolFileParser` finds columns by header, skips test issues, maps
   `ETF` to `type` and rejects a file without the closing `File Creation Time` line.
-  `NasdaqSymbolService` replaces both files only after both parse.
-- Symbol files are on local disk, not in PostgreSQL, and re-downloaded at startup when missing. In
-  containers they live in `/app/data`: the `market-feed-data` Compose volume and an `emptyDir` in
-  `k8s/deployment.yaml`.
+  `NasdaqSymbolService` replaces both lists only after both parse.
 - `k8s/deployment.yaml` uses the `Recreate` strategy (one scheduler, free database connections first), at most 5
   database connections, and no SQL or Spring web debug logging.
 - Scheduling and notifications: see the project skill `spring-boot-scheduling-notifications`.

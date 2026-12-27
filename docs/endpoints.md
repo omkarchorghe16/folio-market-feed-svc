@@ -181,32 +181,37 @@ Postman requests are in the "India Stocks (Tapetide + Upstox)" folder of the col
 
 ## India NSE Symbols (stock + ETF ticker search)
 
-Type-ahead data for an India stock/ETF dropdown. `NseSymbolSyncScheduler` downloads NSE's free,
-official lists once a week (default **Sunday 06:00 Asia/Kolkata**) — no API key needed:
+Type-ahead data for an India stock/ETF dropdown. `NseSymbolSyncScheduler` downloads five free lists once a week
+(default **Sunday 06:00 Asia/Kolkata**, when the job is switched on in Admin) — no API key needed:
 
-- Equities: `https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv`
-- ETFs: `https://nsearchives.nseindia.com/content/equities/eq_etfseclist.csv`
+| List (`source`) | From | What |
+|---|---|---|
+| `NSE_EQUITY` | `https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv` | main board companies |
+| `NSE_ETF` | `https://nsearchives.nseindia.com/content/equities/eq_etfseclist.csv` | ETFs |
+| `NSE_SME` | `https://nsearchives.nseindia.com/emerge/corporates/content/SME_EQUITY_L.csv` | small companies on NSE Emerge (TAC) |
+| `NSE_OTHER` | Upstox's public NSE instrument file | what NSE's lists leave out: REITs, infrastructure trusts |
+| `BSE_EQUITY` | Upstox's public BSE instrument file | companies on BSE |
 
-They are saved as `nse-equities.csv` and `nse-etfs.csv` in `nse.storage-directory` (default
-`./data/nse`, git-ignored). Both files are replaced only after both downloads parse, so a failed or
-blocked download keeps the previous lists. When the files are missing at startup (first run, new
-container) they are downloaded once immediately (`nse.sync-on-startup`). The search endpoint reads
-the CSV files and keeps the parsed rows in memory until a file changes.
+They are saved in the table `listed_symbols` (`marketdata/symbols`) and kept in memory (`listedSymbols` cache). Reading merges
+them by symbol and ISIN, so a company on both exchanges appears once, with its NSE symbol; `exchange` is `BSE` only for a
+company that is not on NSE. A BSE-only company whose symbol another NSE company uses is left out (7 of about 2,500), as a symbol
+is the key everywhere. When NSE's main or ETF list fails nothing is replaced; when another list fails its stored rows stay. When a
+list is missing at startup, all are downloaded once immediately (`nse.sync-on-startup`).
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/india/nse/symbols?query=reli&type=EQUITY&limit=20` | Search by ticker or name, best matches first (exact ticker, ticker prefix, name prefix, word prefix, then contains). `type` is `EQUITY` or `ETF` (omit for both); `limit` 1–5000 (omit for all). Omit `query` for the full list. **503** until the lists have been downloaded once |
-| POST | `/api/india/nse/sync` | Download both lists now; returns `{equities, etfs, syncedAt}`. **502** if NSE fails (previous lists kept) |
+| GET | `/api/india/nse/symbols?query=reli&type=EQUITY&limit=20` | Search by ticker or name, best matches first (exact ticker, ticker prefix, name prefix, word prefix, contains, then a match that ignores spaces and punctuation: `e-mudhra` finds EMUDHRA). `type` is `EQUITY` or `ETF` (omit for both); `limit` 1–20000 (omit for all). Omit `query` for the full list. **503** until the lists have been downloaded once |
+| POST | `/api/india/nse/sync` | Download the lists now; returns `{equities, etfs, syncedAt}`. **502** if NSE fails (previous lists kept) |
 
 ```bash
 curl 'http://localhost:8082/api/india/nse/symbols?query=nifty&type=ETF&limit=10'
 ```
 
 ```json
-[{"symbol":"NIFTYBEES","name":"Nippon India ETF Nifty 50 BeES","type":"ETF","series":null,"isin":"INF204KB14I2"}]
+[{"symbol":"NIFTYBEES","name":"Nippon India ETF Nifty 50 BeES","type":"ETF","series":null,"isin":"INF204KB14I2","exchange":"NSE"}]
 ```
 
-Symbols are bare NSE tickers (`RELIANCE`), the same format the Tapetide and Upstox endpoints take.
+Symbols are bare tickers (`RELIANCE`), the same format the Tapetide and Upstox endpoints take.
 For a dropdown, debounce typing (~250 ms) and call with `limit=20`. Postman requests are in the
 "India NSE Symbols" folder.
 
@@ -220,10 +225,10 @@ Type-ahead data for a US stock/ETF dropdown, built the same way as the NSE searc
 - NYSE, NYSE American, NYSE Arca, Cboe, IEX: `https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt`
 
 The files are pipe-delimited; each row's `ETF` column (Y/N) sets `type`, and test issues are skipped
-(about 13,000 symbols in total). They are saved as `nasdaq-listed.txt` and `other-listed.txt` in
-`nasdaq.storage-directory` (default `./data/us`, git-ignored). A download is accepted only when it
-parses and ends with Nasdaq Trader's `File Creation Time` line, and both files are replaced only after
-both downloads pass, so a failed or truncated download keeps the previous lists. Missing files are
+(about 13,000 symbols in total). They are saved in the table
+`listed_symbols` and kept in memory. A download is accepted only when it
+parses and ends with Nasdaq Trader's `File Creation Time` line, and both lists are replaced only after
+both downloads pass, so a failed or truncated download keeps the previous lists. Missing lists are
 downloaded once at startup (`nasdaq.sync-on-startup`).
 
 | Method | Path | Purpose |

@@ -86,6 +86,6 @@ class UpstoxFundamentalsServiceTest {
 
     private void listed(String symbol, String isin) {
         when(registry.find("NSE", symbol))
-                .thenReturn(Optional.of(new Instrument(symbol, symbol, "NSE", isin, "NSE_EQ|" + isin)));
+                .thenReturn(Optional.of(new Instrument(symbol, symbol, "NSE", isin, "NSE_EQ|" + isin, "EQ")));
     }
 }

@@ -10,6 +10,11 @@ final class NseSymbolFixtures {
             JIOFIN,"Jio Financial Services Limited, Mumbai",EQ,21-AUG-2023,10,1,INE758E01017,10
             """;
 
+    static final String SME_CSV = """
+            SYMBOL,NAME_OF_COMPANY,SERIES,DATE_OF_LISTING,PAID_UP_VALUE,ISIN_NUMBER,FACE_VALUE,
+            TAC,TAC Infosec Limited,SM,05-Apr-24,10,INE0SOY01013,10,
+            """;
+
     static final String ETF_CSV = """
             Symbol,Underlying,SecurityName,DateofListing,MarketLot,ISINNumber,FaceValue
             NIFTYBEES,Nifty 50,Nippon India ETF Nifty 50 BeES,08-JAN-2002,1,INF204KB14I2,1

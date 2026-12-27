@@ -57,7 +57,7 @@ class TickerCheckerTest {
     @Test
     void checksIndianCompaniesAgainstTheNseList() {
         when(nseSymbolService.search(null, null, null)).thenReturn(List.of(
-                new NseSymbol("TCS", "Tata Consultancy Services Limited", NseSymbolType.EQUITY, "EQ", "x")));
+                new NseSymbol("TCS", "Tata Consultancy Services Limited", NseSymbolType.EQUITY, "EQ", "x", "NSE")));
 
         List<TickerCheck> checks = tickerChecker.checkTickers(SectorMarket.INDIA, companies("""
                 [{"name":"TCS","symbol":"TCS.NS"},{"name":"TCS","symbol":"TCS:NSE"},

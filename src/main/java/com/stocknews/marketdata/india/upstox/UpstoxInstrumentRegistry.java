@@ -17,6 +17,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -30,7 +31,8 @@ import java.util.zip.GZIPInputStream;
 @Component
 @Slf4j
 public class UpstoxInstrumentRegistry {
-    public record Instrument(String tradingSymbol, String name, String exchange, String isin, String instrumentKey) {
+    public record Instrument(String tradingSymbol, String name, String exchange, String isin, String instrumentKey,
+                             String series) {
     }
 
     private record Snapshot(LocalDate loadedOn, Map<String, Instrument> bySymbol) {
@@ -58,6 +60,11 @@ public class UpstoxInstrumentRegistry {
 
     public Optional<Instrument> find(String exchange, String symbol) {
         return Optional.ofNullable(load(exchange).get(symbol.trim().toUpperCase(Locale.ROOT)));
+    }
+
+    /** Every cash-segment instrument of the exchange, bonds included. */
+    public List<Instrument> listInstruments(String exchange) {
+        return List.copyOf(load(exchange).values());
     }
 
     private Map<String, Instrument> load(String exchange) {
@@ -122,7 +129,8 @@ public class UpstoxInstrumentRegistry {
                     continue;
                 }
                 bySymbol.putIfAbsent(symbol, new Instrument(symbol, row.path("name").asString(null),
-                        row.path("exchange").asString(null), row.path("isin").asString(null), key));
+                        row.path("exchange").asString(null), row.path("isin").asString(null), key,
+                        row.path("instrument_type").asString(null)));
             }
         }
         return bySymbol;

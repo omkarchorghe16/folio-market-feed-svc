@@ -75,8 +75,8 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 
 | Method | Path | Summary | Parameters | Body | Responses |
 |---|---|---|---|---|---|
-| GET | `/api/india/nse/symbols` | List or search NSE stock and ETF symbols | query (query), type (query), limit (query) |  | 200, 400, 503 |
-| POST | `/api/india/nse/sync` | Download the NSE equity and ETF lists now (the scheduler does this weekly) |  |  | 200, 502 |
+| GET | `/api/india/nse/symbols` | List or search India stock and ETF symbols | query (query), type (query), limit (query) |  | 200, 400, 503 |
+| POST | `/api/india/nse/sync` | Download the India symbol lists now (the scheduler does this weekly) |  |  | 200, 502 |
 
 ## India Stocks (Tapetide)
 

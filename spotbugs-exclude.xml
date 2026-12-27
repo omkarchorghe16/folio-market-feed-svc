@@ -62,11 +62,4 @@
         <Class name="com.stocknews.marketdata.us.alphavantage.AlphaVantageRateLimiter"/>
         <Bug pattern="SWL_SLEEP_WITH_LOCK_HELD"/>
     </Match>
-
-    <!-- PATH_TRAVERSAL_IN: the file name is one of the fixed names of the downloaded lists (NasdaqSymbolFile.storedFileName),
-         never taken from a request. -->
-    <Match>
-        <Class name="com.stocknews.marketdata.us.nasdaq.NasdaqSymbolService"/>
-        <Bug pattern="PATH_TRAVERSAL_IN"/>
-    </Match>
 </FindBugsFilter>

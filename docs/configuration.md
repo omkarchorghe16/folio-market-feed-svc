@@ -56,14 +56,13 @@ NSE symbol lists (no key; see "India NSE Symbols" above):
 ```yaml
 nse:
   equity-list-url: ${NSE_EQUITY_LIST_URL:https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv}
+  sme-list-url: ${NSE_SME_LIST_URL:https://nsearchives.nseindia.com/emerge/corporates/content/SME_EQUITY_L.csv}
   etf-list-url: ${NSE_ETF_LIST_URL:https://nsearchives.nseindia.com/content/equities/eq_etfseclist.csv}
-  storage-directory: ${NSE_STORAGE_DIRECTORY:./data/nse}
   timeout-seconds: ${NSE_TIMEOUT_SECONDS:30}
   sync-on-startup: ${NSE_SYNC_ON_STARTUP:true}
 ```
 
-In Docker/Kubernetes the files live in the container (`/app/data/nse`) and are re-downloaded on
-startup after a restart; mount a volume at that path to keep them.
+The lists are in the table `listed_symbols`, so restarts and deploys keep them.
 
 US symbol directory (no key; see "US Symbols" above):
 
@@ -71,7 +70,6 @@ US symbol directory (no key; see "US Symbols" above):
 nasdaq:
   nasdaq-listed-url: ${NASDAQ_LISTED_URL:https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt}
   other-listed-url: ${NASDAQ_OTHER_LISTED_URL:https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt}
-  storage-directory: ${NASDAQ_STORAGE_DIRECTORY:./data/us}
   timeout-seconds: ${NASDAQ_TIMEOUT_SECONDS:30}
   sync-on-startup: ${NASDAQ_SYNC_ON_STARTUP:true}
   schedule:
@@ -79,7 +77,7 @@ nasdaq:
     timezone: ${NASDAQ_SCHEDULE_TIMEZONE:America/New_York}
 ```
 
-As with NSE, the container keeps these in `/app/data/us` and re-downloads them after a restart.
+As with NSE, these are in the table `listed_symbols`.
 
 ## Stock News API Keys
 

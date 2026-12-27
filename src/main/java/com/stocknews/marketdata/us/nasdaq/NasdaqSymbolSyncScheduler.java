@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
  * Daily download of Nasdaq Trader's US symbol directory (Nasdaq Trader regenerates it every day).
  * Default: 06:00 America/New_York. Configure via nasdaq.schedule.cron-expression and nasdaq.schedule.timezone.
  * Runs only while an administrator has switched it on (Admin > Scheduled jobs).
- * When nasdaq.sync-on-startup is true and the files are missing (first run, new container), they are
+ * When nasdaq.sync-on-startup is true and the lists are missing (first run), they are
  * downloaded once at startup so the search endpoint works right away.
  */
 @Component
@@ -34,7 +34,7 @@ public class NasdaqSymbolSyncScheduler {
     @EventListener(ApplicationReadyEvent.class)
     public void syncOnStartupIfMissing() {
         if (nasdaqProperties.isSyncOnStartup() && !nasdaqSymbolService.hasStoredSymbolLists()) {
-            log.info("Nasdaq symbol lists not found on disk; downloading them at startup");
+            log.info("Nasdaq symbol lists not found in the database; downloading them at startup");
             syncSafely();
         }
     }

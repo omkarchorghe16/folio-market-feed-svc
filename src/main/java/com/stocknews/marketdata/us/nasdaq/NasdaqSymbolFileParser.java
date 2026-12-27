@@ -1,5 +1,7 @@
 package com.stocknews.marketdata.us.nasdaq;
 
+import com.stocknews.marketdata.symbols.ListedSymbolRow;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -34,7 +36,7 @@ final class NasdaqSymbolFileParser {
     /**
      * @throws IllegalArgumentException when the file is empty, truncated, missing a required column or has no rows
      */
-    static List<NasdaqSymbol> parse(String text, NasdaqSymbolFile file) {
+    static List<ListedSymbolRow> parse(String text, NasdaqSymbolFile file) {
         List<String> lines = text.strip().lines().filter(line -> !line.isBlank()).toList();
         if (lines.isEmpty()) {
             throw new IllegalArgumentException("Nasdaq " + file + " list is empty");
@@ -53,18 +55,19 @@ final class NasdaqSymbolFileParser {
         int testIssueColumn = column(columns, TEST_ISSUE_HEADERS);
         int exchangeColumn = column(columns, EXCHANGE_HEADERS);
 
-        List<NasdaqSymbol> symbols = new ArrayList<>(lines.size());
+        List<ListedSymbolRow> symbols = new ArrayList<>(lines.size());
         for (String line : lines.subList(1, lines.size() - 1)) {
             List<String> cells = splitLine(line);
             String symbol = cell(cells, symbolColumn);
             if (symbol == null || "Y".equals(cell(cells, testIssueColumn))) {
                 continue;
             }
-            NasdaqSymbolType type = "Y".equals(cell(cells, etfColumn)) ? NasdaqSymbolType.ETF : NasdaqSymbolType.EQUITY;
+            boolean etf = "Y".equals(cell(cells, etfColumn));
             String exchange = file == NasdaqSymbolFile.NASDAQ_LISTED
                     ? NASDAQ_EXCHANGE
                     : exchangeName(cell(cells, exchangeColumn));
-            symbols.add(new NasdaqSymbol(symbol.toUpperCase(Locale.ROOT), cell(cells, nameColumn), type, exchange));
+            symbols.add(new ListedSymbolRow(symbol.toUpperCase(Locale.ROOT), cell(cells, nameColumn), etf, exchange,
+                    null, null));
         }
         if (symbols.isEmpty()) {
             throw new IllegalArgumentException("Nasdaq " + file + " list has a header but no rows");

@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 /**
- * Upstox fundamentals of NSE stocks, saved to PostgreSQL and refreshed after
+ * Upstox fundamentals of India stocks, saved to PostgreSQL and refreshed after
  * {@code upstox.fundamentals-refresh-minutes}. Fetches run one at a time, so after a rate limit or a refused
  * token no further call is made for {@code upstox.fundamentals-pause-minutes}; saved rows are returned meanwhile.
  * Nothing here throws for a bad symbol or an Upstox failure.
@@ -54,7 +54,7 @@ public class UpstoxFundamentalsService {
         this.clock = clock;
     }
 
-    /** Empty when the symbol is not an NSE company share, or Upstox has nothing and nothing is saved. */
+    /** Empty when the symbol is not a company share, or Upstox has nothing and nothing is saved. */
     public Optional<UpstoxStockFundamentals> getFundamentals(String rawSymbol) {
         Optional<String> symbol = IndiaSymbols.normalize(rawSymbol, "Upstox fundamentals");
         if (symbol.isEmpty()) {
@@ -80,10 +80,11 @@ public class UpstoxFundamentalsService {
 
     private Optional<UpstoxStockFundamentals> fetch(String symbol, Optional<UpstoxStockFundamentals> saved) {
         Optional<String> isin = instrumentRegistry.find("NSE", symbol)
+                .or(() -> instrumentRegistry.find("BSE", symbol))
                 .map(Instrument::isin)
                 .filter(value -> value.startsWith(COMPANY_ISIN_PREFIX));
         if (isin.isEmpty()) {
-            log.debug("Upstox fundamentals skipped for {}: not an NSE company share", symbol);
+            log.debug("Upstox fundamentals skipped for {}: not a company share", symbol);
             return saved;
         }
         Optional<KeyRatios> ratios = fundamentalsClient.fetchKeyRatios(isin.get());

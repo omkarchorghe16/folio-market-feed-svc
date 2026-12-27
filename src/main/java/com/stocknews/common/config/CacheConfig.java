@@ -26,6 +26,8 @@ public class CacheConfig {
     public static final String STOCK_SYMBOLS = "stockSymbols";
     /** The list of every listed mutual fund with its categories and fund houses, {@code MutualFundCatalogSnapshot.get}. */
     public static final String MUTUAL_FUND_CATALOG = "mutualFundCatalog";
+    /** Every listed security of a market, {@code ListedSymbolService.findSymbols}. */
+    public static final String LISTED_SYMBOLS = "listedSymbols";
     public static final String ANALYSIS_NEWS = "analysisNews";
 
     @Bean
@@ -35,6 +37,8 @@ public class CacheConfig {
         manager.registerCustomCache(STOCK_SYMBOLS, build(Duration.ofMinutes(10), 200));
         // Changes only when a sync finishes, which clears it; the hour is the safety net.
         manager.registerCustomCache(MUTUAL_FUND_CATALOG, build(Duration.ofHours(1), 1));
+        // Changes only when a symbol sync finishes, which clears it.
+        manager.registerCustomCache(LISTED_SYMBOLS, build(Duration.ofHours(1), 2));
         manager.registerCustomCache(ANALYSIS_NEWS, build(Duration.ofMinutes(30), 300));
         manager.setAllowNullValues(false);
         return manager;
