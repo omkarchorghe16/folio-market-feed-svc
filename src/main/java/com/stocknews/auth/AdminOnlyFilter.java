@@ -36,6 +36,8 @@ public class AdminOnlyFilter extends OncePerRequestFilter {
     private static final String CLAUDE_SETTINGS = "/api/ai/providers/claude";
     /** The administrator's on and off switches of the AI providers, and each one below it, any method. */
     private static final String PROVIDER_SWITCHES = "/api/ai/providers/switches";
+    /** How much of the providers' daily limits is used. */
+    private static final String PROVIDER_USAGE = "/api/ai/providers/usage";
     /** What a provider returned, for the administrator to check the pages against. */
     private static final String RAW_ANSWERS = "/api/ai/raw";
     /** The switches of the scheduled jobs, any method. */
@@ -58,6 +60,7 @@ public class AdminOnlyFilter extends OncePerRequestFilter {
                 || isPromptsPath(path)
                 || CLAUDE_SETTINGS.equals(path)
                 || path.equals(PROVIDER_SWITCHES) || path.startsWith(PROVIDER_SWITCHES + "/")
+                || PROVIDER_USAGE.equals(path)
                 || RAW_ANSWERS.equals(path)
                 || path.equals(JOBS) || path.startsWith(JOBS + "/")
                 || ("POST".equals(request.getMethod()) && JOB_START.matcher(path).matches());

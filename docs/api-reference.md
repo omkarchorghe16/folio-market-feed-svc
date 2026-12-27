@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Stock News Scheduler API** (1.0.0). 84 endpoints. `*` marks a required parameter.
+**Stock News Scheduler API** (1.0.0). 85 endpoints. `*` marks a required parameter.
 
 ## AI prompts
 
@@ -22,6 +22,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | PUT | `/api/ai/providers/claude` | Switch Claude on or off and choose its model |  | ClaudeUpdate | 200 |
 | GET | `/api/ai/providers/switches` | Every provider's on and off switch |  |  | 200 |
 | PUT | `/api/ai/providers/switches/{provider}` | Switch one provider on or off | provider* (path) | SwitchUpdate | 200 |
+| GET | `/api/ai/providers/usage` | Requests sent to each AI provider and its daily limit |  |  | 200 |
 | GET | `/api/ai/raw` | What the provider returned for one saved analysis | kind* (query), provider* (query), generatedAt* (query) |  | 200 |
 
 ## Crypto

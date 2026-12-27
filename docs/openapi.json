@@ -1812,6 +1812,34 @@
         },
         "type" : "object"
       },
+      "ModelUsage" : {
+        "properties" : {
+          "dailyLimit" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lastRequestAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "refused" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "remaining" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "requests" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "MutualFundSyncStatus" : {
         "properties" : {
           "fundCount" : {
@@ -2018,6 +2046,29 @@
         "properties" : {
           "configured" : {
             "type" : "boolean"
+          },
+          "provider" : {
+            "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ProviderUsage" : {
+        "properties" : {
+          "appLimit" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "appRequests" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "models" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ModelUsage"
+            },
+            "type" : "array"
           },
           "provider" : {
             "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
@@ -3407,6 +3458,25 @@
         },
         "type" : "object"
       },
+      "Usage" : {
+        "properties" : {
+          "dayStartedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "providers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProviderUsage"
+            },
+            "type" : "array"
+          },
+          "resetsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "Verdict" : {
         "properties" : {
           "attractiveness" : {
@@ -3652,6 +3722,26 @@
           }
         },
         "summary" : "Switch one provider on or off",
+        "tags" : [ "AI providers" ]
+      }
+    },
+    "/api/ai/providers/usage" : {
+      "get" : {
+        "description" : "Admin only. Never calls a provider. models counts the requests since dayStartedAt (midnight Pacific time, when Gemini starts again). dailyLimit and remaining are the provider's own figures and missing until it reports them: Groq does with every answer, Gemini only when it refuses a request over the limit. appRequests counts the last 24 hours against appLimit, this app's own limit.",
+        "operationId" : "usage",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Usage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Requests sent to each AI provider and its daily limit",
         "tags" : [ "AI providers" ]
       }
     },

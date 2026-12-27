@@ -55,7 +55,7 @@ Both applications keep their tables together in the `public` schema:
 | Tables | Owner application | Managed by |
 | --- | --- | --- |
 | `portfolios`, `holdings`, `watchlists_*`, `watchlist_items_*`, `user_preferences`, `flyway_schema_history` | folio-portfolio-api | Flyway migrations (`ddl-auto: validate`) |
-| `sectors`, `stocks`, `sent_articles`, `*_research_sectors`, `*_sector_analyses`, `*_research_industries`, `*_industry_analyses`, `ai_api_calls`, `fmp_*`, `finnhub_*`, `yahoo_*`, `alpha_vantage_*` | this service | Hibernate `ddl-auto: update` |
+| `sectors`, `stocks`, `sent_articles`, `*_research_sectors`, `*_sector_analyses`, `*_research_industries`, `*_industry_analyses`, `ai_api_calls`, `ai_model_usage`, `fmp_*`, `finnhub_*`, `yahoo_*`, `alpha_vantage_*` | this service | Hibernate `ddl-auto: update` |
 
 Because the schema is shared:
 

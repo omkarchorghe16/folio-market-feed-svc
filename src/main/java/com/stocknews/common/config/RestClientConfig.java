@@ -1,5 +1,6 @@
 package com.stocknews.common.config;
 
+import com.stocknews.ai.AiUsageInterceptor;
 import com.stocknews.ai.ResearchProperties;
 import com.stocknews.common.logging.OutboundCallLoggingInterceptor;
 import com.stocknews.marketdata.india.groww.GrowwProperties;
@@ -97,8 +98,9 @@ public class RestClientConfig {
 
     /** Gemini and Groq take far longer to write an analysis than other APIs take to answer. */
     @Bean
-    public RestClient aiRestClient() {
-        return withTimeout(researchProperties.getTimeoutSeconds());
+    public RestClient aiRestClient(AiUsageInterceptor usageInterceptor) {
+        // Innermost, so that it counts what really leaves, not a call the circuit breaker stopped.
+        return withTimeout(researchProperties.getTimeoutSeconds()).mutate().requestInterceptor(usageInterceptor).build();
     }
 
     /** Groww's internal mutual fund API; a fund's page data is about 270 KB. */

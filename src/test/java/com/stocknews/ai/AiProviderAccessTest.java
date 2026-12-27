@@ -43,7 +43,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Claude is paid and for administrators only: the backend refuses anyone else even on a direct call, AUTO never becomes
  * Claude, and only an administrator changes the switches and the model.
  */
-@WebMvcTest({AiProvidersController.class, RawAnswersController.class})
+@WebMvcTest({AiProvidersController.class, AiUsageController.class, RawAnswersController.class})
 @Import({AdminAuthConfig.class, AiProviderAccessConfig.class, ClaudeProperties.class, GeminiProperties.class, GroqProperties.class, AiProviderAccessTest.Echo.class})
 @TestPropertySource(properties = "auth.require-sign-in=false")
 class AiProviderAccessTest {
@@ -73,6 +73,8 @@ class AiProviderAccessTest {
     private AiProviderSettings settings;
     @MockitoBean
     private RawAnswers rawAnswers;
+    @MockitoBean
+    private AiUsageService usageService;
 
     private static RSAKey signer() {
         try {
@@ -157,6 +159,16 @@ class AiProviderAccessTest {
             mvc.perform(request).andExpect(status().isOk()).andExpect(jsonPath("$.claude.available").value(false))
                     .andExpect(jsonPath("$.claude.model").doesNotExist());
         }
+    }
+
+    @Test
+    void onlyAnAdminReadsTheUsage() throws Exception {
+        mvc.perform(get("/api/ai/providers/usage")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/ai/providers/usage").header("Authorization", token("USER"))).andExpect(status().isForbidden());
+        verifyNoInteractions(usageService);
+
+        mvc.perform(get("/api/ai/providers/usage").header("Authorization", token("ADMIN"))).andExpect(status().isOk());
+        verify(usageService).today();
     }
 
     @Test
