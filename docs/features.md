@@ -7,6 +7,7 @@
 - **Multi-Channel Notifications**: Slack, Telegram, WhatsApp (Twilio)
 - **On-Demand Triggers**: REST endpoints to manually trigger digests without waiting for schedule
 - **Stock Profiles**: Fetch Finnhub, Yahoo Finance, Alpha Vantage, and FMP company information and persist it in PostgreSQL
+- **Reserve market data**: what the main providers lack is filled from NSE's free daily files (India) and from Twelve Data and Alpha Vantage (US), and saved in PostgreSQL
 - **US Symbols**: Every US-listed stock and ETF ticker and name (NASDAQ, NYSE, NYSE American, NYSE Arca, Cboe, IEX) from Nasdaq Trader's free symbol directory, synced daily, under `/api/us/nasdaq/*`
 - **India Stocks**: Tapetide (NSE/BSE fundamentals, profiles, financials, shareholding, forecasts, history) and Upstox (live quotes, candles) under `/api/india/*`, cached in PostgreSQL to save provider quota
 - **IPOs**: the US IPO calendar from Finnhub and the India IPO lists and details from Upstox under `/api/ipo/*`, reused for 15 minutes (`ipo.cache-minutes`) so the page cannot use up the providers' limits; they use the Finnhub key and Upstox token you already set

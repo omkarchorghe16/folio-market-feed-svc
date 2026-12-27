@@ -1,21 +1,15 @@
 package com.stocknews.marketdata.us.market;
 
-import com.stocknews.marketdata.us.finnhub.FinnhubMarketData;
-import com.stocknews.marketdata.us.finnhub.FinnhubMarketDataRepository;
 import com.stocknews.marketdata.us.finnhub.FinnhubMarketDataService;
 import com.stocknews.marketdata.us.fmp.FmpProfileService;
-import com.stocknews.marketdata.us.fmp.FmpStockProfile;
-import com.stocknews.marketdata.us.fmp.FmpStockProfileRepository;
 import com.stocknews.sector.StockSymbolNormalizer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+import java.util.function.Predicate;
 
 /**
  * Combined US market data. Answers at once from PostgreSQL and has stale symbols refreshed in the background, so a
@@ -25,8 +19,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Slf4j
 public class UsMarketDataService {
-    private final FinnhubMarketDataRepository finnhubRepository;
-    private final FmpStockProfileRepository fmpRepository;
+    private final UsSavedMarketDataReader reader;
+    private final UsReserveService reserveService;
     private final FinnhubMarketDataService finnhubService;
     private final UsMarketRefreshService refreshService;
     private final UsMarketDataMerger merger;
@@ -37,36 +31,35 @@ public class UsMarketDataService {
         List<String> symbols = StockSymbolNormalizer.normalize(requestedSymbols).stream()
                 .filter(symbol -> !symbol.endsWith(".NS") && !symbol.endsWith(".BO"))
                 .toList();
-        Map<String, FinnhubMarketData> finnhub = finnhubRepository.findAllBySymbolIn(symbols).stream()
-                .collect(Collectors.toMap(FinnhubMarketData::getSymbol, Function.identity()));
-        Map<String, FmpStockProfile> fmp = fmpRepository.findAllBySymbolIn(symbols).stream()
-                .collect(Collectors.toMap(FmpStockProfile::getSymbol, Function.identity()));
+        Map<String, UsSavedMarketData> saved = reader.read(symbols);
 
-        requestRefresh(symbols, details, finnhub, fmp);
+        requestRefresh(saved, details);
 
-        List<UsMarketRow> rows = new ArrayList<>();
-        for (String symbol : symbols) {
-            if (finnhub.containsKey(symbol) || fmp.containsKey(symbol)) {
-                rows.add(merger.merge(symbol, finnhub.get(symbol), fmp.get(symbol)));
-            }
-        }
+        List<UsMarketRow> rows = saved.entrySet().stream()
+                .filter(entry -> entry.getValue().hasMarketData())
+                .map(entry -> merger.merge(entry.getKey(), entry.getValue()))
+                .toList();
         List<String> refreshing = refreshService.pending(symbols);
         log.info("US market data: {} requested, {} returned, {} refreshing",
                 symbols.size(), rows.size(), refreshing.size());
         return new UsMarketResponse(rows, refreshing);
     }
 
-    private void requestRefresh(List<String> symbols, boolean details, Map<String, FinnhubMarketData> finnhub,
-                                Map<String, FmpStockProfile> fmp) {
-        List<String> stalePrices = symbols.stream()
-                .filter(symbol -> finnhubService.needsPrice(finnhub.get(symbol)))
-                .toList();
-        List<String> staleRatios = details ? symbols.stream()
-                .filter(symbol -> finnhubService.needsDetails(finnhub.get(symbol)))
-                .toList() : List.of();
-        List<String> staleProfiles = details ? symbols.stream()
-                .filter(symbol -> fmpProfileService.needsFetch(fmp.get(symbol)))
-                .toList() : List.of();
-        refreshService.request(stalePrices, staleRatios, staleProfiles);
+    private void requestRefresh(Map<String, UsSavedMarketData> saved, boolean details) {
+        List<String> stalePrices = symbolsWhere(saved, row -> finnhubService.needsPrice(row.finnhub()));
+        List<String> staleRatios = details
+                ? symbolsWhere(saved, row -> finnhubService.needsDetails(row.finnhub())) : List.of();
+        List<String> staleProfiles = details
+                ? symbolsWhere(saved, row -> fmpProfileService.needsFetch(row.fmp())) : List.of();
+        // Checked again when their turn comes: Finnhub and FMP go first and usually fill the gaps.
+        List<String> reserveQuotes = reserveService.needingQuote(saved, details);
+        List<String> reserveOverviews = details ? reserveService.needingOverview(saved) : List.of();
+        refreshService.request(stalePrices, staleRatios, staleProfiles, reserveQuotes, reserveOverviews);
+    }
+
+    private static List<String> symbolsWhere(Map<String, UsSavedMarketData> saved,
+                                             Predicate<UsSavedMarketData> condition) {
+        return saved.entrySet().stream().filter(entry -> condition.test(entry.getValue()))
+                .map(Map.Entry::getKey).toList();
     }
 }

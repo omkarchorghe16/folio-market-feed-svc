@@ -18,14 +18,14 @@ removed, change it here in the same commit (`scripts/check-docs.sh` checks the c
 | `etf/EtfTypeAnalysisController` | `/api/etf-types/{market}/analysis` | AI analysis of an ETF type | etf_type_analyses |
 | `ipo/IpoController` | `/api/ipo` | US (Finnhub) and India (Upstox) IPO lists and details | none |
 | `ipo/IpoAnalysisController` | `/api/ipo/{market}/{id}/analysis` | AI analysis of an IPO | ipo_analyses |
-| `marketdata/india/market/IndiaMarketDataController` | `/api/market/india` | merged India market data | tapetide_*, upstox_* |
+| `marketdata/india/market/IndiaMarketDataController` | `/api/market/india` | merged India market data | tapetide_*, upstox_*, nse_daily_stats |
 | `marketdata/india/nse/NseSymbolController` | `/api/india/nse` | India symbol search, NSE and BSE (synced by NseSymbolSyncScheduler) | listed_symbols (`marketdata/symbols`) |
 | `marketdata/india/tapetide/TapetideStockController` | `/api/india/tapetide` | Tapetide profiles and status | tapetide_stock_datasets, tapetide_stock_quotes |
 | `marketdata/india/upstox/UpstoxMarketDataController` | `/api/india/upstox` | Upstox quotes, candles, fundamentals | upstox_stock_* |
 | `marketdata/us/UsStockProfileController` | `/api/stocks (profiles)` | US profiles from Finnhub, Yahoo, Alpha Vantage | finnhub_stock_profiles, yahoo_stock_profiles, alpha_vantage_* |
 | `marketdata/us/finnhub/FinnhubMarketDataController` | `/api/us/finnhub` | Finnhub quotes | finnhub_market_data |
 | `marketdata/us/fmp/FmpProfileController` | `/api/fmp` | FMP profiles | fmp_stock_profiles, fmp_api_calls |
-| `marketdata/us/market/UsMarketDataController` | `/api/market/us` | merged US market data | finnhub_*, fmp_* |
+| `marketdata/us/market/UsMarketDataController` | `/api/market/us` | merged US market data | finnhub_*, fmp_*, twelve_data_quotes, alpha_vantage_* |
 | `marketdata/us/nasdaq/NasdaqSymbolController` | `/api/us/nasdaq` | US symbol search (synced by NasdaqSymbolSyncScheduler) | listed_symbols (`marketdata/symbols`) |
 | `mutualfund/MutualFundController` | `/api/mutual-funds` | catalog copied from Groww, sync status | mf_* |
 | `mutualfund/MutualFundAnalysisController` | `/api/mutual-funds/analysis` | AI analysis of a category or fund | mf_analyses |

@@ -1,5 +1,7 @@
 package com.stocknews.marketdata.india.market;
 
+import com.stocknews.marketdata.india.nse.NseDailyStats;
+import com.stocknews.marketdata.symbols.ListedSymbolRow;
 import com.stocknews.marketdata.india.tapetide.TapetideStockDataset;
 import com.stocknews.marketdata.india.upstox.UpstoxStockFundamentals;
 import com.stocknews.marketdata.india.upstox.UpstoxStockQuote;
@@ -8,6 +10,7 @@ import com.stocknews.marketdata.india.market.TapetideProfileReader.TapetideProfi
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -36,7 +39,7 @@ class IndiaMarketDataMergerTest {
         UpstoxStockQuote quote = quote("2026-11-27T15:30:00+05:30");
         UpstoxStockFundamentals ratios = ratios(SAVED.plusDays(8));
 
-        IndiaMarketRow row = merger.merge("RELIANCE", profile(), quote, ratios);
+        IndiaMarketRow row = merger.merge("RELIANCE", profile(), quote, ratios, null, null);
 
         assertEquals("Upstox", row.price().source());
         assertEquals(new BigDecimal("1300"), row.previousClose().value());
@@ -48,7 +51,7 @@ class IndiaMarketDataMergerTest {
     @Test
     void keepsTapetideWhenItIsNewer() {
         IndiaMarketRow row = merger.merge("RELIANCE", profile(), quote("2026-11-01T15:30:00+05:30"),
-                ratios(SAVED.minusDays(8)));
+                ratios(SAVED.minusDays(8)), null, null);
 
         assertEquals("Tapetide", row.price().source());
         assertEquals("Tapetide", row.peRatio().source());
@@ -56,11 +59,63 @@ class IndiaMarketDataMergerTest {
 
     @Test
     void worksWithUpstoxAlone() {
-        IndiaMarketRow row = merger.merge("RELIANCE", null, quote("2026-11-27T15:30:00+05:30"), ratios(SAVED));
+        IndiaMarketRow row = merger.merge("RELIANCE", null, quote("2026-11-27T15:30:00+05:30"), ratios(SAVED), null, null);
 
         assertEquals("Upstox", row.price().source());
         assertEquals("Refineries", row.industry().value());
         assertNull(row.company());
+    }
+
+    @Test
+    void nseFillsWhatNoOtherProviderHas() {
+        IndiaMarketRow row = merger.merge("TAC", null, quote("2026-12-24T15:59:00+05:30"), null, daily(24),
+                new ListedSymbolRow("TAC", "TAC Infosec Limited", false, "NSE", "SM", null));
+
+        assertEquals("Upstox", row.price().source());
+        assertEquals("NSE", row.marketCap().source());
+        assertEquals(new BigDecimal("786"), row.week52High().value());
+        assertEquals(new BigDecimal("233.7"), row.week52Low().value());
+        assertEquals(new BigDecimal("21.59"), row.peRatio().value());
+        assertEquals("TAC Infosec Limited", row.companyName().value());
+        assertEquals("Equity", row.assetType().value());
+    }
+
+    @Test
+    void nseClosingPriceTakesOverWhenUpstoxStoppedAnswering() {
+        IndiaMarketRow row = merger.merge("TAC", null, quote("2026-12-22T15:59:00+05:30"), null, daily(24), null);
+
+        assertEquals("NSE", row.price().source());
+        assertEquals(new BigDecimal("292.2"), row.price().value());
+        assertEquals(new BigDecimal("-15.35"), row.change().value());
+        assertEquals(-4.99, row.changePercentage().value().doubleValue(), 0.01);
+        assertEquals("2026-12-24T10:00:00Z", row.price().asOf().toString());
+    }
+
+    @Test
+    void nseReplacesFiguresThatAreOverAWeekOlder() {
+        IndiaMarketRow outdated = merger.merge("RELIANCE", profile(), null, null, daily(24), null);
+        NseDailyStats sameWeek = daily(24);
+        sameWeek.setTradeDate(LocalDate.of(2026, 11, 24));
+        IndiaMarketRow recent = merger.merge("RELIANCE", profile(), null, null, sameWeek, null);
+
+        assertEquals("NSE", outdated.marketCap().source());
+        assertEquals("NSE", outdated.peRatio().source());
+        assertEquals("Tapetide", outdated.roce().source());
+        assertEquals("Tapetide", recent.marketCap().source());
+        assertEquals("Tapetide", recent.peRatio().source());
+    }
+
+    private static NseDailyStats daily(int decemberDay) {
+        NseDailyStats daily = new NseDailyStats();
+        daily.setSymbol("TAC");
+        daily.setTradeDate(LocalDate.of(2026, 12, decemberDay));
+        daily.setClose(new BigDecimal("292.2"));
+        daily.setPreviousClose(new BigDecimal("307.55"));
+        daily.setMarketCap(new BigDecimal("6144171216"));
+        daily.setPeRatio(new BigDecimal("21.59"));
+        daily.setWeek52High(new BigDecimal("786"));
+        daily.setWeek52Low(new BigDecimal("233.7"));
+        return daily;
     }
 
     private TapetideProfile profile() {

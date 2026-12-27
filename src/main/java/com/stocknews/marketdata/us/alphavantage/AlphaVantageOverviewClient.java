@@ -59,7 +59,7 @@ public class AlphaVantageOverviewClient {
     private AlphaVantageOverview parseOverview(String symbol, String response) {
         try {
             JsonNode root = objectMapper.readTree(response);
-            log.info("Alpha Vantage overview response: {}", root);
+            log.debug("Alpha Vantage overview response: {}", root);
             // Alpha Vantage reports plan/rate-limit problems as HTTP 200 with a "Note" or "Information" message.
             String notice = text(root, "Information");
             if (notice == null) {
@@ -102,6 +102,9 @@ public class AlphaVantageOverviewClient {
             overview.setDividendPerShare(decimal(root, "DividendPerShare"));
             overview.setDividendYield(decimal(root, "DividendYield"));
             overview.setEps(decimal(root, "EPS"));
+            overview.setBeta(decimal(root, "Beta"));
+            overview.setWeek52High(decimal(root, "52WeekHigh"));
+            overview.setWeek52Low(decimal(root, "52WeekLow"));
             overview.setProfitMargin(decimal(root, "ProfitMargin"));
             overview.setOperatingMarginTtm(decimal(root, "OperatingMarginTTM"));
             overview.setReturnOnAssetsTtm(decimal(root, "ReturnOnAssetsTTM"));

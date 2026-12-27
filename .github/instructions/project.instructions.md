@@ -27,7 +27,7 @@ throwaway databases.
   - `stock`, `etf`, `crypto`, `ipo`, `mutualfund`: the AI analyses and catalogs of each asset.
   - `research` (sector and industry research), `sector` (sector and stock records), `prompt` (Admin prompt editor),
     `ai` (Gemini and Groq clients, `ResearchProperties`, shared analysis types).
-  - `marketdata`: `us/{finnhub,fmp,yahoo,alphavantage,nasdaq,market}` and `india/{tapetide,upstox,nse,groww,market}`.
+  - `marketdata`: `us/{finnhub,fmp,yahoo,alphavantage,twelvedata,nasdaq,market}` and `india/{tapetide,upstox,nse,groww,market}`.
   - `digest` (with `news` clients and `notification`).
   - `common`: `config` (`AppProperties`, `RestClientConfig`, `WebConfig`), `logging`,
     `exception/GlobalExceptionHandler` (ProblemDetail errors), `model`.
@@ -226,6 +226,11 @@ are cached 30 minutes (`analysisNews`). Tapetide's free access has ended, so it 
   that chooses between providers. Change a merge rule there, with its test, not in the Angular app.
 - `marketdata/india/market` is the same for NSE (`IndiaMarketDataMerger`, `TapetideProfileReader`). Both refresh services use
   `marketdata/BackgroundRefresher`; add a kind of work as a lane there.
+
+- Reserves for what the main providers lack: `india/nse/NseDailyStatsService` (NSE's daily files, one download for every
+  symbol; take the trading day from the file, as NSE answers a holiday's address with the day before) and, through
+  `us/market/UsReserveService`, Twelve Data (quotes) and Alpha Vantage (company figures, 25 calls a day). A reserve is asked last,
+  and only for symbols whose merged row still lacks a value when their turn comes.
 
 ## Logging
 

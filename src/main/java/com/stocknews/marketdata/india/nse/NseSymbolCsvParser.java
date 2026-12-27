@@ -84,7 +84,7 @@ final class NseSymbolCsvParser {
         return cells;
     }
 
-    private static Map<String, Integer> headerIndex(List<String> headers) {
+    static Map<String, Integer> headerIndex(List<String> headers) {
         Map<String, Integer> index = new HashMap<>();
         for (int i = 0; i < headers.size(); i++) {
             index.putIfAbsent(headers.get(i).toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]", ""), i);

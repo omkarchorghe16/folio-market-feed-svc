@@ -19,8 +19,8 @@ public class UsMarketDataController {
 
     @PostMapping("/us")
     @Operation(summary = "Combined US market data",
-            description = "Answers at once with saved Finnhub and FMP data merged into one row per symbol. Stale "
-                    + "prices (and with details=true, ratios and profiles) are refreshed in the background; "
+            description = "Answers at once with saved Finnhub and FMP data merged into one row per symbol, with Twelve "
+                    + "Data and Alpha Vantage for what they lack. Stale prices (and with details=true, ratios and profiles) are refreshed in the background; "
                     + "'refreshing' lists the symbols still in progress, so ask again shortly. Symbols with no data "
                     + "yet are left out; .NS and .BO tickers are ignored.")
     public UsMarketResponse getUsMarketData(@Valid @RequestBody UsMarketRequest request) {

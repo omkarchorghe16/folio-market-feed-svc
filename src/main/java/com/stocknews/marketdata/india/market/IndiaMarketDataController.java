@@ -19,8 +19,8 @@ public class IndiaMarketDataController {
 
     @PostMapping("/india")
     @Operation(summary = "Combined India (NSE) market data",
-            description = "Answers at once with saved Upstox and Tapetide data merged into one row per symbol. Stale "
-                    + "quotes (and with details=true, profiles and ratios) are refreshed in the background; "
+            description = "Answers at once with saved Upstox, Tapetide and NSE data merged into one row per symbol. "
+                    + "Stale quotes (and with details=true, profiles and ratios) are refreshed in the background; "
                     + "'refreshing' lists the symbols still in progress, so ask again shortly. Symbols with no data "
                     + "yet are left out; .NS and .BO suffixes are removed.")
     public IndiaMarketResponse getIndiaMarketData(@Valid @RequestBody IndiaMarketRequest request) {

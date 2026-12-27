@@ -66,6 +66,13 @@ public class AlphaVantageOverview {
     @Column(precision = 30, scale = 6)
     private BigDecimal grossProfitTtm;
 
+    @Column(precision = 24, scale = 8)
+    private BigDecimal beta;
+    @Column(name = "week_52_high", precision = 24, scale = 8)
+    private BigDecimal week52High;
+    @Column(name = "week_52_low", precision = 24, scale = 8)
+    private BigDecimal week52Low;
+
     @Column(columnDefinition = "TEXT")
     private String description;
     @Column(columnDefinition = "TEXT")

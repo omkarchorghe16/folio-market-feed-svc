@@ -43,6 +43,7 @@ app:
     finnhub-base-url: ${FINNHUB_BASE_URL:https://finnhub.io/api/v1}
     yahoo-base-url: ${YAHOO_FINANCE_BASE_URL:https://query1.finance.yahoo.com}
     alpha-vantage-key: ${ALPHA_VANTAGE_API_KEY:}
+    twelve-data-key: ${TWELVE_DATA_API_KEY:}
     alpha-vantage-base-url: ${ALPHA_VANTAGE_BASE_URL:https://www.alphavantage.co/query}
     timeout-seconds: 5  # HTTP timeout
     max-retries: 1  # Retry attempts
@@ -95,6 +96,7 @@ Do not paste keys into Git. Configure them as environment variables before start
 export FINNHUB_API_KEY="paste-your-finnhub-key-here"
 export NEWSAPI_KEY="paste-your-newsapi-key-here" # optional
 export ALPHA_VANTAGE_API_KEY="paste-your-alpha-vantage-key-here" # optional
+export TWELVE_DATA_API_KEY="paste-your-twelve-data-key-here" # optional, reserve for US quotes
 mvn spring-boot:run
 ```
 
@@ -107,6 +109,7 @@ app:
     finnhub-key: "your-finnhub-key"
     newsapi-key: "your-newsapi-key"
     alpha-vantage-key: "your-alpha-vantage-key"
+    twelve-data-key: "your-twelve-data-key"
   notifications:
     telegram:
       bot-token: "your-telegram-bot-token"

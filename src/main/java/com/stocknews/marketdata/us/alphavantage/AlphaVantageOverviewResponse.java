@@ -30,6 +30,9 @@ public record AlphaVantageOverviewResponse(
         BigDecimal returnOnEquityTtm,
         BigDecimal revenueTtm,
         BigDecimal grossProfitTtm,
+        BigDecimal beta,
+        BigDecimal week52High,
+        BigDecimal week52Low,
         String description,
         String rawPayload,
         LocalDateTime updatedAt) {
@@ -58,6 +61,9 @@ public record AlphaVantageOverviewResponse(
                 entity.getReturnOnEquityTtm(),
                 entity.getRevenueTtm(),
                 entity.getGrossProfitTtm(),
+                entity.getBeta(),
+                entity.getWeek52High(),
+                entity.getWeek52Low(),
                 entity.getDescription(),
                 entity.getRawPayload(),
                 entity.getUpdatedAt());

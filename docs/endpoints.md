@@ -70,9 +70,17 @@ from PostgreSQL with one merged row per symbol; each value carries its `source` 
 `details` also ratios (a day) and FMP profiles; `refreshing` lists what is still running, so ask again shortly. The symbols asked for last are refreshed first
 (prices, then profiles, then ratios). `company` holds the other saved FMP profile facts.
 A symbol is not retried for 15 minutes. The merge rules are in `marketdata/us/market/UsMarketDataMerger`: price and change from
-the more recently saved provider (Finnhub when equal); P/E, EPS, beta and 52-week range from Finnhub (FMP for the
-first three when missing); market cap and company texts from FMP (Finnhub when missing); volume, sector and
-description from FMP.
+the more recently saved provider (Finnhub when equal); P/E, EPS, beta and 52-week range from Finnhub (FMP when
+missing); market cap and company texts from FMP (Finnhub when missing); volume, sector and description from FMP.
+
+Two reserve providers fill what is still missing after Finnhub and FMP had their turn (`UsReserveService`):
+
+| Reserve | Used for | When | Free limit | Saved in |
+|---|---|---|---|---|
+| Twelve Data (`TWELVE_DATA_API_KEY`; not used without a key) | price, day's values, volume, 52-week range of stocks and ETFs | none saved, or the price is over 6 hours old (Finnhub does not answer) | 800 symbols a day, 8 a minute | `twelve_data_quotes`, reused 6 hours |
+| Alpha Vantage (`ALPHA_VANTAGE_API_KEY`) | market cap, P/E, EPS, beta, sector and texts of companies, never ETFs | market cap or sector is missing | 25 calls a day (`ALPHA_VANTAGE_DAILY_LIMIT`), counted in `alpha_vantage_api_calls` | `alpha_vantage_overviews`, reused 30 days |
+
+After a daily limit answer a reserve is not called again until midnight UTC (Twelve Data) or for 6 hours (Alpha Vantage).
 
 **Combined India market data.** `POST /api/market/india` with `{"symbols": ["RELIANCE", "M&M"], "details": false}`
 works the same way with Upstox and Tapetide. Quotes older than 50 seconds are refreshed (up to 500 symbols in one
@@ -81,6 +89,13 @@ other Tapetide figures (growth, analysts, pros and cons), in rupees. The merge r
 `marketdata/india/market/IndiaMarketDataMerger`: price and the day's values from the newer of the Upstox quote and the Tapetide
 price; P/E, P/B, ROE, ROA and ROCE from Upstox when saved after the Tapetide profile (either fills the other's gaps);
 name, industry and description from Tapetide, else Upstox; everything else from Tapetide.
+
+**NSE's daily files are the reserve for India** (`marketdata/india/nse/NseDailyStatsService`, table `nse_daily_stats`, no key and
+no quota). Four files that NSE publishes after each trading day hold the closing price, day's range and volume, P/E, market
+cap and adjusted 52-week range of every NSE stock, and price and 52-week range of every NSE ETF. The first request after 19:00
+India time downloads them once for all symbols (tried again after an hour when they are not out yet). They fill `marketCap`,
+`week52High`, `week52Low` and `peRatio` when the other providers have none or theirs is over a week older, and give the
+price when it is newer than both (Upstox is down). Not covered: companies only on BSE, and P/B, ROE, ROA and ROCE.
 
 **Finnhub first.** `GET /api/us/finnhub/market-data/{symbol}?details=true` returns a price (and, with `details`,
 company name, industry, market cap, P/E, EPS, beta and 52-week range), saved to `finnhub_market_data`. Prices are
@@ -122,8 +137,7 @@ The response contains the persisted FMP profile fields; provider fields may be n
 and the GET lookup request.
 Finnhub requests are spaced to stay within the provider's 60-calls-per-minute limit for this endpoint.
 Yahoo Finance is an unofficial API and may rate-limit requests or change its response format.
-Alpha Vantage requests are limited to 25 per day and 5 per minute. The daily count is persisted in
-PostgreSQL, and requests wait when the per-minute quota is reached. Each symbol consumes one call.
+Alpha Vantage allows 25 requests per day. Its use as a reserve is counted in PostgreSQL; this endpoint is not. Each symbol consumes one call.
 Create your own API key at [alphavantage.co](https://www.alphavantage.co/support/#api-key) and set
 `ALPHA_VANTAGE_API_KEY` in your local environment or ignored `.env` file.
 The Postman collection includes profile requests for all four providers and a validation test for an

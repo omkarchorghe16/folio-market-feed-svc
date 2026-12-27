@@ -241,6 +241,7 @@ scheduled digest job; increasing replicas can send duplicate digests.
        finnhub-key: "your-finnhub-key"
        newsapi-key: "your-newsapi-key"
        alpha-vantage-key: "your-alpha-vantage-key"
+       twelve-data-key: "your-twelve-data-key"
    ```
 
    `application.yml` resolves environment variables such as `FMP_API_KEY` for local/Compose use;

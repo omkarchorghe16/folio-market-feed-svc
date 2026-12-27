@@ -2,6 +2,9 @@ package com.stocknews.marketdata.india.market;
 
 import com.stocknews.common.model.AuditedEntity;
 import com.stocknews.marketdata.india.IndiaSymbols;
+import com.stocknews.marketdata.india.nse.NseDailyStats;
+import com.stocknews.marketdata.india.nse.NseDailyStatsRepository;
+import com.stocknews.marketdata.india.nse.NseDailyStatsService;
 import com.stocknews.marketdata.india.tapetide.TapetideProperties;
 import com.stocknews.marketdata.india.tapetide.TapetideStockDataset;
 import com.stocknews.marketdata.india.tapetide.TapetideStockDatasetRepository;
@@ -11,6 +14,9 @@ import com.stocknews.marketdata.india.upstox.UpstoxStockFundamentalsRepository;
 import com.stocknews.marketdata.india.upstox.UpstoxStockQuote;
 import com.stocknews.marketdata.india.upstox.UpstoxStockQuoteRepository;
 import com.stocknews.marketdata.india.market.TapetideProfileReader.TapetideProfile;
+import com.stocknews.marketdata.symbols.ListedSymbolRow;
+import com.stocknews.marketdata.symbols.ListedSymbolService;
+import com.stocknews.marketdata.symbols.SymbolMarket;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -24,6 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.BinaryOperator;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -45,6 +52,9 @@ public class IndiaMarketDataService {
     private final TapetideProfileReader profileReader;
     private final IndiaMarketDataMerger merger;
     private final IndiaMarketRefreshService refreshService;
+    private final NseDailyStatsRepository dailyStatsRepository;
+    private final NseDailyStatsService dailyStatsService;
+    private final ListedSymbolService listedSymbolService;
     private final TapetideProperties tapetideProperties;
     private final UpstoxProperties upstoxProperties;
     private final Clock clock;
@@ -54,24 +64,30 @@ public class IndiaMarketDataService {
                                   TapetideStockDatasetRepository datasetRepository,
                                   UpstoxStockFundamentalsRepository fundamentalsRepository,
                                   TapetideProfileReader profileReader, IndiaMarketDataMerger merger,
-                                  IndiaMarketRefreshService refreshService, TapetideProperties tapetideProperties,
+                                  IndiaMarketRefreshService refreshService,
+                                  NseDailyStatsRepository dailyStatsRepository, NseDailyStatsService dailyStatsService,
+                                  ListedSymbolService listedSymbolService, TapetideProperties tapetideProperties,
                                   UpstoxProperties upstoxProperties) {
         this(quoteRepository, datasetRepository, fundamentalsRepository, profileReader, merger, refreshService,
-                tapetideProperties, upstoxProperties, Clock.systemDefaultZone());
+                dailyStatsRepository, dailyStatsService, listedSymbolService, tapetideProperties, upstoxProperties, Clock.systemDefaultZone());
     }
 
     IndiaMarketDataService(UpstoxStockQuoteRepository quoteRepository,
                            TapetideStockDatasetRepository datasetRepository,
                            UpstoxStockFundamentalsRepository fundamentalsRepository,
                            TapetideProfileReader profileReader, IndiaMarketDataMerger merger,
-                           IndiaMarketRefreshService refreshService, TapetideProperties tapetideProperties,
-                           UpstoxProperties upstoxProperties, Clock clock) {
+                           IndiaMarketRefreshService refreshService, NseDailyStatsRepository dailyStatsRepository,
+                           NseDailyStatsService dailyStatsService, ListedSymbolService listedSymbolService,
+                           TapetideProperties tapetideProperties, UpstoxProperties upstoxProperties, Clock clock) {
         this.quoteRepository = quoteRepository;
         this.datasetRepository = datasetRepository;
         this.fundamentalsRepository = fundamentalsRepository;
         this.profileReader = profileReader;
         this.merger = merger;
         this.refreshService = refreshService;
+        this.dailyStatsRepository = dailyStatsRepository;
+        this.dailyStatsService = dailyStatsService;
+        this.listedSymbolService = listedSymbolService;
         this.tapetideProperties = tapetideProperties;
         this.upstoxProperties = upstoxProperties;
         this.clock = clock;
@@ -92,6 +108,13 @@ public class IndiaMarketDataService {
         Map<String, UpstoxStockFundamentals> fundamentals = bySymbol(
                 fundamentalsRepository.findAllBySymbolIn(symbols), UpstoxStockFundamentals::getSymbol);
 
+        Map<String, NseDailyStats> daily = dailyStatsRepository.findAllById(symbols).stream()
+                .collect(Collectors.toMap(NseDailyStats::getSymbol, Function.identity()));
+        Set<String> wanted = Set.copyOf(symbols);
+        Map<String, ListedSymbolRow> listed = listedSymbolService.findSymbols(SymbolMarket.INDIA).stream()
+                .filter(row -> wanted.contains(row.symbol()))
+                .collect(Collectors.toMap(ListedSymbolRow::symbol, Function.identity()));
+
         requestRefresh(symbols, details, quotes, profiles, fundamentals);
 
         List<IndiaMarketRow> rows = new ArrayList<>();
@@ -99,8 +122,10 @@ public class IndiaMarketDataService {
             TapetideProfile profile = Optional.ofNullable(profiles.get(symbol))
                     .flatMap(profileReader::read)
                     .orElse(null);
-            if (profile != null || quotes.containsKey(symbol) || fundamentals.containsKey(symbol)) {
-                rows.add(merger.merge(symbol, profile, quotes.get(symbol), fundamentals.get(symbol)));
+            if (profile != null || quotes.containsKey(symbol) || fundamentals.containsKey(symbol)
+                    || daily.containsKey(symbol)) {
+                rows.add(merger.merge(symbol, profile, quotes.get(symbol), fundamentals.get(symbol),
+                        daily.get(symbol), listed.get(symbol)));
             }
         }
         List<String> refreshing = refreshService.pending(symbols);
@@ -136,7 +161,9 @@ public class IndiaMarketDataService {
         List<String> staleFundamentals = staleProfiles.stream()
                 .filter(symbol -> isOlderThan(fundamentals.get(symbol), fundamentalsAge))
                 .toList();
-        refreshService.request(staleQuotes, staleProfiles, staleFundamentals);
+        // One download covers every symbol, so all of them wait for it.
+        List<String> missingDaily = dailyStatsService.needsRefresh() ? symbols : List.of();
+        refreshService.request(staleQuotes, missingDaily, staleProfiles, staleFundamentals);
     }
 
     private boolean isOlderThan(AuditedEntity row, Duration age) {

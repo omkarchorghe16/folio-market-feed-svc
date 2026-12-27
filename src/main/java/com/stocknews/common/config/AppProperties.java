@@ -52,6 +52,10 @@ public class AppProperties {
         private String yahooBaseUrl = "https://query1.finance.yahoo.com";
         private String alphaVantageKey;
         private String alphaVantageBaseUrl = "https://www.alphavantage.co/query";
+        /** Calls in 24 hours; the free plan allows 25. */
+        private int alphaVantageDailyLimit = 25;
+        private String twelveDataKey;
+        private String twelveDataBaseUrl = "https://api.twelvedata.com";
         private int timeoutSeconds = 5;
         private int maxRetries = 1;
     }
