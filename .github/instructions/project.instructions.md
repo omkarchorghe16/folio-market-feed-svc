@@ -150,7 +150,8 @@ own pauses and quotas.
 The AI answers (stock, ETF, sector) keep their typed fields (the web and iOS apps draw charts from them) and add an open
 part: `sections`, a list of `AnalysisSection` (title, text, bullets, and an optional table as columns and rows). The editable
 prompt decides what goes there, so a new part of a prompt (products and revenue, raw materials, customers, partners, news)
-needs no code change; `AnalysisSections.clean` limits their number and size. For the sector the open part is its own request
+needs no code change (Groq reads the fixed rules only, so a part that must always be there, such as "Clients and revenue",
+"Partners" and "How the business works, start to end" of a stock, is also named in the rules of its prompt factory); `AnalysisSections.clean` limits their number and size. For the sector the open part is its own request
 (`SectorAnalysisPart.SECTIONS`, Gemini only, as Groq reads the fixed rules only). A new typed field is still a schema, record,
 parser and web change.
 
@@ -158,7 +159,10 @@ News is found by the server, never by the AI, which cannot open a website: `ai/n
 Finnhub (by ticker; for a sector the general market news filtered by the sector's words) and Indian news from NewsAPI (by
 company or sector name), with keys from `FINNHUB_API_KEY` and `NEWSAPI_KEY` sent in headers. The news has no links on the
 owner's request: the headline, publisher and date go to the AI (as data) and are saved with the analysis (`news`) for the web app
-to show, and the model must not write web links. Without a key, or on a failure, no live news is found and the prompt asks the
+to show, and the model must not write web links. Only the last 28 days are asked for (`DAYS`): the owner wants current news, and
+NewsAPI's free plan answers 426 to a search that starts more than 30 days ago. India is searched by `pressName` (the first two
+words of the company name), and headlines that name the company come first. Without a key, or on a failure, no live news is
+found: a stock analysis then says so and gives no older news (owner's request, 2026-12-27); the ETF and sector prompts ask the
 model for the most important news it knows, each item marked MODEL KNOWLEDGE (it may be out of date; never invented). Results
 are cached 30 minutes (`analysisNews`). Tapetide's free access has ended, so it is not used for news.
 

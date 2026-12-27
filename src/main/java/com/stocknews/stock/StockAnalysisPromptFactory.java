@@ -63,12 +63,20 @@ public class StockAnalysisPromptFactory {
             company a mix of SMALL, MID and at most 2 LARGE; for a LARGE company at most 2 LARGE peers and the rest \
             MID and SMALL ones. List the SMALL and MID peers first. valuation and outlook: at most 60 words each. sections: every part of the owner's \
             prompt that the fields above cannot hold (for example products and what each earns; the inputs or \
-            prerequisites to build them, whatever kind this business needs; customers and partners; large recent \
+            prerequisites to build them, whatever kind this business needs; large recent \
             investor, block and bulk deals; news; which opposite kinds of stocks gain if this company or its theme \
             fails, if any; the industry's own metrics, or anything else the prompt \
             asks for): one object per part with title, text (at most 80 words), bullets (at most 10, at most 25 words \
             each) and, for a table, columns (at most 8) and rows (at most 15, each with its cells); leave what a part \
-            does not use empty. Write no web links: the news found for this stock comes with the request, so \
+            does not use empty. Always include these four, first and with these titles. "Clients and revenue": a table \
+            Client, Country, What it buys, % of revenue, Revenue, Contract, Label (DISCLOSED, ESTIMATE or NOT \
+            DISCLOSED), largest first; name only disclosed clients, never guess a share for a named one, and use client \
+            groups when names are not public; in bullets the share of the top 1, 5 and 10 clients, clients won or lost \
+            and the client that matters most. "Partners": a table Partner, Country, Role, What each side gives, Revenue \
+            or cost linked, Status. "How the business works, start to end": a table Step, What happens, Who does it, \
+            Time, Money in or out, with 6 to 10 numbered steps in their real order from winning the client to \
+            collecting the money and repeat business; in text the time from first cost to cash and the weak point. \
+            "Latest news": only big news of the last 4 weeks from the request, newest first, never older news. Write no web links: the news found for this stock comes with the request, so \
             describe it in a section instead. Use null for a percent \
             you cannot estimate and the text "Not available" for a figure you do not know. Texts: at most 25 words \
             each; reasoning: at most 60 words.""";
@@ -112,7 +120,7 @@ public class StockAnalysisPromptFactory {
                 + (industry.isEmpty() ? "" : "\n- Industry: " + industry)
                 + (watchlists.isEmpty() ? "" : "\n- In the investor's watchlists: " + watchlists);
         String request = "Analyse the stock of " + subject + " for an investor in " + country + ".\n" + details
-                + AnalysisSections.newsFacts("stock", news)
+                + newsFacts(news)
                 + "\nState money in " + currency + " and order book amounts in " + orderUnit + ". Today is " + date + ".";
         Map<String, String> values = new HashMap<>();
         values.put("symbol", symbol);
@@ -126,6 +134,14 @@ public class StockAnalysisPromptFactory {
         values.put("date", date);
         values.put("details", details);
         return new SectorAnalysisPrompt(RULES, fillPlaceholders(promptTexts.text(PromptKey.STOCK), values), request, schema);
+    }
+
+    /** A reader of a stock analysis wants current news only, so without any the AI must not fill in old news it remembers. */
+    private static String newsFacts(List<AnalysisNewsItem> news) {
+        return news.isEmpty()
+                ? "\nNo live news was found for this stock in the last 4 weeks. Say so in one line in the news section and "
+                        + "give no older news from your own knowledge."
+                : AnalysisSections.newsFacts("stock", news);
     }
 
     private static String orEmpty(String text) {

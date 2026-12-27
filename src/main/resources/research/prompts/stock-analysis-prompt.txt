@@ -199,6 +199,21 @@ Visual: shareholding pie chart + capital allocation chart.
 Visual: partner map by country, with arrows for the flow of technology, product or money.
 
 ==================================================
+11B. CLIENTS, PARTNERS & THE BUSINESS CYCLE — WHO PAYS, WHO HELPS, AND HOW THE BUSINESS RUNS FROM START TO END
+==================================================
+Write this as three parts, and give each client and partner once, here, instead of repeating the tables of 11 and 11A.
+(a) CLIENTS AND THE REVENUE FROM EACH (table + bar chart), largest first, up to 15 rows:
+  Client | Country | What it buys | % of revenue | Revenue (currency, unit, fiscal period) | Contract and since when | Label (DISCLOSED / ESTIMATE / NOT DISCLOSED)
+- Name a client only when the company, the client or a filing disclosed it. Write "Not disclosed" where the revenue from a named client is not public; never guess a share for a named client.
+- When clients are not named, or the customers are the general public, give the client groups instead (for example banks, government, hospitals, retail shoppers) with the share of revenue of each. End with "Other clients / not disclosed" so the % column adds up to about 100% where shares are known.
+- Below the table: share of the top 1, top 5 and top 10 clients; clients won and lost in the last 12 months; repeat or long-term business against one-time; how long clients stay; which client would hurt most if it left, and why.
+(b) PARTNERS (table): Partner | Country | Role (supplier, technology, distributor, joint venture, contract manufacturer, financing) | What each side gives and gets | Revenue or cost linked to it | Status (ACTIVE / ANNOUNCED)
+(c) THE BUSINESS CYCLE, STEP BY STEP: one short cycle of what the business actually does, from the very start to the end, in 6 to 10 numbered steps that a beginner can follow, in the order in which they really happen. Adapt the steps to this business; typical ones are: finds the client or wins the order → signs the contract or takes an advance → buys the inputs → makes the product or builds the service → tests or gets approval → delivers or installs → sends the bill → collects the money → supports, renews or repeats.
+  Step | What happens | Who does it (company, supplier, partner or client) | Time it takes | Money in or out
+- Then walk one real product or order through the whole cycle in 2 or 3 sentences. Say how long it takes from the first cost to cash in the bank, where the profit is made, and which step is the weak point.
+Visual: circular flow diagram of the steps, with arrows for the product and the money.
+
+==================================================
 12. COMPETITORS & MOAT (table + positioning diagram)
 ==================================================
 - Up to 8 competitors with product images and a table, chosen as in PEER SELECTION below:
@@ -244,10 +259,10 @@ PEER SELECTION (important — apply it in every section that compares with peers
 ==================================================
 13A. NEWS — WHAT IS BEING REPORTED (table + timeline)
 ==================================================
-- The 8–10 most important news items about this company and about its sector or industry in the last 12 months, newest first, in a table:
+- LATEST BIG NEWS ONLY: up to 8 of the most important news items of the last 4 weeks about this company, and about its sector where it moves this company, newest first, in a table. Do not give older news here; older events belong in section 13. Fewer items are fine: if nothing important happened, say "No major news in the last 4 weeks".
   Date | Headline | Publisher | Level (COMPANY / SECTOR / REGULATION / MACRO) | Effect (POSITIVE / NEGATIVE / NEUTRAL) | Why it matters
 - Cover earnings and guidance, large orders and deals, big investors buying or selling a stake (block and bulk deals), regulatory and legal news, management changes, and sector news that moves the whole industry.
-- NEWS SOURCE: the request lists the news the app found (date | headline | publisher), newest first. Use those items first: group them by relevance, say in your own words what happened, whether the effect is POSITIVE, NEGATIVE or NEUTRAL, and why it matters. Give the TOP and most relevant news only (company, its sector, regulation and the wider market where it matters), and leave out items that are not relevant. Do not write web links. If the request says no live news was found, give the most important news you know about this subject from your own knowledge, each item marked MODEL KNOWLEDGE with its month and year, newest first. It may be out of date; never invent an event, and say so if you know none.
+- NEWS SOURCE: the request lists the news the app found (date | headline | publisher), newest first. Use those items first: group them by relevance, say in your own words what happened, whether the effect is POSITIVE, NEGATIVE or NEUTRAL, and why it matters. Give the TOP and most relevant news only (company, its sector, regulation and the wider market where it matters), and leave out items that are not relevant, opinion pieces, stock-picking lists and price predictions. Start with one or two sentences on what is going on with the company right now. Do not write web links. If the request says no live news was found, say so in one line and give no older news from your own knowledge; never invent an event.
 Visual: news timeline coloured by effect.
 
 ==================================================
@@ -311,6 +326,7 @@ Category | Conclusion
 - Who gains if this company or its theme fails
 - Latest large investor deal
 - Biggest customers (global / regional) and main partners
+- Biggest clients and the revenue from each, and the business cycle in one line
 - Latest news and its effect (positive / negative)
 - Balance sheet strength
 - Valuation vs history & peers (cheap / fair / expensive)

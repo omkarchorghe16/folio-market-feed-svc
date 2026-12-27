@@ -19,7 +19,10 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
+import java.util.function.Predicate;
+import java.util.regex.Pattern;
 
 /**
  * Finds the latest news for an analysis. The AI cannot open a website, so the server fetches the headlines. The links
@@ -34,7 +37,13 @@ public class AnalysisNewsClient {
     private static final String FINNHUB_GENERAL_URL = "https://finnhub.io/api/v1/news";
     private static final String NEWSAPI_URL = "https://newsapi.org/v2/everything";
     private static final int MAX_ITEMS = 10;
-    private static final int DAYS = 90;
+    /** Only current news. NewsAPI's free plan also refuses (426) a search that starts more than 30 days ago. */
+    static final int DAYS = 28;
+    private static final int NEWSAPI_PAGE_SIZE = 100;
+    private static final Pattern LEGAL_ENDING = Pattern.compile(
+            "[\\s,]+(limited|ltd|incorporated|inc|corporation|corp|company|co|plc|llc)\\.?$", Pattern.CASE_INSENSITIVE);
+    /** The exchange lists shorten the word; the press writes it out. */
+    private static final Pattern SHORT_TECHNOLOGIES = Pattern.compile("\\b(tech|techno)$", Pattern.CASE_INSENSITIVE);
 
     private final RestClient restClient;
     private final AppProperties appProperties;
@@ -55,7 +64,8 @@ public class AnalysisNewsClient {
             unless = "#result.isEmpty()")
     public List<AnalysisNewsItem> search(String symbol, String name, boolean india) {
         try {
-            return india ? fromNewsApi(name.isEmpty() ? symbol : name) : fromFinnhub(symbol);
+            String pressName = pressName(name.isBlank() ? symbol : name);
+            return namedFirst(india ? fromNewsApi(pressName) : fromFinnhub(symbol), symbol, pressName);
         } catch (RestClientException exception) {
             log.warn("News not found: market={} exceptionType={}", india ? "INDIA" : "US",
                     exception.getClass().getSimpleName());
@@ -70,12 +80,64 @@ public class AnalysisNewsClient {
     @Cacheable(value = CacheConfig.ANALYSIS_NEWS, key = "'topic|' + #topic + '|' + #india", unless = "#result.isEmpty()")
     public List<AnalysisNewsItem> searchTopic(String topic, boolean india) {
         try {
-            return india ? fromNewsApi(topic) : withTopicWords(fromFinnhubGeneral(), topic);
+            return india ? latest(fromNewsApi(topic)) : withTopicWords(fromFinnhubGeneral(), topic);
         } catch (RestClientException exception) {
             log.warn("News not found: market={} exceptionType={}", india ? "INDIA" : "US",
                     exception.getClass().getSimpleName());
             return List.of();
         }
+    }
+
+    /**
+     * The name as articles write it: without the legal ending, and its first two words only ("CG Power &amp; Industrial
+     * Solutions Ltd" is "CG Power"), because the full name of the exchange list rarely appears. A name with "of", such as
+     * State Bank of India, stays whole: its first words alone mean something else.
+     */
+    static String pressName(String name) {
+        String text = LEGAL_ENDING.matcher(name.strip()).replaceFirst("");
+        String[] words = text.split("[\\s,]+");
+        if (words.length <= 2 || text.toLowerCase(Locale.ROOT).contains(" of ")) {
+            return expandTechnologies(text);
+        }
+        return expandTechnologies(words[0] + " " + words[1]);
+    }
+
+    private static String expandTechnologies(String name) {
+        return name.contains(" ") ? SHORT_TECHNOLOGIES.matcher(name).replaceFirst("Technologies") : name;
+    }
+
+    /**
+     * The best articles, newest first: those whose headline has the company's name or ticker, then those with the first
+     * word of the name, then the others, because the sources also return articles that only mention the company in passing.
+     */
+    static List<AnalysisNewsItem> namedFirst(List<AnalysisNewsItem> items, String symbol, String pressName) {
+        Pattern ticker = wholeWord(symbol, 0);
+        Pattern fullName = wholeWord(pressName, Pattern.CASE_INSENSITIVE);
+        Pattern firstWord = wholeWord(pressName.split("\\s+")[0], Pattern.CASE_INSENSITIVE);
+        boolean isTickerOnly = pressName.equalsIgnoreCase(symbol);
+        Set<AnalysisNewsItem> chosen = new LinkedHashSet<>();
+        addUntilFull(chosen, items, headline -> ticker.matcher(headline).find()
+                || !isTickerOnly && fullName.matcher(headline).find());
+        addUntilFull(chosen, items, headline -> !isTickerOnly && firstWord.matcher(headline).find());
+        addUntilFull(chosen, items, headline -> true);
+        return items.stream().filter(chosen::contains).toList();
+    }
+
+    private static void addUntilFull(Set<AnalysisNewsItem> chosen, List<AnalysisNewsItem> items,
+            Predicate<String> isWanted) {
+        for (AnalysisNewsItem item : items) {
+            if (chosen.size() < MAX_ITEMS && isWanted.test(item.headline())) {
+                chosen.add(item);
+            }
+        }
+    }
+
+    private static Pattern wholeWord(String text, int flags) {
+        return Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(text) + "(?![\\p{L}\\p{N}])", flags);
+    }
+
+    private static List<AnalysisNewsItem> latest(List<AnalysisNewsItem> items) {
+        return items.stream().limit(MAX_ITEMS).toList();
     }
 
     static List<AnalysisNewsItem> withTopicWords(List<AnalysisNewsItem> items, String topic) {
@@ -107,7 +169,7 @@ public class AnalysisNewsClient {
                 .queryParam("from", today.minusDays(DAYS)).queryParam("to", today)
                 .encode().buildAndExpand(symbol).toUri();
         String body = restClient.get().uri(uri).header("X-Finnhub-Token", key).retrieve().body(String.class);
-        return parseFinnhub(objectMapper, body, MAX_ITEMS);
+        return parseFinnhub(objectMapper, body, Integer.MAX_VALUE);
     }
 
     private List<AnalysisNewsItem> fromNewsApi(String query) {
@@ -116,7 +178,7 @@ public class AnalysisNewsClient {
             return List.of();
         }
         URI uri = UriComponentsBuilder.fromUriString(NEWSAPI_URL).queryParam("q", "{q}")
-                .queryParam("language", "en").queryParam("sortBy", "publishedAt").queryParam("pageSize", 20)
+                .queryParam("language", "en").queryParam("sortBy", "publishedAt").queryParam("pageSize", NEWSAPI_PAGE_SIZE)
                 .queryParam("from", LocalDate.now(ZoneOffset.UTC).minusDays(DAYS))
                 .encode().buildAndExpand("\"" + query.replace("\"", "") + "\"").toUri();
         String body = restClient.get().uri(uri).header("X-Api-Key", key).retrieve().body(String.class);
@@ -150,7 +212,7 @@ public class AnalysisNewsClient {
         if (articles != null && articles.isArray()) {
             for (JsonNode node : articles) {
                 String published = node.path("publishedAt").asString("");
-                add(items, seen, MAX_ITEMS, published.length() >= 10 ? published.substring(0, 10) : "",
+                add(items, seen, NEWSAPI_PAGE_SIZE, published.length() >= 10 ? published.substring(0, 10) : "",
                         node.path("title").asString(""), node.path("source").path("name").asString(""));
             }
         }

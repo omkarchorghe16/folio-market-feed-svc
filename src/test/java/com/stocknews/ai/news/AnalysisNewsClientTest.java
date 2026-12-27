@@ -5,6 +5,7 @@ import tools.jackson.databind.json.JsonMapper;
 import com.stocknews.ai.AnalysisNewsItem;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -33,6 +34,49 @@ class AnalysisNewsClientTest {
                   "publishedAt":"2026-12-18T10:30:00Z","source":{"name":"Economic Times"}}]}""");
 
         assertEquals(List.of(new AnalysisNewsItem("2026-12-18", "Reliance results", "Economic Times")), items);
+    }
+
+    @Test
+    void headlinesThatNameTheCompanyComeBeforeArticlesThatOnlyMentionIt() {
+        List<AnalysisNewsItem> items = new ArrayList<>();
+        for (int day = 28; day > 8; day--) {
+            String date = "2026-12-" + (day < 10 ? "0" + day : day);
+            items.add(new AnalysisNewsItem(date, day % 5 == 0 ? "APPLE sues a rival " + day : "Pineapple stocks to buy " + day, "Wire"));
+        }
+        items.add(new AnalysisNewsItem("2026-12-01", "Why AAPL fell", "Wire"));
+
+        List<AnalysisNewsItem> chosen = AnalysisNewsClient.namedFirst(items, "AAPL", "Apple");
+
+        assertEquals(10, chosen.size());
+        assertEquals(5, chosen.stream().filter(item -> item.headline().matches(".*(APPLE|AAPL).*")).count());
+        assertEquals("2026-12-28", chosen.get(0).date());
+        assertEquals("Why AAPL fell", chosen.get(9).headline());
+    }
+
+    @Test
+    void theCompanyIsSearchedByTheNameThePressUses() {
+        assertEquals("Reliance Industries", AnalysisNewsClient.pressName("Reliance Industries Limited"));
+        assertEquals("CG Power", AnalysisNewsClient.pressName("CG Power & Industrial Solutions Ltd"));
+        assertEquals("Dixon Technologies", AnalysisNewsClient.pressName("DIXON TECHNO (INDIA) LTD").replace("DIXON", "Dixon"));
+        assertEquals("State Bank of India", AnalysisNewsClient.pressName("State Bank of India"));
+        assertEquals("Apple", AnalysisNewsClient.pressName("Apple Inc."));
+        assertEquals("SBIN", AnalysisNewsClient.pressName("SBIN"));
+    }
+
+    @Test
+    void aTickerWithoutACompanyNameIsNotTakenForAnOrdinaryWord() {
+        List<AnalysisNewsItem> items = new ArrayList<>();
+        for (int count = 0; count < 12; count++) {
+            items.add(new AnalysisNewsItem("2026-12-20", "Results due 3 Mar, part " + count, "Wire"));
+        }
+        items.add(new AnalysisNewsItem("2026-12-02", "MAR opens 50 hotels", "Wire"));
+
+        assertTrue(AnalysisNewsClient.namedFirst(items, "MAR", "MAR").contains(items.get(12)));
+    }
+
+    @Test
+    void theSearchStaysWithinTheThirtyDaysOfTheFreeNewsPlan() {
+        assertTrue(AnalysisNewsClient.DAYS < 30);
     }
 
     @Test

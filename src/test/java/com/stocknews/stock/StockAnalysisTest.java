@@ -283,10 +283,25 @@ class StockAnalysisTest {
     }
 
     @Test
-    void withoutNewsThePromptAsksForTheMainNewsItKnows() {
+    void withoutNewsThePromptAsksForNoOldNews() {
         service(gemini, groq).requestAnalysis(SectorMarket.US, apple(), AiProviderChoice.AUTO);
 
-        assertTrue(gemini.prompts.get(0).request().contains("MODEL KNOWLEDGE"));
+        String request = gemini.prompts.get(0).request();
+        assertTrue(request.contains("give no older news"));
+        assertTrue(!request.contains("MODEL KNOWLEDGE"));
+    }
+
+    @Test
+    void theClientsThePartnersAndTheBusinessCycleAreAlwaysAskedFor() {
+        SectorAnalysisPrompt prompt = new StockAnalysisPromptFactory(objectMapper,
+                new PromptFiles(new DefaultResourceLoader(), new ResearchProperties())::read)
+                .createPrompt(SectorMarket.INDIA, apple());
+
+        assertTrue(prompt.rules().contains("\"Clients and revenue\""));
+        assertTrue(prompt.rules().contains("\"Partners\""));
+        assertTrue(prompt.rules().contains("\"How the business works, start to end\""));
+        assertTrue(prompt.ownerPrompt().contains("11B. CLIENTS, PARTNERS & THE BUSINESS CYCLE"));
+        assertTrue(prompt.ownerPrompt().contains("LATEST BIG NEWS ONLY"));
     }
 
     @Test
