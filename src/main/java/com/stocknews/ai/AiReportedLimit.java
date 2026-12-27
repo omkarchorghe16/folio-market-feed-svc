@@ -1,6 +1,9 @@
 package com.stocknews.ai;
 
-/** A model's requests a day and how many are left, as its provider reported them with one answer; null when it did not. */
-public record AiReportedLimit(Integer dailyLimit, Integer remaining) {
-    public static final AiReportedLimit NONE = new AiReportedLimit(null, null);
+/**
+ * What a provider said about a model's daily limit with one answer: the requests a day and how many are left (null when it did
+ * not say), and whether it refused the request because a daily limit is used up.
+ */
+public record AiReportedLimit(Integer dailyLimit, Integer remaining, boolean dailyLimitReached) {
+    public static final AiReportedLimit NONE = new AiReportedLimit(null, null, false);
 }

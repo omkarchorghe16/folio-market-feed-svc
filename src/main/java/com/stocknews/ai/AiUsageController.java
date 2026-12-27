@@ -22,6 +22,7 @@ public class AiUsageController {
             description = "Admin only. Never calls a provider. models counts the requests since dayStartedAt (midnight Pacific time, "
                     + "when Gemini starts again). dailyLimit and remaining are the provider's own figures and missing until it "
                     + "reports them: Groq does with every answer, Gemini only when it refuses a request over the limit. "
+                    + "limitReachedAt is set while the provider refuses requests because a daily limit is used up. "
                     + "appRequests counts the last 24 hours against appLimit, this app's own limit.")
     public AiUsageService.Usage usage() {
         return usageService.today();

@@ -55,6 +55,10 @@ public class AiModelUsage {
     @Column(name = "remaining")
     private Integer remaining;
 
+    /** When the provider first refused a request that day because the daily limit was used up; null while it still answers. */
+    @Column(name = "limit_reached_at")
+    private Instant limitReachedAt;
+
     @Column(name = "last_request_at", nullable = false)
     private Instant lastRequestAt;
 
@@ -63,23 +67,31 @@ public class AiModelUsage {
         this.model = model;
     }
 
-    void add(LocalDate today, boolean wasRefused, AiReportedLimit reported, Instant at) {
+    /** status: the HTTP status of the answer, 0 without one. */
+    void add(LocalDate today, int status, AiReportedLimit reported, Instant at) {
         if (!today.equals(day)) {
             day = today;
             requests = 0;
             refused = 0;
             remaining = null;
+            limitReachedAt = null;
         }
         requests++;
-        if (wasRefused) {
+        if (status == 429) {
             refused++;
         }
         if (reported.dailyLimit() != null) {
             dailyLimit = reported.dailyLimit();
         }
-        // An answer that says nothing makes an older "0 left" untrue; a refusal for another reason does not.
-        if (reported.remaining() != null || !wasRefused) {
+        boolean answered = status >= 200 && status < 300;
+        // An answer makes an older "0 left" or "limit reached" untrue; a failure for another reason does not.
+        if (reported.remaining() != null || answered) {
             remaining = reported.remaining();
+        }
+        if (answered) {
+            limitReachedAt = null;
+        } else if (reported.dailyLimitReached() && limitReachedAt == null) {
+            limitReachedAt = at;
         }
         lastRequestAt = at;
     }

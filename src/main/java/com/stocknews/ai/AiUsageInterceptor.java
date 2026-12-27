@@ -16,6 +16,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -55,24 +56,24 @@ public class AiUsageInterceptor implements ClientHttpRequestInterceptor {
             response = execution.execute(request, body);
         } catch (IOException exception) {
             // It may have reached the provider, so it counts.
-            count(request.getURI(), body, false, AiReportedLimit.NONE);
+            count(request.getURI(), body, 0, AiReportedLimit.NONE);
             throw exception;
         }
-        if (response.getStatusCode().value() != TOO_MANY_REQUESTS) {
-            count(request.getURI(), body, false, fromHeaders(response.getHeaders()));
+        int status = response.getStatusCode().value();
+        if (status != TOO_MANY_REQUESTS) {
+            count(request.getURI(), body, status, fromHeaders(response.getHeaders()));
             return response;
         }
         byte[] refusal = response.getBody().readAllBytes();
-        AiReportedLimit reported = fromHeaders(response.getHeaders());
-        count(request.getURI(), body, true, reported.dailyLimit() == null ? fromGeminiRefusal(refusal) : reported);
+        count(request.getURI(), body, status, fromRefusal(fromHeaders(response.getHeaders()), new String(refusal, StandardCharsets.UTF_8)));
         return new ReadResponse(response, refusal);
     }
 
-    private void count(URI uri, byte[] body, boolean refused, AiReportedLimit reported) {
+    private void count(URI uri, byte[] body, int status, AiReportedLimit reported) {
         try {
             AiProvider provider = providerOf(uri.toString());
             if (provider != null) {
-                usageService.record(provider, modelOf(provider, uri, body), refused, reported);
+                usageService.record(provider, modelOf(provider, uri, body), status, reported);
             }
         } catch (RuntimeException exception) {
             log.warn("An AI request could not be counted: exceptionType={}", exception.getClass().getSimpleName());
@@ -98,23 +99,39 @@ public class AiUsageInterceptor implements ClientHttpRequestInterceptor {
     }
 
     private static AiReportedLimit fromHeaders(HttpHeaders headers) {
-        return new AiReportedLimit(number(headers.getFirst(LIMIT_HEADER)), number(headers.getFirst(REMAINING_HEADER)));
+        return new AiReportedLimit(number(headers.getFirst(LIMIT_HEADER)), number(headers.getFirst(REMAINING_HEADER)), false);
     }
 
-    /** Gemini names the limit only in this error, as a violation of a quota whose id holds "RequestsPerDay". */
-    private AiReportedLimit fromGeminiRefusal(byte[] body) {
-        try {
-            for (JsonNode detail : objectMapper.readTree(body).path("error").path("details")) {
-                for (JsonNode violation : detail.path("violations")) {
-                    if (violation.path("quotaId").asString("").contains("RequestsPerDay")) {
-                        return new AiReportedLimit(number(violation.path("quotaValue").asString("")), 0);
-                    }
+    /**
+     * Whether a daily limit is used up. Groq says so in its headers or, for its tokens a day, in words. Gemini names each limit
+     * that was passed as a violation of a quota ("...RequestsPerDay..."), the only place where it tells the limit itself.
+     */
+    private AiReportedLimit fromRefusal(AiReportedLimit headers, String body) {
+        if (headers.dailyLimit() != null) {
+            boolean reached = Integer.valueOf(0).equals(headers.remaining()) || body.contains("per day");
+            return new AiReportedLimit(headers.dailyLimit(), headers.remaining(), reached);
+        }
+        boolean reached = false;
+        // A stream's error can come as an event or in a list.
+        for (JsonNode violations : readJson(body.replaceFirst("^\\s*data:", "")).findValues("violations")) {
+            for (JsonNode violation : violations) {
+                String quota = violation.path("quotaId").asString("");
+                if (quota.contains("RequestsPerDay")) {
+                    return new AiReportedLimit(number(violation.path("quotaValue").asString("")), 0, true);
                 }
+                reached |= quota.contains("PerDay");
             }
+        }
+        return new AiReportedLimit(null, null, reached);
+    }
+
+    private JsonNode readJson(String body) {
+        try {
+            return objectMapper.readTree(body);
         } catch (JacksonException exception) {
             log.debug("A refusal of an AI provider was not JSON");
+            return objectMapper.createObjectNode();
         }
-        return AiReportedLimit.NONE;
     }
 
     private static Integer number(String text) {

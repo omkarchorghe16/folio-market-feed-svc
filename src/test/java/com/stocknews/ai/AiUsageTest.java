@@ -113,12 +113,14 @@ class AiUsageTest {
         assertEquals(1, usage.refused());
         assertEquals(20, usage.dailyLimit());
         assertEquals(0, usage.remaining());
+        assertEquals(EVENING, usage.limitReachedAt());
 
         // The next California day starts at zero and still knows the limit.
         AiUsageService.ModelUsage nextDay = first(AiProvider.GEMINI, EVENING.plusSeconds(3600));
         assertEquals(0, nextDay.requests());
         assertEquals(20, nextDay.dailyLimit());
         assertNull(nextDay.remaining());
+        assertNull(nextDay.limitReachedAt());
 
         // Its first request writes over the row of the day before.
         send(clientAnswering(withSuccess("{}", MediaType.APPLICATION_JSON), EVENING.plusSeconds(3600)), GEMINI);
@@ -140,6 +142,53 @@ class AiUsageTest {
         AiUsageService.ModelUsage usage = first(AiProvider.GEMINI, EVENING);
         assertEquals(3, usage.refused());
         assertNull(usage.dailyLimit());
+        assertNull(usage.limitReachedAt());
+    }
+
+    @Test
+    void theErrorOfAStreamIsReadAsAnEventOrAListToo() {
+        String error = "{\"error\":{\"details\":[{\"violations\":[{\"quotaId\":\"GenerateRequestsPerDayPerProject\",\"quotaValue\":20}]}]}}";
+        for (String body : new String[] {"data: " + error, "[" + error + "]"}) {
+            empty();
+            RestClient refusing = clientAnswering(withStatus(HttpStatus.TOO_MANY_REQUESTS).body(body));
+            assertThrows(HttpClientErrorException.class, () -> send(refusing, GEMINI));
+
+            assertEquals(20, first(AiProvider.GEMINI, EVENING).dailyLimit());
+            assertEquals(EVENING, first(AiProvider.GEMINI, EVENING).limitReachedAt());
+        }
+    }
+
+    @Test
+    void aReachedLimitStaysThroughAFailureAndEndsWithAnAnswer() {
+        String tokens = "{\"error\":{\"details\":[{\"violations\":[{\"quotaId\":\"InputTokensPerModelPerDay\",\"quotaValue\":\"900\"}]}]}}";
+        RestClient refusing = clientAnswering(withStatus(HttpStatus.TOO_MANY_REQUESTS).body(tokens));
+        assertThrows(HttpClientErrorException.class, () -> send(refusing, GEMINI));
+        RestClient busy = clientAnswering(withStatus(HttpStatus.SERVICE_UNAVAILABLE), EVENING.plusSeconds(60));
+        assertThrows(RuntimeException.class, () -> send(busy, GEMINI));
+
+        AiUsageService.ModelUsage usage = first(AiProvider.GEMINI, EVENING);
+        assertEquals(EVENING, usage.limitReachedAt());
+        // A limit on tokens is not shown as one on requests.
+        assertNull(usage.dailyLimit());
+
+        send(clientAnswering(withSuccess("{}", MediaType.APPLICATION_JSON), EVENING.plusSeconds(120)), GEMINI);
+        assertNull(first(AiProvider.GEMINI, EVENING).limitReachedAt());
+    }
+
+    @Test
+    void groqSaysThatADailyLimitIsUsedUpInItsHeadersOrInWords() {
+        String[][] cases = {{"0", "{}", "reached"}, {"40", "{\"error\":{\"message\":\"tokens per day (TPD): Limit 200000\"}}", "reached"},
+                {"40", "{\"error\":{\"message\":\"tokens per minute (TPM): Limit 8000\"}}", "not reached"}};
+        for (String[] each : cases) {
+            empty();
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("x-ratelimit-limit-requests", "1000");
+            headers.set("x-ratelimit-remaining-requests", each[0]);
+            RestClient refusing = clientAnswering(withStatus(HttpStatus.TOO_MANY_REQUESTS).headers(headers).body(each[1]));
+            assertThrows(HttpClientErrorException.class, () -> send(refusing, GROQ));
+
+            assertEquals("reached".equals(each[2]), first(AiProvider.GROQ, EVENING).limitReachedAt() != null, each[1]);
+        }
     }
 
     @Test

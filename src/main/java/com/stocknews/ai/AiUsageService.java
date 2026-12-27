@@ -58,19 +58,22 @@ public class AiUsageService {
     public record ProviderUsage(AiProvider provider, long appRequests, int appLimit, List<ModelUsage> models) {
     }
 
-    /** dailyLimit and remaining are the provider's own figures, null while it has not reported them. */
+    /**
+     * dailyLimit and remaining are the provider's own figures, null while it has not reported them. limitReachedAt is set while
+     * the provider refuses requests because a daily limit is used up.
+     */
     public record ModelUsage(String model, int requests, int refused, Integer dailyLimit, Integer remaining,
-            Instant lastRequestAt) {
+            Instant limitReachedAt, Instant lastRequestAt) {
     }
 
-    /** One request was sent. Synchronized: analyses send several at once, and the first to a model adds its row. */
-    public synchronized void record(AiProvider provider, String model, boolean refused, AiReportedLimit reported) {
+    /** One request was sent; status is that of its answer, 0 without one. Synchronized: analyses send several at once, and the first to a model adds its row. */
+    public synchronized void record(AiProvider provider, String model, int status, AiReportedLimit reported) {
         Instant now = clock.instant();
         LocalDate day = LocalDate.ofInstant(now, QUOTA_ZONE);
-        transaction.executeWithoutResult(status -> {
+        transaction.executeWithoutResult(work -> {
             AiModelUsage usage = usageRepository.findByProviderAndModel(provider, model)
                     .orElseGet(() -> new AiModelUsage(provider, model));
-            usage.add(day, refused, reported, now);
+            usage.add(day, status, reported, now);
             usageRepository.save(usage);
         });
     }
@@ -97,7 +100,7 @@ public class AiUsageService {
                 .distinct()
                 .map(model -> own.stream().filter(row -> row.getModel().equals(model)).findFirst()
                         .map(row -> toUsage(row, day))
-                        .orElseGet(() -> new ModelUsage(model, 0, 0, null, null, null)))
+                        .orElseGet(() -> new ModelUsage(model, 0, 0, null, null, null, null)))
                 .toList();
     }
 
@@ -105,8 +108,8 @@ public class AiUsageService {
     private static ModelUsage toUsage(AiModelUsage row, LocalDate day) {
         return row.getDay().equals(day)
                 ? new ModelUsage(row.getModel(), row.getRequests(), row.getRefused(), row.getDailyLimit(), row.getRemaining(),
-                        row.getLastRequestAt())
-                : new ModelUsage(row.getModel(), 0, 0, row.getDailyLimit(), null, null);
+                        row.getLimitReachedAt(), row.getLastRequestAt())
+                : new ModelUsage(row.getModel(), 0, 0, row.getDailyLimit(), null, null, null);
     }
 
     private Stream<String> configuredModels(AiProvider provider) {
