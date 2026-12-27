@@ -82,8 +82,12 @@ public record StockAnalysisContent(
     public record Risk(String title, String level, String detail) {
     }
 
-    /** scale is LARGE, MID or SMALL by market value as the market draws those lines, or empty; marketCap is a rough size. */
-    public record Peer(String name, String symbol, String scale, String marketCap, String comparison) {
+    /**
+     * scale is LARGE, MID or SMALL by market value as the market draws those lines, or empty; marketCap is a rough size.
+     * niche is the narrow business it shares with the company; niche and peRatio are null in older analyses.
+     */
+    public record Peer(String name, String symbol, String scale, String marketCap, String niche, String peRatio,
+            String comparison) {
     }
 
     /**

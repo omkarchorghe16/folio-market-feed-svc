@@ -1978,6 +1978,12 @@
           "name" : {
             "type" : "string"
           },
+          "niche" : {
+            "type" : "string"
+          },
+          "peRatio" : {
+            "type" : "string"
+          },
           "scale" : {
             "type" : "string"
           },
@@ -2770,6 +2776,10 @@
           "symbol" : {
             "minLength" : 1,
             "pattern" : "[A-Za-z0-9.&$^-]{1,30}",
+            "type" : "string"
+          },
+          "watchlists" : {
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{0,150}",
             "type" : "string"
           }
         },

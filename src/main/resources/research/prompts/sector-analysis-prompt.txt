@@ -130,9 +130,11 @@ Visual: driver diagram showing each driver as tailwind (green) or headwind (red)
 ==================================================
 - How concentrated is the industry — oligopoly vs fragmented? (show top-5 share / HHI if available)
 - HOME MARKET ONLY: the players, market shares, margins, valuation and ROE/ROCE comparisons in this section and in sections 9, 10 and 15 must be companies listed in {{country}} only. For India list Indian listed companies; for the US list US listed companies. Companies of other countries belong only in section 4 (Global landscape), where they are labelled as global context, never in the competitor table, positioning diagram or peer charts. If fewer than 5 are listed in {{country}}, show those and say so instead of adding foreign companies.
+- SPECIALISTS ONLY: a player belongs here only if this sector (or one named niche inside it, such as cybersecurity, water treatment or waste management) is ITS OWN main business: its largest or defining source of revenue. Leave out generic names and conglomerates for which it is a side business; mention such a company in one line of text if it matters.
+- Name each player's niche in 2 to 6 words, compare it with players of the same niche, and cover the main niches of the sector rather than eight companies of one kind.
 - Choose the players by SIZE as well as by business: show LARGE, MID and SMALL listed companies of {{country}} (use this market's cut-offs), at least one of each size where they exist, and label each one.
 - Top 5–8 listed players, in a table:
-  Company | Ticker & Exchange | Country | Market share % | Revenue | Main products | Business model | Competitive advantage | Positives | Negatives
+  Company | Ticker & Exchange | Country | Size (LARGE / MID / SMALL) | Niche | P/E (trailing, with as-of date; "Loss-making" when there are no earnings) | Market share % | Revenue | Main products | Business model | Competitive advantage | Positives | Negatives
 - Competitor positioning diagram (e.g., scale vs growth, or cost vs differentiation).
 - Leader / Challenger / Niche / Emerging label for each player.
 - Porter's Five Forces (visual):
@@ -162,15 +164,21 @@ Visual: peer margin bar chart + ROE/ROCE comparison chart.
 Visual: cost-breakdown pie chart + value-chain diagram with margin at each stage.
 
 ==================================================
-10A. RAW MATERIALS & INPUTS — TYPES AND WEIGHTAGE (table + pie chart)
+10A. INPUTS & PREREQUISITES — WHAT IS NEEDED TO BUILD WHAT THE SECTOR SELLS (table + pie chart)
 ==================================================
-- Types of raw material and input, grouped: (a) bulk commodities and metals, (b) energy and fuel, (c) agricultural or chemical inputs, (d) components and sub-assemblies bought from others, (e) packaging, (f) services and logistics bought in. Skip a group that does not apply and say so.
-- For each material: Raw material | Type | Used for (which product) | % of raw-material cost | % of sector sales | Main source countries or suppliers | Import share % | Price volatility (Low / Medium / High) | Can the cost be passed to customers? (Yes / Partly / No) | Hedged or on a long-term contract?
-- Weightage: how much of the cost of one unit of the main product each material is (for example tonnes of coal per tonne of cement, or the % of a phone's cost that is chips). The % column must add up to about 100% of raw-material cost; put what you cannot split in "Other / not disclosed".
-- Dependence: any single-source or single-country material, any material under an export ban, quota or sanction, and what happens to the margin if the top 2 materials rise 10%.
-- Substitutes the sector's companies can switch to, and how fast.
-- If it does not make physical goods, show the main inputs instead (people cost, cloud and data centre, content, spectrum, interest cost) with their % of cost.
-Visual: raw-material cost pie chart + price line chart of the top 2 inputs against the gross margin.
+- An input here is ANY prerequisite without which the product or service cannot be built and delivered. It is not only raw material. First name the kinds that really apply to this business, then use only those; do not force a raw-material list on a business that has none:
+  (a) physical: raw materials, metals, chemicals, components and sub-assemblies, energy, water, packaging
+  (b) assets: plants, machines, land, mines, data centres, networks, fleets, stores
+  (c) people and knowledge: engineers and other scarce skills, research, patents, technology licences, data
+  (d) software and services bought in: cloud, chips and computing, platforms, contract manufacturing, logistics
+  (e) permissions and money: licences, approvals, certifications, spectrum, deposits and other funding
+- Examples: a cement maker needs limestone, coal and power; a cybersecurity company needs security engineers, threat data, cloud capacity and certifications; a bank needs deposits, capital and a licence; a water-treatment company needs membranes, chemicals, pumps and project approvals.
+- For each input: Input | Kind | Needed for (which product or service) | How critical (Low / Medium / High) | % of total cost | % of sector sales | Who supplies it (companies, countries) | Import share % | Price or supply risk (Low / Medium / High) | Can the cost be passed to customers? (Yes / Partly / No)
+- Show the chain in one line: INPUT → WHO SUPPLIES IT → WHAT THE SECTOR MAKES OF IT → WHO BUYS IT.
+- Weightage: how much of the cost of the main product or service each input is. Put what you cannot split in "Other / not disclosed" so the % column adds up to about 100%. Write "Not applicable" for a column that makes no sense for an input, such as the import share of a licence.
+- Dependence: any input with a single supplier or a single country, any under an export ban, quota or sanction, and what happens to the margin if the top 2 inputs cost 10% more.
+- Substitutes that could be used instead, and how fast.
+Visual: input cost pie chart + input chain diagram.
 
 ==================================================
 11. REGULATORY & MACRO ENVIRONMENT
@@ -252,7 +260,7 @@ Category | Conclusion
 - Life-cycle stage
 - Top 3 players
 - Top products and their share of sector revenue
-- Main raw materials and their cost weight
+- Main inputs and prerequisites, and their cost weight
 - Biggest customer groups and main partners (global / regional)
 - Fundamental scorecard: Growth / Profitability / Balance sheet / Cash flow / Valuation / Efficiency, each STRONG / AVERAGE / WEAK
 - Latest sector news and its effect (positive / negative)

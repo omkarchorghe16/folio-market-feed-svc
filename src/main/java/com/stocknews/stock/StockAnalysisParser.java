@@ -88,7 +88,7 @@ public class StockAnalysisParser {
                         .toList(),
                 AnalysisEntries.keep(raw.peers()).stream()
                         .map(peer -> new Peer(peer.name(), peer.symbol(), orElse(peer.scale(), SCALES, ""), peer.marketCap(),
-                                peer.comparison()))
+                                peer.niche(), peer.peRatio(), peer.comparison()))
                         .toList(),
                 raw.valuation(),
                 raw.outlook(),

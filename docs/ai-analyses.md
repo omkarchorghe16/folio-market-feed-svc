@@ -76,14 +76,14 @@ figures are its estimates: the UI shows them with a notice.
 | Endpoint | Data |
 |---|---|
 | `GET /api/stocks/{us\|india}/analysis?symbol=AAPL` | The saved analyses of the stock (one per provider, found by market and ticker ignoring case, each with `generatedAt`, when the prompt last ran), what is being written (`pending`), why the last request failed (`failures`) and which providers have a key. Never calls a provider. |
-| `POST /api/stocks/{us\|india}/analysis?provider=AUTO` | Body `{"symbol": "RELIANCE", "name": "Reliance Industries Ltd.", "sector": "Energy", "industry": "Oil & Gas Refining"}` (shown to the prompt as data; the country comes from the market). Starts a new analysis and answers 202 at once; read the `GET` until `pending` is empty. `AUTO` asks Gemini, then Groq. 429 for a limit, 503 without a key. |
+| `POST /api/stocks/{us\|india}/analysis?provider=AUTO` | Body `{"symbol": "RELIANCE", "name": "Reliance Industries Ltd.", "sector": "Energy", "industry": "Oil & Gas Refining", "watchlists": "Oil & Gas"}` (`watchlists`: optional names of the lists holding it, a hint of its niche; shown to the prompt as data; the country comes from the market). Starts a new analysis and answers 202 at once; read the `GET` until `pending` is empty. `AUTO` asks Gemini, then Groq. 429 for a limit, 503 without a key. |
 
 Saved in table `stock_ai_analyses` (created by Hibernate): one row per market, upper-case ticker and provider, so a stock has
 one analysis whichever watchlists it is in; a new analysis replaces it, whichever provider wrote it. The UI
 reads the saved row first and asks a provider only when there is none (or on Fetch new). Content: summary, the business,
 key facts, **fundamentals** (the numbers in five groups: Growth, Profitability, Balance sheet, Cash flow and Valuation, each rated
 STRONG, AVERAGE or WEAK against peers and the company's own history, with an overall assessment), revenue split, share price
-performance, strengths and weaknesses, drivers, risks, **peers** (6 to 8, each marked LARGE, MID or SMALL with its market value;
+performance, strengths and weaknesses, drivers, risks, **peers** (up to 8 whose own main business is the same narrow `niche`, never generic sector names, each with its `peRatio` and marked LARGE, MID or SMALL with its market value;
 a small company gets mostly small and mid peers, a large one at most two large peers, and the small and mid ones come first so the
 reader sees ideas beyond the giants), valuation, outlook and a verdict (attractiveness, risk, valuation, opportunity), saved as
 checked JSON (`StockAnalysisContent`). An analysis saved before fundamentals existed has none and shows without that section. It shares the Gemini
@@ -93,7 +93,7 @@ and Groq clients, daily limit, cooldown, rate-limit pause with the other analyse
 
 **Peers are from the home market only.** The stock, sector, ETF type, ETF and IPO prompts each carry a "HOME MARKET ONLY" rule: every peer, competitor and valuation comparison must be listed in the same country as the subject ({{country}}); companies of other countries appear only in the labelled global-context sections. A prompt saved in the database replaces its file, so after this change paste the new rule into the saved prompts from the Admin page too.
 
-**The editable prompt** is `src/main/resources/research/prompts/stock-analysis-prompt.txt` (the full research prompt, kept in step with the one saved in the database from the Admin page: a saved prompt replaces the file, so a change must be made in both; section 9A is the fundamental scorecard and PEER SELECTION in section 12 sets the size mix).
+**The editable prompt** is `src/main/resources/research/prompts/stock-analysis-prompt.txt` (the full research prompt, kept in step with the one saved in the database from the Admin page: a saved prompt replaces the file, so a change must be made in both; section 9A is the fundamental scorecard and PEER SELECTION in section 12 sets the niche and the size mix, 5A asks for the inputs or prerequisites of any kind, 12A for the stocks that gain if the theme fails, 13 for large investor deals).
 Placeholders: `{{symbol}}`, `{{name}}`, `{{subject}}`, `{{country}}`, `{{exchange}}`, `{{currency}}`, `{{sector}}`,
 `{{industry}}`, `{{date}}` and `{{details}}`. Point `RESEARCH_STOCK_PROMPT_LOCATION` at a `file:` path to edit it without
 rebuilding, and keep it under `GROQ_MAX_PROMPT_CHARACTERS`. The fixed rules and the answer's format

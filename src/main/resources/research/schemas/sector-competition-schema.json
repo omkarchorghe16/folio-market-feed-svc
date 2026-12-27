@@ -130,6 +130,9 @@
               "null"
             ]
           },
+          "peRatio": {
+            "type": "string"
+          },
           "businessModel": {
             "type": "string"
           },
@@ -148,6 +151,7 @@
           "symbol",
           "position",
           "marketSharePercent",
+          "peRatio",
           "businessModel",
           "advantage",
           "positive",

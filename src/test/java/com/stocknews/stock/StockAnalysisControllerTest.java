@@ -50,7 +50,7 @@ class StockAnalysisControllerTest {
 
     @Test
     void acceptsARequestAndAsksGeminiThenGroqByDefault() throws Exception {
-        StockAnalysisRequest request = new StockAnalysisRequest("AAPL", "Apple Inc.", "Technology", "Consumer Electronics");
+        StockAnalysisRequest request = new StockAnalysisRequest("AAPL", "Apple Inc.", "Technology", "Consumer Electronics", null);
         when(stockAnalysisService.requestAnalysis(SectorMarket.US, request, AiProviderChoice.AUTO))
                 .thenReturn(empty("US", "AAPL", List.of(AiProvider.GEMINI)));
 

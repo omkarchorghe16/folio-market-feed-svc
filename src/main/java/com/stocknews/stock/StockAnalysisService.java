@@ -135,7 +135,7 @@ public class StockAnalysisService {
         pending.add(new JobKey(market, symbol, candidates.get(0)));
         StockAnalysesResponse response = toResponse(market, symbol);
         StockAnalysisRequest facts = new StockAnalysisRequest(symbol, trim(request.name()), trim(request.sector()),
-                trim(request.industry()));
+                trim(request.industry()), trim(request.watchlists()));
         researchTaskRunner.run(AiMetrics.job("stock", () -> writeAnalysis(market, symbol, facts, candidates)));
         return response;
     }

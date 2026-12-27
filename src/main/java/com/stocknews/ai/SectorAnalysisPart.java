@@ -16,7 +16,9 @@ public enum SectorAnalysisPart {
             This answer covers the global landscape, competition and profitability only. countries: 5 to 8 leading \
             countries with their share of the world sector in percent, at most 4 companies each. resourceControl: 3 \
             to 6 key materials or technologies. fiveForces: each of the five once. competitors: 5 to 8 listed \
-            companies of this market. profitability: 5 to 7 typical sector ranges such as margins, return on capital \
+            companies of this market whose own main business is this sector or a niche of it, never a generic name \
+            or a group for which it is a side business; name the niche in businessModel; peRatio: trailing P/E as a \
+            number, "Loss-making" or "Not available". profitability: 5 to 7 typical sector ranges such as margins, return on capital \
             and leverage. costStructure: 4 to 7 cost shares that add up to 100. Use null for a share you cannot \
             estimate. Texts: at most 25 words each."""),
     OUTLOOK("research/schemas/sector-outlook-schema.json", """
@@ -33,7 +35,7 @@ public enum SectorAnalysisPart {
             or "Not available"."""),
     SECTIONS("research/schemas/sector-sections-schema.json", """
             This answer covers only the parts of the owner's prompt that the other answers cannot hold (for example \
-            products and what each earns, customers and partners, raw materials and their weight, the sector's \
+            products and what each earns, customers and partners, the inputs or prerequisites to build them, the sector's \
             fundamentals, news, or anything else the prompt asks for): sections, one object per part with title, text \
             (at most 80 words), bullets (at most 10, at most 25 words each) and, for a table, columns (at most 8) and \
             rows (at most 15, each with its cells); leave what a part does not use empty. Write no web links: the news \

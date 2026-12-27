@@ -151,7 +151,7 @@ public class SectorAnalysisParser {
                         .stream()
                         .map(competitor -> new SectorCompetition.Competitor(competitor.name(), competitor.symbol(),
                                 orElse(competitor.position(), POSITIONS, null),
-                                cleanShare(competitor.marketSharePercent()), competitor.businessModel(),
+                                cleanShare(competitor.marketSharePercent()), competitor.peRatio(), competitor.businessModel(),
                                 competitor.advantage(), competitor.positive(), competitor.negative()))
                         .toList(),
                 AnalysisEntries.keep(raw.profitability()),

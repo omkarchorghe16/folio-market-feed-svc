@@ -51,7 +51,7 @@ class StockAnalysisTest {
              "strengths":["Brand"," "],"weaknesses":[],
              "risks":[{"title":"China","level":"extreme","detail":""},{"title":"","level":"LOW","detail":""}],
              "peers":[{"name":"Samsung","symbol":"005930","scale":"large","marketCap":"$300B","comparison":""},
-                      {"name":"Small Co","symbol":"SMC","scale":"tiny","marketCap":"$1B","comparison":""},
+                      {"name":"Small Co","symbol":"SMC","scale":"tiny","marketCap":"$1B","niche":"budget phones","peRatio":"14.2","comparison":""},
                       {"name":"","symbol":"X","scale":"MID","marketCap":"","comparison":""}],
              "performance":{"asOf":"2025","returns":[{"period":"1y","percent":null},{"period":"","percent":3}],"risk":[],"notes":""},
              "verdict":{"attractiveness":"high","riskLevel":"nonsense","valuation":"expensive","opportunity":"MEDIUM",
@@ -126,7 +126,7 @@ class StockAnalysisTest {
     }
 
     private static StockAnalysisRequest apple() {
-        return new StockAnalysisRequest(" aapl ", " Apple Inc. ", "Technology", "Consumer Electronics");
+        return new StockAnalysisRequest(" aapl ", " Apple Inc. ", "Technology", "Consumer Electronics", "Consumer Tech");
     }
 
     @Test
@@ -168,13 +168,14 @@ class StockAnalysisTest {
 
         assertNull(old.fundamentals());
         assertEquals("", old.peers().get(0).scale());
+        assertNull(old.peers().get(0).peRatio());
     }
 
     @Test
     void theRulesAskForFundamentalsAndPeersOfEverySize() {
         StockAnalysisPromptFactory factory = new StockAnalysisPromptFactory(objectMapper,
                 new PromptFiles(new DefaultResourceLoader(), new ResearchProperties())::read);
-        SectorAnalysisPrompt prompt = factory.createPrompt(SectorMarket.US, new StockAnalysisRequest("AAPL", "Apple", "", ""));
+        SectorAnalysisPrompt prompt = factory.createPrompt(SectorMarket.US, new StockAnalysisRequest("AAPL", "Apple", "", "", ""));
 
         assertTrue(prompt.rules().contains("fundamentals:"));
         assertTrue(prompt.rules().contains("Balance sheet"));
@@ -183,6 +184,21 @@ class StockAnalysisTest {
         assertTrue(prompt.schema().get("properties").has("fundamentals"));
         assertTrue(prompt.schema().at("/properties/peers/items/properties").has("scale"));
         assertTrue(prompt.schema().at("/required").toString().contains("fundamentals"));
+    }
+
+    @Test
+    void peersShareTheNicheAndCarryTheirPriceToEarnings() {
+        SectorAnalysisPrompt prompt = new StockAnalysisPromptFactory(objectMapper,
+                new PromptFiles(new DefaultResourceLoader(), new ResearchProperties())::read)
+                .createPrompt(SectorMarket.US, apple());
+
+        assertTrue(prompt.rules().contains("Never a generic peer"));
+        assertTrue(prompt.schema().at("/properties/peers/items/required").toString().contains("\"niche\",\"peRatio\""));
+        assertTrue(prompt.ownerPrompt().contains("SAME NICHE ONLY"));
+        assertTrue(prompt.ownerPrompt().contains("12A. THE OPPOSITE SIDE"));
+        StockAnalysisContent.Peer peer = parser.parse(ANSWER).peers().get(1);
+        assertEquals("budget phones", peer.niche());
+        assertEquals("14.2", peer.peRatio());
     }
 
     @Test
@@ -197,8 +213,8 @@ class StockAnalysisTest {
                 new PromptFiles(new DefaultResourceLoader(), new ResearchProperties())::read);
 
         SectorAnalysisPrompt india = factory.createPrompt(SectorMarket.INDIA,
-                new StockAnalysisRequest("RELIANCE", "Reliance Industries Ltd.", "Energy", "Oil & Gas Refining"));
-        SectorAnalysisPrompt us = factory.createPrompt(SectorMarket.US, new StockAnalysisRequest("NVDA", "", "", ""));
+                new StockAnalysisRequest("RELIANCE", "Reliance Industries Ltd.", "Energy", "Oil & Gas Refining", "Energy, Oil & Gas"));
+        SectorAnalysisPrompt us = factory.createPrompt(SectorMarket.US, new StockAnalysisRequest("NVDA", "", "", "", ""));
 
         assertTrue(india.request().contains("Ticker: RELIANCE on NSE"));
         assertTrue(india.request().contains("Country: India"));
@@ -208,6 +224,8 @@ class StockAnalysisTest {
         assertTrue(us.request().contains("Analyse the stock of NVDA for an investor in the United States"));
         assertTrue(us.request().contains("Country: United States"));
         assertTrue(!us.request().contains("Sector:"));
+        assertTrue(india.request().contains("In the investor's watchlists: Energy, Oil & Gas"));
+        assertTrue(!us.request().contains("watchlists"));
         assertTrue(us.schema().get("properties").has("peers"));
     }
 
@@ -277,7 +295,7 @@ class StockAnalysisTest {
             throw new AiProviderException("Gemini is busy");
         };
 
-        service(gemini, groq).requestAnalysis(SectorMarket.INDIA, new StockAnalysisRequest("TCS", null, null, null),
+        service(gemini, groq).requestAnalysis(SectorMarket.INDIA, new StockAnalysisRequest("TCS", null, null, null, null),
                 AiProviderChoice.AUTO);
 
         assertEquals(AiProvider.GROQ, saved.get(0).getProvider());
@@ -313,7 +331,7 @@ class StockAnalysisTest {
     @Test
     void asksForTheOrderBookInTheMarketsUnitAndForNumbersThatCanBeDrawn() {
         StockAnalysisPromptFactory factory = new StockAnalysisPromptFactory(JsonMapper.builderWithJackson2Defaults().build(), key -> "");
-        StockAnalysisRequest facts = new StockAnalysisRequest("LT", "Larsen", "", "");
+        StockAnalysisRequest facts = new StockAnalysisRequest("LT", "Larsen", "", "", "");
 
         SectorAnalysisPrompt india = factory.createPrompt(SectorMarket.INDIA, facts);
 

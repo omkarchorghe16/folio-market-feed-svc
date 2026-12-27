@@ -28,9 +28,9 @@ public record SectorCompetition(
     public record Force(String force, String rating, String reason) {
     }
 
-    /** position is LEADER, CHALLENGER, NICHE or EMERGING. */
+    /** position is LEADER, CHALLENGER, NICHE or EMERGING; peRatio is null in older analyses. */
     public record Competitor(String name, String symbol, String position, Double marketSharePercent,
-            String businessModel, String advantage, String positive, String negative) {
+            String peRatio, String businessModel, String advantage, String positive, String negative) {
     }
 
     public record Profitability(String metric, String typicalRange, String note) {

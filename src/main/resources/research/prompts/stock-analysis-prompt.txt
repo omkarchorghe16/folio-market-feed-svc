@@ -90,15 +90,21 @@ Visual: industry growth chart + driver diagram.
 - Key input costs and their volatility; can the company pass through cost inflation?
 
 ==================================================
-5A. RAW MATERIALS & INPUTS — WHAT GOES INTO WHAT IT SELLS (table + pie chart)
+5A. INPUTS & PREREQUISITES — WHAT IS NEEDED TO BUILD WHAT IT SELLS (table + pie chart)
 ==================================================
-- Types of raw material and input, grouped: (a) bulk commodities and metals, (b) energy and fuel, (c) agricultural or chemical inputs, (d) components and sub-assemblies bought from others, (e) packaging, (f) services and logistics bought in. Skip a group that does not apply and say so.
-- For each material: Raw material | Type | Used for (which product) | % of raw-material cost | % of sales | Main source countries or suppliers | Import share % | Price volatility (Low / Medium / High) | Can the cost be passed to customers? (Yes / Partly / No) | Hedged or on a long-term contract?
-- Weightage: how much of the cost of one unit of the main product each material is (for example tonnes of coal per tonne of cement, or the % of a phone's cost that is chips). The % column must add up to about 100% of raw-material cost; put what you cannot split in "Other / not disclosed".
-- Dependence: any single-source or single-country material, any material under an export ban, quota or sanction, and what happens to the margin if the top 2 materials rise 10%.
-- Substitutes the company can switch to, and how fast.
-- If it does not make physical goods, show the main inputs instead (people cost, cloud and data centre, content, spectrum, interest cost) with their % of cost.
-Visual: raw-material cost pie chart + price line chart of the top 2 inputs against the gross margin.
+- An input here is ANY prerequisite without which the product or service cannot be built and delivered. It is not only raw material. First name the kinds that really apply to this business, then use only those; do not force a raw-material list on a business that has none:
+  (a) physical: raw materials, metals, chemicals, components and sub-assemblies, energy, water, packaging
+  (b) assets: plants, machines, land, mines, data centres, networks, fleets, stores
+  (c) people and knowledge: engineers and other scarce skills, research, patents, technology licences, data
+  (d) software and services bought in: cloud, chips and computing, platforms, contract manufacturing, logistics
+  (e) permissions and money: licences, approvals, certifications, spectrum, deposits and other funding
+- Examples: a cement maker needs limestone, coal and power; a cybersecurity company needs security engineers, threat data, cloud capacity and certifications; a bank needs deposits, capital and a licence; a water-treatment company needs membranes, chemicals, pumps and project approvals.
+- For each input: Input | Kind | Needed for (which product or service) | How critical (Low / Medium / High) | % of total cost | % of sales | Who supplies it (companies, countries) | Import share % | Price or supply risk (Low / Medium / High) | Can the cost be passed to customers? (Yes / Partly / No)
+- Show the chain in one line: INPUT → WHO SUPPLIES IT → WHAT THE COMPANY MAKES OF IT → WHO BUYS IT.
+- Weightage: how much of the cost of the main product or service each input is. Put what you cannot split in "Other / not disclosed" so the % column adds up to about 100%. Write "Not applicable" for a column that makes no sense for an input, such as the import share of a licence.
+- Dependence: any input with a single supplier or a single country, any under an export ban, quota or sanction, and what happens to the margin if the top 2 inputs cost 10% more.
+- Substitutes that could be used instead, and how fast.
+Visual: input cost pie chart + input chain diagram.
 
 ==================================================
 6. REVENUE BREAKDOWN — WHERE DOES THE MONEY COME FROM?
@@ -195,8 +201,8 @@ Visual: partner map by country, with arrows for the flow of technology, product 
 ==================================================
 12. COMPETITORS & MOAT (table + positioning diagram)
 ==================================================
-- 6–8 competitors with product images and a table, chosen as in PEER SELECTION below:
-  Company | Ticker | Country | Main product | Business model | Market share | Revenue | Margin | Competitive advantage
+- Up to 8 competitors with product images and a table, chosen as in PEER SELECTION below:
+  Company | Ticker | Country | Size (LARGE / MID / SMALL) | Niche it shares with this company | Main product | Business model | Market share | Revenue | Margin | P/E (trailing, with as-of date; "Loss-making" when there are no earnings) | Competitive advantage
 - Direct vs indirect competitors.
 - Competitor positioning diagram.
 - Moat assessment (rate each None / Narrow / Wide): brand, cost advantage, switching costs, network effects, patents/IP, regulation/licenses, scale.
@@ -204,6 +210,11 @@ Visual: partner map by country, with arrows for the flow of technology, product 
 - What makes this company different, and who has stronger technology, customer relationships, scale or market position?
 
 PEER SELECTION (important — apply it in every section that compares with peers: 8, 9, 9A, 12 and 15)
+- SAME NICHE ONLY (the first test): start by naming this company's PRIMARY NICHE in 2 to 6 words, as narrow as its main source of revenue allows (for example "cybersecurity services", "industrial water treatment", "municipal waste management", not "technology", "industrials" or "utilities"). The facts may name the watchlists the investor keeps this stock in; when such a name is a theme (for example Cybersecurity or Water Management), it tells you which niche they mean.
+- A company is a peer only if that same niche is ITS OWN main business too: its largest or defining source of revenue, or what it is known and valued for. Say in one line what makes it a specialist in this niche.
+- Never list a generic peer: a company that only shares the broad sector or index, or a conglomerate or large IT, engineering or consumer group for which this niche is a small side business. Example: for a cybersecurity company do not list general IT services companies. If such a company matters as a rival, name it under "Indirect competitors", never in a peer table.
+- All size bands are welcome as long as the niche is the same. The niche comes before the number of peers and before the size mix below: three real peers are better than eight generic ones. Say so when the niche has few listed companies.
+- Show the P/E of every peer next to this company's own P/E and the median of the peers.
 - HOME MARKET ONLY: every peer and competitor must be listed in the same country as this company ({{country}}, on {{exchange}} or another exchange of that country). An Indian company is compared with Indian listed companies only, and a US company with US listed companies only. Do not put companies of another country in the peer tables, peer bar charts, the competitor table, the positioning diagram or the valuation comparison, even if they are the global leaders. Show a foreign company only in a separate, clearly labelled "Global context (not a peer)" line, never in a table that is used to rate this company. Use the Country column to prove every row is {{country}}.
 - If fewer than 6 genuine peers are listed in {{country}}, show only those and say so; never fill the gap with companies of another country.
 - Show every size band that exists in {{country}} with SEVERAL peers in each, not just one: list multiple LARGE, multiple MID and multiple SMALL peers (aim for 3 or more of each size when the country has that many genuine peers), so the whole range of the industry is visible. Show each peer's size, market value, growth and valuation next to this company.
@@ -214,9 +225,20 @@ PEER SELECTION (important — apply it in every section that compares with peers
 - List the SMALL and MID peers first, and say in one line what each does better or worse than this company.
 
 ==================================================
+12A. THE OPPOSITE SIDE — WHO GAINS IF THIS COMPANY OR ITS THEME FAILS? (table)
+==================================================
+- Think in reverse: if this company loses, or demand for its whole theme falls or never arrives, which kinds of business get the money, customers or demand instead? Example: if cybersecurity or digital records fail and people stop trusting them, paper, printing, photocopying and physical document storage gain.
+- Give 2 to 4 opposite themes and, for each, 1 to 3 companies listed in {{country}}, in a table: Opposite theme | Company | Ticker | Size (LARGE / MID / SMALL) | P/E | Why it gains when this one loses | Strength of the link (STRONG / MODERATE / WEAK)
+- Keep apart (a) this company fails but the theme goes on, where a direct rival simply takes its customers, and (b) the theme itself fails, where the opposite business gains. Case (b) is the point of this section.
+- Say what event would set it off, and whether the opposite stock could serve as a hedge or only sounds opposite.
+- If no real opposite exists, say "No clear opposite for this business" and why, and leave the table out. Never force a link or invent a company.
+
+==================================================
 13. RECENT DEVELOPMENTS & UPCOMING CATALYSTS (timeline)
 ==================================================
 - Last 2–3 years: acquisitions, divestments, capacity additions, new products, management changes, legal/regulatory events. Mark each COMPLETED / ANNOUNCED.
+- WHO IS BUYING AND SELLING (last 12 months, newest first): block deals, bulk deals, preferential allotments, QIPs or private placements, open offers, stake purchases by well-known investors, funds, private equity, sovereign funds or strategic partners, and promoter or insider trades. Table: Date | Investor | Kind of investor | BOUGHT or SOLD | Deal type | Shares or % stake | Price and value | Why it matters
+  Name an investor, stake or price only from the news in the request or from a disclosure you are sure of, marked MODEL KNOWLEDGE with its month and year. Never guess a name, a date or an amount; if you know of none, say "No large recent deal known; check the exchange's block and bulk deal reports".
 - Upcoming catalysts: next earnings date, product launches, capacity commissioning, regulatory decisions, index inclusion.
 
 ==================================================
@@ -224,7 +246,7 @@ PEER SELECTION (important — apply it in every section that compares with peers
 ==================================================
 - The 8–10 most important news items about this company and about its sector or industry in the last 12 months, newest first, in a table:
   Date | Headline | Publisher | Level (COMPANY / SECTOR / REGULATION / MACRO) | Effect (POSITIVE / NEGATIVE / NEUTRAL) | Why it matters
-- Cover earnings and guidance, large orders and deals, regulatory and legal news, management changes, and sector news that moves the whole industry.
+- Cover earnings and guidance, large orders and deals, big investors buying or selling a stake (block and bulk deals), regulatory and legal news, management changes, and sector news that moves the whole industry.
 - NEWS SOURCE: the request lists the news the app found (date | headline | publisher), newest first. Use those items first: group them by relevance, say in your own words what happened, whether the effect is POSITIVE, NEGATIVE or NEUTRAL, and why it matters. Give the TOP and most relevant news only (company, its sector, regulation and the wider market where it matters), and leave out items that are not relevant. Do not write web links. If the request says no live news was found, give the most important news you know about this subject from your own knowledge, each item marked MODEL KNOWLEDGE with its month and year, newest first. It may be out of date; never invent an event, and say so if you know none.
 Visual: news timeline coloured by effect.
 
@@ -242,7 +264,7 @@ Visual: news timeline coloured by effect.
 ==================================================
 - Current P/E (trailing & forward), EV/EBITDA, P/B, P/S, PEG, FCF yield, dividend yield (with as-of date).
 - Current multiples vs the stock's own 5-year average/range.
-- Current multiples vs the 6–8 size-mixed peers (see PEER SELECTION) and vs the sector average (table + bar chart).
+- Current multiples, P/E first, vs the same-niche peers of every size (see PEER SELECTION) and vs the sector average (table + bar chart).
 - Sector-specific metrics that matter more than standard ones (e.g., NIM & GNPA for banks, EV/tonne for cement, ARPU for telecom, order book/revenue for capital goods).
 - Analyst price targets: low / mean / high, number of analysts, rating distribution — clearly labeled as estimates.
 - Simple bull / base / bear scenario table showing what assumptions each would require (no guaranteed outcomes).
@@ -279,13 +301,15 @@ Category | Conclusion
 - Main products
 - Biggest revenue source
 - Main customers
-- Top competitors (including the SMALL and MID peers worth a look)
+- Primary niche, and the top same-niche peers of every size with their P/E
 - Competitive advantage / moat
 - Industry growth potential
 - Earnings trend (improving / stable / declining)
 - Fundamental scorecard: Growth / Profitability / Balance sheet / Cash flow / Valuation / Efficiency / Quality, each STRONG / AVERAGE / WEAK
 - Top products and their share of revenue
-- Main raw materials and their cost weight
+- Main inputs and prerequisites, and their cost weight
+- Who gains if this company or its theme fails
+- Latest large investor deal
 - Biggest customers (global / regional) and main partners
 - Latest news and its effect (positive / negative)
 - Balance sheet strength

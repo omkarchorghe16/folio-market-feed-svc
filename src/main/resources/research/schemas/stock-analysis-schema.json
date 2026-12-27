@@ -331,6 +331,12 @@
           "marketCap": {
             "type": "string"
           },
+          "niche": {
+            "type": "string"
+          },
+          "peRatio": {
+            "type": "string"
+          },
           "comparison": {
             "type": "string"
           }
@@ -340,6 +346,8 @@
           "symbol",
           "scale",
           "marketCap",
+          "niche",
+          "peRatio",
           "comparison"
         ]
       }
