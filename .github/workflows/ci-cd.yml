@@ -1,12 +1,15 @@
 name: Java CI, Docker Build, and Kubernetes Deploy
 
-# Every push and pull request: compile, run the tests (H2, plus one test on a PostgreSQL container started through Docker
-# by Testcontainers) and build the Docker image.
-# Pushes to main and manual runs: also publish the image to GHCR (<commit sha> and latest).
-# Pushes to main and manual runs on main: also deploy to the dev environment, Docker Desktop Kubernetes
-# (namespace dev) on the developer Mac, through a self-hosted runner there with the label folio-dev. The job
-# runs only when the repository variable KUBE_DEPLOY_ENABLED is "true". Setup: folio-pro-ui docs/running-and-deploy.md, section
-# "Deploy from GitHub to Docker Desktop (dev)". Local deploys (scripts/deploy-local-k8s.sh) work as before.
+# Same pipeline as folio-portfolio-api.
+# Every push and pull request, side by side: the tests with the coverage gate (H2, plus a PostgreSQL container started
+# through Docker by Testcontainers; no database to set up) and the SpotBugs scan.
+# When both pass, also side by side: publish the image to GHCR (<commit sha> and latest) and deploy, on pushes to main and
+# manual runs; on other branches the image is only built. A push with only documentation runs the documentation check
+# and skips the rest (scripts/ci-scope.sh).
+# The deploy goes to the dev environment, Docker Desktop Kubernetes (namespace dev) on the developer Mac, through a
+# self-hosted runner there with the label folio-dev. It runs only when the repository variable KUBE_DEPLOY_ENABLED is
+# "true". Setup: folio-pro-ui docs/running-and-deploy.md, section "Deploy from GitHub to Docker Desktop (dev)". Local
+# deploys (scripts/deploy-local-k8s.sh) work as before.
 
 on:
   push:
@@ -15,6 +18,7 @@ on:
 
 permissions:
   contents: read
+  actions: read  # the last good run, for scripts/ci-scope.sh
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -25,9 +29,13 @@ env:
   REGISTRY: ghcr.io
 
 jobs:
-  build:
-    name: Build
+  tests:
+    name: Tests and coverage gate
     runs-on: ubuntu-latest
+    env:
+      SPRING_PROFILES_ACTIVE: test
+    outputs:
+      code: ${{ steps.scope.outputs.code }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -37,43 +45,27 @@ jobs:
       - name: Documentation matches the code
         run: bash scripts/check-docs.sh "${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}"
 
+      - name: Is there more than documentation?
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/ci-scope.sh
+
       - name: Set up Java
+        if: steps.scope.outputs.code == 'true'
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
           cache: maven
 
-      - name: Compile application
-        run: mvn --batch-mode -DskipTests package
-
-  tests:
-    name: Tests and Docker image
-    runs-on: ubuntu-latest
-    needs: build
-    env:
-      SPRING_PROFILES_ACTIVE: test
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Set up Java
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: ${{ env.JAVA_VERSION }}
-          cache: maven
-
+      # SpotBugs has its own job; the tests run in two processes.
       - name: Run unit and integration tests and the coverage gate (JaCoCo, see pom.xml)
-        run: mvn --batch-mode verify
-
-      # On main the publish job builds this image, so it is built here only where nothing is published.
-      - name: Build Docker image
-        if: github.event_name != 'workflow_dispatch' && !(github.event_name == 'push' && github.ref == 'refs/heads/main')
-        run: docker build --tag "folio-market-feed-svc:${GITHUB_SHA}" .
+        if: steps.scope.outputs.code == 'true'
+        run: mvn --batch-mode -DforkCount=2 -Dspotbugs.skip=true verify
 
       - name: Upload test reports
-        if: always()
+        if: always() && steps.scope.outputs.code == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: test-and-coverage-reports
@@ -83,12 +75,56 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  spotbugs:
+    name: Bug scan (SpotBugs)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Is there more than documentation?
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/ci-scope.sh
+
+      - name: Set up Java
+        if: steps.scope.outputs.code == 'true'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+
+      - name: Compile and scan
+        if: steps.scope.outputs.code == 'true'
+        run: mvn --batch-mode compile spotbugs:check
+
+  # On main the publish job builds this image, so it is built here only where nothing is published.
+  image:
+    name: Docker image
+    runs-on: ubuntu-latest
+    needs: [tests, spotbugs]
+    if: >-
+      needs.tests.outputs.code == 'true' && github.event_name != 'workflow_dispatch' &&
+      !(github.event_name == 'push' && github.ref == 'refs/heads/main')
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build Docker image
+        run: docker build --tag "folio-market-feed-svc:${GITHUB_SHA}" .
+
   publish:
     name: Publish image to GHCR
     runs-on: ubuntu-latest
-    needs: tests
+    needs: [tests, spotbugs]
     # Only main (and manual runs) publish, so a feature branch never replaces the latest tag.
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    if: >-
+      needs.tests.outputs.code == 'true' &&
+      (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
     permissions:
       contents: read
       packages: write
@@ -121,11 +157,12 @@ jobs:
     name: Deploy to dev (Docker Desktop Kubernetes)
     # The self-hosted runner on the developer Mac. GitHub-hosted runners cannot reach Docker Desktop.
     runs-on: [self-hosted, macOS, folio-dev]
-    needs: publish
+    # It builds its own image on the Mac, so it does not wait for the publish job.
+    needs: [tests, spotbugs]
     # Off unless Settings > Secrets and variables > Actions > Variables has KUBE_DEPLOY_ENABLED = true, so main
     # keeps passing while no runner is installed. Never runs for pull requests.
     if: >-
-      vars.KUBE_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' &&
+      needs.tests.outputs.code == 'true' && vars.KUBE_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     environment: dev
     concurrency:

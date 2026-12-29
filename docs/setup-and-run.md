@@ -172,10 +172,14 @@ lives outside Compose. The Kubernetes configuration below targets the same datab
 
 | Job | Runs on | Does |
 |---|---|---|
-| Build | every run | `mvn -DskipTests package` |
-| Tests and Docker image | every run | `mvn package` (all tests) and `docker build`; uploads the Surefire reports |
+| Tests and coverage gate | every run | docs check, then `mvn verify` in two test processes, without SpotBugs (all tests and the JaCoCo coverage gate); uploads the Surefire and JaCoCo reports |
+| Bug scan (SpotBugs) | every run, side by side with the tests | `mvn compile spotbugs:check` |
+| Docker image | other branches and pull requests | `docker build`, to prove the image still builds |
 | Publish image to GHCR | pushes to `main`, manual runs | pushes `ghcr.io/omkarchorghe16/folio-market-feed-svc:<sha>` and `:latest` to the GitHub Container Registry |
 | Deploy to dev (Docker Desktop Kubernetes) | pushes to `main` and manual runs on `main`, once enabled | on the self-hosted runner on the Mac: builds the image, updates the `news-scheduler-secrets` Secret from the repository secret `APP_SECRETS_YAML` (the contents of `application-secrets.yml`) when set, otherwise keeps the one `scripts/deploy-local-k8s.sh` created, applies `k8s/` to namespace `dev` and waits for the rollout |
+
+Publish and deploy run side by side once the tests and the scan pass. A push with only documentation or assistant rules runs the docs
+check and skips the rest (`scripts/ci-scope.sh`); `docs/openapi.json` counts as code, because a test reads it.
 
 The deploy job runs on a GitHub Actions runner installed on the Mac (label `folio-dev`), because GitHub's own machines
 cannot reach Docker Desktop. It is skipped until the repository variable `KUBE_DEPLOY_ENABLED` is `true`, and it never

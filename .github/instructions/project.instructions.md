@@ -266,7 +266,7 @@ are cached 30 minutes (`analysisNews`). Tapetide's free access has ended, so it 
 - `.github/workflows/ci-cd.yml` tests, packages and builds a Docker image on every push and pull request,
   publishes it to GHCR from `main`, and deploys to Docker Desktop Kubernetes through the self-hosted Mac runner
   (label `folio-dev`) when the repository variable `KUBE_DEPLOY_ENABLED` is `true`; optional secret
-  `APP_SECRETS_YAML`. `../folio-portfolio-api` and `../folio-pro-ui` have the same workflow; keep them alike. The
+  `APP_SECRETS_YAML`. `../folio-portfolio-api` has the same workflow and `../folio-pro-ui` the same publish and deploy jobs; keep them alike. The
   deploy job must never run for pull requests (public repository). `k8s/` and `scripts/deploy-local-k8s.sh` are an optional single-replica Docker Desktop
   workflow (scheduling is instance-local). The `Dockerfile` is multi-stage and builds the jar itself.
 - `../folio-pro-ui` runs this service with the UI and folio-portfolio-api: its `compose.yaml` includes this
@@ -302,7 +302,11 @@ SpotBugs `CRLF_INJECTION_LOGS` finding is accepted; JSON bodies are not checked.
 
 ## Before finishing
 
-- [ ] `mvn test` passes; no live provider or notification calls in tests.
+- [ ] The tests of the changed code pass: `mvn test -Dtest='Digest*Test'` (add `ArchitectureTest` for a new or moved class,
+      `OpenApiSnapshotTest` for an endpoint, `PostgresSchemaIntegrationTest` for a migration). Do not run the whole suite or
+      `mvn verify` before a push (owner, 2026-12-28): the pipeline runs everything before it deploys. Run it all only for a change
+      that reaches everywhere, such as a version update or `common`.
+- [ ] No live provider or notification calls in tests.
 - [ ] If an endpoint used by the Angular app (`/api/market/*`, `/api/fmp/*`, `/api/india/*`, `/api/us/*`, `/api/digest/*`,
       `/api/sectors`, `/api/stocks`, `/api/research/*`) changed,
       `../folio-pro-ui/src/app/core/services/` is checked and updated.
