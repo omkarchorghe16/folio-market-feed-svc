@@ -211,6 +211,11 @@ groww:
   page-size: 100
   request-interval-millis: ${GROWW_REQUEST_INTERVAL_MILLIS:1000}
 
+# mfapi.in: AMFI's daily NAVs of every plan since its launch, free and without a key. For past SIP instalments.
+mfapi:
+  base-url: ${MFAPI_BASE_URL:https://api.mfapi.in}
+  timeout-seconds: ${MFAPI_TIMEOUT_SECONDS:15}
+
 # India's mutual fund catalog (mf_* tables), synced from Groww.
 mutual-funds:
   detail-refresh-days: ${MUTUAL_FUNDS_DETAIL_REFRESH_DAYS:7}

@@ -157,6 +157,8 @@ nse:
     timezone: "Asia/Kolkata"           # NSE_SCHEDULE_TIMEZONE
 ```
 
+Past mutual fund NAVs come from mfapi.in without a key: `MFAPI_BASE_URL` (`https://api.mfapi.in`) and `MFAPI_TIMEOUT_SECONDS` (15).
+
 The mutual fund sync has two schedules (see [Mutual funds](ai-analyses.md#mutual-funds-apimutual-funds)):
 
 ```yaml

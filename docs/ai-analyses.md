@@ -130,12 +130,17 @@ read endpoints never call Groww. The source sits behind `MutualFundSource` (`Gro
 | `GET /api/mutual-funds/groups` | Fund types (Equity, Debt, Hybrid, Commodities, Other) with their categories, fund counts and assets, and `dataAsOf` (latest NAV date). |
 | `GET /api/mutual-funds/funds?category=equity-flexi-cap&q=parag&amc=PPFAS&codes=122639,119551&sort=RETURN_3Y&ascending=false&page=0&size=50` | Funds (Direct Growth), filtered, sorted (`AUM` default, `RETURN_1Y`, `RETURN_3Y`, `RETURN_5Y`, `EXPENSE_RATIO`, `NAME`; missing values last) and paged (size up to 500). All filters are optional. |
 | `GET /api/mutual-funds/funds/{schemeCode}` | One fund: fund house, category, NAV, size, costs, exit load, minimums, lock-in, benchmark, returns with category averages and ranks, risk ratios, managers, Direct and Regular plans, holdings, and sector and asset allocation added up from the holdings. 404 when unknown. |
+| `GET /api/mutual-funds/funds/{schemeCode}/instalments?planType=DIRECT&amount=5000&startDate=2024-01-05&endDate=2026-12-05` | What a monthly SIP bought: due date, NAV, NAV date and units of each instalment (`endDate` is today when left out). The day's NAV, or the next working day's; months before the launch or without a NAV yet are left out. `startDate` = `endDate` gives one purchase. 404 for a plan without an AMFI code, 503 when past NAVs cannot be read. |
 | `GET /api/mutual-funds/top-funds?limit=10` | The largest funds by assets. |
 | `GET /api/mutual-funds/amcs?limit=100` | Fund houses with funds in the catalog, largest first (`limit=10` for the top ten). |
 | `GET /api/mutual-funds/sync` | Whether a sync runs, `pausedUntil` while Groww's 429 pause lasts, a message for the user, counts and the latest run. |
 | `POST /api/mutual-funds/sync?details=true&force=false` | Starts a sync in the background and answers 202. 409 while one runs; 429 (with the reason in `detail`) while the pause lasts. |
 | `GET /api/mutual-funds/analysis?kind=CATEGORY&key=equity-flexi-cap` | Saved AI analyses of a category (`kind=FUND`, `key`=scheme code for a fund), like the ETF analysis. Never calls a provider. |
 | `POST /api/mutual-funds/analysis?kind=FUND&key=122639&provider=AUTO` | Writes a new analysis in the background (202). 404 for an unknown subject, 429 for a limit, 503 without a key. |
+
+**Past NAVs** come from mfapi.in (free, no key; it republishes AMFI's daily NAVs under the same scheme codes) through
+`NavHistorySource` (`mutualfund/nav`). `NavHistoryService` keeps a plan's history in memory for 6 hours (cache `navHistory`);
+nothing is saved. Units are an estimate, as stamp duty (0.005%) is not taken off.
 
 **The sync** (`MutualFundSyncService`, one at a time on its own thread) reads Groww's list (`/v1/api/search/v1/derived/scheme`,
 100 a page, about 18 pages, Direct Growth plans only), saves each fund with its fund house and category, and marks funds no

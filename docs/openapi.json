@@ -1536,6 +1536,50 @@
         },
         "type" : "object"
       },
+      "Instalment" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "nav" : {
+            "type" : "number"
+          },
+          "navDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "units" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "InstalmentsResponse" : {
+        "properties" : {
+          "instalments" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Instalment"
+            },
+            "type" : "array"
+          },
+          "latestNavDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "planType" : {
+            "enum" : [ "DIRECT", "REGULAR" ],
+            "type" : "string"
+          },
+          "schemeCode" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "Investor" : {
         "properties" : {
           "category" : {
@@ -5455,6 +5499,68 @@
           }
         },
         "summary" : "A fund's details",
+        "tags" : [ "Mutual funds" ]
+      }
+    },
+    "/api/mutual-funds/funds/{schemeCode}/instalments" : {
+      "get" : {
+        "description" : "One instalment each month from startDate to endDate (today when left out), at the NAV of the day or the next working day. An instalment without a NAV yet, or from before the plan's launch, is left out. startDate = endDate gives the NAV of one purchase. An estimate: stamp duty is not taken off. 404 for an unknown fund or a plan without a known code, 503 when past NAVs cannot be read.",
+        "operationId" : "getInstalments",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "schemeCode",
+          "required" : true,
+          "schema" : {
+            "pattern" : "[0-9A-Za-z]{1,20}",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "planType",
+          "required" : false,
+          "schema" : {
+            "default" : "DIRECT",
+            "enum" : [ "DIRECT", "REGULAR" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "amount",
+          "required" : true,
+          "schema" : {
+            "minimum" : 0.01,
+            "type" : "number"
+          }
+        }, {
+          "in" : "query",
+          "name" : "startDate",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "endDate",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InstalmentsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What a SIP bought: the NAV and units of every monthly instalment",
         "tags" : [ "Mutual funds" ]
       }
     },

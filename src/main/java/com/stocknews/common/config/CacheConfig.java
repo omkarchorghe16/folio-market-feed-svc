@@ -28,6 +28,8 @@ public class CacheConfig {
     public static final String MUTUAL_FUND_CATALOG = "mutualFundCatalog";
     /** Every listed security of a market, {@code ListedSymbolService.findSymbols}. */
     public static final String LISTED_SYMBOLS = "listedSymbols";
+    /** Every past NAV of one mutual fund plan, {@code NavHistoryService.getHistory}. */
+    public static final String NAV_HISTORY = "navHistory";
     public static final String ANALYSIS_NEWS = "analysisNews";
 
     @Bean
@@ -39,6 +41,8 @@ public class CacheConfig {
         manager.registerCustomCache(MUTUAL_FUND_CATALOG, build(Duration.ofHours(1), 1));
         // Changes only when a symbol sync finishes, which clears it.
         manager.registerCustomCache(LISTED_SYMBOLS, build(Duration.ofHours(1), 2));
+        // One NAV a day is added. A history is up to a few thousand small records.
+        manager.registerCustomCache(NAV_HISTORY, build(Duration.ofHours(6), 100));
         manager.registerCustomCache(ANALYSIS_NEWS, build(Duration.ofMinutes(30), 300));
         manager.setAllowNullValues(false);
         return manager;

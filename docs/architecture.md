@@ -13,7 +13,7 @@ flowchart LR
     api --> db[(PostgreSQL folio_pro)]
     api -->|public keys, cached| accounts[folio-accounts-api]
     api --> us[Finnhub, FMP, Yahoo<br/>Alpha Vantage, Twelve Data<br/>Nasdaq Trader]
-    api --> india[Tapetide, Upstox<br/>NSE, Groww]
+    api --> india[Tapetide, Upstox<br/>NSE, Groww, mfapi.in]
     api --> ai[Gemini, Groq<br/>Claude, off by default]
     api --> news[Finnhub news, NewsAPI]
     api --> out[Slack, Telegram, WhatsApp]
@@ -109,3 +109,5 @@ flowchart LR
 - A restart loses the refresh queue and the analyses being written; the person asks again.
 - News counts as sent when one channel accepted it; a channel that failed that day does not get it later.
 - Groww's API is internal to Groww and can change without notice; only `MutualFundSource` depends on it.
+- Past NAVs come from mfapi.in, a volunteer service without a guarantee; only `NavHistorySource` depends on it, and AMFI's own
+  files could replace it. While it is down, a SIP's units cannot be worked out.

@@ -130,7 +130,8 @@ several replicas a change reaches the others when their entries expire. `sectors
 `findByMarket`) and `stockSymbols` (`StockService.find` for all stocks or one sector; a ticker search is not cached because
 its keys are unbounded) are dropped by every write of `SectorService` and `StockService`, which are the only writers of
 `sectors` and `stocks`. `listedSymbols` (`ListedSymbolService.findSymbols`) is dropped by `replaceLists`. `mutualFundCatalog` (`MutualFundCatalogSnapshot.get`, the list of every listed fund as plain records)
-is cleared by `MutualFundSyncService` when a sync changes the funds and expires after an hour. `IpoService` keeps the provider
+is cleared by `MutualFundSyncService` when a sync changes the funds and expires after an hour. `navHistory`
+(`NavHistoryService.getHistory`, every past NAV of a fund plan) only expires, after 6 hours. `IpoService` keeps the provider
 answers of the IPO page in its own Caffeine cache (`ipo.cache-minutes`, at most 500 answers, one provider call at a time, bound
 to the same hit ratio panel as `ipo`). The hit ratio is the panel "Cache hit ratio" of the overview dashboard. Not cached on
 purpose: the saved AI analyses, which the Angular app polls while a job runs, and the other provider answers, which have their
@@ -193,6 +194,8 @@ are cached 30 minutes (`analysisNews`). Tapetide's free access has ended, so it 
   `stock-analysis-schema.json` in step with `StockAnalysisContent`, `StockAnalysisParser` and the Angular
   `StockAnalysisContent`. The editable prompt `research/prompts/stock-analysis-prompt.txt` is the owner's once they replace the
   starter: never rewrite it.
+- Past NAVs (`mutualfund/nav`, `NavHistorySource`, mfapi.in): for SIP instalments only; the latest NAV stays the catalog's. The client sits in
+  the feature package, not in `marketdata`, so that the recorded package cycle does not grow.
 - Mutual funds (`/api/mutual-funds`, package `mutualfund`, Groww in `marketdata/india/groww`): the read endpoints use only the `mf_*`
   tables; only `MutualFundSyncService` calls the source, through `MutualFundSource`. Never retry a Groww 429 and never start
   a sync while `pausedUntil` lies ahead (the owner asked for this, so the page can explain the pause instead). Keep the Groww

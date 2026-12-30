@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Stock News Scheduler API** (1.0.0). 85 endpoints. `*` marks a required parameter.
+**Stock News Scheduler API** (1.0.0). 86 endpoints. `*` marks a required parameter.
 
 ## AI prompts
 
@@ -116,6 +116,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/mutual-funds/analysis` | Ask an AI provider for a new analysis | kind* (query), key* (query), provider (query) |  | 200 |
 | GET | `/api/mutual-funds/funds` | Funds, filtered, sorted and in pages | category (query), q (query), amc (query), codes (query), sort (query), ascending (query), page (query), size (query) |  | 200 |
 | GET | `/api/mutual-funds/funds/{schemeCode}` | A fund's details | schemeCode* (path) |  | 200 |
+| GET | `/api/mutual-funds/funds/{schemeCode}/instalments` | What a SIP bought: the NAV and units of every monthly instalment | schemeCode* (path), planType (query), amount* (query), startDate* (query), endDate (query) |  | 200 |
 | GET | `/api/mutual-funds/groups` | Fund groups and their categories, with fund counts |  |  | 200 |
 | GET | `/api/mutual-funds/sync` | Whether the sync is running or paused, and how the latest run went |  |  | 200 |
 | POST | `/api/mutual-funds/sync` | Start a sync from Groww | details (query), force (query) |  | 200 |

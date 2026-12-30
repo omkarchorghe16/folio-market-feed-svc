@@ -7,6 +7,7 @@ import com.stocknews.marketdata.india.groww.GrowwProperties;
 import com.stocknews.marketdata.india.nse.NseProperties;
 import com.stocknews.marketdata.india.tapetide.TapetideProperties;
 import com.stocknews.marketdata.us.nasdaq.NasdaqProperties;
+import com.stocknews.mutualfund.nav.MfApiProperties;
 import com.stocknews.common.resilience.ProviderResilience;
 import com.stocknews.common.resilience.ProviderResilienceInterceptor;
 import io.micrometer.core.instrument.Meter;
@@ -42,6 +43,8 @@ public class RestClientConfig {
     private final ResearchProperties researchProperties;
 
     private final GrowwProperties growwProperties;
+
+    private final MfApiProperties mfApiProperties;
 
     private final ObservationRegistry observationRegistry;
 
@@ -107,6 +110,12 @@ public class RestClientConfig {
     @Bean
     public RestClient growwRestClient() {
         return withTimeout(growwProperties.getTimeoutSeconds());
+    }
+
+    /** mfapi.in, past NAVs; a plan's whole history is about 150 KB. */
+    @Bean
+    public RestClient mfApiRestClient() {
+        return withTimeout(mfApiProperties.getTimeoutSeconds());
     }
 
     private RestClient withTimeout(int timeoutSeconds) {

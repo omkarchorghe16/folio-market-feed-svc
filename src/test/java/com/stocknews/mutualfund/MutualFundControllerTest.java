@@ -8,6 +8,9 @@ import com.stocknews.mutualfund.MutualFundCatalogDtos.FundRow;
 import com.stocknews.mutualfund.MutualFundCatalogDtos.Group;
 import com.stocknews.mutualfund.MutualFundCatalogDtos.GroupsResponse;
 import com.stocknews.mutualfund.MutualFundCatalogService.SortKey;
+import com.stocknews.mutualfund.MutualFundInstalmentDtos.Instalment;
+import com.stocknews.mutualfund.MutualFundInstalmentDtos.InstalmentsResponse;
+import com.stocknews.mutualfund.MutualFundInstalmentDtos.PlanType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -39,11 +42,32 @@ class MutualFundControllerTest {
     private MutualFundCatalogService catalogService;
     @MockitoBean
     private MutualFundSyncService syncService;
+    @MockitoBean
+    private MutualFundInstalmentService instalmentService;
 
     private static FundRow row() {
         return new FundRow("122639", "Parag Parikh Flexi Cap Fund Direct Growth", "Parag Parikh Flexi Cap Fund",
                 "PPFAS", "PPFAS Mutual Fund", "equity-flexi-cap", "Flexi Cap", "Equity", new BigDecimal("130000"),
                 new BigDecimal("0.68"), null, null, null, "Very High", 6, 5, null, null, null);
+    }
+
+    @Test
+    void givesTheInstalmentsOfASipAndRefusesBadInput() throws Exception {
+        LocalDate start = LocalDate.of(2026, 1, 5);
+        when(instalmentService.getInstalments("122639", PlanType.REGULAR, new BigDecimal("5000"), start, start))
+                .thenReturn(new InstalmentsResponse("122639", PlanType.REGULAR, start, List.of(new Instalment(start,
+                        start, new BigDecimal("80"), new BigDecimal("5000"), new BigDecimal("62.5000")))));
+        String path = "/api/mutual-funds/funds/122639/instalments";
+
+        mockMvc.perform(get(path).param("planType", "REGULAR").param("amount", "5000")
+                        .param("startDate", "2026-01-05").param("endDate", "2026-01-05"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.instalments[0].date").value("2026-01-05"))
+                .andExpect(jsonPath("$.instalments[0].units").value(62.5));
+        mockMvc.perform(get(path).param("amount", "0").param("startDate", "2026-01-05"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get(path).param("amount", "5000").param("startDate", "yesterday"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

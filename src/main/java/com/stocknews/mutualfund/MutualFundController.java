@@ -6,13 +6,18 @@ import com.stocknews.mutualfund.MutualFundCatalogDtos.FundPage;
 import com.stocknews.mutualfund.MutualFundCatalogDtos.FundRow;
 import com.stocknews.mutualfund.MutualFundCatalogDtos.GroupsResponse;
 import com.stocknews.mutualfund.MutualFundCatalogService.SortKey;
+import com.stocknews.mutualfund.MutualFundInstalmentDtos.InstalmentsResponse;
+import com.stocknews.mutualfund.MutualFundInstalmentDtos.PlanType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -23,11 +28,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 
 /**
  * India's mutual funds, read from the mf_* tables that the Groww sync fills. These endpoints never call Groww; only
- * POST /sync does, in the background.
+ * POST /sync does, in the background. The instalments use past NAVs from mfapi.in.
  */
 @RestController
 @RequestMapping("/api/mutual-funds")
@@ -36,9 +44,11 @@ import java.util.List;
 @Tag(name = "Mutual funds", description = "India's mutual fund catalog (synced from Groww into the mf_* tables)")
 public class MutualFundController {
     static final String SCHEME_CODE = "[0-9A-Za-z]{1,20}";
+    private static final ZoneId INDIA = ZoneId.of("Asia/Kolkata");
 
     private final MutualFundCatalogService catalogService;
     private final MutualFundSyncService syncService;
+    private final MutualFundInstalmentService instalmentService;
 
     @GetMapping("/groups")
     @Operation(summary = "Fund groups and their categories, with fund counts")
@@ -66,6 +76,21 @@ public class MutualFundController {
             + "sector and asset allocation added up from the holdings. 404 for an unknown scheme code.")
     public FundDetail getFund(@PathVariable @Pattern(regexp = SCHEME_CODE) String schemeCode) {
         return catalogService.getFund(schemeCode);
+    }
+
+    @GetMapping("/funds/{schemeCode}/instalments")
+    @Operation(summary = "What a SIP bought: the NAV and units of every monthly instalment",
+            description = "One instalment each month from startDate to endDate (today when left out), at the NAV of the "
+                    + "day or the next working day. An instalment without a NAV yet, or from before the plan's launch, is "
+                    + "left out. startDate = endDate gives the NAV of one purchase. An estimate: stamp duty is not taken off. "
+                    + "404 for an unknown fund or a plan without a known code, 503 when past NAVs cannot be read.")
+    public InstalmentsResponse getInstalments(@PathVariable @Pattern(regexp = SCHEME_CODE) String schemeCode,
+            @RequestParam(defaultValue = "DIRECT") PlanType planType,
+            @RequestParam @DecimalMin("0.01") @Digits(integer = 12, fraction = 2) BigDecimal amount,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+        return instalmentService.getInstalments(schemeCode, planType, amount, startDate,
+                endDate == null ? LocalDate.now(INDIA) : endDate);
     }
 
     @GetMapping("/top-funds")
