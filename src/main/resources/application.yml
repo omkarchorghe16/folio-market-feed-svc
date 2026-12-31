@@ -216,6 +216,14 @@ mfapi:
   base-url: ${MFAPI_BASE_URL:https://api.mfapi.in}
   timeout-seconds: ${MFAPI_TIMEOUT_SECONDS:15}
 
+# SEC EDGAR: what every US ETF holds (Form N-PORT), free and without a key. The SEC refuses callers without a contact address,
+# so nothing is asked while it is empty. Set it in application-secrets.yml or the environment, never here.
+sec:
+  base-url: ${SEC_BASE_URL:https://www.sec.gov}
+  contact-email: ${SEC_CONTACT_EMAIL:}
+  timeout-seconds: ${SEC_TIMEOUT_SECONDS:30}
+  refresh-days: ${SEC_REFRESH_DAYS:7}
+
 # India's mutual fund catalog (mf_* tables), synced from Groww.
 mutual-funds:
   detail-refresh-days: ${MUTUAL_FUNDS_DETAIL_REFRESH_DAYS:7}

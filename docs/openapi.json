@@ -575,6 +575,84 @@
         "required" : [ "symbol", "types" ],
         "type" : "object"
       },
+      "EtfCompany" : {
+        "description" : "ids: ticker, legal entity identifier and CUSIP issuer, as far as known, to match companies between ETFs",
+        "properties" : {
+          "ids" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "weightPercent" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "EtfHoldingsRequest" : {
+        "description" : "US ETFs to return the holdings of",
+        "properties" : {
+          "symbols" : {
+            "items" : {
+              "minLength" : 1,
+              "pattern" : "(?i)[A-Z0-9][A-Z0-9.-]{0,19}",
+              "type" : "string"
+            },
+            "maxItems" : 50,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "symbols" ],
+        "type" : "object"
+      },
+      "EtfHoldingsResponse" : {
+        "properties" : {
+          "refreshing" : {
+            "description" : "Symbols being read in the background; ask again shortly",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "rows" : {
+            "description" : "One row per symbol, in request order",
+            "items" : {
+              "$ref" : "#/components/schemas/EtfHoldingsRow"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "EtfHoldingsRow" : {
+        "description" : "The shares one ETF holds, largest first",
+        "properties" : {
+          "asOf" : {
+            "description" : "The day the holdings are of, about two months before they are published",
+            "format" : "date",
+            "type" : "string"
+          },
+          "companies" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EtfCompany"
+            },
+            "type" : "array"
+          },
+          "status" : {
+            "enum" : [ "READY", "NO_COMPANIES", "LOADING", "UNAVAILABLE", "NOT_SET_UP" ],
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "EtfTypeAnalysesResponse" : {
         "properties" : {
           "analyses" : {
@@ -5256,6 +5334,36 @@
           }
         },
         "summary" : "Combined US market data",
+        "tags" : [ "Market data" ]
+      }
+    },
+    "/api/market/us/etf-holdings" : {
+      "post" : {
+        "description" : "From each fund's latest public portfolio report at the SEC (Form N-PORT, quarterly). Answers at once with what is saved and reads missing or old portfolios in the background; ask again while 'refreshing' lists symbols. Only shares count, not bonds, cash or derivatives.",
+        "operationId" : "getEtfHoldings",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EtfHoldingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtfHoldingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The companies US ETFs hold",
         "tags" : [ "Market data" ]
       }
     },

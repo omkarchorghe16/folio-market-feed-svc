@@ -1077,6 +1077,25 @@
           "response": []
         },
         {
+          "name": "US ETF Holdings",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"symbols\": [\"CHPX\", \"ROBO\"]}"
+            },
+            "url": "{{url}}/api/market/us/etf-holdings",
+            "description": "Companies each ETF holds, from its last SEC report. Needs SEC_CONTACT_EMAIL; ask again while 'refreshing' lists symbols."
+          },
+          "response": []
+        },
+        {
           "name": "Combined India Market Data",
           "request": {
             "method": "POST",

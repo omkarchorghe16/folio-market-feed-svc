@@ -82,6 +82,12 @@ Two reserve providers fill what is still missing after Finnhub and FMP had their
 
 After a daily limit answer a reserve is not called again until midnight UTC (Twelve Data) or for 6 hours (Alpha Vantage).
 
+**What US ETFs hold.** `POST /api/market/us/etf-holdings` with `{"symbols": ["CHPX"]}` (up to 50) returns for each ETF the companies
+whose shares it holds (`name`, `ids` to match them between ETFs, `weightPercent`) and `asOf`, the day of the report. Source: the
+fund's newest Form N-PORT at the SEC, published every quarter about two months late. Saved in `sec_etf_portfolios` and reused
+7 days; missing and old ones are read one at a time in the background and listed in `refreshing`. One that fails is retried after an hour.
+`status` is `READY`, `NO_COMPANIES` (such as a silver trust), `LOADING`, `UNAVAILABLE` or `NOT_SET_UP` (no `SEC_CONTACT_EMAIL`).
+
 **Combined India market data.** `POST /api/market/india` with `{"symbols": ["RELIANCE", "M&M"], "details": false}`
 works the same way with Upstox and Tapetide. Quotes older than 50 seconds are refreshed (up to 500 symbols in one
 Upstox call), and with `details` Tapetide profiles older than a day and, for those, Upstox ratios. `company` holds the

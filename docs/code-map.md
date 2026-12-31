@@ -27,6 +27,7 @@ removed, change it here in the same commit (`scripts/check-docs.sh` checks the c
 | `marketdata/us/fmp/FmpProfileController` | `/api/fmp` | FMP profiles | fmp_stock_profiles, fmp_api_calls |
 | `marketdata/us/market/UsMarketDataController` | `/api/market/us` | merged US market data | finnhub_*, fmp_*, twelve_data_quotes, alpha_vantage_* |
 | `marketdata/us/nasdaq/NasdaqSymbolController` | `/api/us/nasdaq` | US symbol search (synced by NasdaqSymbolSyncScheduler) | listed_symbols (`marketdata/symbols`) |
+| `marketdata/us/sec/EtfHoldingsController` | `/api/market/us/etf-holdings` | the companies US ETFs hold, from SEC EDGAR Form N-PORT (`SecEdgarClient`, `SecFundReportParser`) | sec_etf_portfolios |
 | `mutualfund/MutualFundController` | `/api/mutual-funds` | catalog copied from Groww, sync status; SIP instalments (`MutualFundInstalmentService`) from past NAVs (`mutualfund/nav`, mfapi.in); the size of each company held (`marketdata/india/market/CompanyMarketCapService`, by name) | mf_*, listed_symbols, nse_daily_stats |
 | `mutualfund/MutualFundAnalysisController` | `/api/mutual-funds/analysis` | AI analysis of a category or fund | mf_analyses |
 | `prompt/PromptController` | `/api/prompts` | list, save and delete the editable AI prompts (Admin page; every call is admin only, `auth/AdminOnlyFilter`) | ai_prompts |

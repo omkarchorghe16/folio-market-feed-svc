@@ -7,6 +7,7 @@ import com.stocknews.marketdata.india.groww.GrowwProperties;
 import com.stocknews.marketdata.india.nse.NseProperties;
 import com.stocknews.marketdata.india.tapetide.TapetideProperties;
 import com.stocknews.marketdata.us.nasdaq.NasdaqProperties;
+import com.stocknews.marketdata.us.sec.SecProperties;
 import com.stocknews.mutualfund.nav.MfApiProperties;
 import com.stocknews.common.resilience.ProviderResilience;
 import com.stocknews.common.resilience.ProviderResilienceInterceptor;
@@ -45,6 +46,8 @@ public class RestClientConfig {
     private final GrowwProperties growwProperties;
 
     private final MfApiProperties mfApiProperties;
+
+    private final SecProperties secProperties;
 
     private final ObservationRegistry observationRegistry;
 
@@ -116,6 +119,12 @@ public class RestClientConfig {
     @Bean
     public RestClient mfApiRestClient() {
         return withTimeout(mfApiProperties.getTimeoutSeconds());
+    }
+
+    /** SEC EDGAR, fund portfolios; a report is a few hundred KB, up to some MB. */
+    @Bean
+    public RestClient secRestClient() {
+        return withTimeout(secProperties.getTimeoutSeconds());
     }
 
     private RestClient withTimeout(int timeoutSeconds) {

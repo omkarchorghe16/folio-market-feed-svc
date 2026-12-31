@@ -12,7 +12,7 @@ flowchart LR
     nginx -->|every /api path outside /api/v1| api[folio-market-feed-svc<br/>8082]
     api --> db[(PostgreSQL folio_pro)]
     api -->|public keys, cached| accounts[folio-accounts-api]
-    api --> us[Finnhub, FMP, Yahoo<br/>Alpha Vantage, Twelve Data<br/>Nasdaq Trader]
+    api --> us[Finnhub, FMP, Yahoo<br/>Alpha Vantage, Twelve Data<br/>Nasdaq Trader, SEC EDGAR]
     api --> india[Tapetide, Upstox<br/>NSE, Groww, mfapi.in]
     api --> ai[Gemini, Groq<br/>Claude, off by default]
     api --> news[Finnhub news, NewsAPI]

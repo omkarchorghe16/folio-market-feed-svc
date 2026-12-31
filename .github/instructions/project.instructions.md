@@ -27,7 +27,7 @@ throwaway databases.
   - `stock`, `etf`, `crypto`, `ipo`, `mutualfund`: the AI analyses and catalogs of each asset.
   - `research` (sector and industry research), `sector` (sector and stock records), `prompt` (Admin prompt editor),
     `ai` (Gemini and Groq clients, `ResearchProperties`, shared analysis types).
-  - `marketdata`: `us/{finnhub,fmp,yahoo,alphavantage,twelvedata,nasdaq,market}` and `india/{tapetide,upstox,nse,groww,market}`.
+  - `marketdata`: `us/{finnhub,fmp,yahoo,alphavantage,twelvedata,nasdaq,sec,market}` and `india/{tapetide,upstox,nse,groww,market}`.
   - `digest` (with `news` clients and `notification`).
   - `common`: `config` (`AppProperties`, `RestClientConfig`, `WebConfig`), `logging`,
     `exception/GlobalExceptionHandler` (ProblemDetail errors), `model`.
@@ -219,6 +219,8 @@ are cached 30 minutes (`analysisNews`). Tapetide's free access has ended, so it 
 - India symbol lists (`marketdata/india/nse`): keyless CSV downloads through `nseRestClient` (`nse.timeout-seconds`,
   browser-like `User-Agent`), and Upstox's instrument files for what NSE's lists leave out and for BSE. NSE's main and ETF
   lists are required; a failure of another keeps its stored rows.
+- US ETF holdings (`marketdata/us/sec`): SEC EDGAR Form N-PORT through `secRestClient`. The SEC wants a contact address in the
+  User-Agent: only from `sec.contact-email`, never in code, tests, logs or Git; without one it is not called.
 - US symbol lists (`marketdata/us/nasdaq`): Nasdaq Trader `nasdaqlisted.txt` / `otherlisted.txt` through
   `nasdaqRestClient`; `NasdaqSymbolFileParser` finds columns by header, skips test issues, maps
   `ETF` to `type` and rejects a file without the closing `File Creation Time` line.

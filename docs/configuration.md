@@ -80,6 +80,19 @@ nasdaq:
 
 As with NSE, these are in the table `listed_symbols`.
 
+What US ETFs hold, from their public reports at the SEC (no key, but the SEC refuses callers that name no contact address):
+
+```yaml
+sec:
+  base-url: ${SEC_BASE_URL:https://www.sec.gov}
+  contact-email: ${SEC_CONTACT_EMAIL:}   # sent to sec.gov in the User-Agent; while empty the SEC is never called
+  timeout-seconds: ${SEC_TIMEOUT_SECONDS:30}
+  refresh-days: ${SEC_REFRESH_DAYS:7}
+```
+
+Set the address as `sec.contact-email` in the git-ignored `application-secrets.yml` (Kubernetes gets the same file) or as
+`SEC_CONTACT_EMAIL` (Docker: `.env`), then restart. Without it `POST /api/market/us/etf-holdings` answers `NOT_SET_UP`.
+
 ## Stock News API Keys
 
 The service supports two news providers. At least one key is required to receive news:
