@@ -30,6 +30,8 @@ public class CacheConfig {
     public static final String LISTED_SYMBOLS = "listedSymbols";
     /** Every past NAV of one mutual fund plan, {@code NavHistoryService.getHistory}. */
     public static final String NAV_HISTORY = "navHistory";
+    /** The market value of every company listed in India by name, {@code CompanyMarketCapService.findMarketCaps}. */
+    public static final String COMPANY_MARKET_CAPS = "companyMarketCaps";
     public static final String ANALYSIS_NEWS = "analysisNews";
 
     @Bean
@@ -43,6 +45,8 @@ public class CacheConfig {
         manager.registerCustomCache(LISTED_SYMBOLS, build(Duration.ofHours(1), 2));
         // One NAV a day is added. A history is up to a few thousand small records.
         manager.registerCustomCache(NAV_HISTORY, build(Duration.ofHours(6), 100));
+        // NSE publishes new values once a day, in the evening.
+        manager.registerCustomCache(COMPANY_MARKET_CAPS, build(Duration.ofHours(1), 1));
         manager.registerCustomCache(ANALYSIS_NEWS, build(Duration.ofMinutes(30), 300));
         manager.setAllowNullValues(false);
         return manager;

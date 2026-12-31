@@ -1,6 +1,8 @@
 package com.stocknews.mutualfund;
 
 import com.stocknews.common.exception.ResourceNotFoundException;
+import com.stocknews.common.model.CompanyMarketCapSource;
+import com.stocknews.common.model.CompanyMarketCaps;
 import com.stocknews.mutualfund.MutualFundCatalogDtos.AmcInfo;
 import com.stocknews.mutualfund.MutualFundCatalogDtos.AmcRow;
 import com.stocknews.mutualfund.MutualFundCatalogDtos.CategoryInfo;
@@ -19,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Comparator;
@@ -40,6 +43,8 @@ public class MutualFundCatalogService {
     /** Groups in this order; any other group follows, A to Z. */
     private static final List<String> GROUP_ORDER = List.of("Equity", "Debt", "Hybrid", "Commodities", "Other");
 
+    private static final BigDecimal RUPEES_PER_CRORE = BigDecimal.valueOf(10_000_000);
+
     /** What a fund list can be sorted by. */
     public enum SortKey { AUM, RETURN_1Y, RETURN_3Y, RETURN_5Y, EXPENSE_RATIO, NAME }
 
@@ -49,6 +54,8 @@ public class MutualFundCatalogService {
     private final MfFundPlanRepository planRepository;
     private final MfFundManagementRepository managementRepository;
     private final MfHoldingRepository holdingRepository;
+    private final CompanyMarketCapSource companyMarketCapSource;
+
     public void clearCache() {
         catalogSnapshot.clear();
     }
@@ -127,6 +134,7 @@ public class MutualFundCatalogService {
         List<MfHolding> holdings = holdingRepository.findByFundIdOrderByWeightPercentDesc(fund.getId());
         MfAmc amc = fund.getAmc();
         MfCategory category = fund.getCategory();
+        CompanyMarketCaps marketCaps = companyMarketCapSource.findMarketCaps();
         int amcFunds = (int) snapshot().rows().stream().filter(row -> amc.getCode().equals(row.amcCode())).count();
         return new FundDetail(fund.getSchemeCode(), fund.getSlug(), fund.getSchemeName(), fund.getFundName(),
                 fund.getIsin(), fund.getPlanType(), fund.getSchemeType(),
@@ -149,9 +157,7 @@ public class MutualFundCatalogService {
                                 plan.getReturn3y(), plan.getReturn5y(), plan.getSinceLaunch(),
                                 plan.isAvailableForInvestment()))
                         .toList(),
-                holdings.stream().map(holding -> new Holding(holding.getCompanyName(), holding.getSectorName(),
-                        holding.getInstrumentName(), HoldingAllocations.assetClassOf(holding.getNatureName()),
-                        holding.getRating(), holding.getWeightPercent(), holding.getMarketValueCrore())).toList(),
+                holdings.stream().map(holding -> toHolding(holding, marketCaps)).toList(),
                 HoldingAllocations.bySector(holdings), HoldingAllocations.byAssetClass(holdings),
                 holdings.stream().map(MfHolding::getPortfolioDate).filter(Objects::nonNull)
                         .max(Comparator.naturalOrder()).orElse(null),
@@ -160,6 +166,15 @@ public class MutualFundCatalogService {
 
     private MutualFundCatalogSnapshot.Data snapshot() {
         return catalogSnapshot.get();
+    }
+
+    private static Holding toHolding(MfHolding holding, CompanyMarketCaps marketCaps) {
+        String assetClass = HoldingAllocations.assetClassOf(holding.getNatureName());
+        BigDecimal companyRupees = HoldingAllocations.EQUITY.equals(assetClass)
+                ? marketCaps.findRupees(holding.getCompanyName()) : null;
+        return new Holding(holding.getCompanyName(), holding.getSectorName(), holding.getInstrumentName(), assetClass,
+                holding.getRating(), holding.getWeightPercent(), holding.getMarketValueCrore(),
+                companyRupees == null ? null : companyRupees.divide(RUPEES_PER_CRORE, 2, RoundingMode.HALF_UP));
     }
 
     private static Returns toReturns(MfFundReturn r) {

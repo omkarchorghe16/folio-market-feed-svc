@@ -130,7 +130,8 @@ several replicas a change reaches the others when their entries expire. `sectors
 `findByMarket`) and `stockSymbols` (`StockService.find` for all stocks or one sector; a ticker search is not cached because
 its keys are unbounded) are dropped by every write of `SectorService` and `StockService`, which are the only writers of
 `sectors` and `stocks`. `listedSymbols` (`ListedSymbolService.findSymbols`) is dropped by `replaceLists`. `mutualFundCatalog` (`MutualFundCatalogSnapshot.get`, the list of every listed fund as plain records)
-is cleared by `MutualFundSyncService` when a sync changes the funds and expires after an hour. `navHistory`
+is cleared by `MutualFundSyncService` when a sync changes the funds and expires after an hour. `companyMarketCaps`
+(`CompanyMarketCapService.findMarketCaps`, NSE's market values by company name) expires after an hour. `navHistory`
 (`NavHistoryService.getHistory`, every past NAV of a fund plan) only expires, after 6 hours. `IpoService` keeps the provider
 answers of the IPO page in its own Caffeine cache (`ipo.cache-minutes`, at most 500 answers, one provider call at a time, bound
 to the same hit ratio panel as `ipo`). The hit ratio is the panel "Cache hit ratio" of the overview dashboard. Not cached on

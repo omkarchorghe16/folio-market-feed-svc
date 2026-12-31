@@ -222,7 +222,7 @@ class MutualFundAnalysisTest {
                 new BigDecimal("93.1"), LocalDate.of(2026, 12, 11), new BigDecimal("130000"), new BigDecimal("0.68"),
                 null, null, "NIFTY 500 TRI", "Very High", 6, 5, null, null, null, null, null, null, true, false,
                 returns, List.of(new Manager("Mansi Kariya", null, null, null)), List.of(),
-                List.of(new Holding("HDFC Bank Ltd", "Financial", null, "Equity", null, new BigDecimal("8.59"), null)),
+                List.of(new Holding("HDFC Bank Ltd", "Financial", null, "Equity", null, new BigDecimal("8.59"), null, null)),
                 List.of(new Share("Financial", new BigDecimal("8.59"))), List.of(), null, null);
     }
 }

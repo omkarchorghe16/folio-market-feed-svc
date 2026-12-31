@@ -13,6 +13,7 @@ import java.util.function.Function;
 
 /** Sector and asset allocation added up from a fund's holdings, largest first. */
 public final class HoldingAllocations {
+    static final String EQUITY = "Equity";
     static final String OTHER = "Other";
 
     private HoldingAllocations() {
@@ -32,7 +33,7 @@ public final class HoldingAllocations {
             return OTHER;
         }
         return switch (nature.trim().toUpperCase(Locale.ROOT)) {
-            case "EQUITY" -> "Equity";
+            case "EQUITY" -> EQUITY;
             case "DEBT" -> "Debt";
             case "CASH" -> "Cash";
             default -> OTHER;

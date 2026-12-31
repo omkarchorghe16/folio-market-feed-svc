@@ -27,7 +27,7 @@ removed, change it here in the same commit (`scripts/check-docs.sh` checks the c
 | `marketdata/us/fmp/FmpProfileController` | `/api/fmp` | FMP profiles | fmp_stock_profiles, fmp_api_calls |
 | `marketdata/us/market/UsMarketDataController` | `/api/market/us` | merged US market data | finnhub_*, fmp_*, twelve_data_quotes, alpha_vantage_* |
 | `marketdata/us/nasdaq/NasdaqSymbolController` | `/api/us/nasdaq` | US symbol search (synced by NasdaqSymbolSyncScheduler) | listed_symbols (`marketdata/symbols`) |
-| `mutualfund/MutualFundController` | `/api/mutual-funds` | catalog copied from Groww, sync status; SIP instalments (`MutualFundInstalmentService`) from past NAVs (`mutualfund/nav`, mfapi.in) | mf_* |
+| `mutualfund/MutualFundController` | `/api/mutual-funds` | catalog copied from Groww, sync status; SIP instalments (`MutualFundInstalmentService`) from past NAVs (`mutualfund/nav`, mfapi.in); the size of each company held (`marketdata/india/market/CompanyMarketCapService`, by name) | mf_*, listed_symbols, nse_daily_stats |
 | `mutualfund/MutualFundAnalysisController` | `/api/mutual-funds/analysis` | AI analysis of a category or fund | mf_analyses |
 | `prompt/PromptController` | `/api/prompts` | list, save and delete the editable AI prompts (Admin page; every call is admin only, `auth/AdminOnlyFilter`) | ai_prompts |
 | `ai/AiProvidersController` | `/api/ai/providers` (any signed-in caller: which providers are on offer to me), `/api/ai/providers/switches` (admin only: each provider on or off) and `/api/ai/providers/claude` (admin only: switch and model; `ai/AiProviderAccessFilter` refuses Claude for non-admins on the analysis calls) | AI providers | ai_setting |

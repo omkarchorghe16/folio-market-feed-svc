@@ -74,8 +74,12 @@ public final class MutualFundCatalogDtos {
             BigDecimal sinceLaunch, boolean availableForInvestment) {
     }
 
+    /**
+     * marketValueCrore is what the fund holds of it. companyMarketCapCrore is what the whole company is worth on NSE, for its size
+     * (large, mid or small cap); null for anything but shares, and for a company that is not listed or not recognised by its name.
+     */
     public record Holding(String companyName, String sectorName, String instrumentName, String assetClass,
-            String rating, BigDecimal weightPercent, BigDecimal marketValueCrore) {
+            String rating, BigDecimal weightPercent, BigDecimal marketValueCrore, BigDecimal companyMarketCapCrore) {
     }
 
     /** A sector or asset class and its share of the fund's assets. */

@@ -1,6 +1,8 @@
 package com.stocknews.mutualfund;
 
 import com.stocknews.common.exception.SyncRejectedException;
+import com.stocknews.common.model.CompanyMarketCapSource;
+import com.stocknews.common.model.CompanyMarketCaps;
 import com.stocknews.marketdata.india.groww.GrowwMutualFundMapper;
 import com.stocknews.marketdata.india.groww.GrowwProperties;
 import tools.jackson.databind.ObjectMapper;
@@ -8,6 +10,7 @@ import tools.jackson.databind.json.JsonMapper;
 import com.stocknews.mutualfund.MutualFundCatalogDtos.FundDetail;
 import com.stocknews.mutualfund.MutualFundCatalogDtos.Group;
 import com.stocknews.mutualfund.MutualFundCatalogDtos.GroupsResponse;
+import com.stocknews.mutualfund.MutualFundCatalogDtos.Holding;
 import com.stocknews.mutualfund.MutualFundCatalogService.SortKey;
 import com.stocknews.mutualfund.MutualFundListPage.Listing;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,6 +21,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -30,6 +34,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.AbstractExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -40,6 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
 
 /** The whole sync against H2, with a fake provider that answers from the saved Groww fixtures. */
 @DataJpaTest
@@ -50,6 +56,7 @@ class MutualFundSyncIntegrationTest {
     private static final String DIRECT_SLUG = "parag-parikh-long-term-value-fund-direct-growth";
     private static final String REGULAR_SLUG = "parag-parikh-long-term-value-fund-regular-growth";
 
+    @MockitoBean private CompanyMarketCapSource companyMarketCapSource;
     @Autowired private MutualFundStore store;
     @Autowired private MutualFundCatalogService catalogService;
     @Autowired private MfFundRepository fundRepository;
@@ -65,6 +72,8 @@ class MutualFundSyncIntegrationTest {
 
     @BeforeEach
     void setUp() throws IOException {
+        when(companyMarketCapSource.findMarketCaps())
+                .thenReturn(new CompanyMarketCaps(Map.of("hdfc bank", new BigDecimal("12823610000000"))));
         source = new FakeSource();
         source.details.put(DIRECT_SLUG, detail("scheme-detail-direct.json"));
         source.details.put(REGULAR_SLUG, detail("scheme-detail-regular.json"));
@@ -110,6 +119,8 @@ class MutualFundSyncIntegrationTest {
         assertEquals("Regular", fund.plans().get(1).planType());
         assertEquals("Financial", fund.sectorAllocation().get(0).name());
         assertEquals("Equity", fund.assetAllocation().get(0).name());
+        assertEquals(List.of(new BigDecimal("1282361.00")), fund.holdings().stream()
+                .map(Holding::companyMarketCapCrore).filter(Objects::nonNull).toList());
 
         GroupsResponse groups = catalogService.getGroups();
         assertEquals(3, groups.fundCount());
