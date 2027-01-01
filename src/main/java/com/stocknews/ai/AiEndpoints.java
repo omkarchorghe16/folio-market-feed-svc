@@ -12,6 +12,7 @@ public final class AiEndpoints {
             + "|mutual-funds/analysis"
             + "|screener"
             + "|stocks/[^/]+/analysis"
+            + "|ai/holdings-files/[^/]+"
             + "|research/sectors/\\d+/analyses"
             + "|research/sectors/\\d+/industries/\\d+/analyses)/?$");
 

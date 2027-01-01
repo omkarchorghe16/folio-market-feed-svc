@@ -10,10 +10,11 @@ import java.util.function.Consumer;
  * @param rules       the fixed instructions the answer's format depends on
  * @param ownerPrompt the editable prompt file with its placeholders filled; may be blank
  * @param schema      the JSON schema of the answer
+ * @param attachment  a picture or PDF the question is about, only for a provider that reads pictures; null for none
  * @param onDraft     told the answer, as valid JSON, each time more of it is complete; null when nobody waits for that
  */
 public record SectorAnalysisPrompt(String rules, String ownerPrompt, String request, JsonNode schema,
-        Consumer<String> onDraft) {
+        AiAttachment attachment, Consumer<String> onDraft) {
 
     /**
      * Added to every request whose answer has free sections, so it holds whatever the editable prompt says: the pages
@@ -29,11 +30,15 @@ public record SectorAnalysisPrompt(String rules, String ownerPrompt, String requ
     }
 
     public SectorAnalysisPrompt(String rules, String ownerPrompt, String request, JsonNode schema) {
-        this(rules, ownerPrompt, request, schema, null);
+        this(rules, ownerPrompt, request, schema, null, null);
+    }
+
+    public SectorAnalysisPrompt withAttachment(AiAttachment file) {
+        return new SectorAnalysisPrompt(rules, ownerPrompt, request, schema, file, onDraft);
     }
 
     public SectorAnalysisPrompt watchedBy(Consumer<String> listener) {
-        return new SectorAnalysisPrompt(rules, ownerPrompt, request, schema, listener);
+        return new SectorAnalysisPrompt(rules, ownerPrompt, request, schema, attachment, listener);
     }
 
     /** The rules followed by the editable prompt. */

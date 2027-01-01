@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "holdings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "symbol": { "type": ["string", "null"] },
+          "name": { "type": "string" },
+          "isin": { "type": ["string", "null"] },
+          "assetType": { "type": "string", "enum": ["STOCK", "ETF"] },
+          "quantity": { "type": ["number", "null"] },
+          "averageCost": { "type": ["number", "null"] },
+          "invested": { "type": ["number", "null"] }
+        },
+        "required": ["symbol", "name", "isin", "assetType", "quantity", "averageCost", "invested"]
+      }
+    },
+    "notes": { "type": "string" }
+  },
+  "required": ["holdings", "notes"]
+}

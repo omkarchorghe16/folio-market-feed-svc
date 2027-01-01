@@ -1308,6 +1308,37 @@
         },
         "type" : "object"
       },
+      "HoldingsFileResult" : {
+        "properties" : {
+          "fileType" : {
+            "enum" : [ "CSV", "EXCEL", "PDF", "SCREENSHOT", "PHOTO" ],
+            "type" : "string"
+          },
+          "holdings" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Holding"
+            },
+            "type" : "array"
+          },
+          "model" : {
+            "type" : "string"
+          },
+          "notes" : {
+            "type" : "string"
+          },
+          "picture" : {
+            "type" : "boolean"
+          },
+          "provider" : {
+            "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
+            "type" : "string"
+          },
+          "shortened" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
       "IndiaCompanyProfile" : {
         "properties" : {
           "activelyTrading" : {
@@ -3324,6 +3355,21 @@
         },
         "type" : "object"
       },
+      "TypeSwitch" : {
+        "properties" : {
+          "enabled" : {
+            "type" : "boolean"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "CSV", "EXCEL", "PDF", "SCREENSHOT", "PHOTO" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "UpstoxStockCandleResponse" : {
         "properties" : {
           "candleTime" : {
@@ -3882,6 +3928,133 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/ai/holdings-files/types" : {
+      "get" : {
+        "operationId" : "types",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TypeSwitch"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The file types an import accepts",
+        "tags" : [ "Holdings files" ]
+      }
+    },
+    "/api/ai/holdings-files/types/{type}" : {
+      "put" : {
+        "description" : "Admin only. Applies to the next file.",
+        "operationId" : "updateType",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "CSV", "EXCEL", "PDF", "SCREENSHOT", "PHOTO" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SwitchUpdate"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/TypeSwitch"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Accept a file type or not",
+        "tags" : [ "Holdings files" ]
+      }
+    },
+    "/api/ai/holdings-files/{market}" : {
+      "post" : {
+        "description" : "CSV, Excel, PDF, PNG, WebP or JPEG, up to 5 MB. Personal details that are recognised are taken out of the text before the AI gets it; 'ownName' (repeatable) names the person's own full names to take out as well. A picture or a scanned PDF goes to the AI as it is. Nothing is saved. 415 for a type that is switched off.",
+        "operationId" : "analyze",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ownName",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "provider",
+          "required" : false,
+          "schema" : {
+            "default" : "AUTO",
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HoldingsFileResult"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Read the holdings in a broker's file",
+        "tags" : [ "Holdings files" ]
+      }
+    },
     "/api/ai/providers" : {
       "get" : {
         "description" : "providers lists the ones switched on; Claude only for an administrator. claude.available is true for an administrator while Claude is switched on and has a key; false for everyone else, whatever the switch says. Needs a token.",
@@ -7351,6 +7524,9 @@
   }, {
     "description" : "AI analyses of coins and groups of coins, saved in table crypto_analyses",
     "name" : "Crypto"
+  }, {
+    "description" : "Reads the holdings out of a broker's file with AI. Saves nothing.",
+    "name" : "Holdings files"
   }, {
     "description" : "Fallback US prices and ratios from Finnhub, saved to PostgreSQL",
     "name" : "US Stocks (Finnhub)"

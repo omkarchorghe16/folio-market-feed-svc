@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Stock News Scheduler API** (1.0.0). 89 endpoints. `*` marks a required parameter.
+**Stock News Scheduler API** (1.0.0). 92 endpoints. `*` marks a required parameter.
 
 ## AI prompts
 
@@ -59,6 +59,14 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 |---|---|---|---|---|---|
 | GET | `/api/fmp/profiles` | Get FMP stock profiles | symbols* (query) |  | 200, 400, 404, 502, 503 |
 | POST | `/api/fmp/profiles` | Get FMP stock profiles (symbols in a JSON body) |  | StockSymbolsRequest | 200, 400, 404, 502, 503 |
+
+## Holdings files
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/ai/holdings-files/types` | The file types an import accepts |  |  | 200 |
+| PUT | `/api/ai/holdings-files/types/{type}` | Accept a file type or not | type* (path) | SwitchUpdate | 200 |
+| POST | `/api/ai/holdings-files/{market}` | Read the holdings in a broker's file | market* (path), ownName (query), provider (query) | object | 200 |
 
 ## IPOs
 

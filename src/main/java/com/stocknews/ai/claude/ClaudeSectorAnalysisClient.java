@@ -5,6 +5,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
+import com.stocknews.ai.AiAttachment;
 import com.stocknews.ai.AiHttpErrors;
 import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AiProvider;
@@ -86,6 +87,11 @@ public class ClaudeSectorAnalysisClient implements SectorAnalysisClient {
     }
 
     @Override
+    public boolean readsPictures() {
+        return true;
+    }
+
+    @Override
     public SectorAnalysisAnswer fetchAnalysis(SectorAnalysisPrompt prompt) {
         return AiMetrics.request(AiProvider.CLAUDE, () -> {
             long waitStarted = System.nanoTime();
@@ -129,7 +135,16 @@ public class ClaudeSectorAnalysisClient implements SectorAnalysisClient {
         body.put("system", structured ? prompt.instructions() : prompt.instructions()
                 + "\n\nAnswer with one JSON object only, no other text, that follows this JSON schema:\n" + prompt.schema());
         ArrayNode messages = body.putArray("messages");
-        messages.addObject().put("role", "user").put("content", prompt.request());
+        ObjectNode question = messages.addObject().put("role", "user");
+        AiAttachment file = prompt.attachment();
+        if (file == null) {
+            question.put("content", prompt.request());
+        } else {
+            ArrayNode content = question.putArray("content");
+            content.addObject().put("type", file.isPdf() ? "document" : "image").putObject("source")
+                    .put("type", "base64").put("media_type", file.mimeType()).put("data", file.base64());
+            content.addObject().put("type", "text").put("text", prompt.request());
+        }
         if (structured) {
             ObjectNode format = body.putObject("output_config").putObject("format");
             format.put("type", "json_schema");

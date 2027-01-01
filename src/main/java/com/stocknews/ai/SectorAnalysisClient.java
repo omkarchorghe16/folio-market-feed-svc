@@ -18,6 +18,11 @@ public interface SectorAnalysisClient {
         return parts().size() > 1;
     }
 
+    /** Whether the provider's model can read a picture or PDF that comes with the question. */
+    default boolean readsPictures() {
+        return false;
+    }
+
     /**
      * @return the part, which the caller checks
      * @throws AiProviderException when the provider gives no complete answer

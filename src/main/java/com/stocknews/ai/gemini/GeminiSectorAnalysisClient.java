@@ -1,5 +1,6 @@
 package com.stocknews.ai.gemini;
 
+import com.stocknews.ai.AiAttachment;
 import com.stocknews.ai.AiProviderSettings;
 import com.stocknews.ai.AiMetrics;
 import com.stocknews.ai.AiHttpErrors;
@@ -95,6 +96,11 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
     }
 
     @Override
+    public boolean readsPictures() {
+        return true;
+    }
+
+    @Override
     public SectorAnalysisAnswer fetchAnalysis(SectorAnalysisPrompt prompt) {
         return AiMetrics.request(AiProvider.GEMINI, () -> {
             long waitStarted = System.nanoTime();
@@ -141,7 +147,7 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
         }
         Map<String, Object> body = Map.of(
                 "systemInstruction", Map.of("parts", List.of(Map.of("text", prompt.instructions()))),
-                "contents", List.of(Map.of("role", "user", "parts", List.of(Map.of("text", prompt.request())))),
+                "contents", List.of(Map.of("role", "user", "parts", partsOf(prompt))),
                 "generationConfig", Map.of(
                         "responseMimeType", MediaType.APPLICATION_JSON_VALUE,
                         "responseJsonSchema", prompt.schema(),
@@ -159,6 +165,13 @@ public class GeminiSectorAnalysisClient implements SectorAnalysisClient {
         } catch (RestClientException exception) {
             throw AiHttpErrors.toException("Gemini", exception);
         }
+    }
+
+    private static List<Map<String, Object>> partsOf(SectorAnalysisPrompt prompt) {
+        Map<String, Object> question = Map.of("text", prompt.request());
+        AiAttachment file = prompt.attachment();
+        return file == null ? List.of(question)
+                : List.of(Map.of("inlineData", Map.of("mimeType", file.mimeType(), "data", file.base64())), question);
     }
 
     /** Server-sent events, each a piece of the answer; the last one says why the model stopped. */

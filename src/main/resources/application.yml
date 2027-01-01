@@ -9,6 +9,12 @@ spring:
   jackson:
     # Jackson 3 is stricter by default (for one, a missing boolean in a request is refused); keep the API as it was.
     use-jackson2-defaults: true
+  servlet:
+    multipart:
+      # A broker's file for an import of holdings. Kept in memory and never written to the disk; the UI's nginx allows 6 MB.
+      max-file-size: 5MB
+      max-request-size: 6MB
+      file-size-threshold: 6MB
   datasource:
     # Local secrets-file properties or environment variables override these defaults.
     # Shared with folio-portfolio-api (folio-pro): one folio_pro database, all tables in public.

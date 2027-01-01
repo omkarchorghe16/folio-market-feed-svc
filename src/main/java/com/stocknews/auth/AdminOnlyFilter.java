@@ -1,5 +1,6 @@
 package com.stocknews.auth;
 
+import com.stocknews.common.config.RequestPaths;
 import tools.jackson.databind.ObjectMapper;
 import com.stocknews.common.exception.Problems;
 import jakarta.servlet.FilterChain;
@@ -36,6 +37,8 @@ public class AdminOnlyFilter extends OncePerRequestFilter {
     private static final String CLAUDE_SETTINGS = "/api/ai/providers/claude";
     /** The administrator's on and off switches of the AI providers, and each one below it, any method. */
     private static final String PROVIDER_SWITCHES = "/api/ai/providers/switches";
+    /** The switch of each file type that an import of holdings accepts (PUT); everyone may read them. */
+    private static final String HOLDINGS_FILE_TYPES = "/api/ai/holdings-files/types/";
     /** How much of the providers' daily limits is used. */
     private static final String PROVIDER_USAGE = "/api/ai/providers/usage";
     /** What a provider returned, for the administrator to check the pages against. */
@@ -54,12 +57,13 @@ public class AdminOnlyFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getRequestURI();
+        String path = RequestPaths.of(request);
         boolean adminCall = ("POST".equals(request.getMethod()) && ADMIN_ONLY.matcher(path).matches())
                 || ("DELETE".equals(request.getMethod()) && ADMIN_ONLY_DELETE.matcher(path).matches())
                 || isPromptsPath(path)
                 || CLAUDE_SETTINGS.equals(path)
                 || path.equals(PROVIDER_SWITCHES) || path.startsWith(PROVIDER_SWITCHES + "/")
+                || path.startsWith(HOLDINGS_FILE_TYPES)
                 || PROVIDER_USAGE.equals(path)
                 || RAW_ANSWERS.equals(path)
                 || path.equals(JOBS) || path.startsWith(JOBS + "/")

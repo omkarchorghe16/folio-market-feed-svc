@@ -1,5 +1,6 @@
 package com.stocknews.ai;
 
+import com.stocknews.common.config.RequestPaths;
 import tools.jackson.databind.ObjectMapper;
 import com.stocknews.auth.AccessTokenVerifier;
 import com.stocknews.auth.AuthenticatedUser;
@@ -45,7 +46,7 @@ public class AiProviderAccessFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getRequestURI();
+        String path = RequestPaths.of(request);
         boolean start = "POST".equals(request.getMethod()) && AiEndpoints.AI_POST.matcher(path).matches();
         boolean ask = "GET".equals(request.getMethod()) && PROVIDERS_PATH.equals(path);
         return !start && !ask;

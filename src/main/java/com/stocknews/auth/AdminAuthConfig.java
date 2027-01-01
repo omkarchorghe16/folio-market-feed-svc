@@ -44,6 +44,7 @@ public class AdminAuthConfig {
         registration.addUrlPatterns("/api/research/sectors", "/api/research/sectors/*", "/api/prompts", "/api/prompts/*",
                 "/api/digest/run", "/api/india/nse/sync", "/api/us/nasdaq/sync", "/api/mutual-funds/sync", "/api/ai/providers/claude",
                 "/api/ai/providers/switches", "/api/ai/providers/switches/*", "/api/ai/providers/usage", "/api/ai/raw",
+                "/api/ai/holdings-files/types/*",
                 "/api/jobs", "/api/jobs/*");
         registration.setOrder(0);
         return registration;

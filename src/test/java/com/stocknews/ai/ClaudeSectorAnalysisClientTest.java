@@ -76,6 +76,21 @@ class ClaudeSectorAnalysisClientTest {
     }
 
     @Test
+    void sendsAPictureOrAPdfBeforeTheQuestion() {
+        for (String[] kind : new String[][] {{"image/png", "image"}, {"application/pdf", "document"}}) {
+            server.reset();
+            server.expect(requestTo(URL))
+                    .andExpect(jsonPath("$.messages[0].content[0].type").value(kind[1]))
+                    .andExpect(jsonPath("$.messages[0].content[0].source.media_type").value(kind[0]))
+                    .andExpect(jsonPath("$.messages[0].content[0].source.data").value("AAAA"))
+                    .andExpect(jsonPath("$.messages[0].content[1].text").value(prompt.request()))
+                    .andRespond(withSuccess(message("{}", "end_turn"), MediaType.APPLICATION_JSON));
+            assertEquals("{}", client.fetchAnalysis(prompt.withAttachment(new AiAttachment(kind[0], "AAAA"))).json());
+            server.verify();
+        }
+    }
+
+    @Test
     void streamsTheAnswerAndShowsWhatIsCompleteSoFar() {
         server.expect(requestTo(URL))
                 .andExpect(jsonPath("$.stream").value(true))

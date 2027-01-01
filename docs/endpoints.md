@@ -105,6 +105,17 @@ prices (`closes`: `date`, `close`) of two years, oldest first. `INDEX` is the S&
 include dividends. Source: Yahoo Finance's chart data (unofficial, no key), one symbol at a time in the background, saved in
 `price_histories` and reused 20 hours; one that fails keeps its saved prices and is tried again after an hour. An Indian company is looked for on NSE, then on BSE.
 
+**Holdings from a broker's file.** `POST /api/ai/holdings-files/us` and `/api/ai/holdings-files/india`, multipart: `file` (CSV, Excel, PDF,
+PNG, WebP or JPEG, up to 5 MB), `ownName` (repeatable: the person's own full names) and `provider`. Answers `holdings` (`symbol`, `name`,
+`assetType`, `quantity`, `averageCost`, `listed`), `notes`, `picture` and `shortened`. Nothing is saved or logged but the count of the AI
+request. Before the text goes to the AI, `PersonalDetails` drops what stands above the table and columns about the account, and takes out
+labelled details, email addresses, PAN, phone and account numbers and the names in `ownName`; a name without a label in a PDF can stay. A
+picture, or a PDF without text (a scan), goes as it is, and only to Gemini or Claude; Groq gets texts up to 4,000 characters. Each row is looked
+up in our symbol list by ISIN, ticker or full name; `listed: false` needs a look by the person. 415 for a type that is switched off,
+400 for a file that cannot be read or has a password. `GET /api/ai/holdings-files/types` lists the types with their switch, and `PUT
+/api/ai/holdings-files/types/{CSV|EXCEL|PDF|SCREENSHOT|PHOTO}` with `{"enabled": false}` changes one (admin only; all are on at first). PNG and
+WebP count as screenshots, JPEG as photos.
+
 **Combined India market data.** `POST /api/market/india` with `{"symbols": ["RELIANCE", "M&M"], "details": false}`
 works the same way with Upstox and Tapetide. Quotes older than 50 seconds are refreshed (up to 500 symbols in one
 Upstox call), and with `details` Tapetide profiles older than a day and, for those, Upstox ratios. `company` holds the

@@ -32,6 +32,8 @@
         <findsecbugs.version>1.14.0</findsecbugs.version>
         <resilience4j.version>2.4.0</resilience4j.version>
         <bucket4j.version>8.24.0</bucket4j.version>
+        <pdfbox.version>3.0.8</pdfbox.version>
+        <poi.version>5.5.1</poi.version>
     </properties>
 
     <dependencies>
@@ -53,6 +55,18 @@
         <dependency>
             <groupId>com.github.ben-manes.caffeine</groupId>
             <artifactId>caffeine</artifactId>
+        </dependency>
+
+        <!-- Read the text of a broker's PDF and Excel files (holdingsfile). -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>${pdfbox.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>${poi.version}</version>
         </dependency>
 
         <!-- Circuit breaker per provider host and a rate limiter, with Micrometer metrics (no Spring AOP starter: the

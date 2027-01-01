@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
 
 /** Registers the Claude access check after the admin and sign-in checks (orders 0 and 1) and before the controllers. */
 @Configuration
-class AiProviderAccessConfig {
+public class AiProviderAccessConfig {
 
     @Bean
     FilterRegistrationBean<AiProviderAccessFilter> aiProviderAccessFilter(AccessTokenVerifier verifier,

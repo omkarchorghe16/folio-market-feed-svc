@@ -1115,6 +1115,32 @@
           "response": []
         },
         {
+          "name": "Holdings From a Broker File",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {"key": "file", "type": "file", "src": ""}
+              ]
+            },
+            "url": "{{url}}/api/ai/holdings-files/us",
+            "description": "Uses AI quota; saves nothing. CSV, Excel, PDF, PNG, WebP or JPEG up to 5 MB."
+          },
+          "response": []
+        },
+        {
+          "name": "Holdings File Types",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url}}/api/ai/holdings-files/types",
+            "description": "The file types with their switch. PUT /types/{type} with {\"enabled\": false} changes one (admin only)."
+          },
+          "response": []
+        },
+        {
           "name": "India Stock Dates",
           "request": {
             "method": "POST",

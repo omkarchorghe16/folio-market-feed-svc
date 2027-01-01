@@ -85,6 +85,18 @@ class SectorAnalysisClientTest {
     }
 
     @Test
+    void geminiGetsAPictureBeforeTheQuestion() {
+        server.expect(requestTo(GEMINI_URL))
+                .andExpect(jsonPath("$.contents[0].parts[0].inlineData.mimeType").value("image/png"))
+                .andExpect(jsonPath("$.contents[0].parts[0].inlineData.data").value("AAAA"))
+                .andExpect(jsonPath("$.contents[0].parts[1].text").value(prompt.request()))
+                .andRespond(withSuccess("""
+                        {"candidates":[{"finishReason":"STOP","content":{"parts":[{"text":"{}"}]}}]}""", MediaType.APPLICATION_JSON));
+
+        assertEquals("{}", geminiClient.fetchAnalysis(prompt.withAttachment(new AiAttachment("image/png", "AAAA"))).json());
+    }
+
+    @Test
     void geminiStreamsTheAnswerAndShowsWhatIsCompleteSoFar() {
         server.expect(requestTo("https://generativelanguage.googleapis.com/v1beta/models/"
                         + "gemini-3.6-flash:streamGenerateContent?alt=sse"))

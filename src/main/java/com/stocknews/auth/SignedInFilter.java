@@ -1,5 +1,6 @@
 package com.stocknews.auth;
 
+import com.stocknews.common.config.RequestPaths;
 import tools.jackson.databind.ObjectMapper;
 import com.stocknews.common.exception.Problems;
 import jakarta.servlet.FilterChain;
@@ -38,7 +39,7 @@ public class SignedInFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getRequestURI();
+        String path = RequestPaths.of(request);
         return "OPTIONS".equals(request.getMethod()) || !path.startsWith("/api/") || OPEN_PATHS.contains(path);
     }
 

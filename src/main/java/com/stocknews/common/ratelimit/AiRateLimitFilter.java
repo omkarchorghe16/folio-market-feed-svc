@@ -1,5 +1,6 @@
 package com.stocknews.common.ratelimit;
 
+import com.stocknews.common.config.RequestPaths;
 import tools.jackson.databind.ObjectMapper;
 import com.stocknews.ai.AiEndpoints;
 import com.stocknews.auth.AccessTokenVerifier;
@@ -50,7 +51,7 @@ public class AiRateLimitFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         return !properties.isEnabled() || !"POST".equals(request.getMethod())
-                || !AiEndpoints.AI_POST.matcher(request.getRequestURI()).matches();
+                || !AiEndpoints.AI_POST.matcher(RequestPaths.of(request)).matches();
     }
 
     @Override

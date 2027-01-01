@@ -90,6 +90,11 @@ Always `Problems.of(status, message[, fields])`: an RFC 9457 `application/proble
 filter (`AdminOnlyFilter` writes the same body). A new handler goes in `GlobalExceptionHandler`; `ErrorContractTest` shows the
 shape. Spring's own request errors and `ResponseStatusException` keep their status; only an unknown exception is a 500.
 
+## Paths in filters
+
+A filter that decides who may call something reads the path with `common/config/RequestPaths.of(request)`, never `getRequestURI()`: Spring
+decodes the path before it finds the controller, so `/api/ai/%70roviders` would otherwise pass the check and still be answered.
+
 ## Rate limit (AI calls)
 
 `common/ratelimit/AiRateLimitFilter` (Bucket4j token buckets, registered by `RateLimitConfig` after the admin check) limits every
