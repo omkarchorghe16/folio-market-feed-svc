@@ -8,9 +8,15 @@ import com.stocknews.marketdata.symbols.ListedSymbolRow;
 import com.stocknews.marketdata.symbols.ListedSymbolService;
 import com.stocknews.marketdata.symbols.SymbolMarket;
 import com.stocknews.marketdata.symbols.SymbolSource;
+import com.stocknews.marketdata.us.finnhub.FinnhubMarketDataRepository;
+import com.stocknews.marketdata.us.finnhub.FinnhubStockProfile;
+import com.stocknews.marketdata.us.finnhub.FinnhubStockProfileRepository;
+import com.stocknews.marketdata.us.finnhub.FinnhubStockProfileRepository.ProfileFigures;
+import com.stocknews.marketdata.us.fmp.FmpStockProfileRepository;
 import com.stocknews.mutualfund.MfFundRepository;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Tag;
@@ -57,6 +63,30 @@ class PostgresSchemaIntegrationTest {
 
     @Autowired
     private ListedSymbolRepository listedSymbols;
+
+    @Autowired
+    private FinnhubStockProfileRepository profiles;
+
+    @Autowired
+    private FinnhubMarketDataRepository marketData;
+
+    @Autowired
+    private FmpStockProfileRepository fmpProfiles;
+
+    @Test
+    void readsOnlyTheFiguresOfACompany() {
+        FinnhubStockProfile profile = new FinnhubStockProfile();
+        profile.setSymbol("TEST");
+        profile.setIndustry("Semiconductors");
+        profile.setCurrency("USD");
+        profile.setUpdatedAt(LocalDateTime.of(2026, 12, 31, 12, 0));
+        profiles.saveAndFlush(profile);
+
+        var figures = profiles.findFiguresBySymbolIn(List.of("TEST", "NONE"));
+        assertEquals(List.of("Semiconductors"), figures.stream().map(ProfileFigures::industry).toList());
+        assertEquals(0, marketData.findFiguresBySymbolIn(List.of("TEST")).size());
+        assertEquals(0, fmpProfiles.findFiguresBySymbolIn(List.of("TEST")).size());
+    }
 
     @Test
     void hibernateCreatesATableForEveryEntityOnPostgres() {

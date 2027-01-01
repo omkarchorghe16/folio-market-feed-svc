@@ -1,5 +1,6 @@
 package com.stocknews.marketdata.us.sec;
 
+import com.stocknews.marketdata.us.sec.CompanyFactsService.Lookup;
 import com.stocknews.marketdata.us.sec.EtfHoldingsDtos.EtfHoldingsResponse;
 import com.stocknews.marketdata.us.sec.EtfHoldingsDtos.EtfHoldingsRow;
 import com.stocknews.marketdata.us.sec.EtfHoldingsDtos.EtfHoldingsStatus;
@@ -18,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ScheduledExecutorService;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -34,6 +36,7 @@ class EtfHoldingsServiceTest {
 
     private final SecEdgarClient client = mock(SecEdgarClient.class);
     private final SecEtfPortfolioRepository repository = mock(SecEtfPortfolioRepository.class);
+    private final CompanyFactsService companyFactsService = mock(CompanyFactsService.class);
     private final ScheduledExecutorService executor = mock(ScheduledExecutorService.class);
     private final SecProperties properties = new SecProperties();
     private final Map<String, SecEtfPortfolio> table = new HashMap<>();
@@ -52,7 +55,9 @@ class EtfHoldingsServiceTest {
             table.put(row.getSymbol(), row);
             return row;
         });
-        service = new EtfHoldingsService(client, repository, properties, JsonMapper.builder().build(), executor,
+        when(companyFactsService.find(any())).thenReturn(new Lookup(Map.of(), Set.of()));
+        service = new EtfHoldingsService(client, repository, companyFactsService, properties,
+                JsonMapper.builder().build(), executor,
                 Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
@@ -106,5 +111,23 @@ class EtfHoldingsServiceTest {
 
         assertThat(statuses(response)).containsExactly(EtfHoldingsStatus.READY);
         assertThat(response.refreshing()).containsExactly("TEST");
+    }
+
+    @Test
+    void addsWhatIsKnownOfEachCompanyAndAsksAgainWhileOneIsLookedUp() {
+        SecEtfPortfolio saved = new SecEtfPortfolio();
+        saved.setSymbol("TEST");
+        saved.setCompanies("[{\"name\":\"Chips Ltd\",\"ids\":[],\"weightPercent\":5},{\"name\":\"New Ltd\",\"ids\":[],\"weightPercent\":3}]");
+        saved.setFetchedAt(NOW);
+        table.put("TEST", saved);
+        Company chips = new Company("Chips Ltd", List.of(), new BigDecimal("5"));
+        Company added = new Company("New Ltd", List.of(), new BigDecimal("3"));
+        when(companyFactsService.find(List.of(chips, added))).thenReturn(new Lookup(
+                Map.of(chips, new CompanyFacts("Semiconductors", new BigDecimal("5000000000"), null)), Set.of(added)));
+
+        EtfHoldingsResponse response = service.getHoldings(List.of("TEST"));
+
+        assertThat(response.refreshing()).containsExactly("TEST");
+        assertThat(response.rows().getFirst().companies()).extracting("sector").containsExactly("Semiconductors", null);
     }
 }

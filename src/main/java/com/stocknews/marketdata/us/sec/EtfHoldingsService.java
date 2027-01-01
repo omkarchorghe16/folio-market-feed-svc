@@ -2,6 +2,7 @@ package com.stocknews.marketdata.us.sec;
 
 import com.stocknews.marketdata.BackgroundRefresher;
 import com.stocknews.marketdata.BackgroundRefresher.Lane;
+import com.stocknews.marketdata.us.sec.CompanyFactsService.Lookup;
 import com.stocknews.marketdata.us.sec.EtfHoldingsDtos.EtfCompany;
 import com.stocknews.marketdata.us.sec.EtfHoldingsDtos.EtfHoldingsResponse;
 import com.stocknews.marketdata.us.sec.EtfHoldingsDtos.EtfHoldingsRow;
@@ -18,6 +19,8 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -40,6 +43,7 @@ public class EtfHoldingsService {
 
     private final SecEdgarClient secEdgarClient;
     private final SecEtfPortfolioRepository repository;
+    private final CompanyFactsService companyFactsService;
     private final SecProperties properties;
     private final ObjectMapper objectMapper;
     private final Clock clock;
@@ -47,15 +51,18 @@ public class EtfHoldingsService {
 
     @Autowired
     public EtfHoldingsService(SecEdgarClient secEdgarClient, SecEtfPortfolioRepository repository,
-                              SecProperties properties, ObjectMapper objectMapper) {
-        this(secEdgarClient, repository, properties, objectMapper, Executors.newSingleThreadScheduledExecutor(),
+                              CompanyFactsService companyFactsService, SecProperties properties,
+                              ObjectMapper objectMapper) {
+        this(secEdgarClient, repository, companyFactsService, properties, objectMapper, Executors.newSingleThreadScheduledExecutor(),
                 Clock.systemUTC());
     }
 
-    EtfHoldingsService(SecEdgarClient secEdgarClient, SecEtfPortfolioRepository repository, SecProperties properties,
-                       ObjectMapper objectMapper, ScheduledExecutorService executor, Clock clock) {
+    EtfHoldingsService(SecEdgarClient secEdgarClient, SecEtfPortfolioRepository repository,
+                       CompanyFactsService companyFactsService, SecProperties properties, ObjectMapper objectMapper,
+                       ScheduledExecutorService executor, Clock clock) {
         this.secEdgarClient = secEdgarClient;
         this.repository = repository;
+        this.companyFactsService = companyFactsService;
         this.properties = properties;
         this.objectMapper = objectMapper;
         this.clock = clock;
@@ -75,9 +82,16 @@ public class EtfHoldingsService {
         Set<String> pending = new HashSet<>(refresher.pending(symbols));
         // One that was saved between the first look and this one is no longer pending, so it is read again.
         Map<String, SecEtfPortfolio> latest = saved.size() == symbols.size() ? saved : findSaved(symbols);
+        Map<String, List<Company>> companies = new HashMap<>();
+        latest.forEach((symbol, portfolio) ->
+                companies.put(symbol, objectMapper.readValue(portfolio.getCompanies(), COMPANIES)));
+        Lookup lookup = companyFactsService.find(companies.values().stream().flatMap(List::stream)
+                .sorted(Comparator.comparing(Company::weightPercent).reversed()).toList());
         return new EtfHoldingsResponse(
-                symbols.stream().map(symbol -> toRow(symbol, latest.get(symbol), pending.contains(symbol))).toList(),
-                symbols.stream().filter(pending::contains).toList());
+                symbols.stream().map(symbol -> toRow(symbol, latest.get(symbol), pending.contains(symbol),
+                        companies.getOrDefault(symbol, List.of()), lookup)).toList(),
+                symbols.stream().filter(symbol -> pending.contains(symbol)
+                        || companies.getOrDefault(symbol, List.of()).stream().anyMatch(lookup.pending()::contains)).toList());
     }
 
     @PreDestroy
@@ -113,15 +127,17 @@ public class EtfHoldingsService {
         repository.save(row);
     }
 
-    private EtfHoldingsRow toRow(String symbol, SecEtfPortfolio saved, boolean isPending) {
+    private EtfHoldingsRow toRow(String symbol, SecEtfPortfolio saved, boolean isPending, List<Company> held, Lookup lookup) {
         if (saved == null) {
             EtfHoldingsStatus status = isPending ? EtfHoldingsStatus.LOADING
                     : properties.isConfigured() ? EtfHoldingsStatus.UNAVAILABLE : EtfHoldingsStatus.NOT_SET_UP;
             return new EtfHoldingsRow(symbol, status, null, List.of());
         }
-        List<EtfCompany> companies = objectMapper.readValue(saved.getCompanies(), COMPANIES).stream()
-                .map(company -> new EtfCompany(company.name(), company.ids(), company.weightPercent()))
-                .toList();
+        List<EtfCompany> companies = held.stream().map(company -> {
+            CompanyFacts facts = lookup.facts().getOrDefault(company, CompanyFacts.NONE);
+            return new EtfCompany(company.name(), company.ids(), company.weightPercent(), facts.sector(), facts.marketCap(),
+                    facts.size());
+        }).toList();
         return new EtfHoldingsRow(symbol, companies.isEmpty() ? EtfHoldingsStatus.NO_COMPANIES : EtfHoldingsStatus.READY,
                 saved.getReportDate(), companies);
     }

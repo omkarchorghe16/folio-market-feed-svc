@@ -34,6 +34,8 @@ public class CacheConfig {
     public static final String COMPANY_MARKET_CAPS = "companyMarketCaps";
     /** The SEC's fund number of every US fund by ticker, {@code SecEdgarClient.fetchSeriesBySymbol}. */
     public static final String SEC_FUND_SERIES = "secFundSeries";
+    /** The symbol of every US company by its name, {@code UsCompanySymbols.findByNameKey}. */
+    public static final String US_COMPANY_SYMBOLS = "usCompanySymbols";
     public static final String ANALYSIS_NEWS = "analysisNews";
 
     @Bean
@@ -51,6 +53,8 @@ public class CacheConfig {
         manager.registerCustomCache(COMPANY_MARKET_CAPS, build(Duration.ofHours(1), 1));
         // New funds are added now and then.
         manager.registerCustomCache(SEC_FUND_SERIES, build(Duration.ofDays(1), 1));
+        // Follows the symbol lists, which change once a day at most.
+        manager.registerCustomCache(US_COMPANY_SYMBOLS, build(Duration.ofHours(1), 1));
         manager.registerCustomCache(ANALYSIS_NEWS, build(Duration.ofMinutes(30), 300));
         manager.setAllowNullValues(false);
         return manager;

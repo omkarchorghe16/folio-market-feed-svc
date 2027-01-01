@@ -1,0 +1,110 @@
+# Companies in US ETFs that are not listed in the US: name;sector;size (LARGE from 10 billion US dollars, MID from 2 billion, SMALL).
+# Kept by hand, sizes are estimates of December 2026. Used only where no provider knows the company.
+2CRSI SA;Technology;SMALL
+ABB Ltd;Industrials;LARGE
+Accton Technology Corporation;Technology;LARGE
+Advantech Co., Ltd.;Technology;MID
+The AES Corporation;Utilities;MID
+AhnLab, Inc.;Technology;SMALL
+Ainnovation Technology Group Co Ltd;Technology;SMALL
+Airtac International Group;Industrials;MID
+Alchip Technologies, Limited;Technology;MID
+Amiya Corporation;Technology;SMALL
+Angel Robotics Co Ltd;Healthcare;SMALL
+AutoStore Holdings Ltd.;Industrials;MID
+Avic Chengdu Uas Co Ltd;Industrials;MID
+Beijing Roborock Technology Co Ltd;Consumer Cyclical;MID
+Bio-Techne Corp.;Healthcare;MID
+Boss Energy Ltd;Energy;SMALL
+CGN Mining Co Ltd;Energy;MID
+CGN Power Co Ltd;Utilities;LARGE
+Creotech Quantum SA;Technology;SMALL
+Daifuku Co., Ltd.;Industrials;LARGE
+Daihen Corporation;Industrials;SMALL
+Deep Yellow Ltd;Energy;SMALL
+Delta Electronics, Inc.;Technology;LARGE
+Deutsche Telekom AG;Communication Services;LARGE
+Digital Arts Inc.;Technology;SMALL
+Doosan Robotics Inc;Industrials;MID
+Duerr Aktiengesellschaft;Industrials;SMALL
+EFORT Intelligent Robot Co Ltd;Industrials;SMALL
+Elekta AB (publ);Healthcare;MID
+Estun Automation Co., Ltd.;Industrials;MID
+Exail Technologies SA;Industrials;MID
+Fanuc Corporation;Industrials;LARGE
+FFRI Security Inc;Technology;SMALL
+Fortum Oyj;Utilities;LARGE
+Fuji Corporation;Industrials;SMALL
+Fujikura Ltd;Industrials;LARGE
+Fujitsu Ltd;Technology;LARGE
+GEA Group Aktiengesellschaft;Industrials;LARGE
+Global Unichip Corporation;Technology;MID
+Hamamatsu Photonics KK;Technology;MID
+Han's Laser Technology Industry Group Co., Ltd.;Industrials;MID
+Harmonic Drive Systems Inc.;Industrials;MID
+Hennge KK;Technology;SMALL
+Hexagon Aktiebolag;Technology;LARGE
+Hiab Oyj;Industrials;MID
+Hirata Corporation;Industrials;SMALL
+Hitachi Ltd;Industrials;LARGE
+Hiwin Technologies Corporation;Industrials;MID
+Hon Hai Precision Industry Co., Ltd.;Technology;LARGE
+Horizon Robotics;Technology;LARGE
+Infineon Technologies AG;Technology;LARGE
+Jenoptik Aktiengesellschaft;Technology;SMALL
+Kalmar Oyj;Industrials;MID
+Kardex Holding AG;Industrials;MID
+KEPCO Engineering & Construction Co Inc;Industrials;MID
+Keyence Corporation;Technology;LARGE
+KION Group AG;Industrials;MID
+Koh Young Technology, Inc.;Technology;SMALL
+Krones Aktiengesellschaft;Industrials;MID
+MediaTek Inc.;Technology;LARGE
+Minieye Technology Co Ltd;Technology;SMALL
+MiTAC Holdings Corporation;Technology;MID
+Mitsubishi Electric Corporation;Industrials;LARGE
+Nabtesco Corporation;Industrials;MID
+NAC Kazatomprom JSC;Energy;LARGE
+NCC Group PLC;Technology;SMALL
+NEC Corp;Technology;LARGE
+Neftyanaya Kompaniya Rosneft' PAO;Energy;LARGE
+Northwestern Energy Group, Inc.;Utilities;MID
+NTT Inc;Communication Services;LARGE
+Omron Corporation;Technology;MID
+OneRobotics (Shenzhen) Co Ltd;Consumer Cyclical;MID
+Optex Group Company, Limited;Technology;SMALL
+Oxford Instruments PLC;Technology;SMALL
+Paladin Energy Ltd;Energy;MID
+Quanta Computer Inc.;Technology;LARGE
+Rainbow Robotics;Industrials;MID
+Raspberry Pi Holdings PLC;Technology;SMALL
+Renishaw P L C;Technology;MID
+RoboSense Technology Co Ltd;Technology;MID
+Robostar Co.,Ltd.;Industrials;SMALL
+RoboTechnik Intelligent Technology Co Ltd;Industrials;MID
+Robotis Co., Ltd.;Industrials;MID
+Schaeffler AG;Consumer Cyclical;MID
+Schneider Electric SE;Industrials;LARGE
+Shanghai MicroPort MedBot (Group) Co Ltd;Healthcare;MID
+Shenzhen Dobot Corp Ltd;Industrials;MID
+Shenzhen Inovance Technology Co., Ltd.;Industrials;LARGE
+Shibaura Machine Co., Ltd.;Industrials;SMALL
+SIASUN Robot & Automation Co., Ltd.;Industrials;MID
+Siemens Aktiengesellschaft;Industrials;LARGE
+Silex Systems Ltd;Energy;SMALL
+SMC Corporation;Industrials;LARGE
+SoftBank Group Corp.;Communication Services;LARGE
+S.O.I.T.E.C. SA;Technology;SMALL
+TDK Corp;Technology;LARGE
+Tecan Group AG;Healthcare;MID
+THK Co.,Ltd.;Industrials;MID
+Trend Micro Incorporated;Technology;MID
+Ubtech Robotics Corp Ltd.;Industrials;MID
+ULVAC Inc;Technology;MID
+Warner Bros. Discovery, Inc.;Communication Services;LARGE
+Wiwynn Corporation;Technology;LARGE
+Xiaomi Corporation;Technology;LARGE
+Yaskawa Electric Corporation;Industrials;MID
+Yellow Cake PLC;Energy;SMALL
+Yokogawa Electric Corporation;Technology;MID
+Yuilrobotics. co., Ltd;Industrials;SMALL

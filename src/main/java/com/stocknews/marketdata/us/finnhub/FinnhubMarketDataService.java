@@ -78,6 +78,22 @@ public class FinnhubMarketDataService {
         }
     }
 
+    /** The company profile alone, one call. Empty when Finnhub has none, does not answer or must not be called now. */
+    Optional<JsonNode> fetchProfile(String symbol) {
+        synchronized (fetchLock) {
+            if (isPaused()) {
+                return Optional.empty();
+            }
+            try {
+                rateLimiter.awaitNextCall();
+                return client.fetchProfile(symbol);
+            } catch (ResponseStatusException exception) {
+                handleFailure(symbol, exception);
+                return Optional.empty();
+            }
+        }
+    }
+
     private Optional<FinnhubMarketData> fetch(String symbol, Optional<FinnhubMarketData> saved, boolean withDetails) {
         FinnhubMarketData row = saved.orElseGet(FinnhubMarketData::new);
         row.setSymbol(symbol);

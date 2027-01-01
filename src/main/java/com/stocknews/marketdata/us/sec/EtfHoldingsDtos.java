@@ -1,5 +1,6 @@
 package com.stocknews.marketdata.us.sec;
 
+import com.stocknews.marketdata.us.sec.CompanyFacts.CompanySize;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -32,11 +33,16 @@ public final class EtfHoldingsDtos {
     }
 
     @Schema(description = "ids: ticker, legal entity identifier and CUSIP issuer, as far as known, to match companies between ETFs")
-    public record EtfCompany(String name, List<String> ids, BigDecimal weightPercent) {
+    public record EtfCompany(String name, List<String> ids, BigDecimal weightPercent,
+            @Schema(description = "Sector or industry as the provider writes it; missing when not known") String sector,
+            @Schema(description = "In US dollars, rough for a company with another currency; missing when not known")
+            BigDecimal marketCap,
+            @Schema(description = "Instead of marketCap, for companies listed only outside the US: LARGE from 10 billion US "
+                    + "dollars, MID from 2 billion, SMALL below") CompanySize size) {
     }
 
     public record EtfHoldingsResponse(
             @Schema(description = "One row per symbol, in request order") List<EtfHoldingsRow> rows,
-            @Schema(description = "Symbols being read in the background; ask again shortly") List<String> refreshing) {
+            @Schema(description = "Symbols being read, or whose companies are being looked up, in the background; ask again shortly") List<String> refreshing) {
     }
 }

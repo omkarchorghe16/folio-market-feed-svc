@@ -584,7 +584,20 @@
             },
             "type" : "array"
           },
+          "marketCap" : {
+            "description" : "In US dollars, rough for a company with another currency; missing when not known",
+            "type" : "number"
+          },
           "name" : {
+            "type" : "string"
+          },
+          "sector" : {
+            "description" : "Sector or industry as the provider writes it; missing when not known",
+            "type" : "string"
+          },
+          "size" : {
+            "description" : "Instead of marketCap, for companies listed only outside the US: LARGE from 10 billion US dollars, MID from 2 billion, SMALL below",
+            "enum" : [ "LARGE", "MID", "SMALL" ],
             "type" : "string"
           },
           "weightPercent" : {
@@ -613,7 +626,7 @@
       "EtfHoldingsResponse" : {
         "properties" : {
           "refreshing" : {
-            "description" : "Symbols being read in the background; ask again shortly",
+            "description" : "Symbols being read, or whose companies are being looked up, in the background; ask again shortly",
             "items" : {
               "type" : "string"
             },
