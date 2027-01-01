@@ -128,7 +128,7 @@ class AiRateLimitFilterTest {
     @Test
     void everyAiEndpointIsLimitedAndNothingElseIs() throws Exception {
         properties.setAiPerAddressPerMinute(1);
-        String[] limited = {"/api/crypto/analysis", "/api/etf-types/US/analysis", "/api/etfs/india/analysis",
+        String[] limited = {"/api/crypto/analysis", "/api/etf-types/US/analysis", "/api/etfs/india/analysis", "/api/etfs/us/splits/analysis",
             "/api/ipo/us/ABC1/analysis", "/api/mutual-funds/analysis", "/api/screener", "/api/stocks/india/analysis",
             "/api/research/sectors/3/analyses", "/api/research/sectors/3/industries/4/analyses"};
         int address = 0;

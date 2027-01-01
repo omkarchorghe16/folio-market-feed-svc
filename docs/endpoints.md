@@ -105,6 +105,11 @@ prices (`closes`: `date`, `close`) of two years, oldest first. `INDEX` is the S&
 include dividends. Source: Yahoo Finance's chart data (unofficial, no key), one symbol at a time in the background, saved in
 `price_histories` and reused 20 hours; one that fails keeps its saved prices and is tried again after an hour. An Indian company is looked for on NSE, then on BSE.
 
+**Size and sector split of ETFs.** `GET /api/etfs/{us|india}/splits?symbols=ONE,TWO` returns for each ETF with an estimate its `sizes` (`LARGE`, `MID`, `SMALL`) and
+`sectors` in percent that add up to 100, `source` and `generatedAt`. It never calls an AI provider: `SPLIT` is saved in `etf_splits`, `ANALYSIS` is worked out from the
+ETF's saved analysis when its stocks cover at least 60% of the fund. `POST /api/etfs/{us|india}/splits/analysis` with `{"etfs": [{"symbol": "ONE", "name": "Sample One ETF"}]}`
+(up to 20) asks the AI once for all of them, waits, saves the estimates for every user and returns them; an ETF the AI does not know is left out. 429 for a limit, 503 without an answer.
+
 **Holdings from a broker's file.** `POST /api/ai/holdings-files/us` and `/api/ai/holdings-files/india`, multipart: `file` (CSV, Excel, PDF,
 PNG, WebP or JPEG, up to 5 MB), `ownName` (repeatable: the person's own full names) and `provider`. Answers `holdings` (`symbol`, `name`,
 `assetType`, `quantity`, `averageCost`, `listed`), `notes`, `picture` and `shortened`. Nothing is saved or logged but the count of the AI

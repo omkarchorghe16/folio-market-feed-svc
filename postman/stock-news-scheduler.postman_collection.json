@@ -1115,6 +1115,27 @@
           "response": []
         },
         {
+          "name": "ETF Size and Sector Splits",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url}}/api/etfs/us/splits?symbols=SPY",
+            "description": "Saved estimates; never calls an AI provider."
+          },
+          "response": []
+        },
+        {
+          "name": "Estimate ETF Splits With AI",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"etfs\": [{\"symbol\": \"SPY\", \"name\": \"SPDR S&P 500 ETF Trust\"}]}"},
+            "url": "{{url}}/api/etfs/us/splits/analysis",
+            "description": "Uses AI quota: one request for up to 20 ETFs. Saved for every user."
+          },
+          "response": []
+        },
+        {
           "name": "Holdings From a Broker File",
           "request": {
             "method": "POST",

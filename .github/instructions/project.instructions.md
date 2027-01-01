@@ -195,6 +195,9 @@ are cached 30 minutes (`analysisNews`). Tapetide's free access has ended, so it 
   request per provider), saved per market, upper-case ticker and provider in `etf_fund_analyses`. Keep
   `etf-analysis-schema.json` in step with `EtfAnalysisContent`, `EtfAnalysisParser` and the Angular `EtfAnalysisContent`.
   The editable prompt `research/prompts/etf-analysis-prompt.txt` is the owner's once they replace the starter: never rewrite it.
+- ETF splits (`/api/etfs/{us|india}/splits`, `etf/EtfSplitService`): sizes and sectors of ETFs without a public report, one row per market and ticker in
+  `etf_splits`. Keep `etf-split-schema.json` in step with `EtfSplitContent` and the Angular `EtfSplitEstimate`; its sector names are those of the Angular
+  `sector-names.ts`. Short AI requests that the caller waits for go through `ai/AiRequestRunner` (provider order, limits, pauses).
 - Single stock analysis (`/api/stocks/{us|india}/analysis`, `stock/StockAnalysisService`, the watchlists' AI button):
   built like the single ETF analysis, saved per market, upper-case ticker and provider in `stock_ai_analyses`. Keep
   `stock-analysis-schema.json` in step with `StockAnalysisContent`, `StockAnalysisParser` and the Angular

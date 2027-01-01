@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Stock News Scheduler API** (1.0.0). 92 endpoints. `*` marks a required parameter.
+**Stock News Scheduler API** (1.0.0). 94 endpoints. `*` marks a required parameter.
 
 ## AI prompts
 
@@ -52,6 +52,8 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 |---|---|---|---|---|---|
 | GET | `/api/etfs/{market}/analysis` | Get an ETF's saved analyses | market* (path), symbol* (query) |  | 200 |
 | POST | `/api/etfs/{market}/analysis` | Ask an AI provider for a new ETF analysis | market* (path), provider (query) | EtfAnalysisRequest | 200 |
+| GET | `/api/etfs/{market}/splits` | Get the saved size and sector split of ETFs | market* (path), symbols* (query) |  | 200 |
+| POST | `/api/etfs/{market}/splits/analysis` | Ask an AI provider for the size and sector split of ETFs | market* (path), provider (query) | EtfSplitRequest | 200 |
 
 ## FMP Profiles
 

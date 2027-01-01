@@ -8,6 +8,7 @@ public final class AiEndpoints {
     public static final Pattern AI_POST = Pattern.compile("^/api/(crypto/analysis"
             + "|etf-types/[^/]+/analysis"
             + "|etfs/[^/]+/analysis"
+            + "|etfs/[^/]+/splits/analysis"
             + "|ipo/[^/]+/[^/]+/analysis"
             + "|mutual-funds/analysis"
             + "|screener"

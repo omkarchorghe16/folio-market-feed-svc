@@ -666,6 +666,81 @@
         },
         "type" : "object"
       },
+      "EtfName" : {
+        "properties" : {
+          "name" : {
+            "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{0,150}",
+            "type" : "string"
+          },
+          "symbol" : {
+            "minLength" : 1,
+            "pattern" : "[A-Za-z0-9.&$-]{1,30}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "symbol" ],
+        "type" : "object"
+      },
+      "EtfSplitRequest" : {
+        "properties" : {
+          "etfs" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EtfName"
+            },
+            "maxItems" : 20,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "etfs" ],
+        "type" : "object"
+      },
+      "EtfSplitRow" : {
+        "description" : "How one ETF is spread over company sizes and sectors, estimated by AI; the percents of each list add up to 100",
+        "properties" : {
+          "generatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "provider" : {
+            "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
+            "type" : "string"
+          },
+          "sectors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Weight"
+            },
+            "type" : "array"
+          },
+          "sizes" : {
+            "description" : "LARGE, MID and SMALL",
+            "items" : {
+              "$ref" : "#/components/schemas/Weight"
+            },
+            "type" : "array"
+          },
+          "source" : {
+            "enum" : [ "SPLIT", "ANALYSIS" ],
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "EtfSplitsResponse" : {
+        "description" : "Only the ETFs with an estimate, in request order",
+        "properties" : {
+          "rows" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EtfSplitRow"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "EtfTypeAnalysesResponse" : {
         "properties" : {
           "analyses" : {
@@ -4538,6 +4613,96 @@
           }
         },
         "summary" : "Ask an AI provider for a new ETF analysis",
+        "tags" : [ "ETFs" ]
+      }
+    },
+    "/api/etfs/{market}/splits" : {
+      "get" : {
+        "description" : "Never calls an AI provider. An ETF without a saved estimate gets one worked out from its saved analysis, when that lists enough of its stocks; others are left out.",
+        "operationId" : "getSplits",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "pattern" : "(?i)us|india",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "symbols",
+          "required" : true,
+          "schema" : {
+            "items" : {
+              "pattern" : "[A-Za-z0-9.&$-]{1,30}",
+              "type" : "string"
+            },
+            "maxItems" : 100,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtfSplitsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get the saved size and sector split of ETFs",
+        "tags" : [ "ETFs" ]
+      }
+    },
+    "/api/etfs/{market}/splits/analysis" : {
+      "post" : {
+        "description" : "Uses the provider's quota: one request for up to 20 ETFs. Waits for the answer, saves it for every user and returns it. An ETF the AI does not know is left out. provider: AUTO (default), or one of them. 429 for a limit, 503 without an answer.",
+        "operationId" : "requestSplits",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "pattern" : "(?i)us|india",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "provider",
+          "required" : false,
+          "schema" : {
+            "default" : "AUTO",
+            "enum" : [ "AUTO", "GEMINI", "GROQ", "CLAUDE" ],
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EtfSplitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EtfSplitsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ask an AI provider for the size and sector split of ETFs",
         "tags" : [ "ETFs" ]
       }
     },

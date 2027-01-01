@@ -14,6 +14,7 @@ removed, change it here in the same commit (`scripts/check-docs.sh` checks the c
 | `auth/SignedInFilter` | every `/api/**` call | 401 without a valid access token of folio-accounts-api (any role); `GET /api/digest/health` is open | — |
 | `digest/DigestController` | `/api/digest` | daily news digest on demand (`POST /run` is admin only, `auth/AdminOnlyFilter`) | sent_articles |
 | `job/JobController` | `/api/jobs` | the on and off switch of every scheduled job and its last run (admin only); every job is off until switched on (`JobSwitchService`) | job_switch |
+| `etf/EtfSplitController` | `/api/etfs/{market}/splits`, `/splits/analysis` | size and sector split of ETFs without a public report: the saved estimate, or else worked out from the saved ETF analysis; POST asks the AI (`ai/AiRequestRunner`) | etf_splits, etf_fund_analyses |
 | `etf/EtfAnalysisController` | `/api/etfs/{market}/analysis` | AI analysis of one ETF | etf_fund_analyses |
 | `etf/EtfTypeAnalysisController` | `/api/etf-types/{market}/analysis` | AI analysis of an ETF type | etf_type_analyses |
 | `ipo/IpoController` | `/api/ipo` | US (Finnhub) and India (Upstox) IPO lists and details | none |

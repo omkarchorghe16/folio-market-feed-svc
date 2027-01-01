@@ -1,0 +1,58 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "etfs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "symbol": { "type": "string" },
+          "isKnown": { "type": "boolean" },
+          "sizes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": { "type": "string", "enum": ["LARGE", "MID", "SMALL"] },
+                "percent": { "type": "number" }
+              },
+              "required": ["name", "percent"]
+            }
+          },
+          "sectors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "enum": [
+                    "Technology",
+                    "Healthcare",
+                    "Real estate",
+                    "Financials",
+                    "Communication services",
+                    "Industrials",
+                    "Utilities",
+                    "Energy",
+                    "Materials",
+                    "Consumer staples",
+                    "Consumer goods & retail"
+                  ]
+                },
+                "percent": { "type": "number" }
+              },
+              "required": ["name", "percent"]
+            }
+          }
+        },
+        "required": ["symbol", "isKnown", "sizes", "sectors"]
+      }
+    }
+  },
+  "required": ["etfs"]
+}

@@ -5,6 +5,7 @@ import com.stocknews.ai.AiApiCallRepository;
 import com.stocknews.ai.AiProvider;
 import com.stocknews.ai.AiProviderChoice;
 import com.stocknews.ai.AiProviderException;
+import com.stocknews.ai.AiRequestRunner;
 import com.stocknews.ai.AiSetting;
 import com.stocknews.ai.AiSettingRepository;
 import com.stocknews.ai.ResearchProperties;
@@ -107,8 +108,8 @@ class HoldingsFileServiceTest {
                 new ListedSymbolRow("CODE", "Code Limited", false, "NSE", "EQ", "INE004A01019"),
                 new ListedSymbolRow("GOLDETF", "Gold Fund ETF", true, "NSE", "EQ", "INF005A01012")));
         service = new HoldingsFileService(new HoldingsFileSwitches(settings), new HoldingsFileReader(),
-                new HoldingsFilePromptFactory(mapper), new HoldingsFileParser(mapper), symbols, List.of(groq, gemini), calls,
-                new ResearchProperties());
+                new HoldingsFilePromptFactory(mapper), new HoldingsFileParser(mapper), symbols,
+                new AiRequestRunner(List.of(groq, gemini), calls, new ResearchProperties()));
     }
 
     private ResearchRejectedException refused(byte[] file, AiProviderChoice choice) {
