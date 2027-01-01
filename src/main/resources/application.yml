@@ -197,6 +197,9 @@ nse:
   daily-pe-url: "https://nsearchives.nseindia.com/content/equities/peDetail/PE_{ddMMyy}.csv"
   daily-week52-url: "https://nsearchives.nseindia.com/content/CM_52_wk_High_low_{ddMMyyyy}.csv"
   daily-zip-url: "https://nsearchives.nseindia.com/archives/equities/bhavcopy/pr/PR{ddMMyy}.zip"
+  # Coming board meetings, and dividends, bonus shares and splits, of every company (stock_dates).
+  event-calendar-url: "https://www.nseindia.com/api/event-calendar?index=equities"
+  corporate-actions-url: "https://www.nseindia.com/api/corporates-corporateActions?index=equities"
   timeout-seconds: ${NSE_TIMEOUT_SECONDS:30}
   # Download once at startup when a list is not in the database yet.
   sync-on-startup: ${NSE_SYNC_ON_STARTUP:true}

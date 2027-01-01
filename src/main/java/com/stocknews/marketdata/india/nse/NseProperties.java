@@ -26,6 +26,9 @@ public class NseProperties {
             "https://nsearchives.nseindia.com/content/CM_52_wk_High_low_{ddMMyyyy}.csv";
     /** Holds, among others, the market cap file. */
     private String dailyZipUrl = "https://nsearchives.nseindia.com/archives/equities/bhavcopy/pr/PR{ddMMyy}.zip";
+    /** Coming board meetings of every company, and coming dividends, bonus shares and splits. */
+    private String eventCalendarUrl = "https://www.nseindia.com/api/event-calendar?index=equities";
+    private String corporateActionsUrl = "https://www.nseindia.com/api/corporates-corporateActions?index=equities";
     /** NSE rejects requests that do not look like they come from a browser. */
     private String userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
             + "(KHTML, like Gecko) Chrome/130.0 Safari/537.36";

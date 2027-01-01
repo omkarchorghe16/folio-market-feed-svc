@@ -2208,6 +2208,40 @@
         },
         "type" : "object"
       },
+      "PriceHistoryItem" : {
+        "description" : "Weekly closing prices of two years, oldest first; empty when none are known. Corrected for splits, without dividends",
+        "properties" : {
+          "closes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WeekClose"
+            },
+            "type" : "array"
+          },
+          "symbol" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PriceHistoryResponse" : {
+        "properties" : {
+          "refreshing" : {
+            "description" : "Symbols being read in the background; ask again shortly",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "rows" : {
+            "description" : "One row per symbol, in request order",
+            "items" : {
+              "$ref" : "#/components/schemas/PriceHistoryItem"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "ProviderStatus" : {
         "properties" : {
           "configured" : {
@@ -2939,6 +2973,63 @@
         "required" : [ "symbol" ],
         "type" : "object"
       },
+      "StockDate" : {
+        "description" : "A day that matters to who holds the stock. detail: what the exchange announced, or null. isExpected: worked out from earlier payments, not announced",
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "isExpected" : {
+            "type" : "boolean"
+          },
+          "kind" : {
+            "enum" : [ "RESULTS", "EX_DIVIDEND", "BONUS", "SPLIT", "MEETING", "OTHER" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "StockDatesItem" : {
+        "description" : "The coming dates of one stock, soonest first. isKnown: false when they could not be read yet, so an empty list does not mean that there are none",
+        "properties" : {
+          "dates" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StockDate"
+            },
+            "type" : "array"
+          },
+          "isKnown" : {
+            "type" : "boolean"
+          },
+          "symbol" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "StockDatesResponse" : {
+        "properties" : {
+          "refreshing" : {
+            "description" : "Symbols being read in the background; ask again shortly",
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "rows" : {
+            "description" : "One row per symbol, in request order",
+            "items" : {
+              "$ref" : "#/components/schemas/StockDatesItem"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "StockRequest" : {
         "properties" : {
           "sectorId" : {
@@ -3043,6 +3134,23 @@
           }
         },
         "required" : [ "enabled" ],
+        "type" : "object"
+      },
+      "SymbolsRequest" : {
+        "description" : "Symbols of one market; INDEX is its main index (S&P 500 or Nifty 50)",
+        "properties" : {
+          "symbols" : {
+            "items" : {
+              "minLength" : 1,
+              "pattern" : "(?i)[A-Z0-9][A-Z0-9&._-]{0,29}",
+              "type" : "string"
+            },
+            "maxItems" : 500,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "symbols" ],
         "type" : "object"
       },
       "SyncResult" : {
@@ -3675,6 +3783,18 @@
               "type" : "string"
             },
             "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "WeekClose" : {
+        "properties" : {
+          "close" : {
+            "type" : "number"
+          },
+          "date" : {
+            "format" : "date",
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -5377,6 +5497,82 @@
           }
         },
         "summary" : "The companies US ETFs hold",
+        "tags" : [ "Market data" ]
+      }
+    },
+    "/api/market/{market}/dates" : {
+      "post" : {
+        "description" : "The next 120 days. US results from Finnhub, Indian board meetings and corporate actions from NSE; the next ex-dividend day is worked out from earlier payments (isExpected) when none is announced. Answers at once with what is saved; ask again while 'refreshing' lists symbols.",
+        "operationId" : "getDates",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SymbolsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StockDatesResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Coming results, dividends and other dates of stocks",
+        "tags" : [ "Market data" ]
+      }
+    },
+    "/api/market/{market}/history" : {
+      "post" : {
+        "description" : "Of stocks, ETFs and, with the symbol INDEX, the S&P 500 or the Nifty 50. From Yahoo Finance, read at most once a day. Answers at once with what is saved; ask again while 'refreshing' lists symbols.",
+        "operationId" : "getHistories",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SymbolsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PriceHistoryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Weekly prices of two years",
         "tags" : [ "Market data" ]
       }
     },

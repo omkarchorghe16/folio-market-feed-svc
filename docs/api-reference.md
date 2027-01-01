@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Stock News Scheduler API** (1.0.0). 87 endpoints. `*` marks a required parameter.
+**Stock News Scheduler API** (1.0.0). 89 endpoints. `*` marks a required parameter.
 
 ## AI prompts
 
@@ -107,6 +107,8 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/market/india` | Combined India (NSE) market data |  | IndiaMarketRequest | 200 |
 | POST | `/api/market/us` | Combined US market data |  | UsMarketRequest | 200 |
 | POST | `/api/market/us/etf-holdings` | The companies US ETFs hold |  | EtfHoldingsRequest | 200 |
+| POST | `/api/market/{market}/dates` | Coming results, dividends and other dates of stocks | market* (path) | SymbolsRequest | 200 |
+| POST | `/api/market/{market}/history` | Weekly prices of two years | market* (path) | SymbolsRequest | 200 |
 
 ## Mutual funds
 

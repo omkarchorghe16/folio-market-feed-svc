@@ -1096,6 +1096,82 @@
           "response": []
         },
         {
+          "name": "US Stock Dates",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"symbols\": [\"AAPL\", \"MSFT\"]}"
+            },
+            "url": "{{url}}/api/market/us/dates",
+            "description": "Results and ex-dividend days of the next 120 days. isExpected: worked out from earlier payments."
+          },
+          "response": []
+        },
+        {
+          "name": "India Stock Dates",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"symbols\": [\"TCS\", \"RELIANCE\"]}"
+            },
+            "url": "{{url}}/api/market/india/dates",
+            "description": "Board meetings and corporate actions of the next 120 days, from NSE."
+          },
+          "response": []
+        },
+        {
+          "name": "US Price History",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"symbols\": [\"AAPL\", \"INDEX\"]}"
+            },
+            "url": "{{url}}/api/market/us/history",
+            "description": "Weekly closing prices of two years; INDEX is the S&P 500."
+          },
+          "response": []
+        },
+        {
+          "name": "India Price History",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"symbols\": [\"TCS\", \"INDEX\"]}"
+            },
+            "url": "{{url}}/api/market/india/history",
+            "description": "Weekly closing prices of two years; INDEX is the Nifty 50."
+          },
+          "response": []
+        },
+        {
           "name": "Combined India Market Data",
           "request": {
             "method": "POST",

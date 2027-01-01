@@ -92,6 +92,19 @@ the rest Finnhub's company profile is fetched in the background, one call a comp
 stays in `refreshing`). Companies listed only outside the US come from `src/main/resources/foreign-companies.csv`, kept by hand: add one there when the
 Portfolio page shows its sector or size as not known.
 
+**Coming dates of stocks.** `POST /api/market/us/dates` and `/api/market/india/dates` with `{"symbols": ["CHIP"]}` (up to 500) return for
+each stock its `dates` of the next 120 days, soonest first: `kind` (`RESULTS`, `EX_DIVIDEND`, `BONUS`, `SPLIT`, `MEETING`, `OTHER`), `date`,
+`detail` (what the exchange wrote, or null) and `isExpected`. US results come from Finnhub's earnings calendar, one call a stock; Indian
+board meetings and corporate actions from two public NSE lists that hold every company. Saved in `stock_dates`, reused 12 hours, read in the
+background meanwhile listed in `refreshing`. When no dividend is announced, the next ex-dividend day is worked out from the rhythm of the
+earlier ones and marked `isExpected: true`; nothing is expected when the rhythm is irregular or a payment is overdue. `isKnown: false` means
+that the announced dates could not be read yet.
+
+**Price history.** `POST /api/market/us/history` and `/api/market/india/history` with `{"symbols": ["CHIP", "INDEX"]}` return weekly closing
+prices (`closes`: `date`, `close`) of two years, oldest first. `INDEX` is the S&P 500 or the Nifty 50. Prices are corrected for splits and do not
+include dividends. Source: Yahoo Finance's chart data (unofficial, no key), one symbol at a time in the background, saved in
+`price_histories` and reused 20 hours; one that fails keeps its saved prices and is tried again after an hour. An Indian company is looked for on NSE, then on BSE.
+
 **Combined India market data.** `POST /api/market/india` with `{"symbols": ["RELIANCE", "M&M"], "details": false}`
 works the same way with Upstox and Tapetide. Quotes older than 50 seconds are refreshed (up to 500 symbols in one
 Upstox call), and with `details` Tapetide profiles older than a day and, for those, Upstox ratios. `company` holds the
