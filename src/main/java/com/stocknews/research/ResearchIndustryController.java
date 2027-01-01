@@ -25,7 +25,8 @@ public class ResearchIndustryController {
     private final ResearchIndustryService researchIndustryService;
 
     @GetMapping
-    @Operation(summary = "List the industries of a sector, A to Z")
+    @Operation(summary = "List the industries of a sector, A to Z",
+            description = "The industries that can be analysed on their own below the sector on the Sectors page.")
     public List<ResearchIndustryResponse> listIndustries(@PathVariable Integer sectorId,
             @RequestParam SectorMarket market) {
         return researchIndustryService.listIndustries(sectorId, market);

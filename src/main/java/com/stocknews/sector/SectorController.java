@@ -42,31 +42,37 @@ public class SectorController {
     }
 
     @GetMapping
-    @Operation(summary = "List sectors of both markets")
+    @Operation(summary = "List sectors of both markets",
+            description = "Every stock sector, whichever market it is offered for. Give market to get one market's "
+                    + "list.")
     public List<SectorResponse> findAll() {
         return sectorService.findAll();
     }
 
     @GetMapping(params = "market")
-    @Operation(summary = "List the sectors of one market, A to Z")
+    @Operation(summary = "List the sectors of one market, A to Z",
+            description = "The stock sectors offered for the market. Without market the call returns those of both.")
     public List<SectorResponse> findByMarket(@RequestParam SectorMarket market) {
         return sectorService.findByMarket(market);
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Get a sector by ID")
+    @Operation(summary = "Get a sector by ID",
+            description = "404 for an unknown ID.")
     public SectorResponse findById(@PathVariable Integer id) {
         return sectorService.findById(id);
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Update a sector")
+    @Operation(summary = "Update a sector",
+            description = "Changes the name only. 409 when another sector has it, 404 for an unknown ID.")
     public SectorResponse update(@PathVariable Integer id, @Valid @RequestBody SectorRequest request) {
         return sectorService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
-    @Operation(summary = "Delete a sector")
+    @Operation(summary = "Delete a sector",
+            description = "409 while the sector still has stocks: delete or move them first. 404 for an unknown ID.")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
         sectorService.delete(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();

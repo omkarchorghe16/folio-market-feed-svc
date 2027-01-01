@@ -10,6 +10,7 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.stocknews.digest.DigestController;
 import com.stocknews.digest.DigestService;
+import com.stocknews.job.JobSwitchService;
 import com.stocknews.prompt.PromptController;
 import com.stocknews.prompt.PromptService;
 import org.junit.jupiter.api.Test;
@@ -56,6 +57,8 @@ class SignedInCallsTest {
 
     @Autowired
     private MockMvc mvc;
+    @MockitoBean
+    private JobSwitchService jobs;
     @MockitoBean
     private PromptService prompts;
     @MockitoBean

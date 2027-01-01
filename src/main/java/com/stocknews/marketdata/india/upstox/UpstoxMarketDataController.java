@@ -38,7 +38,9 @@ public class UpstoxMarketDataController {
     private final UpstoxFundamentalsService upstoxFundamentalsService;
 
     @GetMapping("/quotes")
-    @Operation(summary = "Upstox live quotes, saved to PostgreSQL; unknown symbols are logged and skipped")
+    @Operation(summary = "Upstox live quotes, saved to PostgreSQL; unknown symbols are logged and skipped",
+            description = "The latest prices of at most 500 symbols. The India watchlist falls back on it when the "
+                    + "combined data has no price.")
     public List<UpstoxStockQuoteResponse> getQuotes(
             @Parameter(description = "Trading symbols, repeated or comma-separated", example = "RELIANCE,TCS")
             @RequestParam(required = false) @Size(max = 500) List<String> symbols,

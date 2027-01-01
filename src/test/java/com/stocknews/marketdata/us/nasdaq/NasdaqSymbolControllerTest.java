@@ -1,5 +1,7 @@
 package com.stocknews.marketdata.us.nasdaq;
 
+import com.stocknews.job.JobSwitchService;
+import com.stocknews.job.ScheduledJob;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -10,7 +12,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.function.Supplier;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -24,6 +29,9 @@ class NasdaqSymbolControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private JobSwitchService jobs;
 
     @MockitoBean
     private NasdaqSymbolService nasdaqSymbolService;
@@ -75,6 +83,7 @@ class NasdaqSymbolControllerTest {
 
     @Test
     void syncReturnsCounts() throws Exception {
+        when(jobs.runByHand(eq(ScheduledJob.US_SYMBOLS), any())).thenAnswer(call -> call.<Supplier<?>>getArgument(1).get());
         when(nasdaqSymbolService.refreshSymbolLists())
                 .thenReturn(new NasdaqSymbolService.SyncResult(9000, 4200, Instant.parse("2026-11-21T11:00:00Z")));
 

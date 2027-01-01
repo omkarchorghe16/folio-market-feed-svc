@@ -15,6 +15,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -53,5 +55,47 @@ class OpenApiSnapshotTest {
         assertThat(Files.readString(SNAPSHOT, StandardCharsets.UTF_8))
                 .as("docs/openapi.json is out of date; run: mvn test -Dtest=OpenApiSnapshotTest -Dopenapi.update=true")
                 .isEqualTo(current);
+    }
+
+    /** Swagger must explain every endpoint, parameter and request field: in an annotation or in openapi/descriptions.properties. */
+    @Test
+    void everythingACallerNeedsIsDescribed() throws Exception {
+        JsonNode document = JsonMapper.builder().build().readTree(mvc.perform(get("/v3/api-docs")).andReturn()
+                .getResponse().getContentAsString(StandardCharsets.UTF_8));
+        List<String> missing = new ArrayList<>();
+        document.get("paths").properties().forEach(path -> path.getValue().properties().forEach(call -> {
+            String name = call.getKey() + " " + path.getKey();
+            for (String text : List.of("summary", "description")) {
+                if (call.getValue().path(text).asString("").isBlank()) {
+                    missing.add(name + ": " + text);
+                }
+            }
+            for (JsonNode parameter : call.getValue().path("parameters")) {
+                if (parameter.path("description").asString("").isBlank()) {
+                    missing.add(name + ": parameter " + parameter.path("name").asString(""));
+                }
+            }
+        }));
+        document.get("components").get("schemas").properties().stream().filter(schema -> schema.getKey().endsWith("Request"))
+                .forEach(schema -> schema.getValue().path("properties").properties().forEach(field -> {
+                    if (field.getValue().path("description").asString("").isBlank()) {
+                        missing.add(schema.getKey() + "." + field.getKey());
+                    }
+                }));
+        assertThat(missing).isEmpty();
+    }
+
+    /** The Authorize button of Swagger sends the access token with every call that needs one. */
+    @Test
+    void swaggerSendsTheAccessTokenExceptToOpenCalls() throws Exception {
+        JsonNode document = JsonMapper.builder().build().readTree(mvc.perform(get("/v3/api-docs")).andReturn()
+                .getResponse().getContentAsString(StandardCharsets.UTF_8));
+        assertThat(document.at("/components/securitySchemes/accessToken/scheme").asString("")).isEqualTo("bearer");
+        assertThat(document.at("/security/0").has("accessToken")).isTrue();
+        document.get("paths").properties().forEach(path -> path.getValue().properties().forEach(call -> {
+            JsonNode own = call.getValue().path("security");
+            boolean open = own.isArray() && own.isEmpty();
+            assertThat(open).as(call.getKey() + " " + path.getKey()).isEqualTo(path.getKey().equals("/api/digest/health"));
+        }));
     }
 }

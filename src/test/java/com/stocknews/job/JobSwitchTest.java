@@ -9,6 +9,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 // A database of its own: the shared one loses its tables when another test's context closes.
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:job_switch;MODE=PostgreSQL;DB_CLOSE_DELAY=-1")
@@ -58,5 +59,21 @@ class JobSwitchTest {
 
         service.failedLater(ScheduledJob.US_SYMBOLS);
         assertThat(failed.count()).isEqualTo(before + 2);
+    }
+
+    @Test
+    void aRunByHandIsSavedBesideTheScheduledOneAndWorksWhileTheJobIsOff() {
+        assertThat(service.runByHand(ScheduledJob.INDIA_SYMBOLS, () -> "done")).isEqualTo("done");
+        assertThat(service.list().get(2)).satisfies(job -> {
+            assertThat(job.enabled()).isFalse();
+            assertThat(job.lastManualRunAt()).isNotNull();
+            assertThat(job.lastManualRunOk()).isTrue();
+            assertThat(job.lastRunAt()).isNull();
+        });
+
+        assertThatThrownBy(() -> service.runByHand(ScheduledJob.INDIA_SYMBOLS, () -> {
+            throw new IllegalStateException("provider away");
+        })).hasMessage("provider away");
+        assertThat(service.list().get(2).lastManualRunOk()).isFalse();
     }
 }

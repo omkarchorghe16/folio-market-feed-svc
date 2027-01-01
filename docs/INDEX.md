@@ -27,6 +27,10 @@ Open the one file that answers your question; do not read the whole README.
 | Provider, main flow, technology or design decision | `docs/architecture.md`; a feature or package also `docs/features.md` |
 | Run, Docker, Kubernetes or CI step | `docs/setup-and-run.md` |
 
+Every endpoint, parameter and request field needs a description in Swagger: `@Operation(description = ...)` for the endpoint, and an annotation or
+`src/main/resources/openapi/descriptions.properties` (read by `common/config/OpenApiDescriptions`) for the others. `OpenApiSnapshotTest` names what is
+missing.
+
 After changing an endpoint run `mvn test -Dtest=OpenApiSnapshotTest -Dopenapi.update=true` and
 `python3 scripts/openapi-to-md.py`, and commit `docs/openapi.json` and `docs/api-reference.md`; the unit test and the docs
 check fail when they are stale.

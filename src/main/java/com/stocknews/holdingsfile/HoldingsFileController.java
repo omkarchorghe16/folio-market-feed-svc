@@ -48,7 +48,9 @@ public class HoldingsFileController {
     }
 
     @GetMapping("/types")
-    @Operation(summary = "The file types an import accepts")
+    @Operation(summary = "The file types an import accepts",
+            description = "CSV, Excel, PDF, screenshot and photo, each with its switch. The import popup of the "
+                    + "Portfolio page offers only those that are on.")
     public List<TypeSwitch> types() {
         return switches.list();
     }

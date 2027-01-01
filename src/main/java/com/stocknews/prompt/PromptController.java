@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** The AI analysis prompts edited on the Admin page. The app has no login, so anyone who reaches it can edit them. */
+/** The AI analysis prompts edited on the Admin page. Only an admin may call them (AdminOnlyFilter). */
 @RestController
 @RequestMapping("/api/prompts")
 @RequiredArgsConstructor
@@ -27,25 +27,33 @@ public class PromptController {
     private final PromptService promptService;
 
     @GetMapping
-    @Operation(summary = "List the editable prompts")
+    @Operation(summary = "List the editable prompts",
+            description = "Admin only. Every AI prompt with its title, what it is used for, and whether an own text "
+                    + "is saved.")
     public List<Summary> findAll() {
         return promptService.findAll();
     }
 
     @GetMapping("/{key}")
-    @Operation(summary = "Get the prompt in use")
+    @Operation(summary = "Get the prompt in use",
+            description = "Admin only. The saved text, or the built-in one when none is saved, with the "
+                    + "placeholders it may hold. 404 for an unknown key.")
     public Detail find(@PathVariable String key) {
         return promptService.find(key);
     }
 
     @PutMapping("/{key}")
-    @Operation(summary = "Create or replace the saved prompt, in the database and in its text file")
+    @Operation(summary = "Create or replace the saved prompt",
+            description = "Admin only. The text is used from the next analysis on. Saved analyses are kept. 404 for "
+                    + "an unknown key.")
     public Detail save(@PathVariable String key, @Valid @RequestBody SaveRequest request) {
         return promptService.save(key, request.content());
     }
 
     @DeleteMapping("/{key}")
-    @Operation(summary = "Delete the saved prompt and go back to the text before the first save")
+    @Operation(summary = "Delete the saved prompt and go back to the built-in text",
+            description = "Admin only. The built-in text is in use again from the next analysis on. Saved analyses "
+                    + "are kept.")
     public Detail delete(@PathVariable String key) {
         return promptService.delete(key);
     }

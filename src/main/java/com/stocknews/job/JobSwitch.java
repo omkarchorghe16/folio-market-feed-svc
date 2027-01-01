@@ -10,7 +10,7 @@ import lombok.Setter;
 
 import java.time.Instant;
 
-/** Whether one scheduled job may run, and how its last scheduled run went. No row means off and never run. */
+/** Whether one scheduled job may run, and how its last runs went, by schedule and by hand. No row means off and never run. */
 @Entity
 @Table(name = "job_switch")
 @Getter
@@ -31,6 +31,12 @@ public class JobSwitch {
 
     @Column(name = "last_run_ok")
     private Boolean lastRunOk;
+
+    @Column(name = "last_manual_run_at")
+    private Instant lastManualRunAt;
+
+    @Column(name = "last_manual_run_ok")
+    private Boolean lastManualRunOk;
 
     public JobSwitch(String job) {
         this.job = job;

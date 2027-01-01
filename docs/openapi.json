@@ -266,10 +266,12 @@
       "BulkStockRequest" : {
         "properties" : {
           "sectorId" : {
+            "description" : "ID of the sector to add them to",
             "format" : "int32",
             "type" : "integer"
           },
           "tickers" : {
+            "description" : "The tickers to add, at least one; those already in the sector are skipped",
             "items" : {
               "maxLength" : 20,
               "minLength" : 0,
@@ -386,9 +388,11 @@
       "ClaudeUpdate" : {
         "properties" : {
           "enabled" : {
+            "description" : "Whether admins may use Claude",
             "type" : "boolean"
           },
           "model" : {
+            "description" : "The Claude model to use, from the models that the GET call lists",
             "minLength" : 1,
             "type" : "string"
           }
@@ -439,19 +443,23 @@
       "CryptoAnalysisRequest" : {
         "properties" : {
           "kind" : {
+            "description" : "COIN or GROUP",
             "enum" : [ "COIN", "GROUP" ],
             "type" : "string"
           },
           "name" : {
+            "description" : "Name of the coin or the group",
             "minLength" : 1,
             "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{1,100}",
             "type" : "string"
           },
           "symbol" : {
+            "description" : "Ticker of the coin; needed for a coin, not used for a group",
             "pattern" : "[A-Za-z0-9]{1,30}",
             "type" : "string"
           },
           "symbols" : {
+            "description" : "Tickers of the coins in the group; may be empty",
             "items" : {
               "pattern" : "[A-Za-z0-9]{1,30}",
               "type" : "string"
@@ -554,15 +562,18 @@
       "EtfAnalysisRequest" : {
         "properties" : {
           "name" : {
+            "description" : "Name of the ETF; may be empty",
             "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{0,150}",
             "type" : "string"
           },
           "symbol" : {
+            "description" : "Ticker of the ETF, for example SPY or NIFTYBEES",
             "minLength" : 1,
             "pattern" : "[A-Za-z0-9.&$-]{1,30}",
             "type" : "string"
           },
           "types" : {
+            "description" : "Names of the ETF types it is listed in",
             "items" : {
               "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{1,100}",
               "type" : "string"
@@ -610,6 +621,7 @@
         "description" : "US ETFs to return the holdings of",
         "properties" : {
           "symbols" : {
+            "description" : "US ETF tickers, 1 to 50",
             "items" : {
               "minLength" : 1,
               "pattern" : "(?i)[A-Z0-9][A-Z0-9.-]{0,19}",
@@ -669,10 +681,12 @@
       "EtfName" : {
         "properties" : {
           "name" : {
+            "description" : "Name of the ETF",
             "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{0,150}",
             "type" : "string"
           },
           "symbol" : {
+            "description" : "Ticker of the ETF",
             "minLength" : 1,
             "pattern" : "[A-Za-z0-9.&$-]{1,30}",
             "type" : "string"
@@ -684,6 +698,7 @@
       "EtfSplitRequest" : {
         "properties" : {
           "etfs" : {
+            "description" : "The ETFs to estimate",
             "items" : {
               "$ref" : "#/components/schemas/EtfName"
             },
@@ -781,11 +796,13 @@
       "EtfTypeAnalysisRequest" : {
         "properties" : {
           "name" : {
+            "description" : "Name of the ETF type, for example S&P 500",
             "minLength" : 1,
             "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{1,100}",
             "type" : "string"
           },
           "symbols" : {
+            "description" : "Tickers of the ETFs listed in the type; may be empty",
             "items" : {
               "pattern" : "[A-Za-z0-9.&$-]{1,30}",
               "type" : "string"
@@ -1893,26 +1910,42 @@
       "JobStatus" : {
         "properties" : {
           "description" : {
+            "description" : "What the job does, which pages use its data and what happens when it fails",
             "type" : "string"
           },
           "enabled" : {
+            "description" : "Whether it runs at its times; off until an admin switches it on",
             "type" : "boolean"
           },
           "job" : {
+            "description" : "The job's name, as used in the path of PUT /api/jobs/{job}",
             "enum" : [ "DIGEST", "US_SYMBOLS", "INDIA_SYMBOLS", "MUTUAL_FUND_LIST", "MUTUAL_FUND_DETAILS" ],
             "type" : "string"
           },
+          "lastManualRunAt" : {
+            "description" : "When an admin last ran it by hand; null when nobody did",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "lastManualRunOk" : {
+            "description" : "Whether that run by hand succeeded; null when nobody ran it",
+            "type" : "boolean"
+          },
           "lastRunAt" : {
+            "description" : "When it last ran by its schedule; null when it never did",
             "format" : "date-time",
             "type" : "string"
           },
           "lastRunOk" : {
+            "description" : "Whether that scheduled run succeeded; null when it never ran",
             "type" : "boolean"
           },
           "schedule" : {
+            "description" : "When it runs by default, in words, with the time zone",
             "type" : "string"
           },
           "title" : {
+            "description" : "The job's name in words",
             "type" : "string"
           }
         },
@@ -1921,6 +1954,7 @@
       "JobUpdate" : {
         "properties" : {
           "enabled" : {
+            "description" : "true lets the job run at its times, false stops it",
             "type" : "boolean"
           }
         },
@@ -2425,16 +2459,19 @@
       "ResearchIndustryRequest" : {
         "properties" : {
           "description" : {
+            "description" : "What it covers, in one line; optional",
             "maxLength" : 300,
             "minLength" : 0,
             "pattern" : "[^\\p{Cntrl}]*",
             "type" : "string"
           },
           "market" : {
+            "description" : "US or INDIA",
             "enum" : [ "US", "INDIA" ],
             "type" : "string"
           },
           "name" : {
+            "description" : "Name of the industry",
             "maxLength" : 80,
             "minLength" : 0,
             "pattern" : "[\\p{L}\\p{N} &/+.,'()-]*",
@@ -2476,16 +2513,19 @@
       "ResearchSectorRequest" : {
         "properties" : {
           "description" : {
+            "description" : "What it covers, in one line; optional",
             "maxLength" : 300,
             "minLength" : 0,
             "pattern" : "[^\\p{Cntrl}]*",
             "type" : "string"
           },
           "market" : {
+            "description" : "US or INDIA",
             "enum" : [ "US", "INDIA" ],
             "type" : "string"
           },
           "name" : {
+            "description" : "Name of the sector, at most 80 characters",
             "maxLength" : 80,
             "minLength" : 0,
             "pattern" : "[\\p{L}\\p{N} &/+.,'()-]*",
@@ -2689,6 +2729,7 @@
       "SaveRequest" : {
         "properties" : {
           "content" : {
+            "description" : "The whole text of the prompt, at most 100,000 characters",
             "maxLength" : 100000,
             "minLength" : 0,
             "type" : "string"
@@ -2717,46 +2758,57 @@
       "ScreenerRequest" : {
         "properties" : {
           "debtToEquity" : {
+            "description" : "Band for debt to equity, in words; empty for any",
             "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:-]{0,60}",
             "type" : "string"
           },
           "dividendYield" : {
+            "description" : "Band for the dividend yield, in words; empty for any",
             "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:-]{0,60}",
             "type" : "string"
           },
           "idea" : {
+            "description" : "Free words from the search box, at most 150 characters; may be empty",
             "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:;-]{0,150}",
             "type" : "string"
           },
           "industry" : {
+            "description" : "Industry to search in; empty for any",
             "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:-]{0,60}",
             "type" : "string"
           },
           "market" : {
+            "description" : "US or INDIA",
             "enum" : [ "US", "INDIA" ],
             "type" : "string"
           },
           "marketCap" : {
+            "description" : "Band for the company size, in words; empty for any",
             "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:-]{0,60}",
             "type" : "string"
           },
           "peRatio" : {
+            "description" : "Band for the price to earnings ratio, in words; empty for any",
             "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:-]{0,60}",
             "type" : "string"
           },
           "profitMargin" : {
+            "description" : "Band for the net profit margin, such as Above 15%; empty for any",
             "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:-]{0,60}",
             "type" : "string"
           },
           "revenueGrowth" : {
+            "description" : "Band for the yearly revenue growth, such as Above 10%; empty for any",
             "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:-]{0,60}",
             "type" : "string"
           },
           "roe" : {
+            "description" : "Band for the return on equity, in words; empty for any",
             "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:-]{0,60}",
             "type" : "string"
           },
           "sector" : {
+            "description" : "Sector to search in; empty for any",
             "pattern" : "[\\p{L}\\p{N} /&()+.,'%<>=:-]{0,60}",
             "type" : "string"
           }
@@ -2841,10 +2893,12 @@
       "SectorRequest" : {
         "properties" : {
           "market" : {
+            "description" : "US (default) or INDIA",
             "enum" : [ "US", "INDIA" ],
             "type" : "string"
           },
           "sectorName" : {
+            "description" : "Name of the sector",
             "maxLength" : 100,
             "minLength" : 0,
             "type" : "string"
@@ -3055,23 +3109,28 @@
       "StockAnalysisRequest" : {
         "properties" : {
           "industry" : {
+            "description" : "Industry the watchlist shows; may be empty",
             "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{0,150}",
             "type" : "string"
           },
           "name" : {
+            "description" : "Name of the company; may be empty",
             "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{0,150}",
             "type" : "string"
           },
           "sector" : {
+            "description" : "Sector the watchlist shows; may be empty",
             "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{0,150}",
             "type" : "string"
           },
           "symbol" : {
+            "description" : "Ticker of the stock",
             "minLength" : 1,
             "pattern" : "[A-Za-z0-9.&$^-]{1,30}",
             "type" : "string"
           },
           "watchlists" : {
+            "description" : "Names of the watchlists that hold it, as a hint of its niche; may be empty",
             "pattern" : "[\\p{L}\\p{N} /&()+.,'%:-]{0,150}",
             "type" : "string"
           }
@@ -3139,10 +3198,12 @@
       "StockRequest" : {
         "properties" : {
           "sectorId" : {
+            "description" : "ID of the sector it belongs to",
             "format" : "int32",
             "type" : "integer"
           },
           "ticker" : {
+            "description" : "Ticker of the stock; saved in capitals",
             "maxLength" : 20,
             "minLength" : 0,
             "type" : "string"
@@ -3236,6 +3297,7 @@
       "SwitchUpdate" : {
         "properties" : {
           "enabled" : {
+            "description" : "true switches it on, false off",
             "type" : "boolean"
           }
         },
@@ -3246,6 +3308,7 @@
         "description" : "Symbols of one market; INDEX is its main index (S&P 500 or Nifty 50)",
         "properties" : {
           "symbols" : {
+            "description" : "Tickers of one market, 1 to 500",
             "items" : {
               "minLength" : 1,
               "pattern" : "(?i)[A-Z0-9][A-Z0-9&._-]{0,29}",
@@ -3994,10 +4057,18 @@
         },
         "type" : "object"
       }
+    },
+    "securitySchemes" : {
+      "accessToken" : {
+        "bearerFormat" : "JWT",
+        "description" : "The access token of a sign in. Run POST /api/v1/auth/login (or /api/v1/auth/admin/login) in the Swagger of folio-accounts-api, copy accessToken from the answer and paste it here, without the word Bearer. It is valid for a few minutes.",
+        "scheme" : "bearer",
+        "type" : "http"
+      }
     }
   },
   "info" : {
-    "description" : "Stock news digest and multi-provider stock profile API",
+    "description" : "Market data, AI analyses and news of Folio Pro: combined US and India market data, symbol lists, IPOs, ETFs, mutual funds, the AI analyses with their prompts and providers, the news digest and the switches of the scheduled jobs. Every call except GET /api/digest/health needs \"Authorization: Bearer\" with an access token of folio-accounts-api (401 without one); a call marked \"Admin only\" needs an admin's (403).",
     "title" : "Stock News Scheduler API",
     "version" : "1.0.0"
   },
@@ -4005,6 +4076,7 @@
   "paths" : {
     "/api/ai/holdings-files/types" : {
       "get" : {
+        "description" : "CSV, Excel, PDF, screenshot and photo, each with its switch. The import popup of the Portfolio page offers only those that are on.",
         "operationId" : "types",
         "responses" : {
           "200" : {
@@ -4030,6 +4102,7 @@
         "description" : "Admin only. Applies to the next file.",
         "operationId" : "updateType",
         "parameters" : [ {
+          "description" : "The file type: CSV, EXCEL, PDF, SCREENSHOT or PHOTO",
           "in" : "path",
           "name" : "type",
           "required" : true,
@@ -4072,6 +4145,7 @@
         "description" : "CSV, Excel, PDF, PNG, WebP or JPEG, up to 5 MB. Personal details that are recognised are taken out of the text before the AI gets it; 'ownName' (repeatable) names the person's own full names to take out as well. A picture or a scanned PDF goes to the AI as it is. Nothing is saved. 415 for a type that is switched off.",
         "operationId" : "analyze",
         "parameters" : [ {
+          "description" : "Country: US or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -4079,6 +4153,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "The person's own full name, to take out of the text before the AI reads it; can be repeated",
           "in" : "query",
           "name" : "ownName",
           "required" : false,
@@ -4089,6 +4164,7 @@
             "type" : "array"
           }
         }, {
+          "description" : "Who writes it: AUTO (default; Gemini, then Groq), GEMINI, GROQ or CLAUDE (paid, admins only)",
           "in" : "query",
           "name" : "provider",
           "required" : false,
@@ -4226,6 +4302,7 @@
         "description" : "Admin only. A provider that is off is skipped by every new analysis; saved analyses are kept.",
         "operationId" : "update_3",
         "parameters" : [ {
+          "description" : "The AI provider to switch: GEMINI, GROQ or CLAUDE",
           "in" : "path",
           "name" : "provider",
           "required" : true,
@@ -4288,6 +4365,7 @@
         "description" : "Admin only. kind is stock, etf, etf-type, sector, crypto, ipo, mutual-fund or screener; provider and generatedAt are those of the analysis. 404 for an analysis written before answers were kept.",
         "operationId" : "raw",
         "parameters" : [ {
+          "description" : "What was analysed: stock, etf, etf-type, sector, crypto, ipo, mutual-fund or screener",
           "in" : "query",
           "name" : "kind",
           "required" : true,
@@ -4295,6 +4373,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "The provider that wrote the analysis: GEMINI, GROQ or CLAUDE",
           "in" : "query",
           "name" : "provider",
           "required" : true,
@@ -4303,6 +4382,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "The time of the analysis, exactly as the analysis call returned it",
           "in" : "query",
           "name" : "generatedAt",
           "required" : true,
@@ -4332,6 +4412,7 @@
         "description" : "Never calls an AI provider. kind is COIN (give its symbol) or GROUP (found by name).",
         "operationId" : "getAnalyses_6",
         "parameters" : [ {
+          "description" : "COIN (one coin) or GROUP (a group of coins)",
           "in" : "query",
           "name" : "kind",
           "required" : true,
@@ -4340,6 +4421,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Name of the coin or the group",
           "in" : "query",
           "name" : "name",
           "required" : true,
@@ -4349,6 +4431,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Ticker of the coin, for example BTC; needed for a coin",
           "in" : "query",
           "name" : "symbol",
           "required" : false,
@@ -4376,6 +4459,7 @@
         "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces the saved analysis, whichever provider wrote it. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. The body gives the kind, the name, the coin's symbol, or for a group the symbols of the coins kept in it. 429 for a limit, 503 without an API key.",
         "operationId" : "requestAnalysis_6",
         "parameters" : [ {
+          "description" : "Who writes it: AUTO (default; Gemini, then Groq), GEMINI, GROQ or CLAUDE (paid, admins only)",
           "in" : "query",
           "name" : "provider",
           "required" : false,
@@ -4413,6 +4497,7 @@
     },
     "/api/digest/health" : {
       "get" : {
+        "description" : "Answers 200 with a short text when this service is up. It calls no provider and needs no sign in; the deploy scripts use it.",
         "operationId" : "health",
         "responses" : {
           "200" : {
@@ -4426,12 +4511,14 @@
             "description" : "OK"
           }
         },
+        "security" : [ ],
         "summary" : "Check the digest service",
         "tags" : [ "Digest" ]
       }
     },
     "/api/digest/run" : {
       "post" : {
+        "description" : "Admin only. Collects the US and India news, drops what was sent in the last days, and sends the digests to Slack, Telegram and WhatsApp, as the scheduled job does. The run is saved as the job's last run by hand. 500 when it fails.",
         "operationId" : "sendDailyDigest",
         "responses" : {
           "200" : {
@@ -4454,6 +4541,7 @@
         "description" : "Never calls an AI provider.",
         "operationId" : "getAnalyses_5",
         "parameters" : [ {
+          "description" : "Country: US or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -4462,6 +4550,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Name of the ETF type, for example S&P 500",
           "in" : "query",
           "name" : "name",
           "required" : true,
@@ -4489,6 +4578,7 @@
         "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces the saved analysis, whichever provider wrote it. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. The body gives the type's name and the tickers of the ETFs kept in it. 429 for a limit, 503 without an API key.",
         "operationId" : "requestAnalysis_5",
         "parameters" : [ {
+          "description" : "Country: US or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -4497,6 +4587,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Who writes it: AUTO (default; Gemini, then Groq), GEMINI, GROQ or CLAUDE (paid, admins only)",
           "in" : "query",
           "name" : "provider",
           "required" : false,
@@ -4537,6 +4628,7 @@
         "description" : "Never calls an AI provider.",
         "operationId" : "getAnalyses_4",
         "parameters" : [ {
+          "description" : "Country: US or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -4545,6 +4637,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Ticker of the stock or ETF, for example AAPL (US) or RELIANCE (India)",
           "in" : "query",
           "name" : "symbol",
           "required" : true,
@@ -4573,6 +4666,7 @@
         "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces the saved analysis, whichever provider wrote it. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. The body gives the ticker, the name and the names of the user's ETF types it is in. 429 for a limit, 503 without an API key.",
         "operationId" : "requestAnalysis_4",
         "parameters" : [ {
+          "description" : "Country: US or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -4581,6 +4675,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Who writes it: AUTO (default; Gemini, then Groq), GEMINI, GROQ or CLAUDE (paid, admins only)",
           "in" : "query",
           "name" : "provider",
           "required" : false,
@@ -4621,6 +4716,7 @@
         "description" : "Never calls an AI provider. An ETF without a saved estimate gets one worked out from its saved analysis, when that lists enough of its stocks; others are left out.",
         "operationId" : "getSplits",
         "parameters" : [ {
+          "description" : "Country: US or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -4629,6 +4725,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Tickers, repeated or separated by commas",
           "in" : "query",
           "name" : "symbols",
           "required" : true,
@@ -4663,6 +4760,7 @@
         "description" : "Uses the provider's quota: one request for up to 20 ETFs. Waits for the answer, saves it for every user and returns it. An ETF the AI does not know is left out. provider: AUTO (default), or one of them. 429 for a limit, 503 without an answer.",
         "operationId" : "requestSplits",
         "parameters" : [ {
+          "description" : "Country: US or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -4671,6 +4769,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Who writes it: AUTO (default; Gemini, then Groq), GEMINI, GROQ or CLAUDE (paid, admins only)",
           "in" : "query",
           "name" : "provider",
           "required" : false,
@@ -4962,6 +5061,7 @@
     },
     "/api/india/nse/sync" : {
       "post" : {
+        "description" : "Admin only. Reads the NSE lists and the companies that are only on BSE, which the India stock search uses, and waits until they are saved. The run is saved as the job's last run by hand.",
         "operationId" : "refreshSymbolLists_1",
         "responses" : {
           "200" : {
@@ -4994,6 +5094,7 @@
         "description" : "section: quarterly, profit_loss, balance_sheet, cash_flow or ratios (omit for all); periods: 1-40",
         "operationId" : "getFinancials",
         "parameters" : [ {
+          "description" : "Ticker of the stock or ETF, for example AAPL (US) or RELIANCE (India)",
           "in" : "path",
           "name" : "symbol",
           "required" : true,
@@ -5001,6 +5102,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "quarterly, profit_loss, balance_sheet, cash_flow or ratios; leave out for all",
           "in" : "query",
           "name" : "section",
           "required" : false,
@@ -5008,6 +5110,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "How many quarters or years to return, 1 to 40",
           "in" : "query",
           "name" : "periods",
           "required" : false,
@@ -5033,8 +5136,10 @@
     },
     "/api/india/tapetide/forecasts/{symbol}" : {
       "get" : {
+        "description" : "What analysts expected next to what the company reported. Saved rows are served while they are fresh or while Tapetide is paused; 204 when nothing is known.",
         "operationId" : "getForecasts",
         "parameters" : [ {
+          "description" : "Ticker of the stock or ETF, for example AAPL (US) or RELIANCE (India)",
           "in" : "path",
           "name" : "symbol",
           "required" : true,
@@ -5060,8 +5165,10 @@
     },
     "/api/india/tapetide/history/{symbol}" : {
       "get" : {
+        "description" : "Open, high, low, close and volume, with the share of the volume that was delivered. 204 when nothing is known.",
         "operationId" : "getPriceHistory",
         "parameters" : [ {
+          "description" : "Ticker of the stock or ETF, for example AAPL (US) or RELIANCE (India)",
           "in" : "path",
           "name" : "symbol",
           "required" : true,
@@ -5069,6 +5176,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "How many days back, at most 2000",
           "in" : "query",
           "name" : "days",
           "required" : false,
@@ -5076,6 +5184,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "daily or weekly",
           "in" : "query",
           "name" : "interval",
           "required" : false,
@@ -5104,6 +5213,7 @@
         "description" : "include: technicals, ratings, peers. Served from PostgreSQL when refreshed within tapetide.data-refresh-minutes.",
         "operationId" : "getProfile",
         "parameters" : [ {
+          "description" : "Ticker of the stock or ETF, for example AAPL (US) or RELIANCE (India)",
           "in" : "path",
           "name" : "symbol",
           "required" : true,
@@ -5111,6 +5221,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Extra parts to add: technicals, ratings, peers; can be repeated",
           "in" : "query",
           "name" : "include",
           "required" : false,
@@ -5142,6 +5253,7 @@
         "description" : "Served from PostgreSQL when refreshed within tapetide.quote-refresh-minutes; otherwise 1 Tapetide call.",
         "operationId" : "getQuote",
         "parameters" : [ {
+          "description" : "Ticker of the stock or ETF, for example AAPL (US) or RELIANCE (India)",
           "in" : "path",
           "name" : "symbol",
           "required" : true,
@@ -5177,6 +5289,7 @@
     },
     "/api/india/tapetide/quotes" : {
       "get" : {
+        "description" : "The same values as the single quote, for at most 200 symbols. Only rows that are out of date are read from Tapetide again.",
         "operationId" : "getQuotes_1",
         "parameters" : [ {
           "description" : "Symbols, repeated or comma-separated",
@@ -5214,8 +5327,10 @@
     },
     "/api/india/tapetide/search" : {
       "get" : {
+        "description" : "Returns Tapetide's own answer. Each call uses the daily quota; GET /api/india/nse/symbols searches the saved list without one.",
         "operationId" : "searchSymbols_1",
         "parameters" : [ {
+          "description" : "Company name, symbol, BSE code or ISIN",
           "in" : "query",
           "name" : "query",
           "required" : false,
@@ -5223,6 +5338,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "The most entries to return",
           "in" : "query",
           "name" : "limit",
           "required" : false,
@@ -5248,8 +5364,10 @@
     },
     "/api/india/tapetide/shareholding/{symbol}" : {
       "get" : {
+        "description" : "Who owns the company, in percent, and how that changed. 204 when nothing is known.",
         "operationId" : "getShareholding",
         "parameters" : [ {
+          "description" : "Ticker of the stock or ETF, for example AAPL (US) or RELIANCE (India)",
           "in" : "path",
           "name" : "symbol",
           "required" : true,
@@ -5257,6 +5375,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "quarterly or annual",
           "in" : "query",
           "name" : "type",
           "required" : false,
@@ -5305,6 +5424,7 @@
         "description" : "unit: minutes (interval 1-300, from Jan 2022), hours (1-5), days, weeks, months (interval 1, from Jan 2000). from/to: yyyy-MM-dd (default: last month). Upstox caps one call at 1 month for 1-15 minute candles, 1 quarter for larger minute/hour candles, and 1 decade for daily candles.",
         "operationId" : "getCandles",
         "parameters" : [ {
+          "description" : "Ticker of the stock or ETF, for example AAPL (US) or RELIANCE (India)",
           "in" : "path",
           "name" : "symbol",
           "required" : true,
@@ -5312,6 +5432,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "NSE (default) or BSE",
           "in" : "query",
           "name" : "exchange",
           "required" : false,
@@ -5320,6 +5441,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "minutes, hours, days (default), weeks or months",
           "in" : "query",
           "name" : "unit",
           "required" : false,
@@ -5328,6 +5450,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Length of a candle in the unit: 1 to 300 for minutes, 1 to 5 for hours, 1 for the others",
           "in" : "query",
           "name" : "interval",
           "required" : false,
@@ -5336,6 +5459,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "First day (yyyy-MM-dd); leave out for the default period",
           "in" : "query",
           "name" : "from",
           "required" : false,
@@ -5343,6 +5467,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Last day (yyyy-MM-dd); leave out for the default period",
           "in" : "query",
           "name" : "to",
           "required" : false,
@@ -5374,6 +5499,7 @@
         "description" : "Served from PostgreSQL when refreshed within upstox.fundamentals-refresh-minutes. Percentages are numbers without %. After a rate limit or a refused token, saved rows are served and no call is made for upstox.fundamentals-pause-minutes.",
         "operationId" : "getFundamentals",
         "parameters" : [ {
+          "description" : "Ticker of the stock or ETF, for example AAPL (US) or RELIANCE (India)",
           "in" : "path",
           "name" : "symbol",
           "required" : true,
@@ -5409,6 +5535,7 @@
     },
     "/api/india/upstox/quotes" : {
       "get" : {
+        "description" : "The latest prices of at most 500 symbols. The India watchlist falls back on it when the combined data has no price.",
         "operationId" : "getQuotes",
         "parameters" : [ {
           "description" : "Trading symbols, repeated or comma-separated",
@@ -5425,6 +5552,7 @@
             "type" : "array"
           }
         }, {
+          "description" : "NSE (default) or BSE",
           "in" : "query",
           "name" : "exchange",
           "required" : false,
@@ -5457,6 +5585,7 @@
         "description" : "status is upcoming, open, closed or listed (default upcoming); issueType is regular (mainboard) or sme, and both when omitted. Up to 90 IPOs, 30 per Upstox page.",
         "operationId" : "listIndiaIpos",
         "parameters" : [ {
+          "description" : "upcoming (default), open, closed or listed",
           "in" : "query",
           "name" : "status",
           "required" : false,
@@ -5466,6 +5595,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "regular (mainboard) or sme; leave out for both",
           "in" : "query",
           "name" : "issueType",
           "required" : false,
@@ -5498,6 +5628,7 @@
         "description" : "id is the id of a list entry. A listed IPO also has its latest NSE price when Upstox gives one.",
         "operationId" : "getIndiaIpoDetail",
         "parameters" : [ {
+          "description" : "ID of the IPO, from the list call",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -5527,6 +5658,7 @@
         "description" : "Expected, priced, filed and withdrawn IPOs from `from` to `to` (default: 45 days back to 120 days ahead; at most 366 days). Answers are reused for 15 minutes. Errors from Finnhub (429, 502, 503) are passed on.",
         "operationId" : "listUsIpos",
         "parameters" : [ {
+          "description" : "First day (yyyy-MM-dd); leave out for the default period",
           "example" : "2026-11-01",
           "in" : "query",
           "name" : "from",
@@ -5536,6 +5668,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Last day (yyyy-MM-dd); leave out for the default period",
           "example" : "2027-01-31",
           "in" : "query",
           "name" : "to",
@@ -5566,8 +5699,10 @@
     },
     "/api/ipo/us/{symbol}" : {
       "get" : {
+        "description" : "For the detail of a US IPO on the IPO page. Either part can be missing; 204 when Finnhub has neither.",
         "operationId" : "getUsIpoDetail",
         "parameters" : [ {
+          "description" : "Ticker of the stock or ETF, for example AAPL (US) or RELIANCE (India)",
           "in" : "path",
           "name" : "symbol",
           "required" : true,
@@ -5607,6 +5742,7 @@
         "description" : "Never calls an AI provider or a data provider.",
         "operationId" : "getAnalyses_3",
         "parameters" : [ {
+          "description" : "Country: US or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -5615,6 +5751,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the IPO, from the list call",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -5642,6 +5779,7 @@
         "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces the saved analysis, whichever provider wrote it. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. 404 when the IPO is not in the provider's list, 429 for a limit, 503 without an API key.",
         "operationId" : "requestAnalysis_3",
         "parameters" : [ {
+          "description" : "Country: US or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -5650,6 +5788,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "ID of the IPO, from the list call",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -5658,6 +5797,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Who writes it: AUTO (default; Gemini, then Groq), GEMINI, GROQ or CLAUDE (paid, admins only)",
           "in" : "query",
           "name" : "provider",
           "required" : false,
@@ -5711,6 +5851,7 @@
         "description" : "Admin only. It applies from the job's next time on. Running a job by hand works either way.",
         "operationId" : "update_2",
         "parameters" : [ {
+          "description" : "The scheduled job, as GET /api/jobs names it",
           "in" : "path",
           "name" : "job",
           "required" : true,
@@ -5843,6 +5984,7 @@
         "description" : "The next 120 days. US results from Finnhub, Indian board meetings and corporate actions from NSE; the next ex-dividend day is worked out from earlier payments (isExpected) when none is announced. Answers at once with what is saved; ask again while 'refreshing' lists symbols.",
         "operationId" : "getDates",
         "parameters" : [ {
+          "description" : "Country: US or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -5881,6 +6023,7 @@
         "description" : "Of stocks, ETFs and, with the symbol INDEX, the S&P 500 or the Nifty 50. From Yahoo Finance, read at most once a day. Answers at once with what is saved; ask again while 'refreshing' lists symbols.",
         "operationId" : "getHistories",
         "parameters" : [ {
+          "description" : "Country: US or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -5919,6 +6062,7 @@
         "description" : "limit 10 gives the top fund houses.",
         "operationId" : "getAmcs",
         "parameters" : [ {
+          "description" : "The most entries to return",
           "in" : "query",
           "name" : "limit",
           "required" : false,
@@ -5954,6 +6098,7 @@
         "description" : "Never calls an AI provider. kind is CATEGORY (key: a category key from /api/mutual-funds/groups) or FUND (key: the scheme code).",
         "operationId" : "getAnalyses_2",
         "parameters" : [ {
+          "description" : "CATEGORY (a fund category) or FUND (one fund)",
           "in" : "query",
           "name" : "kind",
           "required" : true,
@@ -5962,6 +6107,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "The category key for CATEGORY, the scheme code for FUND",
           "in" : "query",
           "name" : "key",
           "required" : true,
@@ -5989,6 +6135,7 @@
         "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. 404 for an unknown subject, 429 for a limit, 503 without an API key.",
         "operationId" : "requestAnalysis_2",
         "parameters" : [ {
+          "description" : "CATEGORY (a fund category) or FUND (one fund)",
           "in" : "query",
           "name" : "kind",
           "required" : true,
@@ -5997,6 +6144,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "The category key for CATEGORY, the scheme code for FUND",
           "in" : "query",
           "name" : "key",
           "required" : true,
@@ -6005,6 +6153,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Who writes it: AUTO (default; Gemini, then Groq), GEMINI, GROQ or CLAUDE (paid, admins only)",
           "in" : "query",
           "name" : "provider",
           "required" : false,
@@ -6035,6 +6184,7 @@
         "description" : "category: a category key from /groups. q: part of the name or fund house. amc: a fund house code. codes: scheme codes to keep (for favorites). sort: AUM (default), RETURN_1Y, RETURN_3Y, RETURN_5Y, EXPENSE_RATIO or NAME; missing values last.",
         "operationId" : "findFunds",
         "parameters" : [ {
+          "description" : "Category key from GET /api/mutual-funds/groups, for example equity-flexi-cap; leave out for all",
           "in" : "query",
           "name" : "category",
           "required" : false,
@@ -6043,6 +6193,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Part of the name of the fund or the fund house",
           "in" : "query",
           "name" : "q",
           "required" : false,
@@ -6052,6 +6203,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Code of a fund house, from GET /api/mutual-funds/amcs",
           "in" : "query",
           "name" : "amc",
           "required" : false,
@@ -6061,6 +6213,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Return only these scheme codes, at most 200",
           "in" : "query",
           "name" : "codes",
           "required" : false,
@@ -6074,6 +6227,7 @@
             "type" : "array"
           }
         }, {
+          "description" : "AUM (default, size of the fund), RETURN_1Y, RETURN_3Y, RETURN_5Y, EXPENSE_RATIO or NAME",
           "in" : "query",
           "name" : "sort",
           "required" : false,
@@ -6083,6 +6237,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "true sorts from low to high (default false)",
           "in" : "query",
           "name" : "ascending",
           "required" : false,
@@ -6091,6 +6246,7 @@
             "type" : "boolean"
           }
         }, {
+          "description" : "Page to return; the first one is 0",
           "in" : "query",
           "name" : "page",
           "required" : false,
@@ -6101,6 +6257,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Number of funds per page, 1 to 500",
           "in" : "query",
           "name" : "size",
           "required" : false,
@@ -6133,6 +6290,7 @@
         "description" : "Fund house, managers, returns, risk, plans, holdings and sector and asset allocation added up from the holdings. 404 for an unknown scheme code.",
         "operationId" : "getFund",
         "parameters" : [ {
+          "description" : "Scheme code of the fund, for example 122639",
           "in" : "path",
           "name" : "schemeCode",
           "required" : true,
@@ -6162,6 +6320,7 @@
         "description" : "One instalment each month from startDate to endDate (today when left out), at the NAV of the day or the next working day. An instalment without a NAV yet, or from before the plan's launch, is left out. startDate = endDate gives the NAV of one purchase. An estimate: stamp duty is not taken off. 404 for an unknown fund or a plan without a known code, 503 when past NAVs cannot be read.",
         "operationId" : "getInstalments",
         "parameters" : [ {
+          "description" : "Scheme code of the fund, for example 122639",
           "in" : "path",
           "name" : "schemeCode",
           "required" : true,
@@ -6170,6 +6329,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "DIRECT (default) or REGULAR (through a distributor)",
           "in" : "query",
           "name" : "planType",
           "required" : false,
@@ -6179,6 +6339,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Rupees per instalment",
           "in" : "query",
           "name" : "amount",
           "required" : true,
@@ -6187,6 +6348,7 @@
             "type" : "number"
           }
         }, {
+          "description" : "Day of the first instalment (yyyy-MM-dd)",
           "in" : "query",
           "name" : "startDate",
           "required" : true,
@@ -6195,6 +6357,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Last day to count (yyyy-MM-dd); today when left out",
           "in" : "query",
           "name" : "endDate",
           "required" : false,
@@ -6221,6 +6384,7 @@
     },
     "/api/mutual-funds/groups" : {
       "get" : {
+        "description" : "The menu of the Mutual Funds page: each group (equity, debt and so on) with its categories. Read from the database; Groww is not called.",
         "operationId" : "getGroups",
         "responses" : {
           "200" : {
@@ -6240,6 +6404,7 @@
     },
     "/api/mutual-funds/sync" : {
       "get" : {
+        "description" : "Shows the progress of a sync, and pausedUntil while Groww's limit pause lasts. Groww is not called.",
         "operationId" : "getSyncStatus",
         "responses" : {
           "200" : {
@@ -6260,6 +6425,7 @@
         "description" : "Answers 202 and runs in the background (about an hour with details). details=false reads only the list. force=true fetches every fund's details, however recent. 409 while one runs; 429 while Groww's limit pause lasts (Groww answered 429 earlier; it is never retried).",
         "operationId" : "startSync",
         "parameters" : [ {
+          "description" : "true (default) also reads every fund's details, which takes about an hour; false reads only the list",
           "in" : "query",
           "name" : "details",
           "required" : false,
@@ -6268,6 +6434,7 @@
             "type" : "boolean"
           }
         }, {
+          "description" : "true reads every fund's details again, however recent (default false)",
           "in" : "query",
           "name" : "force",
           "required" : false,
@@ -6294,8 +6461,10 @@
     },
     "/api/mutual-funds/top-funds" : {
       "get" : {
+        "description" : "For the start of the Mutual Funds page, the largest first. Read from the database; Groww is not called.",
         "operationId" : "getTopFunds",
         "parameters" : [ {
+          "description" : "The most entries to return",
           "in" : "query",
           "name" : "limit",
           "required" : false,
@@ -6328,6 +6497,7 @@
     },
     "/api/prompts" : {
       "get" : {
+        "description" : "Admin only. Every AI prompt with its title, what it is used for, and whether an own text is saved.",
         "operationId" : "findAll_1",
         "responses" : {
           "200" : {
@@ -6350,8 +6520,10 @@
     },
     "/api/prompts/{key}" : {
       "delete" : {
+        "description" : "Admin only. The built-in text is in use again from the next analysis on. Saved analyses are kept.",
         "operationId" : "delete_2",
         "parameters" : [ {
+          "description" : "Key of the prompt, for example sector-analysis; GET /api/prompts lists them",
           "in" : "path",
           "name" : "key",
           "required" : true,
@@ -6371,12 +6543,14 @@
             "description" : "OK"
           }
         },
-        "summary" : "Delete the saved prompt and go back to the text before the first save",
+        "summary" : "Delete the saved prompt and go back to the built-in text",
         "tags" : [ "AI prompts" ]
       },
       "get" : {
+        "description" : "Admin only. The saved text, or the built-in one when none is saved, with the placeholders it may hold. 404 for an unknown key.",
         "operationId" : "find",
         "parameters" : [ {
+          "description" : "Key of the prompt, for example sector-analysis; GET /api/prompts lists them",
           "in" : "path",
           "name" : "key",
           "required" : true,
@@ -6400,8 +6574,10 @@
         "tags" : [ "AI prompts" ]
       },
       "put" : {
+        "description" : "Admin only. The text is used from the next analysis on. Saved analyses are kept. 404 for an unknown key.",
         "operationId" : "save",
         "parameters" : [ {
+          "description" : "Key of the prompt, for example sector-analysis; GET /api/prompts lists them",
           "in" : "path",
           "name" : "key",
           "required" : true,
@@ -6431,14 +6607,16 @@
             "description" : "OK"
           }
         },
-        "summary" : "Create or replace the saved prompt, in the database and in its text file",
+        "summary" : "Create or replace the saved prompt",
         "tags" : [ "AI prompts" ]
       }
     },
     "/api/research/sectors" : {
       "get" : {
+        "description" : "The sectors of the Sectors page, shared by all users.",
         "operationId" : "listSectors",
         "parameters" : [ {
+          "description" : "Country: US or India, in any case",
           "in" : "query",
           "name" : "market",
           "required" : true,
@@ -6499,6 +6677,7 @@
         "description" : "Admin only: needs the access token of an admin (401 without a valid one, 403 for anyone else). Removes the sector, its industries and every saved analysis of them, for all users. A built-in sector stays removed after a restart. 404 when the market has no such sector.",
         "operationId" : "deleteSector",
         "parameters" : [ {
+          "description" : "ID of the sector",
           "in" : "path",
           "name" : "sectorId",
           "required" : true,
@@ -6507,6 +6686,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US or India, in any case",
           "in" : "query",
           "name" : "market",
           "required" : true,
@@ -6529,6 +6709,7 @@
         "description" : "Never calls an AI provider.",
         "operationId" : "getAnalyses_1",
         "parameters" : [ {
+          "description" : "ID of the sector",
           "in" : "path",
           "name" : "sectorId",
           "required" : true,
@@ -6537,6 +6718,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US or India, in any case",
           "in" : "query",
           "name" : "market",
           "required" : true,
@@ -6564,6 +6746,7 @@
         "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces the saved analysis, whichever provider wrote it. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. 429 for a limit, 503 without an API key.",
         "operationId" : "requestAnalysis_1",
         "parameters" : [ {
+          "description" : "ID of the sector",
           "in" : "path",
           "name" : "sectorId",
           "required" : true,
@@ -6572,6 +6755,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US or India, in any case",
           "in" : "query",
           "name" : "market",
           "required" : true,
@@ -6580,6 +6764,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Who writes it: AUTO (default; Gemini, then Groq), GEMINI, GROQ or CLAUDE (paid, admins only)",
           "in" : "query",
           "name" : "provider",
           "required" : false,
@@ -6607,8 +6792,10 @@
     },
     "/api/research/sectors/{sectorId}/industries" : {
       "get" : {
+        "description" : "The industries that can be analysed on their own below the sector on the Sectors page.",
         "operationId" : "listIndustries",
         "parameters" : [ {
+          "description" : "ID of the sector",
           "in" : "path",
           "name" : "sectorId",
           "required" : true,
@@ -6617,6 +6804,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US or India, in any case",
           "in" : "query",
           "name" : "market",
           "required" : true,
@@ -6647,6 +6835,7 @@
         "description" : "Admin only: needs the access token of an admin (401 without a valid one, 403 for anyone else). Industries are shared by all users and cannot be changed or removed. 409 when it exists; 422 when an AI check says the name is not a real industry; 503 when it could not be checked now.",
         "operationId" : "createIndustry",
         "parameters" : [ {
+          "description" : "ID of the sector",
           "in" : "path",
           "name" : "sectorId",
           "required" : true,
@@ -6686,6 +6875,7 @@
         "description" : "Never calls an AI provider.",
         "operationId" : "getIndustryAnalyses",
         "parameters" : [ {
+          "description" : "ID of the sector",
           "in" : "path",
           "name" : "sectorId",
           "required" : true,
@@ -6694,6 +6884,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the industry within the sector",
           "in" : "path",
           "name" : "industryId",
           "required" : true,
@@ -6702,6 +6893,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US or India, in any case",
           "in" : "query",
           "name" : "market",
           "required" : true,
@@ -6729,6 +6921,7 @@
         "description" : "Like the sector request; Gemini makes two requests (no outlook sections).",
         "operationId" : "requestIndustryAnalysis",
         "parameters" : [ {
+          "description" : "ID of the sector",
           "in" : "path",
           "name" : "sectorId",
           "required" : true,
@@ -6737,6 +6930,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "ID of the industry within the sector",
           "in" : "path",
           "name" : "industryId",
           "required" : true,
@@ -6745,6 +6939,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Country: US or India, in any case",
           "in" : "query",
           "name" : "market",
           "required" : true,
@@ -6753,6 +6948,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Who writes it: AUTO (default; Gemini, then Groq), GEMINI, GROQ or CLAUDE (paid, admins only)",
           "in" : "query",
           "name" : "provider",
           "required" : false,
@@ -6783,6 +6979,7 @@
         "description" : "Uses the provider's quota and waits for the answer (up to about two minutes). The result replaces the saved screen of the same filters. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. 429 for a limit, 502 for an unusable answer, 503 without an API key.",
         "operationId" : "screen",
         "parameters" : [ {
+          "description" : "Who writes it: AUTO (default; Gemini, then Groq), GEMINI, GROQ or CLAUDE (paid, admins only)",
           "in" : "query",
           "name" : "provider",
           "required" : false,
@@ -6853,8 +7050,10 @@
     },
     "/api/sectors" : {
       "get" : {
+        "description" : "The stock sectors offered for the market. Without market the call returns those of both.",
         "operationId" : "findAll",
         "parameters" : [ {
+          "description" : "Country: US or India, in any case",
           "in" : "query",
           "name" : "market",
           "required" : true,
@@ -6912,8 +7111,10 @@
     },
     "/api/sectors/{id}" : {
       "delete" : {
+        "description" : "409 while the sector still has stocks: delete or move them first. 404 for an unknown ID.",
         "operationId" : "delete_1",
         "parameters" : [ {
+          "description" : "ID of the sector",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -6931,8 +7132,10 @@
         "tags" : [ "Sectors" ]
       },
       "get" : {
+        "description" : "404 for an unknown ID.",
         "operationId" : "findById_1",
         "parameters" : [ {
+          "description" : "ID of the sector",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -6957,8 +7160,10 @@
         "tags" : [ "Sectors" ]
       },
       "put" : {
+        "description" : "Changes the name only. 409 when another sector has it, 404 for an unknown ID.",
         "operationId" : "update_1",
         "parameters" : [ {
+          "description" : "ID of the sector",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -7045,8 +7250,10 @@
     },
     "/api/stocks" : {
       "get" : {
+        "description" : "Every stock with its sector. Both filters can be combined; a ticker can be in several sectors.",
         "operationId" : "find_1",
         "parameters" : [ {
+          "description" : "ID of the sector",
           "in" : "query",
           "name" : "sectorId",
           "required" : false,
@@ -7055,6 +7262,7 @@
             "type" : "integer"
           }
         }, {
+          "description" : "Only stocks with this ticker; leave out for all",
           "in" : "query",
           "name" : "ticker",
           "required" : false,
@@ -7081,6 +7289,7 @@
         "tags" : [ "Stocks" ]
       },
       "post" : {
+        "description" : "Adds a ticker to a sector and returns 201. 409 when the sector has it already, 404 for an unknown sector.",
         "operationId" : "create",
         "requestBody" : {
           "content" : {
@@ -7195,6 +7404,7 @@
     },
     "/api/stocks/bulk" : {
       "post" : {
+        "description" : "Adds many tickers to one sector. The answer lists those created and those skipped because the sector had them already.",
         "operationId" : "createBulk",
         "requestBody" : {
           "content" : {
@@ -7329,8 +7539,10 @@
     },
     "/api/stocks/{id}" : {
       "delete" : {
+        "description" : "Takes the ticker out of its sector. 404 for an unknown ID.",
         "operationId" : "delete",
         "parameters" : [ {
+          "description" : "ID of the stock",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -7348,8 +7560,10 @@
         "tags" : [ "Stocks" ]
       },
       "get" : {
+        "description" : "404 for an unknown ID.",
         "operationId" : "findById",
         "parameters" : [ {
+          "description" : "ID of the stock",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -7374,8 +7588,10 @@
         "tags" : [ "Stocks" ]
       },
       "put" : {
+        "description" : "Changes the ticker or moves it to another sector. 409 when that sector has it already, 404 for an unknown stock or sector.",
         "operationId" : "update",
         "parameters" : [ {
+          "description" : "ID of the stock",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -7415,6 +7631,7 @@
         "description" : "Never calls an AI provider.",
         "operationId" : "getAnalyses",
         "parameters" : [ {
+          "description" : "Country: US or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -7423,6 +7640,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Ticker of the stock or ETF, for example AAPL (US) or RELIANCE (India)",
           "in" : "query",
           "name" : "symbol",
           "required" : true,
@@ -7451,6 +7669,7 @@
         "description" : "Uses the provider's quota. Answers 202 and writes in the background; read the analyses until pending is empty. The result replaces the saved analysis, whichever provider wrote it. provider: AUTO (default; Gemini, then Groq), GEMINI or GROQ. The body gives the ticker, the company name, sector and industry. 429 for a limit, 503 without an API key.",
         "operationId" : "requestAnalysis",
         "parameters" : [ {
+          "description" : "Country: US or India, in any case",
           "in" : "path",
           "name" : "market",
           "required" : true,
@@ -7459,6 +7678,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "Who writes it: AUTO (default; Gemini, then Groq), GEMINI, GROQ or CLAUDE (paid, admins only)",
           "in" : "query",
           "name" : "provider",
           "required" : false,
@@ -7499,6 +7719,7 @@
         "description" : "Prices are reused for 15 minutes, details (details=true) for a day. Calls are spaced a second apart; after a rate limit none is made for a minute and saved rows are returned.",
         "operationId" : "getMarketData",
         "parameters" : [ {
+          "description" : "Ticker of the stock or ETF, for example AAPL (US) or RELIANCE (India)",
           "in" : "path",
           "name" : "symbol",
           "required" : true,
@@ -7507,6 +7728,7 @@
             "type" : "string"
           }
         }, {
+          "description" : "true also returns company details, not only the price (default false)",
           "in" : "query",
           "name" : "details",
           "required" : false,
@@ -7625,6 +7847,7 @@
     },
     "/api/us/nasdaq/sync" : {
       "post" : {
+        "description" : "Admin only. Reads the US stocks and ETFs, which the US stock search uses, and waits until they are saved. The run is saved as the job's last run by hand.",
         "operationId" : "refreshSymbolLists",
         "responses" : {
           "200" : {
@@ -7653,6 +7876,9 @@
       }
     }
   },
+  "security" : [ {
+    "accessToken" : [ ]
+  } ],
   "tags" : [ {
     "description" : "Manage stock sectors",
     "name" : "Sectors"

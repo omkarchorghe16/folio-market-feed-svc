@@ -31,7 +31,9 @@ public class StockController {
     }
 
     @PostMapping
-    @Operation(summary = "Create a stock")
+    @Operation(summary = "Create a stock",
+            description = "Adds a ticker to a sector and returns 201. 409 when the sector has it already, 404 for "
+                    + "an unknown sector.")
     public ResponseEntity<StockResponse> create(@Valid @RequestBody StockRequest request) {
         StockResponse created = stockService.create(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
@@ -40,33 +42,41 @@ public class StockController {
     }
 
     @PostMapping("/bulk")
-    @Operation(summary = "Create stocks in bulk")
+    @Operation(summary = "Create stocks in bulk",
+            description = "Adds many tickers to one sector. The answer lists those created and those skipped "
+                    + "because the sector had them already.")
     public ResponseEntity<BulkStockResponse> createBulk(@Valid @RequestBody BulkStockRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(stockService.createBulk(request));
     }
 
     /** Optional filters: /api/stocks?sectorId=3&ticker=NVDA */
     @GetMapping
-    @Operation(summary = "List stocks, optionally filtered by sector or ticker")
+    @Operation(summary = "List stocks, optionally filtered by sector or ticker",
+            description = "Every stock with its sector. Both filters can be combined; a ticker can be in several "
+                    + "sectors.")
     public List<StockResponse> find(@RequestParam(required = false) Integer sectorId,
                                     @RequestParam(required = false) String ticker) {
         return stockService.find(sectorId, ticker);
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Get a stock by ID")
+    @Operation(summary = "Get a stock by ID",
+            description = "404 for an unknown ID.")
     public StockResponse findById(@PathVariable Integer id) {
         return stockService.findById(id);
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Update a stock")
+    @Operation(summary = "Update a stock",
+            description = "Changes the ticker or moves it to another sector. 409 when that sector has it already, "
+                    + "404 for an unknown stock or sector.")
     public StockResponse update(@PathVariable Integer id, @Valid @RequestBody StockRequest request) {
         return stockService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
-    @Operation(summary = "Delete a stock")
+    @Operation(summary = "Delete a stock",
+            description = "Takes the ticker out of its sector. 404 for an unknown ID.")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
         stockService.delete(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();

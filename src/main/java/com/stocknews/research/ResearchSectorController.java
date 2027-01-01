@@ -26,7 +26,8 @@ public class ResearchSectorController {
     private final ResearchSectorService researchSectorService;
 
     @GetMapping
-    @Operation(summary = "List the research sectors of one market, A to Z")
+    @Operation(summary = "List the research sectors of one market, A to Z",
+            description = "The sectors of the Sectors page, shared by all users.")
     public List<ResearchSectorResponse> listSectors(@RequestParam SectorMarket market) {
         return researchSectorService.listSectors(market);
     }

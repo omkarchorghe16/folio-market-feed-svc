@@ -48,7 +48,9 @@ public class TapetideStockController {
     }
 
     @GetMapping("/search")
-    @Operation(summary = "Find an NSE/BSE symbol by company name, symbol, BSE code or ISIN (1 Tapetide call; not saved)")
+    @Operation(summary = "Find an NSE/BSE symbol by company name, symbol, BSE code or ISIN (1 Tapetide call; not saved)",
+            description = "Returns Tapetide's own answer. Each call uses the daily quota; GET "
+                    + "/api/india/nse/symbols searches the saved list without one.")
     public JsonNode searchSymbols(@RequestParam(required = false) String query,
                                   @RequestParam(required = false) String limit) {
         return tapetideStockService.searchSymbols(query, LenientIntegerParam.parse(limit));
@@ -65,7 +67,9 @@ public class TapetideStockController {
     }
 
     @GetMapping("/quotes")
-    @Operation(summary = "Tapetide quotes for many symbols (1 call per 20 symbols to refresh); bad symbols are skipped")
+    @Operation(summary = "Tapetide quotes for many symbols (1 call per 20 symbols to refresh); bad symbols are skipped",
+            description = "The same values as the single quote, for at most 200 symbols. Only rows that are out of "
+                    + "date are read from Tapetide again.")
     public List<TapetideStockQuoteResponse> getQuotes(
             @Parameter(description = "Symbols, repeated or comma-separated", example = "RELIANCE,TCS,HDFCBANK")
             @RequestParam(required = false) @Size(max = 200) List<String> symbols) {
@@ -99,7 +103,8 @@ public class TapetideStockController {
     }
 
     @GetMapping("/shareholding/{symbol}")
-    @Operation(summary = "Promoter, FII, DII and public holdings by period (type: quarterly or annual)")
+    @Operation(summary = "Promoter, FII, DII and public holdings by period (type: quarterly or annual)",
+            description = "Who owns the company, in percent, and how that changed. 204 when nothing is known.")
     public ResponseEntity<TapetideStockDatasetResponse> getShareholding(
             @PathVariable String symbol,
             @RequestParam(required = false) String type) {
@@ -107,13 +112,17 @@ public class TapetideStockController {
     }
 
     @GetMapping("/forecasts/{symbol}")
-    @Operation(summary = "Analyst estimates vs actuals: EPS, revenue, EBITDA, net income, ROA, ROE and price target")
+    @Operation(summary = "Analyst estimates vs actuals: EPS, revenue, EBITDA, net income, ROA, ROE and price target",
+            description = "What analysts expected next to what the company reported. Saved rows are served while "
+                    + "they are fresh or while Tapetide is paused; 204 when nothing is known.")
     public ResponseEntity<TapetideStockDatasetResponse> getForecasts(@PathVariable String symbol) {
         return okOrNoContent(tapetideStockService.getForecasts(symbol).map(TapetideStockDatasetResponse::from), "Tapetide forecasts", symbol);
     }
 
     @GetMapping("/history/{symbol}")
-    @Operation(summary = "Daily or weekly OHLCV with delivery % (days up to 2000; interval daily or weekly)")
+    @Operation(summary = "Daily or weekly OHLCV with delivery % (days up to 2000; interval daily or weekly)",
+            description = "Open, high, low, close and volume, with the share of the volume that was delivered. 204 "
+                    + "when nothing is known.")
     public ResponseEntity<TapetideStockDatasetResponse> getPriceHistory(
             @PathVariable String symbol,
             @RequestParam(required = false) String days,

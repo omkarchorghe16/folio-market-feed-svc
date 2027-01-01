@@ -1,5 +1,7 @@
 package com.stocknews.marketdata.india.nse;
 
+import com.stocknews.job.JobSwitchService;
+import com.stocknews.job.ScheduledJob;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -30,6 +32,7 @@ import java.util.List;
         description = "NSE stocks (small companies too) and ETFs, and companies only on BSE, synced weekly")
 public class NseSymbolController {
     private final NseSymbolService nseSymbolService;
+    private final JobSwitchService jobs;
 
     @GetMapping("/symbols")
     @Operation(summary = "List or search India stock and ETF symbols",
@@ -52,10 +55,13 @@ public class NseSymbolController {
     }
 
     @PostMapping("/sync")
-    @Operation(summary = "Download the India symbol lists now (the scheduler does this weekly)")
+    @Operation(summary = "Download the India symbol lists now (the scheduler does this weekly)",
+            description = "Admin only. Reads the NSE lists and the companies that are only on BSE, which the India "
+                    + "stock search uses, and waits until they are saved. The run is saved as the job's last "
+                    + "run by hand.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "Lists downloaded and stored"),
             @ApiResponse(responseCode = "502", description = "NSE download failed; the previous lists were kept")})
     public NseSymbolService.SyncResult refreshSymbolLists() {
-        return nseSymbolService.refreshSymbolLists();
+        return jobs.runByHand(ScheduledJob.INDIA_SYMBOLS, nseSymbolService::refreshSymbolLists);
     }
 }

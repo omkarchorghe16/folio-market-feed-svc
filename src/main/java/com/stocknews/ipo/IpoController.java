@@ -44,7 +44,9 @@ public class IpoController {
     }
 
     @GetMapping("/us/{symbol}")
-    @Operation(summary = "Company profile and latest quote of a US IPO's symbol (Finnhub)")
+    @Operation(summary = "Company profile and latest quote of a US IPO's symbol (Finnhub)",
+            description = "For the detail of a US IPO on the IPO page. Either part can be missing; 204 when Finnhub "
+                    + "has neither.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "Profile and/or quote"),
             @ApiResponse(responseCode = "204", description = "Finnhub has neither for this symbol")})
     public ResponseEntity<UsIpoDetail> getUsIpoDetail(

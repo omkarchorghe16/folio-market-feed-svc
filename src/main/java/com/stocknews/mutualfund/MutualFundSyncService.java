@@ -84,7 +84,8 @@ public class MutualFundSyncService {
         return start(withDetails, force, () -> { });
     }
 
-    private synchronized MutualFundSyncStatus start(boolean withDetails, boolean force, Runnable onFailure) {
+    /** The same, and runs {@code onFailure} when the run, which goes on in the background, does not reach its end. */
+    public synchronized MutualFundSyncStatus start(boolean withDetails, boolean force, Runnable onFailure) {
         if (running.get()) {
             throw new SyncRejectedException(HttpStatus.CONFLICT, "A mutual fund sync is already running.");
         }

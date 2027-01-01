@@ -8,11 +8,12 @@ import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * The switches of the scheduled jobs, and the one way a scheduler starts its job: {@link #runIfEnabled} does nothing while the
- * job is off. The "Run now" buttons and the first download at startup do not pass here, so they work either way. The metric
- * folio.job.runs feeds the JobFailed alert.
+ * job is off. The "Run now" buttons use {@link #runByHand}, which works either way and saves when it ran. The first download at
+ * startup does not pass here. The metric folio.job.runs counts scheduled runs only and feeds the JobFailed alert.
  */
 @Service
 @Slf4j
@@ -62,6 +63,26 @@ public class JobSwitchService {
     /** For a job that goes on in the background after {@link #runIfEnabled} returned, and then fails. */
     public void failedLater(ScheduledJob job) {
         finished(job, false);
+    }
+
+    /** Runs the work an administrator asked for, on or off, and saves when it ran. A failure is saved and thrown on. */
+    public <T> T runByHand(ScheduledJob job, Supplier<T> work) {
+        boolean ok = false;
+        try {
+            T result = work.get();
+            ok = true;
+            return result;
+        } finally {
+            finishedByHand(job, ok);
+        }
+    }
+
+    /** Saves a run by hand that goes on in the background: once when it starts, and again if it then fails. */
+    public void finishedByHand(ScheduledJob job, boolean ok) {
+        JobSwitch saved = find(job);
+        saved.setLastManualRunAt(Instant.now());
+        saved.setLastManualRunOk(ok);
+        repository.save(saved);
     }
 
     private void finished(ScheduledJob job, boolean ok) {

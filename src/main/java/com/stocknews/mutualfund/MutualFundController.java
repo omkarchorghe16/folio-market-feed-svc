@@ -1,5 +1,7 @@
 package com.stocknews.mutualfund;
 
+import com.stocknews.job.JobSwitchService;
+import com.stocknews.job.ScheduledJob;
 import com.stocknews.mutualfund.MutualFundCatalogDtos.AmcRow;
 import com.stocknews.mutualfund.MutualFundCatalogDtos.FundDetail;
 import com.stocknews.mutualfund.MutualFundCatalogDtos.FundPage;
@@ -48,10 +50,13 @@ public class MutualFundController {
 
     private final MutualFundCatalogService catalogService;
     private final MutualFundSyncService syncService;
+    private final JobSwitchService jobs;
     private final MutualFundInstalmentService instalmentService;
 
     @GetMapping("/groups")
-    @Operation(summary = "Fund groups and their categories, with fund counts")
+    @Operation(summary = "Fund groups and their categories, with fund counts",
+            description = "The menu of the Mutual Funds page: each group (equity, debt and so on) with its "
+                    + "categories. Read from the database; Groww is not called.")
     public GroupsResponse getGroups() {
         return catalogService.getGroups();
     }
@@ -94,7 +99,9 @@ public class MutualFundController {
     }
 
     @GetMapping("/top-funds")
-    @Operation(summary = "The largest funds by assets")
+    @Operation(summary = "The largest funds by assets",
+            description = "For the start of the Mutual Funds page, the largest first. Read from the database; Groww "
+                    + "is not called.")
     public List<FundRow> getTopFunds(@RequestParam(defaultValue = "10") @Min(1) @Max(50) int limit) {
         return catalogService.getTopFunds(limit);
     }
@@ -106,7 +113,9 @@ public class MutualFundController {
     }
 
     @GetMapping("/sync")
-    @Operation(summary = "Whether the sync is running or paused, and how the latest run went")
+    @Operation(summary = "Whether the sync is running or paused, and how the latest run went",
+            description = "Shows the progress of a sync, and pausedUntil while Groww's limit pause lasts. Groww is "
+                    + "not called.")
     public MutualFundSyncStatus getSyncStatus() {
         return syncService.status();
     }
@@ -118,6 +127,10 @@ public class MutualFundController {
                     + "while Groww's limit pause lasts (Groww answered 429 earlier; it is never retried).")
     public ResponseEntity<MutualFundSyncStatus> startSync(@RequestParam(defaultValue = "true") boolean details,
             @RequestParam(defaultValue = "false") boolean force) {
-        return ResponseEntity.status(HttpStatus.ACCEPTED).body(syncService.start(details, force));
+        ScheduledJob job = details ? ScheduledJob.MUTUAL_FUND_DETAILS : ScheduledJob.MUTUAL_FUND_LIST;
+        MutualFundSyncStatus status = syncService.start(details, force, () -> jobs.finishedByHand(job, false));
+        // A refused start (409 or 429) is not a run, so it is saved only from here on.
+        jobs.finishedByHand(job, true);
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(status);
     }
 }

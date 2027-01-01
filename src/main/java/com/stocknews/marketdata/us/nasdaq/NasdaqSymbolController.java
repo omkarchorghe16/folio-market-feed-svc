@@ -1,5 +1,7 @@
 package com.stocknews.marketdata.us.nasdaq;
 
+import com.stocknews.job.JobSwitchService;
+import com.stocknews.job.ScheduledJob;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -32,6 +34,7 @@ import java.util.List;
 public class NasdaqSymbolController {
 
     private final NasdaqSymbolService nasdaqSymbolService;
+    private final JobSwitchService jobs;
 
     @GetMapping("/symbols")
     @Operation(summary = "List or search US stock and ETF symbols",
@@ -54,11 +57,13 @@ public class NasdaqSymbolController {
     }
 
     @PostMapping("/sync")
-    @Operation(summary = "Download the Nasdaq Trader US symbol lists now (the scheduler does this daily)")
+    @Operation(summary = "Download the Nasdaq Trader US symbol lists now (the scheduler does this daily)",
+            description = "Admin only. Reads the US stocks and ETFs, which the US stock search uses, and waits "
+                    + "until they are saved. The run is saved as the job's last run by hand.")
     @ApiResponses({@ApiResponse(responseCode = "200", description = "Lists downloaded and stored"),
             @ApiResponse(responseCode = "502",
                     description = "Nasdaq Trader download failed; the previous lists were kept")})
     public NasdaqSymbolService.SyncResult refreshSymbolLists() {
-        return nasdaqSymbolService.refreshSymbolLists();
+        return jobs.runByHand(ScheduledJob.US_SYMBOLS, nasdaqSymbolService::refreshSymbolLists);
     }
 }

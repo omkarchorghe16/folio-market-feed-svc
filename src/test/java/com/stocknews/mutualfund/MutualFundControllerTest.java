@@ -2,6 +2,8 @@ package com.stocknews.mutualfund;
 
 import com.stocknews.common.exception.ResourceNotFoundException;
 import com.stocknews.common.exception.SyncRejectedException;
+import com.stocknews.job.JobSwitchService;
+import com.stocknews.job.ScheduledJob;
 import com.stocknews.mutualfund.MutualFundCatalogDtos.CategoryRow;
 import com.stocknews.mutualfund.MutualFundCatalogDtos.FundPage;
 import com.stocknews.mutualfund.MutualFundCatalogDtos.FundRow;
@@ -26,8 +28,10 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -40,6 +44,8 @@ class MutualFundControllerTest {
     private MockMvc mockMvc;
     @MockitoBean
     private MutualFundCatalogService catalogService;
+    @MockitoBean
+    private JobSwitchService jobs;
     @MockitoBean
     private MutualFundSyncService syncService;
     @MockitoBean
@@ -123,21 +129,23 @@ class MutualFundControllerTest {
 
     @Test
     void startsASyncWith202() throws Exception {
-        when(syncService.start(true, false)).thenReturn(new MutualFundSyncStatus(true, null, "Running", 0, 0, null));
+        when(syncService.start(eq(true), eq(false), any())).thenReturn(new MutualFundSyncStatus(true, null, "Running", 0, 0, null));
 
         mockMvc.perform(post("/api/mutual-funds/sync"))
                 .andExpect(status().isAccepted())
                 .andExpect(jsonPath("$.running").value(true));
+        verify(jobs).finishedByHand(ScheduledJob.MUTUAL_FUND_DETAILS, true);
     }
 
     @Test
     void aSyncDuringTheLimitPauseIs429WithTheMessage() throws Exception {
-        when(syncService.start(anyBoolean(), anyBoolean())).thenThrow(new SyncRejectedException(
+        when(syncService.start(anyBoolean(), anyBoolean(), any())).thenThrow(new SyncRejectedException(
                 HttpStatus.TOO_MANY_REQUESTS, "Groww answered 429 Too Many Requests, so mutual fund syncs are paused"));
 
         mockMvc.perform(post("/api/mutual-funds/sync").param("details", "false"))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("paused")));
+        verifyNoInteractions(jobs);
     }
 
     @Test

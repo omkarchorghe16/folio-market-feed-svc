@@ -10,6 +10,8 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.stocknews.digest.DigestController;
 import com.stocknews.digest.DigestService;
+import com.stocknews.job.JobSwitchService;
+import com.stocknews.job.ScheduledJob;
 import com.stocknews.prompt.PromptController;
 import com.stocknews.prompt.PromptService;
 import org.junit.jupiter.api.Test;
@@ -27,8 +29,11 @@ import java.time.Instant;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -59,6 +64,8 @@ class AdminOnlyCallsTest {
     private PromptService prompts;
     @MockitoBean
     private DigestService digest;
+    @MockitoBean
+    private JobSwitchService jobs;
 
     private static RSAKey signer() {
         try {
@@ -103,6 +110,7 @@ class AdminOnlyCallsTest {
         mvc.perform(post("/api/digest/run")).andExpect(status().isUnauthorized());
         mvc.perform(post("/api/digest/run").header("Authorization", token("USER"))).andExpect(status().isForbidden());
         verifyNoInteractions(digest);
+        when(jobs.runByHand(eq(ScheduledJob.DIGEST), any())).thenAnswer(call -> call.<Supplier<?>>getArgument(1).get());
         mvc.perform(post("/api/digest/run").header("Authorization", token("ADMIN"))).andExpect(status().isOk());
         verify(digest).sendDailyDigest();
         mvc.perform(get("/api/digest/health")).andExpect(status().isOk());

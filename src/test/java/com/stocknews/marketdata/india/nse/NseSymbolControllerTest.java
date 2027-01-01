@@ -1,5 +1,7 @@
 package com.stocknews.marketdata.india.nse;
 
+import com.stocknews.job.JobSwitchService;
+import com.stocknews.job.ScheduledJob;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -10,7 +12,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.function.Supplier;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -24,6 +29,9 @@ class NseSymbolControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private JobSwitchService jobs;
 
     @MockitoBean
     private NseSymbolService nseSymbolService;
@@ -71,6 +79,7 @@ class NseSymbolControllerTest {
 
     @Test
     void syncReturnsCounts() throws Exception {
+        when(jobs.runByHand(eq(ScheduledJob.INDIA_SYMBOLS), any())).thenAnswer(call -> call.<Supplier<?>>getArgument(1).get());
         when(nseSymbolService.refreshSymbolLists()).thenReturn(new NseSymbolService.SyncResult(2300, 250, Instant.parse("2026-11-22T00:30:00Z")));
 
         mockMvc.perform(post("/api/india/nse/sync"))
