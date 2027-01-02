@@ -2,7 +2,7 @@
 
 Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by hand.
 
-**Stock News Scheduler API** (1.0.0). 94 endpoints. `*` marks a required parameter.
+**Stock News Scheduler API** (1.0.0). 96 endpoints. `*` marks a required parameter.
 
 ## AI prompts
 
@@ -110,6 +110,12 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | GET | `/api/india/upstox/fundamentals/{symbol}` | Upstox company profile and key ratios, saved to PostgreSQL | symbol* (path) |  | 200, 204 |
 | GET | `/api/india/upstox/quotes` | Upstox live quotes, saved to PostgreSQL; unknown symbols are logged and skipped | symbols (query), exchange (query) |  | 200 |
 
+## Latest analyses
+
+| Method | Path | Summary | Parameters | Body | Responses |
+|---|---|---|---|---|---|
+| GET | `/api/analyses/latest` | The newest saved analyses of a page | area* (query), market (query), limit (query) |  | 200 |
+
 ## Market data
 
 | Method | Path | Summary | Parameters | Body | Responses |
@@ -119,6 +125,7 @@ Generated from `docs/openapi.json` by `scripts/openapi-to-md.py`. Do not edit by
 | POST | `/api/market/us/etf-holdings` | The companies US ETFs hold |  | EtfHoldingsRequest | 200 |
 | POST | `/api/market/{market}/dates` | Coming results, dividends and other dates of stocks | market* (path) | SymbolsRequest | 200 |
 | POST | `/api/market/{market}/history` | Weekly prices of two years | market* (path) | SymbolsRequest | 200 |
+| POST | `/api/market/{market}/saved-prices` | Last saved prices of many symbols | market* (path) | SymbolsRequest | 200 |
 
 ## Mutual funds
 

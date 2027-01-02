@@ -16,4 +16,6 @@ public interface CryptoAnalysisRepository extends JpaRepository<CryptoAnalysis, 
     /** Removes the other providers' analyses: a subject keeps only the newest one. */
     @Transactional
     void deleteBySubjectKeyAndProviderNot(String subjectKey, AiProvider provider);
+
+    List<CryptoAnalysis> findTop40ByOrderByGeneratedAtDesc();
 }

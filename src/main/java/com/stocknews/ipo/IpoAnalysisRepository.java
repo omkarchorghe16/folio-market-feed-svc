@@ -17,4 +17,6 @@ public interface IpoAnalysisRepository extends JpaRepository<IpoAnalysis, Intege
     /** Removes the other providers' analyses: a subject keeps only the newest one. */
     @Transactional
     void deleteByMarketAndIpoKeyAndProviderNot(SectorMarket market, String ipoKey, AiProvider provider);
+
+    List<IpoAnalysis> findTop40ByMarketOrderByGeneratedAtDesc(SectorMarket market);
 }

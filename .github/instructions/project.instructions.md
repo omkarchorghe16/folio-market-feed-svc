@@ -28,6 +28,7 @@ throwaway databases.
   - `research` (sector and industry research), `sector` (sector and stock records), `prompt` (Admin prompt editor),
     `ai` (Gemini and Groq clients, `ResearchProperties`, shared analysis types).
   - `marketdata`: `us/{finnhub,fmp,yahoo,alphavantage,twelvedata,nasdaq,sec,market}` and `india/{tapetide,upstox,nse,groww,market}`.
+  - `marketdata/prices` (saved prices of many symbols) and `latest` (newest analyses of a page) only read what is saved: never add a provider call there.
   - `digest` (with `news` clients and `notification`).
   - `common`: `config` (`AppProperties`, `RestClientConfig`, `WebConfig`), `logging`,
     `exception/GlobalExceptionHandler` (ProblemDetail errors), `model`.

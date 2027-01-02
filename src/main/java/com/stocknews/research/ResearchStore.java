@@ -94,6 +94,26 @@ public class ResearchStore {
                 : usIndustryAnalysisRepository.findByIndustryIdIn(industryIds);
     }
 
+    /** The newest analyses of sectors, newest first; at most 40. */
+    public List<? extends SectorAnalysis> findNewestAnalyses(SectorMarket market) {
+        return market == SectorMarket.INDIA
+                ? indiaSectorAnalysisRepository.findTop40ByOrderByGeneratedAtDesc()
+                : usSectorAnalysisRepository.findTop40ByOrderByGeneratedAtDesc();
+    }
+
+    /** The newest analyses of industries, newest first; at most 40. */
+    public List<? extends IndustryAnalysis> findNewestIndustryAnalyses(SectorMarket market) {
+        return market == SectorMarket.INDIA
+                ? indiaIndustryAnalysisRepository.findTop40ByOrderByGeneratedAtDesc()
+                : usIndustryAnalysisRepository.findTop40ByOrderByGeneratedAtDesc();
+    }
+
+    public List<? extends ResearchIndustry> findIndustriesById(SectorMarket market, Collection<Integer> industryIds) {
+        return market == SectorMarket.INDIA
+                ? indiaResearchIndustryRepository.findAllById(industryIds)
+                : usResearchIndustryRepository.findAllById(industryIds);
+    }
+
     /** The saved analyses of the sector, or of the industry. */
     public List<? extends SavedAnalysis> findSavedAnalyses(AnalysisTarget target) {
         if (!target.isIndustry()) {

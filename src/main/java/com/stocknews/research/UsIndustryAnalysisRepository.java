@@ -19,4 +19,6 @@ public interface UsIndustryAnalysisRepository extends JpaRepository<UsIndustryAn
     /** Removes the other providers' analyses: a subject keeps only the newest one. */
     @Transactional
     void deleteByIndustryIdAndProviderNot(Integer industryId, AiProvider provider);
+
+    List<UsIndustryAnalysis> findTop40ByOrderByGeneratedAtDesc();
 }

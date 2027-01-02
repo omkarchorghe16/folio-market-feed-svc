@@ -17,4 +17,6 @@ public interface EtfTypeAnalysisRepository extends JpaRepository<EtfTypeAnalysis
     /** Removes the other providers' analyses: a subject keeps only the newest one. */
     @Transactional
     void deleteByMarketAndTypeKeyAndProviderNot(SectorMarket market, String typeKey, AiProvider provider);
+
+    List<EtfTypeAnalysis> findTop40ByMarketOrderByGeneratedAtDesc(SectorMarket market);
 }

@@ -1128,8 +1128,16 @@
           "name": "Estimate ETF Splits With AI",
           "request": {
             "method": "POST",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "body": {"mode": "raw", "raw": "{\"etfs\": [{\"symbol\": \"SPY\", \"name\": \"SPDR S&P 500 ETF Trust\"}]}"},
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"etfs\": [{\"symbol\": \"SPY\", \"name\": \"SPDR S&P 500 ETF Trust\"}]}"
+            },
             "url": "{{url}}/api/etfs/us/splits/analysis",
             "description": "Uses AI quota: one request for up to 20 ETFs. Saved for every user."
           },
@@ -1143,7 +1151,11 @@
             "body": {
               "mode": "formdata",
               "formdata": [
-                {"key": "file", "type": "file", "src": ""}
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
               ]
             },
             "url": "{{url}}/api/ai/holdings-files/us",
@@ -1215,6 +1227,44 @@
             },
             "url": "{{url}}/api/market/india/history",
             "description": "Weekly closing prices of two years; INDEX is the Nifty 50."
+          },
+          "response": []
+        },
+        {
+          "name": "US Saved Prices",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"symbols\": [\"SPY\", \"QQQ\"]}"
+            },
+            "url": "{{url}}/api/market/us/saved-prices",
+            "description": "Last saved prices with their trading day; asks no provider."
+          },
+          "response": []
+        },
+        {
+          "name": "India Saved Prices",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"symbols\": [\"NIFTYBEES\", \"GOLDBEES\"]}"
+            },
+            "url": "{{url}}/api/market/india/saved-prices",
+            "description": "Last saved prices with their trading day; asks no provider."
           },
           "response": []
         },
@@ -2010,12 +2060,12 @@
                 "gujarat-victory-forging-limited-ipo",
                 "analysis"
               ],
-            "query": [
-              {
-                "key": "provider",
-                "value": "AUTO"
-              }
-            ]
+              "query": [
+                {
+                  "key": "provider",
+                  "value": "AUTO"
+                }
+              ]
             }
           }
         },
@@ -2026,9 +2076,21 @@
             "header": [],
             "url": {
               "raw": "{{url}}/api/etf-types/india/analysis?name=Nifty 50",
-              "host": ["{{url}}"],
-              "path": ["api", "etf-types", "india", "analysis"],
-              "query": [{ "key": "name", "value": "Nifty 50" }]
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "etf-types",
+                "india",
+                "analysis"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Nifty 50"
+                }
+              ]
             }
           }
         },
@@ -2036,15 +2098,45 @@
           "name": "ETF type analysis (ask Gemini, then Groq)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Nifty 50\",\n  \"symbols\": [\"NIFTYBEES\", \"HDFCNIFTY\"]\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nifty 50\",\n  \"symbols\": [\"NIFTYBEES\", \"HDFCNIFTY\"]\n}"
+            },
             "url": {
               "raw": "{{url}}/api/etf-types/india/analysis?provider=AUTO",
-              "host": ["{{url}}"],
-              "path": ["api", "etf-types", "india", "analysis"],
-              "query": [{ "key": "provider", "value": "AUTO" }]
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "etf-types",
+                "india",
+                "analysis"
+              ],
+              "query": [
+                {
+                  "key": "provider",
+                  "value": "AUTO"
+                }
+              ]
             }
           }
+        },
+        {
+          "name": "Latest saved analyses of a page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{url}}/api/analyses/latest?area=ETFS&market=US&limit=6",
+            "description": "area: ETFS, CRYPTO, IPOS or SECTORS. Reads what is saved; calls no AI."
+          },
+          "response": []
         }
       ]
     },
@@ -2140,27 +2232,59 @@
           "name": "Saved screens of the filters",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{url}}/api/screener/saved",
-              "host": ["{{url}}"],
-              "path": ["api", "screener", "saved"]
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "screener",
+                "saved"
+              ]
             },
-            "body": { "mode": "raw", "raw": "{\n  \"market\": \"US\",\n  \"sector\": \"Technology\",\n  \"industry\": \"Software\",\n  \"peRatio\": \"Under 25\",\n  \"roe\": \"Above 15%\",\n  \"idea\": \"cash rich\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"market\": \"US\",\n  \"sector\": \"Technology\",\n  \"industry\": \"Software\",\n  \"peRatio\": \"Under 25\",\n  \"roe\": \"Above 15%\",\n  \"idea\": \"cash rich\"\n}"
+            }
           }
         },
         {
           "name": "Screen with AI (uses quota)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{url}}/api/screener?provider=AUTO",
-              "host": ["{{url}}"],
-              "path": ["api", "screener"],
-              "query": [{ "key": "provider", "value": "AUTO" }]
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "api",
+                "screener"
+              ],
+              "query": [
+                {
+                  "key": "provider",
+                  "value": "AUTO"
+                }
+              ]
             },
-            "body": { "mode": "raw", "raw": "{\n  \"market\": \"US\",\n  \"sector\": \"Technology\",\n  \"industry\": \"Software\",\n  \"peRatio\": \"Under 25\",\n  \"roe\": \"Above 15%\",\n  \"idea\": \"cash rich\"\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"market\": \"US\",\n  \"sector\": \"Technology\",\n  \"industry\": \"Software\",\n  \"peRatio\": \"Under 25\",\n  \"roe\": \"Above 15%\",\n  \"idea\": \"cash rich\"\n}"
+            }
           }
         }
       ]

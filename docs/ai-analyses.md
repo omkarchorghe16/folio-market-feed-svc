@@ -196,6 +196,13 @@ prompt with its own output layout (such as a 20-section report) is answered in t
 `GROQ_MAX_PROMPT_CHARACTERS` (2500) is not sent to Groq, which then answers from the fixed rules alone; Gemini reads it all.
 Saved analyses are not rewritten when the prompt changes; use Fetch new.
 
+## The newest analyses of a page
+
+`GET /api/analyses/latest?area=ETFS|CRYPTO|IPOS|SECTORS&market=US|INDIA&limit=6` (1 to 20) lists the newest saved analyses of a page, newest first and
+each subject once, for the default view of the page in the UI. Each has `kind`, `key` (the ticker, the name of an ETF type or group, the IPO id, or the sector
+or industry id), `name`, `generatedAt`, `summary` and, when the analysis has a verdict, `attractiveness` and `riskLevel`; an industry also has its
+`sectorId` and `sectorName`. It only reads what is saved and never calls a provider (package `latest`).
+
 # Editable AI prompts
 
 The Admin page of folio-pro-ui edits the eight analysis prompts through this API.

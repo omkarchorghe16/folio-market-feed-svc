@@ -105,6 +105,11 @@ prices (`closes`: `date`, `close`) of two years, oldest first. `INDEX` is the S&
 include dividends. Source: Yahoo Finance's chart data (unofficial, no key), one symbol at a time in the background, saved in
 `price_histories` and reused 20 hours; one that fails keeps its saved prices and is tried again after an hour. An Indian company is looked for on NSE, then on BSE.
 
+**Saved prices.** `POST /api/market/us/saved-prices` and `/api/market/india/saved-prices` with `{"symbols": ["SPY", "QQQ"]}` (1 to 500) return the last
+saved `price`, `changePercentage` (left out when not known) and `priceDate`, the trading day of the price. Nothing is refreshed and no provider is asked, so a
+price can be days old: show its day. India comes from NSE's daily file (`nse_daily_stats`), the US from the saved Finnhub quotes
+(`finnhub_market_data`, day in New York). A symbol without a saved price is left out.
+
 **Size and sector split of ETFs.** `GET /api/etfs/{us|india}/splits?symbols=ONE,TWO` returns for each ETF with an estimate its `sizes` (`LARGE`, `MID`, `SMALL`) and
 `sectors` in percent that add up to 100, `source` and `generatedAt`. It never calls an AI provider: `SPLIT` is saved in `etf_splits`, `ANALYSIS` is worked out from the
 ETF's saved analysis when its stocks cover at least 60% of the fund. `POST /api/etfs/{us|india}/splits/analysis` with `{"etfs": [{"symbol": "ONE", "name": "Sample One ETF"}]}`

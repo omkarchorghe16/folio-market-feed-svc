@@ -16,4 +16,6 @@ public interface UsSectorAnalysisRepository extends JpaRepository<UsSectorAnalys
     /** Removes the other providers' analyses: a subject keeps only the newest one. */
     @Transactional
     void deleteBySectorIdAndProviderNot(Integer sectorId, AiProvider provider);
+
+    List<UsSectorAnalysis> findTop40ByOrderByGeneratedAtDesc();
 }

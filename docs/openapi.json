@@ -1962,6 +1962,52 @@
         "type" : "object"
       },
       "JsonNode" : { },
+      "LatestAnalysis" : {
+        "description" : "A saved AI analysis in short, with what is needed to open it",
+        "properties" : {
+          "attractiveness" : {
+            "description" : "HIGH, MEDIUM or LOW; missing for an IPO and when the AI did not give it",
+            "type" : "string"
+          },
+          "generatedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "key" : {
+            "description" : "ETF and COIN: the ticker. ETF_TYPE and GROUP: the name. IPO: the id in the IPO list. SECTOR and INDUSTRY: the id",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "ETF_TYPE", "ETF", "COIN", "GROUP", "IPO", "SECTOR", "INDUSTRY" ],
+            "type" : "string"
+          },
+          "name" : {
+            "description" : "Missing for an IPO, and for an ETF saved without one",
+            "type" : "string"
+          },
+          "provider" : {
+            "enum" : [ "GEMINI", "GROQ", "CLAUDE" ],
+            "type" : "string"
+          },
+          "riskLevel" : {
+            "description" : "LOW, MEDIUM, HIGH or VERY_HIGH; missing for a sector and when the AI did not give it",
+            "type" : "string"
+          },
+          "sectorId" : {
+            "description" : "INDUSTRY only: the sector it is in",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sectorName" : {
+            "description" : "INDUSTRY only",
+            "type" : "string"
+          },
+          "summary" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "Manager" : {
         "properties" : {
           "education" : {
@@ -2736,6 +2782,28 @@
           }
         },
         "required" : [ "content" ],
+        "type" : "object"
+      },
+      "SavedPrice" : {
+        "description" : "The last saved price of one symbol",
+        "properties" : {
+          "changePercentage" : {
+            "description" : "Change from the previous close, in percent; missing when not known",
+            "type" : "number"
+          },
+          "price" : {
+            "description" : "In the currency of the market (USD or INR)",
+            "type" : "number"
+          },
+          "priceDate" : {
+            "description" : "The trading day of the price, in the time of the exchange",
+            "format" : "date",
+            "type" : "string"
+          },
+          "symbol" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "ScreenerContent" : {
@@ -4407,6 +4475,61 @@
         "tags" : [ "AI providers" ]
       }
     },
+    "/api/analyses/latest" : {
+      "get" : {
+        "description" : "Newest first, each subject once, with the verdict and the summary. Never calls an AI provider.",
+        "operationId" : "listLatestAnalyses",
+        "parameters" : [ {
+          "description" : "ETFS (types and ETFs), CRYPTO (coins and groups), IPOS or SECTORS (sectors and industries)",
+          "in" : "query",
+          "name" : "area",
+          "required" : true,
+          "schema" : {
+            "enum" : [ "ETFS", "CRYPTO", "IPOS", "SECTORS" ],
+            "type" : "string"
+          }
+        }, {
+          "description" : "US or INDIA; not used for CRYPTO",
+          "in" : "query",
+          "name" : "market",
+          "required" : false,
+          "schema" : {
+            "default" : "US",
+            "enum" : [ "US", "INDIA" ],
+            "type" : "string"
+          }
+        }, {
+          "description" : "How many, 1 to 20",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 6,
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LatestAnalysis"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The newest saved analyses of a page",
+        "tags" : [ "Latest analyses" ]
+      }
+    },
     "/api/crypto/analysis" : {
       "get" : {
         "description" : "Never calls an AI provider. kind is COIN (give its symbol) or GROUP (found by name).",
@@ -6054,6 +6177,48 @@
           }
         },
         "summary" : "Weekly prices of two years",
+        "tags" : [ "Market data" ]
+      }
+    },
+    "/api/market/{market}/saved-prices" : {
+      "post" : {
+        "description" : "Price, change in percent and trading day, as saved (US: Finnhub quotes, India: NSE's daily file). Never calls a provider or starts a refresh, so a price can be days old: show its day. Symbols without a saved price are left out. A POST only because the list of symbols is long.",
+        "operationId" : "listSavedPrices",
+        "parameters" : [ {
+          "description" : "Country: US or India, in any case",
+          "in" : "path",
+          "name" : "market",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SymbolsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SavedPrice"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Last saved prices of many symbols",
         "tags" : [ "Market data" ]
       }
     },
@@ -7939,6 +8104,9 @@
   }, {
     "description" : "US IPO calendar (Finnhub), India IPO lists and details (Upstox), AI IPO analyses",
     "name" : "IPOs"
+  }, {
+    "description" : "The newest saved AI analyses of a page, for its default view",
+    "name" : "Latest analyses"
   }, {
     "description" : "AI analyses of single stocks, saved in table stock_ai_analyses",
     "name" : "Stocks"

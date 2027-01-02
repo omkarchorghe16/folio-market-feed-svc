@@ -16,4 +16,6 @@ public interface IndiaSectorAnalysisRepository extends JpaRepository<IndiaSector
     /** Removes the other providers' analyses: a subject keeps only the newest one. */
     @Transactional
     void deleteBySectorIdAndProviderNot(Integer sectorId, AiProvider provider);
+
+    List<IndiaSectorAnalysis> findTop40ByOrderByGeneratedAtDesc();
 }
